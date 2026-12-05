@@ -1235,10 +1235,10 @@
             const form = document.createElement("div");
             form.className = "social-form social-form-grid";
             const idInput = document.createElement("input");
-            idInput.type = "number"; idInput.min = "1"; idInput.placeholder = "Telegram ID игрока";
+            idInput.type = "text"; idInput.inputMode = "numeric"; idInput.maxLength = 32; idInput.placeholder = "Block Strike ID игрока";
             const add = socialButton("ОТПРАВИТЬ", "friend-send");
             form.append(idInput, add); search.append(form);
-            socialMessage(search, "Можно также открыть «Найти игрока» и отправить заявку из результатов.");
+            socialMessage(search, "Введи Block Strike ID, который игрок указал при регистрации.");
             target.append(search);
             const friends = socialPanel("МОИ ДРУЗЬЯ · " + data.friends.length);
             if (!data.friends.length) socialMessage(friends, "Пока нет друзей. Найди игрока и отправь заявку.");
@@ -1402,7 +1402,7 @@
               const id = Number(button.dataset.socialId || 0);
               const input = button.parentElement?.parentElement?.querySelector("input");
               const value = input?.value?.trim();
-              if (action === "friend-send") return runSocialAction("/friends/requests", {user_id:Number(value)});
+              if (action === "friend-send") return runSocialAction("/friends/requests/by-bs-id", {target_bs_id:String(value || "").trim()});
               if (action === "friend-accept") return runSocialAction("/friends/requests/" + id + "/accept");
               if (action === "friend-reject") return runSocialAction("/friends/requests/" + id + "/reject");
               if (action === "friend-cancel") return showApiError(new Error("Отмена заявки пока не поддерживается API"));
@@ -1496,7 +1496,7 @@
             meta.textContent = player.bs_id ? "BS ID: " + player.bs_id : "Игрок VORTEX FACEIT";
             details.append(name, meta);
             card.append(details);
-            card.append(socialButton("ДОБАВИТЬ В ДРУЗЬЯ", "friend-send-search", player.user_id));
+            card.append(socialButton("ДОБАВИТЬ В ДРУЗЬЯ", "friend-send-search", player.bs_id));
             list.append(card);
           });
           if (!list.children.length) showEmpty(list, "Игроки не найдены", "Проверь написание ника или ID.");
@@ -1509,7 +1509,7 @@
       $("players-search-results").addEventListener("click", event => {
         const button = event.target.closest("button[data-social-action='friend-send-search']");
         if (!button) return;
-        runSocialAction("/friends/requests", {user_id:Number(button.dataset.socialId)});
+        runSocialAction("/friends/requests/by-bs-id", {target_bs_id:String(button.dataset.socialId || "").trim()});
       });
       $("players-search-input").addEventListener("input", () => {
         clearTimeout(playersSearchTimer);
