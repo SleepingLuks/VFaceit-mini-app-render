@@ -2050,6 +2050,14 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             )));
             requests.append(incoming, outgoing);
             target.append(requests);
+            const friendsPanel = socialPanel("МОИ ДРУЗЬЯ · " + data.friends.length);
+            if (!data.friends.length) socialMessage(friendsPanel, "Пока нет друзей. Найди игрока через поиск ниже.");
+            data.friends.forEach(friend => friendsPanel.append(socialRow(
+              friend.nickname, (friend.online ? "В СЕТИ" : "НЕ В СЕТИ") + " · " + friend.elo + " ELO",
+              [socialButton("УДАЛИТЬ ИЗ ДРУЗЕЙ", "friend-remove", friend.user_id, "danger")],
+              friend.user_id
+            )));
+            target.append(friendsPanel);
           } else if (page === "teams") {
             const data = await socialCall("/party", "GET");
             target.replaceChildren();
@@ -2067,9 +2075,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
                 }
                 partyPanel.append(socialRow((m.leader ? "♛ " : "") + m.nickname, m.elo + " ELO", actions, m.user_id));
               });
-              const inviteForm = document.createElement("div"); inviteForm.className = "social-form social-form-grid";
-              const inviteId = document.createElement("input"); inviteId.type = "number"; inviteId.min = "1"; inviteId.placeholder = "Telegram ID друга";
-              inviteForm.append(inviteId, socialButton("ПРИГЛАСИТЬ", "party-invite")); partyPanel.append(inviteForm);
+              partyPanel.append(socialButton("＋ ПРИГЛАСИТЬ ИЗ ДРУЗЕЙ / КЛАНА", "party-open-inviter"));
               partyPanel.append(socialButton("ПОКИНУТЬ КОМАНДУ", "party-leave", undefined, "danger"));
               if (data.party.leader_id === Number(tg?.initDataUnsafe?.user?.id)) partyPanel.append(socialButton("РАСПУСТИТЬ", "party-disband", undefined, "danger"));
             }
@@ -2108,6 +2114,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               panel.dataset.clanId = String(mine.id);
               socialMessage(
                 panel,
+                (mine.description || "Без описания") + " · " +
+                (mine.members || []).length + "/" + mine.max_members + " участников · " +
                 (mine.games || 0) + " матчей · " +
                 (mine.wins || 0) + " побед · " +
                 (mine.losses || 0) + " поражений · роль: " + mine.role
@@ -2200,6 +2208,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               if (action === "friend-cancel") return runSocialAction("/friends/requests/" + id + "/cancel");
               if (action === "friend-remove") return runSocialAction("/friends/" + id, undefined, "DELETE");
               if (action === "party-create") return runSocialAction("/party", {max_size:5});
+              if (action === "party-open-inviter") return openLobbyInvitePicker();
               if (action === "party-invite") return runSocialAction("/party/invites", {target_user_id:Number(value)});
               if (action === "party-accept") return runSocialAction("/party/invites/" + id + "/accept");
               if (action === "party-leave") return runSocialAction("/party/leave");
