@@ -2412,13 +2412,9 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               if (action === "friend-reject") return runSocialAction("/friends/requests/" + id + "/reject");
               if (action === "friend-cancel") return runSocialAction("/friends/requests/" + id + "/cancel");
               if (action === "friend-remove") return runSocialAction("/friends/" + id, undefined, "DELETE");
-              if (action === "party-create") return runSocialAction("/party", {max_size:5});
-              if (action === "party-open-inviter") return openLobbyInvitePicker();
-              if (action === "party-invite") return runSocialAction("/party/invites", {target_user_id:Number(value)});
               if (action === "party-accept") return runSocialAction("/party/invites/" + id + "/accept");
               if (action === "party-leave") return runSocialAction("/party/leave");
               if (action === "party-kick") return runSocialAction("/party/kick", {target_user_id:id});
-              if (action === "party-disband") return runSocialAction("/party/disband");
               if (action === "party-transfer") return runSocialAction("/party/transfer", {new_leader_id:id});
               if (action === "clan-create") {
                 const inputs = button.parentElement.querySelectorAll("input");
