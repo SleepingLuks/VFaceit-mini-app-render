@@ -1709,6 +1709,13 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             const button=document.createElement("button");button.type="button";button.textContent="+";button.disabled=!isLeader;button.setAttribute("aria-label","Пригласить игрока");button.addEventListener("click",event=>{event.stopPropagation();if(isLeader)openLobbyInvitePicker(button);});
             avatar.append(button);const label=document.createElement("small");label.textContent="СВОБОДНО";slot.append(avatar,label);target.append(slot);
           }
+          if(members.length>=size){
+            const slot=document.createElement("div");slot.className="match-team-slot is-empty is-full";
+            const avatar=document.createElement("span");avatar.className="match-team-avatar";
+            const button=document.createElement("button");button.type="button";button.textContent="+";button.disabled=!isLeader;button.setAttribute("aria-label","Пригласить игрока");
+            button.addEventListener("click",event=>{event.stopPropagation();if(isLeader)showApiError(new Error("Недостаточно свободных слотов в лобби."));});
+            avatar.append(button);const label=document.createElement("small");label.textContent="НЕТ СЛОТОВ";slot.append(avatar,label);target.append(slot);
+          }
         } catch(_) { /* retain last stable lobby */ }
         finally { matchTeamRenderBusy=false; }
       }
