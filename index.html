@@ -1680,14 +1680,14 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const members=[...new Map(rawMembers.map(member=>[Number(member.user_id),member])).values()];
           const leaderId=Number(party?.leader_id||myId), isLeader=leaderId===myId, sharedMode=party?.mode||"";
           members.sort((a,b)=>(Number(b.user_id)===leaderId)-(Number(a.user_id)===leaderId)||Number(a.user_id)-Number(b.user_id));
-          if(sharedMode && matchModeLabels[sharedMode]) selectedMatchMode=sharedMode;
+          if(refresh && sharedMode && matchModeLabels[sharedMode]) selectedMatchMode=sharedMode;
           const size=matchTeamSize();
           const signature=JSON.stringify({partyId:party?.id||0,leaderId,mode:sharedMode,members:members.map(m=>[m.user_id,m.nickname,m.leader]),size});
           $("match-team-count").textContent=members.length+" / "+size;
           const trigger=$("match-mode-trigger"); trigger.disabled=Boolean(party&&!isLeader);
           trigger.classList.toggle("is-locked",Boolean(party&&!isLeader));
           trigger.title=party&&!isLeader?"Только лидер лобби выбирает режим":"";
-          if(sharedMode && matchModeLabels[sharedMode]) {$("match-mode-label").textContent=matchModeLabels[sharedMode];}
+          if(refresh && sharedMode && matchModeLabels[sharedMode]) {$("match-mode-label").textContent=matchModeLabels[sharedMode];}
           syncMatchSearchButton();
           if(signature===matchTeamRenderSignature) return;
           matchTeamRenderSignature=signature; target.replaceChildren();
@@ -1739,7 +1739,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const selfId=Number(tg?.initDataUnsafe?.user?.id||0);
         async function showSource(next){
           if(loading)return;
-          source=next;tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.source===source));
+          source=next;try{localStorage.setItem("vortex-lobby-invite-source",source);}catch(_){}tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.source===source));
           list.replaceChildren();count.textContent="ЗАГРУЗКА…";loading=true;
           try{
             const data=source==="friends"?await socialCall("/friends","GET"):await socialCall("/clans","GET");
