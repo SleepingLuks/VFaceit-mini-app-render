@@ -1682,11 +1682,7 @@
       });
       $("players-search-results").addEventListener("click", event => {
         const button = event.target.closest("button[data-social-action]");
-        if (!button) {
-          const card = event.target.closest(".player-search-card");
-          if (card?.dataset.playerId) showPlayerProfile(card.dataset.playerId);
-          return;
-        }
+        if (!button) return;
         if (button.dataset.socialAction === "player-profile") return showPlayerProfile(button.dataset.socialId);
         if (button.dataset.socialAction === "friend-send-search") {
           return runSocialAction("/friends/requests/by-bs-id", {target_bs_id:String(button.dataset.socialId || "").trim()});
