@@ -2016,7 +2016,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         try {
           const result = await socialCall(path, method, body);
           status.textContent = result.message || "Изменения сохранены.";
-          playerActionCache?.clear?.();
           if (["friends", "teams", "clans"].includes(currentPlayersPage)) void loadSocialPage(currentPlayersPage);
           void loadFriendsPreview();
         } catch (error) {
