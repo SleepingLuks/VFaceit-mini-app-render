@@ -1105,10 +1105,9 @@
       let leaderboardPlayers = [];
       let leaderboardMyPlace = null;
       let leaderboardMode = "1v1";
-      const leaderboardSearch = $("leaderboard-search");
       function renderLeaderboard() {
         const list = $("leaderboard-list");
-        const query = leaderboardSearch.value.trim().toLocaleLowerCase("ru");
+        const query = $("players-search-input").value.trim().toLocaleLowerCase("ru");
         const filtered = leaderboardPlayers.filter(player =>
           String(player.nickname ?? "").toLocaleLowerCase("ru").includes(query) ||
           String(player.place ?? "").includes(query) ||
@@ -1142,7 +1141,6 @@
           else showEmpty(list, "Рейтинг пока пуст", "Игроки появятся после регистрации.");
         }
       }
-      leaderboardSearch.addEventListener("input", renderLeaderboard);
       async function loadRating(force = false) {
         if (ratingLoading) return;
         if (ratingLoaded && !force) { renderLeaderboard(); return; }
@@ -1326,7 +1324,7 @@
             target.append(partyPanel);
             const incoming = socialPanel("ПРИГЛАШЕНИЯ · " + (data.incoming || []).length);
             if (!(data.incoming || []).length) socialMessage(incoming, "Нет новых приглашений.");
-            (data.incoming || []).forEach(i => incoming.append(socialRow(i.bs_nickname || i.display_name || ("Игрок #" + i.from_user_id), "Приглашение в команду", [socialButton("ПРИНЯТЬ", "party-accept", i.id)])));
+            (data.incoming || []).forEach(i => incoming.append(socialRow(i.nickname || ("Игрок #" + i.from_user_id), "Приглашение в команду", [socialButton("ПРИНЯТЬ", "party-accept", i.id)])));
             target.append(incoming);
           } else if (page === "clans") {
             const listData = await socialCall("/clans", "GET");
@@ -1580,6 +1578,7 @@
         }
       });
       $("players-search-input").addEventListener("input", () => {
+        renderLeaderboard();
         clearTimeout(playersSearchTimer);
         const query = $("players-search-input").value.trim();
         playersSearchRequest++;
