@@ -1938,11 +1938,24 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         socialCall("/players/"+encodeURIComponent(playerId)+"/actions","GET")
           .then(value=>playerActionCache.set(String(playerId),{value,at:Date.now()})).catch(()=>{});
       }
+      function positionPlayerActions(panel,anchor){
+        if(!panel)return;
+        const width=panel.offsetWidth||174,height=panel.offsetHeight||180;
+        const vw=window.visualViewport?.width||innerWidth,vh=window.visualViewport?.height||innerHeight;
+        if(!anchor?.getBoundingClientRect){panel.style.left=Math.max(10,(vw-width)/2)+"px";panel.style.top=Math.max(10,(vh-height)/2)+"px";return;}
+        const r=anchor.getBoundingClientRect();
+        let left=r.left+r.width/2-width/2;
+        let top=r.bottom+7;
+        if(top+height>vh-10)top=r.top-height-7;
+        left=Math.max(8,Math.min(vw-width-8,left));
+        top=Math.max(8,Math.min(vh-height-8,top));
+        panel.style.left=left+"px";panel.style.top=top+"px";panel.style.transform="none";
+      }
       async function openPlayerActions(playerId, nickname = "Игрок", anchor = null) {
         closePlayerActions();
         const overlay = document.createElement("div"); overlay.className = "player-actions-modal";
         const panel = document.createElement("section"); panel.className = "player-actions-window";
-        if(anchor?.getBoundingClientRect){const r=anchor.getBoundingClientRect();panel.style.left=Math.max(10,Math.min(innerWidth-206,r.left))+"px";panel.style.top=Math.max(10,Math.min(innerHeight-260,r.bottom+7))+"px";}else{panel.style.left="50%";panel.style.top="50%";panel.style.transform="translate(-50%,-50%)";}
+        panel.style.left="8px";panel.style.top="8px";
         const title = document.createElement("h3"); title.textContent = nickname;
         const hint = document.createElement("p"); hint.textContent = "ДЕЙСТВИЯ С ИГРОКОМ";
         const list = document.createElement("div"); list.className = "player-actions-list";
@@ -1950,6 +1963,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const close = document.createElement("button"); close.type = "button"; close.className = "player-actions-close"; close.textContent = "ЗАКРЫТЬ";
         close.addEventListener("click", closePlayerActions); panel.append(close); overlay.append(panel);
         document.body.append(overlay); playerActionsModal = overlay;
+        positionPlayerActions(panel,anchor);
         const loading=document.createElement("p");loading.textContent="Загрузка…";list.append(loading);
         try {
           const cached=playerActionCache.get(String(playerId));
@@ -1976,26 +1990,60 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           if (!list.children.length) {
             const note = document.createElement("p"); note.textContent = state.friend_request_received ? "Игрок уже отправил тебе заявку — открой раздел «Друзья», чтобы принять её." : state.target_in_party ? "Игрок уже находится в лобби." : state.target_in_clan ? "Игрок уже состоит в клане." : "Нет доступных действий."; list.append(note);
           }
-        } catch (error) { const note=document.createElement("p"); note.textContent=formatApiError(error); list.append(note); }
+          requestAnimationFrame(()=>positionPlayerActions(panel,anchor));
+        } catch (error) { const note=document.createElement("p"); note.textContent=formatApiError(error); list.append(note); requestAnimationFrame(()=>positionPlayerActions(panel,anchor)); }
       }
       let clanCardModal = null;
       function closeClanCard() { if (clanCardModal) { clanCardModal.remove(); clanCardModal = null; } }
       async function openClanCard(clanId) {
         closeClanCard();
-        const overlay=document.createElement("div"); overlay.className="player-actions-modal";
-        const panel=document.createElement("section"); panel.className="player-actions-window";
-        const title=document.createElement("h3"); title.textContent="ЗАГРУЗКА КЛАНА…";
-        const desc=document.createElement("p");
-        const list=document.createElement("div"); list.className="player-actions-list";
-        const close=document.createElement("button"); close.type="button"; close.className="player-actions-close"; close.textContent="ЗАКРЫТЬ"; close.addEventListener("click",closeClanCard);
-        panel.append(title,desc,list,close); overlay.append(panel); overlay.addEventListener("click",e=>{if(e.target===overlay)closeClanCard();}); document.body.append(overlay); clanCardModal=overlay;
-        try {
-          const data=await socialCall("/clan/"+encodeURIComponent(clanId),"GET"); const clan=data.clan;
-          title.textContent="["+clan.tag+"] "+clan.name; desc.textContent=(clan.description||"Без описания")+" · "+clan.members.length+"/"+clan.max_members+" участников";
-          (clan.members||[]).forEach(member=>list.append(makeActionButton((member.role==="leader"?"♛ ":"")+member.nickname+" · "+member.role,()=>{closeClanCard();openPlayerActions(member.user_id,member.nickname);})));
-          if(data.can_join) list.append(makeActionButton("ПОДАТЬ ЗАЯВКУ",async()=>{await runSocialAction("/clans/"+clan.id+"/join");closeClanCard();}));
-          if(!list.children.length){const note=document.createElement("p");note.textContent="В клане пока нет участников.";list.append(note);}
-        } catch(error){desc.textContent=formatApiError(error);}
+        const overlay=document.createElement("div");overlay.className="clan-card-modal";
+        const panel=document.createElement("section");panel.className="clan-card-window";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
+        const head=document.createElement("div");head.className="clan-card-head";
+        const heading=document.createElement("div");
+        const title=document.createElement("h2");title.className="clan-card-name";title.textContent="ЗАГРУЗКА КЛАНА…";
+        const tag=document.createElement("span");tag.className="clan-card-tag";tag.textContent="VORTEX CLAN";
+        heading.append(title,tag);
+        const close=document.createElement("button");close.type="button";close.className="clan-card-close";close.textContent="×";close.setAttribute("aria-label","Закрыть");close.addEventListener("click",closeClanCard);
+        head.append(heading,close);
+        const description=document.createElement("p");description.className="clan-card-description";description.textContent="Загружаем информацию…";
+        const stats=document.createElement("div");stats.className="clan-card-stats";
+        const membersTitle=document.createElement("h3");membersTitle.className="clan-card-members-title";membersTitle.textContent="СОСТАВ КЛАНА";
+        const members=document.createElement("div");members.className="clan-card-members";
+        const footer=document.createElement("div");footer.className="clan-card-footer";
+        panel.append(head,description,stats,membersTitle,members,footer);overlay.append(panel);
+        overlay.addEventListener("click",e=>{if(e.target===overlay)closeClanCard();});
+        document.body.append(overlay);clanCardModal=overlay;
+        try{
+          const data=await socialCall("/clan/"+encodeURIComponent(clanId),"GET"),clan=data.clan;
+          if(!clan)throw new Error("Клан не найден.");
+          title.textContent=clan.name||"Клан";
+          tag.textContent="["+String(clan.tag||"V")+"]";
+          description.textContent=clan.description||"У этого клана пока нет описания.";
+          const statData=[
+            [String((clan.members||[]).length)+"/"+String(clan.max_members||0),"УЧАСТНИКИ"],
+            [String(clan.games||0),"МАТЧИ"],
+            [String(clan.wins||0),"ПОБЕДЫ"]
+          ];
+          statData.forEach(([value,label])=>{const item=document.createElement("div");item.className="clan-card-stat";const b=document.createElement("b");b.textContent=value;const small=document.createElement("small");small.textContent=label;item.append(b,small);stats.append(item);});
+          const roleNames={leader:"ЛИДЕР",officer:"ОФИЦЕР",member:"УЧАСТНИК"};
+          const sorted=[...(clan.members||[])].sort((x,y)=>({leader:0,officer:1,member:2}[x.role]??3)-({leader:0,officer:1,member:2}[y.role]??3));
+          sorted.forEach(member=>{
+            const row=document.createElement("button");row.type="button";row.className="clan-card-member";
+            const avatar=createPlayerAvatar("/api/v1/players/"+member.user_id+"/avatar",member.nickname,36);
+            const identity=document.createElement("span");identity.className="clan-card-member-info";
+            const name=document.createElement("strong");name.textContent=member.nickname||"Игрок";
+            const elo=document.createElement("small");elo.textContent=Number(member.elo||0).toLocaleString("ru-RU")+" ELO";
+            identity.append(name,elo);
+            const role=document.createElement("span");role.className="clan-card-role";role.textContent=roleNames[member.role]||"УЧАСТНИК";
+            row.append(avatar,identity,role);
+            row.addEventListener("click",()=>{closeClanCard();openPlayerActions(member.user_id,member.nickname,row);});
+            members.append(row);
+          });
+          if(!sorted.length){const empty=document.createElement("div");empty.className="lobby-invite-empty";empty.textContent="В клане пока нет участников.";members.append(empty);}
+          if(data.can_join){const join=makeActionButton("ПОДАТЬ ЗАЯВКУ",async()=>{await runSocialAction("/clans/"+clan.id+"/join");closeClanCard();});footer.append(join);}
+          if(data.is_member){const label=document.createElement("span");label.className="clan-card-role";label.textContent="ТВОЙ КЛАН";footer.append(label);}
+        }catch(error){description.textContent=formatApiError(error);}
       }
 
       async function sendPresenceHeartbeat() {
