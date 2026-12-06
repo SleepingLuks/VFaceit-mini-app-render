@@ -1933,19 +1933,19 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         panel.append(heading);
         return panel;
       }
+      const protectedAvatarCache = new Map();
       function loadProtectedPlayerImage(img, url, onError) {
         if (!url) { if (onError) onError(); return; }
         if (url.startsWith("http://") || url.startsWith("https://")) { img.src = url; return; }
-        fetch(apiBase + url, {
-          method: "GET",
-          headers: { "X-Telegram-Init-Data": tg?.initData || "" },
-          credentials: "omit"
-        }).then(response => {
-          if (!response.ok) throw new Error("AVATAR_HTTP_" + response.status);
-          return response.blob();
-        }).then(blob => {
-          img.src = URL.createObjectURL(blob);
-        }).catch(() => { if (onError) onError(); });
+        let pending=protectedAvatarCache.get(url);
+        if(!pending){
+          pending=fetch(apiBase+url,{method:"GET",headers:{"X-Telegram-Init-Data":tg?.initData||""},credentials:"omit"})
+            .then(response=>{if(!response.ok)throw new Error("AVATAR_HTTP_"+response.status);return response.blob();})
+            .then(blob=>URL.createObjectURL(blob))
+            .catch(error=>{protectedAvatarCache.delete(url);throw error;});
+          protectedAvatarCache.set(url,pending);
+        }
+        pending.then(objectUrl=>{if(img.isConnected)img.src=objectUrl;}).catch(()=>{if(onError)onError();});
       }
       function createPlayerAvatar(url, name, size = 36) {
         const box = document.createElement("span");
@@ -2472,6 +2472,13 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
       }
       async function showPlayerProfile(playerId) {
+        const ownId=Number(tg?.initDataUnsafe?.user?.id||0);
+        if(ownId && Number(playerId)===ownId){
+          closePlayerProfile();
+          const profileTab=document.querySelector('[data-tab="profile"]');
+          if(profileTab && !profileTab.classList.contains("active"))profileTab.click();
+          return;
+        }
         // Move the fixed modal outside .wrap so it sits above the bottom navigation.
         const profileModal = $("player-profile-modal");
         if (profileModal.parentElement !== document.body) document.body.append(profileModal);
@@ -2491,6 +2498,12 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         }
       }
       $("player-profile-close").addEventListener("click",closePlayerProfile);
+      $("match-team-leave").addEventListener("click",async()=>{
+        const button=$("match-team-leave");button.disabled=true;
+        try{await socialCall("/party/leave","POST");matchTeamRenderSignature="";await renderMatchTeam();}
+        catch(error){showApiError(error);}
+        finally{button.disabled=false;}
+      });
       $("player-profile-modal").addEventListener("click",event=>{if(event.target===$("player-profile-modal")) closePlayerProfile();});
       document.addEventListener("keydown",event=>{if(event.key==="Escape" && !$("player-profile-modal").hidden) closePlayerProfile();});
       document.addEventListener("click",event=>{
