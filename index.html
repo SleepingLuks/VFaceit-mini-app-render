@@ -1669,7 +1669,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const searchButton=$("match-search-start");
           if(searchButton && party && !isLeader){searchButton.disabled=true;searchButton.classList.add("is-locked");}
           else if(searchButton)searchButton.classList.remove("is-locked");
-          if(sharedMode && matchModeLabels[sharedMode]) $("match-mode-label").textContent=matchModeLabels[sharedMode];
+          if(sharedMode && matchModeLabels[sharedMode]) {$("match-mode-label").textContent=matchModeLabels[sharedMode];searchButton.hidden=false;searchButton.disabled=!isLeader;}
           if(signature===matchTeamRenderSignature) return;
           matchTeamRenderSignature=signature; target.replaceChildren();
           members.forEach(member=>{
@@ -2466,14 +2466,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         }
         const title = field("profile-ratings-list")?.previousElementSibling?.querySelector("h2");
         if (title) title.textContent = "РЕЙТИНГИ ИГРОКА";
-        if (p.clan) {
-          const clanCard=document.createElement("section"); clanCard.className="player-profile-card";
-          const heading=document.createElement("h3"); heading.textContent="КЛАН";
-          const tag=document.createElement("button"); tag.type="button"; tag.textContent="["+p.clan.tag+"] "+p.clan.name; tag.className="social-btn";
-          tag.addEventListener("click",()=>openClanCard(p.clan.id));
-          const description=document.createElement("p"); description.textContent=(p.clan.description||"Без описания")+" · "+p.clan.members+"/"+p.clan.max_members+" участников";
-          clanCard.append(heading,tag,description); content.append(clanCard);
-        }
+
       }
       async function showPlayerProfile(playerId) {
         // Move the fixed modal outside .wrap so it sits above the bottom navigation.
