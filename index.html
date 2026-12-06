@@ -1672,7 +1672,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
                 let party=await socialCall("/party","GET");
                 if(!party.party){await socialCall("/party","POST",{max_size:Math.max(2,matchTeamSize())});party=await socialCall("/party","GET");}
                 if(Number(party.party.max_size)<matchTeamSize())throw new Error("Размер созданного лобби меньше выбранного режима. Выйди из текущего лобби и создай новое.");
-                await socialCall("/party/invites","POST",{target_user_id:Number(player.user_id)});
+                await socialCall("/party/invites","POST",{target_user_id:Number(player.user_id),mode:selectedMatchMode});
                 closeLobbyInvitePicker();status.textContent="Приглашение отправлено игроку "+(player.nickname||"Игрок");await renderMatchTeam();await loadMatchInvites();
               });
               list.append(button);
@@ -1690,7 +1690,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           if(!incoming.length){showEmpty(target,"Новых приглашений пока нет","Когда игрок позовёт тебя в лобби, приглашение появится здесь.");return;}
           incoming.forEach(invite=>{
             const card=document.createElement("div");card.className="match-invite-card";
-            const info=document.createElement("div");const name=document.createElement("strong");name.textContent=(invite.nickname||"Игрок")+" приглашает тебя в лобби";
+            const info=document.createElement("div");const name=document.createElement("strong");name.textContent=(invite.nickname||"Игрок")+" приглашает тебя сыграть в "+(invite.mode_name||"лобби")+".";
+
             const detail=document.createElement("small");detail.textContent="Команда "+invite.members+"/"+invite.max_size+" · VORTEX";info.append(name,detail);
             const actions=document.createElement("div");actions.className="match-invite-actions";
             actions.append(makeActionButton("ПРИНЯТЬ",async()=>{await socialCall("/party/invites/"+invite.id+"/accept");await loadMatchInvites();await renderMatchTeam();}));
