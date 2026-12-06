@@ -1704,7 +1704,10 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
             const detail=document.createElement("small");detail.textContent="Команда "+invite.members+"/"+invite.max_size+" · VORTEX";info.append(name,detail);
             const actions=document.createElement("div");actions.className="match-invite-actions";
-            actions.append(makeActionButton("ПРИНЯТЬ",async()=>{await socialCall("/party/invites/"+invite.id+"/accept");await loadMatchInvites();await renderMatchTeam();}));
+            actions.append(
+              makeActionButton("ПРИНЯТЬ",async()=>{await socialCall("/party/invites/"+invite.id+"/accept");await loadMatchInvites();await renderMatchTeam();}),
+              makeActionButton("ОТКЛОНИТЬ",async()=>{await socialCall("/party/invites/"+invite.id,"DELETE");await loadMatchInvites();})
+            );
             card.append(info,actions);target.append(card);
           });
         }catch(error){target.textContent=formatApiError(error);}
