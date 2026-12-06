@@ -1844,7 +1844,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const close=document.createElement("button"); close.type="button"; close.className="player-actions-close"; close.textContent="ЗАКРЫТЬ"; close.addEventListener("click",closeClanCard);
         panel.append(title,desc,list,close); overlay.append(panel); overlay.addEventListener("click",e=>{if(e.target===overlay)closeClanCard();}); document.body.append(overlay); clanCardModal=overlay;
         try {
-          const data=await socialCall("/clans/"+encodeURIComponent(clanId),"GET"); const clan=data.clan;
+          const data=await socialCall("/clan/"+encodeURIComponent(clanId),"GET"); const clan=data.clan;
           title.textContent="["+clan.tag+"] "+clan.name; desc.textContent=(clan.description||"Без описания")+" · "+clan.members.length+"/"+clan.max_members+" участников";
           (clan.members||[]).forEach(member=>list.append(makeActionButton((member.role==="leader"?"♛ ":"")+member.nickname+" · "+member.role,()=>{closeClanCard();openPlayerActions(member.user_id,member.nickname);})));
           if(data.can_join) list.append(makeActionButton("ПОДАТЬ ЗАЯВКУ",async()=>{await runSocialAction("/clans/"+clan.id+"/join");closeClanCard();}));
