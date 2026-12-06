@@ -1657,7 +1657,10 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           return;
         }
         const mode=queue.mode||selectedMatchMode||"1v1";
-        const started=Date.parse(queue.joined_at||"");
+        const joinedRaw=String(queue.joined_at||"").trim();
+        const joinedIso=joinedRaw && !/(Z|[+-]\\d{2}:?\\d{2})$/i.test(joinedRaw)
+          ? joinedRaw.replace(" ","T")+"Z" : joinedRaw;
+        const started=joinedIso?Date.parse(joinedIso):NaN;
         const elapsedMs=Math.max(0,Date.now()-(Number.isFinite(started)?started:(matchSearchStartedAt||Date.now())));
         const totalSeconds=Math.floor(elapsedMs/1000);
         const minutes=String(Math.floor(totalSeconds/60)).padStart(2,"0");
