@@ -308,6 +308,63 @@ body.admin-theme .profile-manage-entry,body.admin-theme .manage-card,body.admin-
 body.admin-theme .profile-manage-entry .manage-icon{background:rgba(255,55,70,.18);color:#ff8992} body.admin-theme .profile-manage-entry strong,body.admin-theme .admin-title{color:#ffd7da}
 body.admin-theme .admin-panel{background:linear-gradient(125deg,rgba(105,24,35,.48),rgba(34,13,19,.94));box-shadow:inset 0 1px rgba(255,255,255,.035),0 10px 30px rgba(0,0,0,.22)} body.admin-theme .admin-toggle{border-color:rgba(255,90,100,.5);background:linear-gradient(110deg,rgba(160,35,48,.5),rgba(90,22,33,.72));color:#fff0f1} body.admin-theme .you-tag{border-color:rgba(255,100,110,.5);color:#ffb0b5}
 body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-theme .api-note{color:#bd858b}
+
+    /* VORTEX ADMIN: полный красный слой поверх всех экранов и компонентов */
+    body.admin-theme{
+      --bg:#17090d;--panel:rgba(55,19,26,.82);--line:rgba(255,76,88,.34);
+      --muted:#c18f95;--white:#fff0f1;--violet:#e13a49;--lc:#d99aa0;--lcr:217,154,160;
+      color-scheme:dark;
+      background:radial-gradient(ellipse 90% 55% at 50% 0,#48131e 0,transparent 70%),radial-gradient(ellipse 80% 50% at 50% 100%,#351018 0,transparent 70%),var(--bg)!important;
+    }
+    body.admin-theme .bg{filter:hue-rotate(90deg) saturate(1.35)}
+    body.admin-theme :is(header,.section-title,.section-head,.card,.panel,.stat-card,.match-card,.social-card,.player-card,.search-result,.leaderboard-row,.rowcard,.form-card,.manage-card,.profile-manage-entry,.profile-manage-panel,.registration-field,.admin-panel,.admin-list,.friends-preview,.clan-card,.team-card,.modal-card,.dialog-card,.dropdown-menu,.popover,.empty-state){
+      border-color:rgba(255,76,88,.38)!important;
+    }
+    body.admin-theme :is(.card,.panel,.stat-card,.match-card,.social-card,.player-card,.search-result,.leaderboard-row,.rowcard,.form-card,.manage-card,.profile-manage-entry,.profile-manage-panel,.registration-field,.admin-list,.friends-preview,.clan-card,.team-card,.modal-card,.dialog-card,.dropdown-menu,.popover){
+      background-color:rgba(63,17,27,.76)!important;
+      background-image:linear-gradient(135deg,rgba(126,24,38,.20),rgba(28,10,16,.24))!important;
+      box-shadow:inset 0 1px rgba(255,190,195,.025),0 8px 24px rgba(0,0,0,.18);
+    }
+    body.admin-theme :is(button,.button,.btn,.navitem,.tab-button,.filter-button,.action-button,.icon-button){
+      border-color:rgba(255,83,96,.38)!important;
+    }
+    body.admin-theme :is(button,.button,.btn,.tab-button,.filter-button,.action-button,.icon-button):not(.admin-mode-toggle){
+      background-color:rgba(91,22,34,.72);
+      color:#ffe9eb;
+    }
+    body.admin-theme :is(button,.button,.btn,.tab-button,.filter-button,.action-button,.icon-button):is(:hover,:focus-visible,:active){
+      border-color:rgba(255,105,115,.72)!important;
+      background-color:rgba(133,27,42,.78);
+      color:#fff!important;
+      outline-color:#ff5968;
+    }
+    body.admin-theme :is(input,select,textarea){
+      color:#fff0f1!important;background-color:rgba(35,10,17,.88)!important;
+      border-color:rgba(255,76,88,.42)!important;caret-color:#ff5968;
+    }
+    body.admin-theme :is(input,select,textarea)::placeholder{color:#bd858c!important}
+    body.admin-theme :is(input,select,textarea):focus{
+      border-color:#ff5968!important;box-shadow:0 0 0 2px rgba(255,65,82,.15)!important;outline:none;
+    }
+    body.admin-theme :is(.eyebrow,.section-title h2,.section-title h3,.section-title strong,.section-title span,.section-title small,.muted,.hint,.caption,.subtext,.social-tag,.rowvalue,.stat-value,.stat-label,.match-meta,.player-meta,.search-meta,.leaderboard-meta,.profile-label,.manage-icon,.navitem:not(.active)){
+      --admin-accent:#ff8993;
+    }
+    body.admin-theme :is(.eyebrow,.section-title h2,.section-title h3,.social-tag,.profile-label,.manage-icon){color:#ff8993!important}
+    body.admin-theme :is(.rowvalue,.stat-value,.match-meta,.player-meta,.search-meta,.leaderboard-meta,.caption,.hint,.subtext){color:#d5a4a9}
+    body.admin-theme :is(.positive,.negative,.social-online,.social-offline,.success,.error,.warning,.status-badge){color:#ff7c88!important}
+    body.admin-theme .navitem{color:#c78b92}
+    body.admin-theme .navitem.active{background:rgba(116,24,38,.44)!important;color:#fff!important}
+    body.admin-theme .navitem.active i{color:#ff6572!important}
+    body.admin-theme :is(.navitem svg,button svg,.button svg,.btn svg,.manage-icon svg,.profile-icon svg){filter:hue-rotate(90deg) saturate(1.2)}
+    body.admin-theme :is(.divider,hr,.section-divider){border-color:rgba(255,76,88,.3)!important;background-color:rgba(255,76,88,.3)}
+    body.admin-theme :is(.modal-backdrop,.overlay,.site-confirm-backdrop){background-color:rgba(20,3,8,.86)!important}
+    body.admin-theme :is(.modal-card,.dialog-card,.site-confirm-card){background:linear-gradient(145deg,rgba(65,17,28,.99),rgba(23,7,13,.99))!important;border-color:rgba(255,76,88,.48)!important}
+    body.admin-theme :is(.modal-card h1,.modal-card h2,.modal-card h3,.dialog-card h1,.dialog-card h2,.dialog-card h3,.site-confirm-card h3){color:#ffe3e6}
+    body.admin-theme .site-confirm-code{border-color:rgba(255,76,88,.5);background:rgba(110,20,34,.35);color:#ff9aa2}
+    body.admin-theme .admin-mode-toggle{background:linear-gradient(120deg,rgba(125,20,34,.5),rgba(35,10,16,.94))!important}
+    body.admin-theme .admin-mode-toggle[aria-pressed="true"]{border-color:#ff6570!important}
+    body.admin-theme .brand-admin-label{color:#fff0f1;background:rgba(150,18,35,.4);border-color:#ff5968}
+    body.admin-theme ::selection{background:rgba(255,65,82,.38);color:#fff}
   </style>
 </head>
 <body>
