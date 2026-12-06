@@ -652,39 +652,39 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       background:linear-gradient(110deg,rgba(119,20,37,.52),rgba(52,12,22,.72))!important;
       box-shadow:0 0 12px rgba(255,52,75,.16),inset 0 0 8px rgba(255,52,75,.08)!important;
     }
-    /* Slow palette changes without overriding component motion (buttons, nav indicator, switches). */
+    /* Lightweight palette fade: animate paint colors only, never shadows or filters. */
     body.admin-theme-colors-transition,
     body.admin-theme-colors-transition *{
-      transition-property:color,background,background-color,border-color,box-shadow,fill,stroke,outline-color!important;
+      transition-property:color,background-color,border-color,fill,stroke,outline-color!important;
       transition-duration:3.8s!important;
       transition-timing-function:cubic-bezier(.22,.61,.36,1)!important;
     }
-    /* Buttons keep their quick press feedback while their colors follow the slow theme fade. */
     body.admin-theme-colors-transition button{
-      transition:color 3.8s cubic-bezier(.22,.61,.36,1),background 3.8s cubic-bezier(.22,.61,.36,1),background-color 3.8s cubic-bezier(.22,.61,.36,1),border-color 3.8s cubic-bezier(.22,.61,.36,1),box-shadow 3.8s cubic-bezier(.22,.61,.36,1),fill 3.8s cubic-bezier(.22,.61,.36,1),stroke 3.8s cubic-bezier(.22,.61,.36,1),outline-color 3.8s cubic-bezier(.22,.61,.36,1),transform .14s cubic-bezier(.2,.8,.2,1),filter .14s ease!important;
+      transition-property:color,background-color,border-color,fill,stroke,outline-color,transform!important;
+      transition-duration:3.8s,3.8s,3.8s,3.8s,3.8s,3.8s,.14s!important;
+      transition-timing-function:cubic-bezier(.22,.61,.36,1)!important;
     }
     @media(prefers-reduced-motion:reduce){
       body.admin-theme-colors-transition,
       body.admin-theme-colors-transition *{transition-duration:.01ms!important}
-      body.admin-theme-colors-transition button{transition-duration:.01ms!important}
     }
-    /* A slow, soft red wash blooms from Settings; no hard circular edge */
+    /* GPU-friendly soft color bloom: transform + opacity only (no animated blur/background-size). */
     body.admin-theme.admin-theme-reveal::after{
-      content:"";position:fixed;inset:-18%;z-index:9999;pointer-events:none;
+      content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
       background:radial-gradient(ellipse at var(--admin-reveal-x,50%) var(--admin-reveal-y,85%),
         rgba(255,35,58,.27) 0%,rgba(220,24,48,.18) 24%,rgba(170,12,35,.10) 48%,rgba(100,8,25,.035) 68%,transparent 78%);
-      background-size:0% 0%;background-repeat:no-repeat;
-      filter:blur(48px);opacity:0;
+      opacity:0;transform:scale(.12);
+      transform-origin:var(--admin-reveal-x,50%) var(--admin-reveal-y,85%);
       animation:admin-red-spread 3.4s cubic-bezier(.16,.68,.18,1) forwards;
+      will-change:transform,opacity;
     }
     @keyframes admin-red-spread{
-      0%{background-size:0% 0%;opacity:0;filter:blur(64px)}
-      14%{opacity:.92}
-      72%{opacity:.78;filter:blur(54px)}
-      100%{background-size:340% 340%;opacity:0;filter:blur(72px)}
+      0%{opacity:0;transform:scale(.12)}
+      14%{opacity:.92;transform:scale(.5)}
+      72%{opacity:.78;transform:scale(5.5)}
+      100%{opacity:0;transform:scale(8.5)}
     }
     @media(prefers-reduced-motion:reduce){body.admin-theme.admin-theme-reveal::after{animation-duration:.01ms}}
-
     /* Bottom navigation must stay neutral in admin mode: no per-button red borders or fills. */
     body.admin-theme nav button.navitem,
     body.admin-theme nav button.navitem:hover,
