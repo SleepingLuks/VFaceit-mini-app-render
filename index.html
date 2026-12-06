@@ -1165,11 +1165,9 @@
       const playersHub = $("players-hub");
       const playersSubpage = $("players-subpage");
       const playersPageTitles = {
-        leaderboard: ["ЛИДЕРБОРД", "TOP 10"],
         friends: ["ДРУЗЬЯ", "SOCIAL"],
         clans: ["КЛАНЫ", "COMMUNITY"],
-        teams: ["КОМАНДЫ", "PARTY"],
-        search: ["ПОИСК ИГРОКА", "SEARCH"]
+        teams: ["КОМАНДЫ", "PARTY"]
       };
 
       async function socialCall(path, method = "POST", body) {
@@ -1221,13 +1219,45 @@
         try {
           const result = await socialCall(path, method, body);
           status.textContent = result.message || "Изменения сохранены.";
-          const page = currentPlayersPage;
-          if (["friends", "teams", "clans"].includes(page)) await loadSocialPage(page);
+          if (["friends", "teams", "clans"].includes(currentPlayersPage)) await loadSocialPage(currentPlayersPage);
+          loadFriendsPreview();
         } catch (error) {
           const diagnostic = formatApiError(error);
           status.textContent = diagnostic;
           const note = $("players-placeholder").querySelector(".social-status");
           if (note) note.textContent = diagnostic;
+        }
+      }
+      async function loadFriendsPreview() {
+        const list = $("players-friends-preview");
+        const count = $("players-friends-count");
+        if (!list || !count) return;
+        try {
+          const data = await socialCall("/friends", "GET");
+          const friends = Array.isArray(data.friends) ? data.friends : [];
+          count.textContent = friends.length + " ИГРОКОВ";
+          list.replaceChildren();
+          if (!friends.length) {
+            const empty = document.createElement("span");
+            empty.className = "players-preview-empty";
+            empty.textContent = "Пока нет друзей. Найди игрока ниже.";
+            list.append(empty);
+            return;
+          }
+          friends.slice(0, 8).forEach(friend => {
+            const item = document.createElement("span");
+            item.className = "players-preview-person";
+            const dot = document.createElement("i");
+            dot.className = "players-preview-dot" + (friend.online ? " online" : "");
+            const name = document.createElement("span");
+            name.className = "players-preview-name";
+            name.textContent = friend.nickname || "Игрок";
+            item.append(dot, name);
+            list.append(item);
+          });
+        } catch (error) {
+          count.textContent = "НЕДОСТУПНО";
+          list.textContent = formatApiError(error);
         }
       }
       let currentPlayersPage = "";
@@ -1246,37 +1276,40 @@
             data.incoming = Array.isArray(data.incoming) ? data.incoming : [];
             data.outgoing = Array.isArray(data.outgoing) ? data.outgoing : [];
             target.replaceChildren();
-            const search = socialPanel("ДОБАВИТЬ ДРУГА");
-            const form = document.createElement("div");
-            form.className = "social-form social-form-grid";
-            const idInput = document.createElement("input");
-            idInput.type = "text"; idInput.inputMode = "numeric"; idInput.maxLength = 32; idInput.placeholder = "Block Strike ID игрока";
-            const add = socialButton("ОТПРАВИТЬ", "friend-send");
-            form.append(idInput, add); search.append(form);
-            socialMessage(search, "Введи Block Strike ID, который игрок указал при регистрации.");
-            target.append(search);
             const friends = socialPanel("МОИ ДРУЗЬЯ · " + data.friends.length);
-            if (!data.friends.length) socialMessage(friends, "Пока нет друзей. Найди игрока и отправь заявку.");
-            data.friends.forEach(p => friends.append(socialRow(p.nickname, (p.online ? "● В сети" : "○ Не в сети") + " · " + p.elo + " ELO", [socialButton("УДАЛИТЬ", "friend-remove", p.user_id, "danger")])));
+            if (!data.friends.length) socialMessage(friends, "Пока нет друзей. Найди игрока через общий поиск.");
+            data.friends.forEach(p => friends.append(socialRow(
+              p.nickname,
+              (p.online ? "● В сети" : "○ Не в сети") + " · " + p.elo + " ELO",
+              [socialButton("УДАЛИТЬ", "friend-remove", p.user_id, "danger")]
+            )));
             target.append(friends);
-            const incoming = socialPanel("ВХОДЯЩИЕ ЗАЯВКИ · " + data.incoming.length);
+            const requests = document.createElement("div");
+            requests.className = "friends-requests-grid";
+            const incoming = socialPanel("ВХОДЯЩИЕ · " + data.incoming.length);
             if (!data.incoming.length) socialMessage(incoming, "Новых заявок нет.");
-            data.incoming.forEach(p => incoming.append(socialRow(p.nickname, p.elo + " ELO", [socialButton("ПРИНЯТЬ", "friend-accept", p.id), socialButton("ОТКЛОНИТЬ", "friend-reject", p.id, "danger")])));
-            target.append(incoming);
-            const outgoing = socialPanel("ОТПРАВЛЕННЫЕ · " + data.outgoing.length);
+            data.incoming.forEach(p => incoming.append(socialRow(
+              p.nickname, p.elo + " ELO",
+              [socialButton("ПРИНЯТЬ", "friend-accept", p.id), socialButton("ОТКЛОНИТЬ", "friend-reject", p.id, "danger")]
+            )));
+            const outgoing = socialPanel("ИСХОДЯЩИЕ · " + data.outgoing.length);
             if (!data.outgoing.length) socialMessage(outgoing, "Нет ожидающих заявок.");
-            data.outgoing.forEach(p => outgoing.append(socialRow(p.nickname, "Ожидает ответа", [socialButton("ОТМЕНИТЬ", "friend-cancel", p.id, "secondary")])));
-            target.append(outgoing);
+            data.outgoing.forEach(p => outgoing.append(socialRow(
+              p.nickname, "Ожидает ответа",
+              [socialButton("ОТМЕНИТЬ", "friend-cancel", p.id, "secondary")]
+            )));
+            requests.append(incoming, outgoing);
+            target.append(requests);
           } else if (page === "teams") {
-            const data = await socialCall("/party/me", "GET");
+            const data = await socialCall("/party", "GET");
             target.replaceChildren();
             const partyPanel = socialPanel("МОЯ КОМАНДА");
             if (!data.party) {
               socialMessage(partyPanel, "Ты пока не состоишь в пати. Создай команду до 5 игроков.");
               partyPanel.append(socialButton("СОЗДАТЬ КОМАНДУ", "party-create"));
             } else {
-              socialMessage(partyPanel, "Пати #" + data.party.id + " · " + (data.members || []).length + "/" + data.party.max_size + " игроков");
-              (data.members || []).forEach(m => {
+              socialMessage(partyPanel, "Пати #" + data.party.id + " · " + (data.party.members || []).length + "/" + data.party.max_size + " игроков");
+              (data.party.members || []).forEach(m => {
                 const actions = [];
                 if (m.user_id !== data.party.leader_id && data.party.leader_id === Number(tg?.initDataUnsafe?.user?.id)) {
                   actions.push(socialButton("ЛИДЕР", "party-transfer", m.user_id, "secondary"));
@@ -1291,23 +1324,15 @@
               if (data.party.leader_id === Number(tg?.initDataUnsafe?.user?.id)) partyPanel.append(socialButton("РАСПУСТИТЬ", "party-disband", undefined, "danger"));
             }
             target.append(partyPanel);
-            const incoming = socialPanel("ПРИГЛАШЕНИЯ · " + (data.invites || []).length);
-            if (!(data.invites || []).length) socialMessage(incoming, "Нет новых приглашений.");
-            (data.invites || []).forEach(i => incoming.append(socialRow(i.bs_nickname || i.display_name || ("Игрок #" + i.from_user_id), "Приглашение в команду", [socialButton("ПРИНЯТЬ", "party-accept", i.id)])));
+            const incoming = socialPanel("ПРИГЛАШЕНИЯ · " + (data.incoming || []).length);
+            if (!(data.incoming || []).length) socialMessage(incoming, "Нет новых приглашений.");
+            (data.incoming || []).forEach(i => incoming.append(socialRow(i.bs_nickname || i.display_name || ("Игрок #" + i.from_user_id), "Приглашение в команду", [socialButton("ПРИНЯТЬ", "party-accept", i.id)])));
             target.append(incoming);
           } else if (page === "clans") {
-            const [listData, mineData, inviteData, requestData] = await Promise.all([
-              socialCall("/clans", "GET"),
-              socialCall("/clans/me", "GET"),
-              socialCall("/clans/invites", "GET"),
-              socialCall("/clans/requests", "GET")
-            ]);
-
-            const mine = mineData.clan
-              ? {...mineData.clan, members: mineData.members || []}
-              : null;
-            const incoming = Array.isArray(inviteData.invites) ? inviteData.invites : [];
-            const joinRequests = Array.isArray(requestData.requests) ? requestData.requests : [];
+            const listData = await socialCall("/clans", "GET");
+            const mine = listData.mine || null;
+            const incoming = Array.isArray(listData.incoming) ? listData.incoming : [];
+            const joinRequests = Array.isArray(listData.join_requests) ? listData.join_requests : [];
             const clans = Array.isArray(listData.clans) ? listData.clans : [];
 
             target.replaceChildren();
@@ -1420,26 +1445,26 @@
               if (action === "friend-send") return runSocialAction("/friends/requests/by-bs-id", {target_bs_id:String(value || "").trim()});
               if (action === "friend-accept") return runSocialAction("/friends/requests/" + id + "/accept");
               if (action === "friend-reject") return runSocialAction("/friends/requests/" + id + "/reject");
-              if (action === "friend-cancel") return showApiError(new Error("Отмена заявки пока не поддерживается API"));
+              if (action === "friend-cancel") return runSocialAction("/friends/requests/" + id + "/cancel");
               if (action === "friend-remove") return runSocialAction("/friends/" + id, undefined, "DELETE");
-              if (action === "party-create") return runSocialAction("/party/create", {max_size:5});
-              if (action === "party-invite") return runSocialAction("/party/invite", {user_id:Number(value)});
+              if (action === "party-create") return runSocialAction("/party", {max_size:5});
+              if (action === "party-invite") return runSocialAction("/party/invites", {target_user_id:Number(value)});
               if (action === "party-accept") return runSocialAction("/party/invites/" + id + "/accept");
               if (action === "party-leave") return runSocialAction("/party/leave");
-              if (action === "party-kick") return runSocialAction("/party/kick", {user_id:id});
+              if (action === "party-kick") return runSocialAction("/party/kick", {target_user_id:id});
               if (action === "party-disband") return runSocialAction("/party/disband");
-              if (action === "party-transfer") return runSocialAction("/party/transfer", {user_id:id});
+              if (action === "party-transfer") return runSocialAction("/party/transfer", {new_leader_id:id});
               if (action === "clan-create") {
                 const inputs = button.parentElement.querySelectorAll("input");
                 return runSocialAction("/clans", {name:inputs[0].value,tag:inputs[1].value,description:inputs[2].value});
               }
               if (action === "clan-accept") return runSocialAction("/clans/invites/" + id + "/accept");
-              if (action === "clan-invite") return runSocialAction("/clans/" + (button.closest(".social-panel")?.dataset.clanId || "") + "/invite", {user_id:Number(value)});
+              if (action === "clan-invite") return runSocialAction("/clans/" + (button.closest(".social-panel")?.dataset.clanId || "") + "/invites", {target_user_id:Number(value)});
               if (action === "clan-join") return runSocialAction("/clans/" + id + "/join");
-              if (action === "clan-join-accept") return runSocialAction("/clans/requests/" + id + "/accept");
-              if (action === "clan-join-reject") return runSocialAction("/clans/requests/" + id + "/reject");
+              if (action === "clan-join-accept") return runSocialAction("/clans/join-requests/" + id + "/accept");
+              if (action === "clan-join-reject") return runSocialAction("/clans/join-requests/" + id + "/reject");
               if (action === "clan-leave") return runSocialAction("/clans/leave");
-              if (action === "clan-kick") return runSocialAction("/clans/" + (button.closest(".social-panel")?.dataset.clanId || "") + "/kick", {user_id:id});
+              if (action === "clan-kick") return runSocialAction("/clans/kick", {target_user_id:id});
               if (action === "clan-search") {
                 const q = value || "";
                 const found = await socialCall("/clans?q=" + encodeURIComponent(q), "GET");
@@ -1475,15 +1500,8 @@
         $("players-page-title").textContent = meta[0];
         $("players-page-meta").textContent = meta[1];
         $("players-page-eyebrow").textContent = "VORTEX FACEIT · " + page.toUpperCase();
-        $("leaderboard-controls").hidden = page !== "leaderboard";
-        $("players-search-panel").hidden = page !== "search";
-        $("players-placeholder").hidden = page === "leaderboard" || page === "search";
-        if (page === "leaderboard") loadRating();
-        else if (page === "search") {
-          $("players-search-input").value = "";
-          $("players-search-results").replaceChildren();
-          $("players-search-input").focus();
-        } else loadSocialPage(page);
+        $("players-placeholder").hidden = false;
+        loadSocialPage(page);
       }
       let playersSearchTimer = null;
       let playersSearchRequest = 0;
@@ -1503,28 +1521,63 @@
           list.replaceChildren();
           (data.players || []).forEach(player => {
             const card = document.createElement("div");
-            card.className = "rowcard";
+            card.className = "rowcard player-search-card";
             const details = document.createElement("div");
             const name = document.createElement("strong");
             name.textContent = player.nickname || "Игрок";
             const meta = document.createElement("small");
-            meta.textContent = player.bs_id ? "BS ID: " + player.bs_id : "Игрок VORTEX FACEIT";
+            meta.textContent = (player.bs_id ? "BS ID: " + player.bs_id : "Игрок VORTEX") +
+              (player.leaderboard_place ? " · #" + player.leaderboard_place + " в топ-50" : "");
             details.append(name, meta);
-            card.append(details);
-            card.append(socialButton("ДОБАВИТЬ В ДРУЗЬЯ", "friend-send-search", player.bs_id));
+            const actions = document.createElement("div");
+            actions.className = "player-search-actions";
+            actions.append(
+              socialButton("ПРОФИЛЬ", "player-profile", player.user_id, "secondary"),
+              socialButton("ДОБАВИТЬ В ДРУЗЬЯ", "friend-send-search", player.bs_id)
+            );
+            card.append(details, actions);
             list.append(card);
           });
-          if (!list.children.length) showEmpty(list, "Игроки не найдены", "Проверь написание ника или ID.");
+          if (!list.children.length) showEmpty(list, "Игроки не найдены", "Проверь написание ника или Block Strike ID.");
         } catch (error) {
           if (requestId !== playersSearchRequest) return;
           showApiError(error);
-          showEmpty(list, "Не удалось выполнить поиск", error.message || "Попробуй ещё раз.");
+          showEmpty(list, "Не удалось выполнить поиск", formatApiError(error));
+        }
+      }
+      async function showPlayerProfile(playerId) {
+        const box = $("players-profile-preview");
+        box.hidden = false;
+        box.className = "player-profile-card";
+        box.textContent = "Загружаем профиль…";
+        try {
+          const data = await api("/api/v1/players/" + encodeURIComponent(playerId));
+          const p = data.player || {};
+          const stats = data.stats || {};
+          box.replaceChildren();
+          const title = document.createElement("h3");
+          title.textContent = p.nickname || "Профиль игрока";
+          const identity = document.createElement("p");
+          identity.textContent = "Block Strike ID: " + (p.bs_id || "—");
+          const summary = document.createElement("p");
+          summary.textContent = (stats.games || 0) + " матчей · " + (stats.wins || 0) + " побед · " + (stats.losses || 0) + " поражений";
+          box.append(title, identity, summary);
+          (data.ratings || []).forEach(r => {
+            const line = document.createElement("p");
+            line.textContent = r.mode + " · " + r.elo + " ELO · " + (r.place ? "#" + r.place : "без места");
+            box.append(line);
+          });
+        } catch (error) {
+          box.textContent = formatApiError(error);
         }
       }
       $("players-search-results").addEventListener("click", event => {
-        const button = event.target.closest("button[data-social-action='friend-send-search']");
+        const button = event.target.closest("button[data-social-action]");
         if (!button) return;
-        runSocialAction("/friends/requests/by-bs-id", {target_bs_id:String(button.dataset.socialId || "").trim()});
+        if (button.dataset.socialAction === "player-profile") return showPlayerProfile(button.dataset.socialId);
+        if (button.dataset.socialAction === "friend-send-search") {
+          return runSocialAction("/friends/requests/by-bs-id", {target_bs_id:String(button.dataset.socialId || "").trim()});
+        }
       });
       $("players-search-input").addEventListener("input", () => {
         clearTimeout(playersSearchTimer);
@@ -1541,9 +1594,12 @@
       document.querySelectorAll("[data-players-page]").forEach(button => {
         button.addEventListener("click", () => openPlayersPage(button.dataset.playersPage));
       });
+      $("players-friends-open").addEventListener("click", () => openPlayersPage("friends"));
       $("players-back").addEventListener("click", () => {
         playersSubpage.hidden = true;
         playersHub.hidden = false;
+        currentPlayersPage = "";
+        loadFriendsPreview();
       });
       document.querySelectorAll("[data-mode]").forEach(button => {
         button.addEventListener("click", () => {
@@ -1768,6 +1824,8 @@
           nav.hidden = false;
           loadProfile();
           loadMatches();
+          loadRating();
+          loadFriendsPreview();
           // Лидерборд загружается по кнопке внутри раздела «Игроки».
         } catch (error) {
           document.querySelectorAll(".view, nav").forEach(element => {
