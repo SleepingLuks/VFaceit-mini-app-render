@@ -834,7 +834,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             <button type="button" data-match-mode="melee2v2">РЕЗНЯ · 2×2</button>
           </div>
         </div>
-        <button class="match-search-start" id="match-search-start" type="button" disabled>НАЧАТЬ ПОИСК</button>
+        <button class="match-search-start" id="match-search-start" type="button" disabled hidden>НАЧАТЬ ПОИСК</button>
       </div>
       <div class="match-side-select" id="match-side-select" hidden><button type="button" data-match-side="1" class="active">ЛОББИ 1</button><button type="button" data-match-side="2">ЛОББИ 2</button></div>
       <div class="section-title"><h2>ТВОЯ КОМАНДА</h2><span id="match-team-count">1 / 1</span></div>
@@ -1601,8 +1601,16 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const data = await api("/api/v1/matches");
           renderActive($("matches-active"), data.active, data.queue);
           renderHistory($("matches-history"), data.history);
+          if(data.queue?.mode && !selectedMatchMode) {
+            selectedLobbySlot=Number(data.queue.lobby_slot||1);
+            setMatchMode(data.queue.mode);
+          }
           const button=$("match-search-start");
-          if(button){button.textContent=data.queue?"ОТМЕНИТЬ ПОИСК":data.active?"МАТЧ УЖЕ ИДЁТ":"НАЧАТЬ ПОИСК";button.disabled=!selectedMatchMode||Boolean(data.active&&!data.queue);}
+          if(button){
+            button.hidden=!data.queue&&!selectedMatchMode;
+            button.textContent=data.queue?"ОТМЕНИТЬ ПОИСК":data.active?"МАТЧ УЖЕ ИДЁТ":"НАЧАТЬ ПОИСК";
+            button.disabled=Boolean(data.active&&!data.queue)||(!data.queue&&!selectedMatchMode);
+          }
           matchesLoaded = true;
           await renderMatchTeam();
           await loadMatchInvites();
@@ -1614,7 +1622,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       }
       setInterval(()=>{if(!document.hidden && !$("view-matches").hidden)loadMatches();},8000);
 
-      let selectedMatchMode = "1v1";
+      let selectedMatchMode = "";
       let selectedLobbySlot = 1;
       const matchModeLabels = { "1v1":"1×1 · COMPACT", "4v4":"4×4 · BOMB", "5v5":"5×5 · BOMB", "melee1v1":"РЕЗНЯ · 1×1", "melee2v2":"РЕЗНЯ · 2×2" };
       function matchTeamSize() { return ({ "1v1":1, "4v4":4, "5v5":5, "melee1v1":1, "melee2v2":2 })[selectedMatchMode] || 1; }
@@ -1623,6 +1631,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         selectedMatchMode = mode;
         $("match-mode-label").textContent = matchModeLabels[mode];
         $("match-mode-menu").hidden = true;
+        $("match-search-start").hidden = false;
         $("match-search-start").disabled = false;
         $("match-side-select").hidden = !["4v4","5v5"].includes(mode);
         $("match-side-select").querySelectorAll("button").forEach(button => button.classList.toggle("active", Number(button.dataset.matchSide) === selectedLobbySlot));
