@@ -1823,8 +1823,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             if (state.is_friend) add("УДАЛИТЬ ИЗ ДРУЗЕЙ", () => runSocialAction("/friends/" + playerId, undefined, "DELETE"), true);
             else if (!state.friend_request_sent && !state.friend_request_received) add("ДОБАВИТЬ В ДРУЗЬЯ", () => runSocialAction("/friends/requests", {target_user_id:Number(playerId)}));
             if (state.can_invite_clan) add("ПРИГЛАСИТЬ В КЛАН", async () => { await runSocialAction("/clans/" + state.clan_id + "/invites", {target_user_id:Number(playerId)}); });
-            if (state.can_invite_party) add("ПРИГЛАСИТЬ В ЛОББИ", () => runSocialAction("/party/invites", {target_user_id:Number(playerId)}));
-            else if (state.can_start_party) add("СОЗДАТЬ ЛОББИ И ПРИГЛАСИТЬ", async () => { await runSocialAction("/party", {max_size:Math.max(2, matchTeamSize())}); await runSocialAction("/party/invites", {target_user_id:Number(playerId)}); });
+            if (state.can_invite_party) add("ПРИГЛАСИТЬ В ЛОББИ", () => runSocialAction("/party/invites", {target_user_id:Number(playerId),mode:selectedMatchMode}));
+            else if (state.can_start_party) add("СОЗДАТЬ ЛОББИ И ПРИГЛАСИТЬ", async () => { await runSocialAction("/party", {max_size:Math.max(2, matchTeamSize())}); await runSocialAction("/party/invites", {target_user_id:Number(playerId),mode:selectedMatchMode}); });
             if (state.can_kick_party) add("ВЫГНАТЬ ИЗ ЛОББИ", () => runSocialAction("/party/kick", {target_user_id:Number(playerId)}), true);
             add("ПРОФИЛЬ", () => showPlayerProfile(playerId));
           }
