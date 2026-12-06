@@ -1783,7 +1783,10 @@
             method: "POST",
             body: { nickname, bs_id }
           });
-          button.textContent = "ГОТОВО";
+          // The first bootstrap already ran to display the registration form.
+          // Re-arm it so it can load the authenticated profile and reveal the bottom nav.
+          bootstrapStarted = false;
+          button.textContent = "ПРОФИЛЬ СОЗДАН";
           await bootstrap();
         } catch (error) {
           const messages = {
