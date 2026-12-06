@@ -95,7 +95,7 @@
     .players-friends-preview{width:100%;max-width:480px;aspect-ratio:1/1;min-width:0;min-height:0;max-height:none;padding:16px;border:1px solid rgba(145,119,205,.42);border-radius:18px;background:linear-gradient(135deg,rgba(39,32,63,.97),rgba(21,19,37,.98));color:var(--white);display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.16)}
     .players-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px;border:1px solid rgba(185,156,245,.42);border-radius:12px;background:rgba(117,81,180,.18);color:inherit;font:inherit;text-align:left;cursor:pointer}.players-preview-head strong{font-size:13px;letter-spacing:.12em}.players-preview-head small{font-size:10px;color:#c7b6e8}
     .players-friends-list{display:grid;align-content:start;gap:9px;min-height:0;flex:1;max-height:none;overflow:auto;padding:2px 5px 2px 1px;scrollbar-width:thin}
-    .players-preview-person{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid rgba(145,119,205,.3);border-radius:12px;background:rgba(15,13,27,.55);font-size:11px;color:#e5e0f2}
+    .players-preview-person{cursor:pointer;display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid rgba(145,119,205,.3);border-radius:12px;background:rgba(15,13,27,.55);font-size:11px;color:#e5e0f2}
     .players-preview-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#77718b}.players-preview-dot.online{background:#65d69b;box-shadow:0 0 7px #65d69b}
     .players-preview-name{display:block;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-actions{display:flex;gap:6px;flex:none}.players-preview-actions button{border:1px solid rgba(145,119,205,.38);border-radius:8px;padding:6px 8px;background:rgba(117,81,180,.16);color:#e5dcf7;font:700 8px Inter,sans-serif;cursor:pointer}.players-preview-actions button.danger{color:#ff9aaa;border-color:rgba(255,110,134,.35)}
     .players-preview-empty{font-size:10px;color:#918aa8;line-height:1.5}
@@ -104,7 +104,7 @@
     .players-search-title{margin-top:18px}
     .player-search-card{align-items:flex-start;min-width:0;flex-wrap:wrap}.player-search-card>div:first-child{min-width:0;flex:1}.player-search-card strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player-search-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:100%}
     .player-search-actions .social-btn{font-size:9px;padding:8px 9px}
-    .player-profile-modal{position:fixed;z-index:250;inset:0;display:grid;place-items:center;padding:18px;background:rgba(5,4,12,.82);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}.player-profile-modal[hidden]{display:none}.player-profile-window{width:min(760px,100%);max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;padding:20px;border:1px solid rgba(177,145,245,.42);border-radius:22px;background:linear-gradient(145deg,rgba(35,29,58,.99),rgba(18,16,31,.99));box-shadow:0 24px 80px rgba(0,0,0,.55)}.player-profile-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.player-profile-top h2{margin:0;font-size:18px;letter-spacing:.06em;color:#e8ddff}.player-profile-close{border:1px solid rgba(145,119,205,.4);border-radius:10px;background:rgba(117,81,180,.16);color:#e5dcf7;padding:9px 12px;font:800 10px Inter,sans-serif}.player-profile-hero{padding:20px;border:1px solid rgba(145,119,205,.32);border-radius:18px;background:linear-gradient(125deg,rgba(75,55,112,.38),rgba(27,24,45,.88))}.player-profile-hero h3{margin:0 0 8px;font-size:24px;color:#f1eaff;overflow-wrap:anywhere}.player-profile-hero p{margin:5px 0;color:#aaa4c4;font-size:12px}.player-profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.player-profile-stat{padding:14px;border:1px solid rgba(145,119,205,.28);border-radius:14px;background:rgba(31,28,52,.75)}.player-profile-stat b{display:block;font-size:22px;color:#d6bcff}.player-profile-stat small{font-size:9px;color:#aaa4c4;text-transform:uppercase}@media(max-width:520px){.player-profile-modal{padding:9px}.player-profile-window{padding:13px}.player-profile-stats{gap:6px}.player-profile-stat{padding:10px}.player-profile-stat b{font-size:18px}}.player-profile-card{margin:10px 0;padding:14px;border:1px solid rgba(145,119,205,.32);border-radius:16px;background:rgba(35,29,55,.92)}
+    .profile-modal-open{overscroll-behavior:none}.player-profile-modal{position:fixed;z-index:250;inset:0;display:grid;place-items:center;padding:18px;background:rgba(5,4,12,.82);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}.player-profile-modal[hidden]{display:none}.player-profile-window{width:min(900px,100%);max-height:calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:20px;border:1px solid rgba(177,145,245,.42);border-radius:22px;background:linear-gradient(145deg,rgba(35,29,58,.99),rgba(18,16,31,.99));box-shadow:0 24px 80px rgba(0,0,0,.55)}.player-profile-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.player-profile-top h2{margin:0;font-size:18px;letter-spacing:.06em;color:#e8ddff}.player-profile-close{border:1px solid rgba(145,119,205,.4);border-radius:10px;background:rgba(117,81,180,.16);color:#e5dcf7;padding:9px 12px;font:800 10px Inter,sans-serif}.player-profile-window .profile{margin:0 0 12px}.player-profile-window .stats{margin-bottom:12px}.player-profile-window .profile-ratings-title{margin-top:8px}.avatar-inner-public{width:100%;height:100%;border-radius:50%;overflow:hidden;background:linear-gradient(160deg,#1c2bd0,#0a0e50);display:grid;place-items:center}.avatar-inner-public img{width:100%;height:100%;object-fit:cover;display:block}.avatar-inner-public span{font-weight:800;font-size:26px;color:#cfd6ff}.player-profile-hero{padding:20px;border:1px solid rgba(145,119,205,.32);border-radius:18px;background:linear-gradient(125deg,rgba(75,55,112,.38),rgba(27,24,45,.88))}.player-profile-hero h3{margin:0 0 8px;font-size:24px;color:#f1eaff;overflow-wrap:anywhere}.player-profile-hero p{margin:5px 0;color:#aaa4c4;font-size:12px}.player-profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.player-profile-stat{padding:14px;border:1px solid rgba(145,119,205,.28);border-radius:14px;background:rgba(31,28,52,.75)}.player-profile-stat b{display:block;font-size:22px;color:#d6bcff}.player-profile-stat small{font-size:9px;color:#aaa4c4;text-transform:uppercase}@media(max-width:520px){.player-profile-modal{padding:9px}.player-profile-window{padding:13px}.player-profile-stats{gap:6px}.player-profile-stat{padding:10px}.player-profile-stat b{font-size:18px}}.player-profile-card{margin:10px 0;padding:14px;border:1px solid rgba(145,119,205,.32);border-radius:16px;background:rgba(35,29,55,.92)}
     .player-profile-card h3{margin:0 0 6px;font-size:14px}.player-profile-card p{margin:4px 0;color:#aaa2c0;font-size:11px}
     .friends-requests-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .friends-requests-grid>.social-panel{min-width:0}
@@ -131,7 +131,7 @@
     .leaderboard-search input{display:block;width:100%;height:46px;padding:0 15px 0 43px;border:1px solid rgba(145,119,205,.27);border-radius:15px;outline:none;background:linear-gradient(110deg,rgba(35,30,56,.88),rgba(25,23,43,.82));color:#eeeafa;font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.025);transition:border-color .2s ease,box-shadow .2s ease}
     .leaderboard-search input::placeholder{color:#827c9e;font-weight:500}
     .leaderboard-search input:focus{border-color:rgba(174,140,245,.7);box-shadow:0 0 0 3px rgba(145,105,220,.12),0 0 18px rgba(130,90,210,.1)}
-    .rowcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .rowcard{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px}
     .rowcard.is-me{border-color:rgba(176,139,255,.72);background:linear-gradient(105deg,rgba(105,70,165,.28),rgba(34,29,54,.94));box-shadow:inset 3px 0 0 #b18cff,0 0 18px rgba(145,105,220,.14)}
     .rowcard.is-me .rowvalue{color:#d6bcff}
     .you-tag{display:inline-block;margin-left:7px;padding:2px 6px;border:1px solid rgba(190,157,255,.42);border-radius:6px;color:#d4baff;font-size:8px;letter-spacing:.08em;vertical-align:1px}
@@ -379,6 +379,62 @@
       <div class="section-title profile-ratings-title"><h2>МОИ РЕЙТИНГИ</h2><span>5 MODES</span></div>
       <div id="profile-ratings-list" class="profile-ratings-list"><div class="empty">Загрузка рейтингов…</div></div>
 
+
+    </section>
+
+    <section id="view-matches" class="view" hidden>
+      <div class="eyebrow">MATCH CENTER</div>
+      <div class="section-title"><h2>АКТИВНАЯ ДУЭЛЬ</h2><span>LIVE</span></div>
+      <div class="empty" id="matches-active"><strong>Загрузка…</strong></div>
+      <div class="section-title"><h2>ИСТОРИЯ МАТЧЕЙ</h2><span>LAST 20</span></div>
+      <div class="list" id="matches-history"><div class="empty"><strong>Загрузка истории…</strong></div></div>
+    </section>
+
+    <section id="view-rating" class="view" hidden>
+      <div id="players-hub">
+        <div class="eyebrow">VORTEX FACEIT COMMUNITY</div>
+        <div class="section-title"><h2>ИГРОКИ</h2><span>COMMUNITY</span></div>
+        <div class="players-community-grid">
+          <section class="players-friends-preview" id="players-friends-card">
+            <button class="players-preview-head" id="players-friends-open" type="button"><strong>ДРУЗЬЯ</strong><small id="players-friends-count">ЗАГРУЗКА…</small></button>
+            <span class="players-friends-list" id="players-friends-preview"><span class="players-preview-empty">Загружаем друзей…</span></span>
+            <span class="players-preview-foot">Нажми на заголовок, чтобы открыть входящие и исходящие заявки <b>›</b></span>
+          </section>
+          <div class="players-side-cards">
+            <button class="players-feature" type="button" data-players-page="clans"><span class="players-feature-icon">⚑</span><span class="players-feature-copy"><strong>Кланы</strong><small>Мой клан, приглашения и поиск</small></span><span class="players-feature-arrow">›</span></button>
+            <button class="players-feature" type="button" data-players-page="teams"><span class="players-feature-icon">⬡</span><span class="players-feature-copy"><strong>Команды</strong><small>Пати и приглашения</small></span><span class="players-feature-arrow">›</span></button>
+          </div>
+        </div>
+        <div class="section-title players-search-title"><h2>ПОИСК ИГРОКА</h2><span>НИК / BLOCK STRIKE ID</span></div>
+        <label class="leaderboard-search" aria-label="Поиск игрока">
+          <input id="players-search-input" type="search" minlength="2" maxlength="32" placeholder="Введи ник или Block Strike ID..." autocomplete="off" spellcheck="false">
+        </label>
+        <div class="list" id="players-search-results" aria-live="polite"></div>
+        <div id="players-profile-preview" hidden></div>
+        <div class="player-profile-modal" id="player-profile-modal" hidden><section class="player-profile-window" role="dialog" aria-modal="true" aria-labelledby="player-profile-title"><div class="player-profile-top"><h2 id="player-profile-title">ПРОФИЛЬ ИГРОКА</h2><button class="player-profile-close" id="player-profile-close" type="button">ЗАКРЫТЬ ✕</button></div><div id="player-profile-content"><div class="empty">Загрузка профиля…</div></div></section></div>
+        <div class="section-title players-search-title"><h2>ЛИДЕРБОРД</h2><span>TOP 10</span></div>
+        <div id="leaderboard-controls">
+          <div class="players-mode-list" id="leaderboard-modes">
+            <button type="button" class="players-mode active" data-mode="1v1">1×1</button>
+            <button type="button" class="players-mode" data-mode="4v4">4×4</button>
+            <button type="button" class="players-mode" data-mode="5v5">5×5</button>
+            <button type="button" class="players-mode" data-mode="melee1v1">Резня 1×1</button>
+            <button type="button" class="players-mode" data-mode="melee2v2">Резня 2×2</button>
+          </div>
+          <div class="list" id="leaderboard-list" aria-live="polite"></div>
+        </div>
+      </div>
+      <div id="players-subpage" hidden>
+        <button class="manage-button secondary players-back" id="players-back" type="button">← Игроки</button>
+        <div class="eyebrow" id="players-page-eyebrow">VORTEX FACEIT · COMMUNITY</div>
+        <div class="section-title"><h2 id="players-page-title">ДРУЗЬЯ</h2><span id="players-page-meta"></span></div>
+        <div id="players-placeholder" class="social-stack"></div>
+      </div>
+
+
+<section id="view-settings" class="view" hidden>
+      <div class="eyebrow">VORTEX ACCOUNT</div>
+      <div class="section-title"><h2>НАСТРОЙКИ</h2><span>PROFILE & ACCESS</span></div>
       <button id="profile-manage-open" class="profile-manage-entry" type="button">
         <span class="manage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 19.5c.5-3.2 2.7-5.2 6.2-5.2 1.1 0 2.1.2 2.9.7"/><path d="m18.4 13.5.7 1.1 1.3.3v1.5l-1.3.3-.7 1.1-1.4-.4-1.1.7-1.1-.7-1.4.4-.7-1.1-1.3-.3v-1.5l1.3-.3.7-1.1 1.4.4 1.1-.7 1.1.7z"/><circle cx="16.9" cy="15.7" r="1.4"/></svg></span>
         <span><strong>Управление профилем</strong><small>Игровой ник, BS ID и аватар</small></span>
@@ -450,63 +506,6 @@
           <div id="manage-avatar-note" class="manage-note" role="status"></div>
         </div>
       </div>
-
-
-          </section>
-
-    <section id="view-matches" class="view" hidden>
-      <div class="eyebrow">MATCH CENTER</div>
-      <div class="section-title"><h2>АКТИВНАЯ ДУЭЛЬ</h2><span>LIVE</span></div>
-      <div class="empty" id="matches-active"><strong>Загрузка…</strong></div>
-      <div class="section-title"><h2>ИСТОРИЯ МАТЧЕЙ</h2><span>LAST 20</span></div>
-      <div class="list" id="matches-history"><div class="empty"><strong>Загрузка истории…</strong></div></div>
-    </section>
-
-    <section id="view-rating" class="view" hidden>
-      <div id="players-hub">
-        <div class="eyebrow">VORTEX FACEIT COMMUNITY</div>
-        <div class="section-title"><h2>ИГРОКИ</h2><span>COMMUNITY</span></div>
-        <div class="players-community-grid">
-          <section class="players-friends-preview" id="players-friends-card">
-            <button class="players-preview-head" id="players-friends-open" type="button"><strong>ДРУЗЬЯ</strong><small id="players-friends-count">ЗАГРУЗКА…</small></button>
-            <span class="players-friends-list" id="players-friends-preview"><span class="players-preview-empty">Загружаем друзей…</span></span>
-            <span class="players-preview-foot">Нажми на заголовок, чтобы открыть входящие и исходящие заявки <b>›</b></span>
-          </section>
-          <div class="players-side-cards">
-            <button class="players-feature" type="button" data-players-page="clans"><span class="players-feature-icon">⚑</span><span class="players-feature-copy"><strong>Кланы</strong><small>Мой клан, приглашения и поиск</small></span><span class="players-feature-arrow">›</span></button>
-            <button class="players-feature" type="button" data-players-page="teams"><span class="players-feature-icon">⬡</span><span class="players-feature-copy"><strong>Команды</strong><small>Пати и приглашения</small></span><span class="players-feature-arrow">›</span></button>
-          </div>
-        </div>
-        <div class="section-title players-search-title"><h2>ПОИСК ИГРОКА</h2><span>НИК / BLOCK STRIKE ID</span></div>
-        <label class="leaderboard-search" aria-label="Поиск игрока">
-          <input id="players-search-input" type="search" minlength="2" maxlength="32" placeholder="Введи ник или Block Strike ID..." autocomplete="off" spellcheck="false">
-        </label>
-        <div class="list" id="players-search-results" aria-live="polite"></div>
-        <div id="players-profile-preview" hidden></div>
-        <div class="player-profile-modal" id="player-profile-modal" hidden><section class="player-profile-window" role="dialog" aria-modal="true" aria-labelledby="player-profile-title"><div class="player-profile-top"><h2 id="player-profile-title">ПРОФИЛЬ ИГРОКА</h2><button class="player-profile-close" id="player-profile-close" type="button">ЗАКРЫТЬ ✕</button></div><div id="player-profile-content"><div class="empty">Загрузка профиля…</div></div></section></div>
-        <div class="section-title players-search-title"><h2>ЛИДЕРБОРД</h2><span>TOP 10</span></div>
-        <div id="leaderboard-controls">
-          <div class="players-mode-list" id="leaderboard-modes">
-            <button type="button" class="players-mode active" data-mode="1v1">1×1</button>
-            <button type="button" class="players-mode" data-mode="4v4">4×4</button>
-            <button type="button" class="players-mode" data-mode="5v5">5×5</button>
-            <button type="button" class="players-mode" data-mode="melee1v1">Резня 1×1</button>
-            <button type="button" class="players-mode" data-mode="melee2v2">Резня 2×2</button>
-          </div>
-          <div class="list" id="leaderboard-list" aria-live="polite"></div>
-        </div>
-      </div>
-      <div id="players-subpage" hidden>
-        <button class="manage-button secondary players-back" id="players-back" type="button">← Игроки</button>
-        <div class="eyebrow" id="players-page-eyebrow">VORTEX FACEIT · COMMUNITY</div>
-        <div class="section-title"><h2 id="players-page-title">ДРУЗЬЯ</h2><span id="players-page-meta"></span></div>
-        <div id="players-placeholder" class="social-stack"></div>
-      </div>
-
-
-<section id="view-settings" class="view" hidden>
-
-
     </section>
 
 
@@ -1125,6 +1124,7 @@
           const isMe = Number(player.place) === Number(leaderboardMyPlace);
           const card = document.createElement("div");
           card.className = "rowcard" + (isMe ? " is-me" : "");
+          if (player.user_id != null) card.dataset.playerId = String(player.user_id);
           const left = document.createElement("div");
           const name = document.createElement("strong");
           name.textContent = "#" + player.place + " · " + player.nickname;
@@ -1181,6 +1181,12 @@
           ...(body === undefined ? {} : { body })
         });
       }
+      async function sendPresenceHeartbeat() {
+        if (document.hidden || !tg?.initData) return;
+        try { await socialCall("/presence/heartbeat", "POST"); } catch (_) {}
+      }
+      setInterval(sendPresenceHeartbeat, 30000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) sendPresenceHeartbeat(); });
       function socialButton(label, action, id, kind = "") {
         const button = document.createElement("button");
         button.type = "button";
@@ -1253,8 +1259,11 @@
           friends.slice(0, 8).forEach(friend => {
             const item = document.createElement("div");
             item.className = "players-preview-person";
+            item.dataset.playerId = String(friend.user_id);
             const dot = document.createElement("i");
             dot.className = "players-preview-dot" + (friend.online ? " online" : "");
+            dot.title = friend.online ? "В сети" : "Не в сети";
+            dot.setAttribute("aria-label", dot.title);
             const name = document.createElement("span");
             name.className = "players-preview-name";
             name.textContent = friend.nickname || "Игрок";
@@ -1535,6 +1544,7 @@
           (data.players || []).forEach(player => {
             const card = document.createElement("div");
             card.className = "rowcard player-search-card";
+            card.dataset.playerId = String(player.user_id);
             const details = document.createElement("div");
             const name = document.createElement("strong");
             name.textContent = player.nickname || "Игрок";
@@ -1558,48 +1568,125 @@
           showEmpty(list, "Не удалось выполнить поиск", formatApiError(error));
         }
       }
-      async function showPlayerProfile(playerId) {
-        const modal = $("player-profile-modal");
+      let profileModalScrollTop = 0;
+      function closePlayerProfile() {
+        $("player-profile-modal").hidden = true;
+        $("wrap").style.overflowY = "";
+        $("wrap").style.touchAction = "";
+        document.body.classList.remove("profile-modal-open");
+        document.querySelector("nav").style.pointerEvents = "";
+        $("wrap").scrollTop = profileModalScrollTop;
+      }
+      function makePublicProfileClone(data) {
         const content = $("player-profile-content");
-        modal.hidden = false;
-        content.innerHTML = '<div class="empty"><strong>Загружаем профиль…</strong></div>';
+        content.replaceChildren();
+        const shell = document.createElement("div");
+        shell.className = "public-profile-layout";
+        [
+          document.querySelector("#view-profile > .profile"),
+          document.querySelector("#view-profile > .stats"),
+          document.querySelector("#view-profile > .profile-ratings-title"),
+          document.querySelector("#view-profile > #profile-ratings-list")
+        ].forEach(source => {
+          if (!source) return;
+          const clone = source.cloneNode(true);
+          if (clone.id) { clone.dataset.vortexField = clone.id; clone.removeAttribute("id"); }
+          clone.querySelectorAll("[id]").forEach(node => { node.dataset.vortexField = node.id; node.removeAttribute("id"); });
+          shell.append(clone);
+        });
+        content.append(shell);
+        const field = key => shell.querySelector('[data-vortex-field="' + key + '"]');
+        const p = data.player || {}, stats = data.stats || {};
+        const ratings = Array.isArray(data.ratings) ? data.ratings : [];
+        const primary = ratings.find(x => x.mode === "1v1") || ratings[0] || {};
+        const elo = Number(primary.elo ?? 1000), wins = Number(stats.wins || 0);
+        const losses = Number(stats.losses || 0), games = Number(stats.games ?? wins + losses);
+        const rate = Number(stats.win_rate ?? (games ? Math.round(wins * 100 / games) : 0));
+        const nickname = p.nickname || "Игрок";
+        const rank = levelInfo({elo}), rgb = LVL_RGB[rank.lvl], color = "rgb(" + rgb.join(",") + ")";
+        const avatar = field("avatar-inner");
+        if (avatar) {
+          avatar.classList.add("avatar-inner-public");
+          const initial = document.createElement("span");
+          initial.textContent = nickname.trim().charAt(0).toUpperCase() || "V";
+          avatar.append(initial);
+          if (p.avatar_url) {
+            avatar.replaceChildren();
+            const img = document.createElement("img"); img.alt = ""; img.referrerPolicy = "no-referrer";
+            img.src = p.avatar_url.startsWith("http") ? p.avatar_url : apiBase + p.avatar_url;
+            avatar.append(img);
+          }
+        }
+        const values = {
+          "player-name": nickname,
+          "player-id": p.bs_id ? "BS ID: " + p.bs_id : "Профиль Block Strike не привязан",
+          "faceit-id": "PLAYER", "rating-text": elo.toLocaleString("ru-RU") + " elo",
+          "matches": String(games), "wins": String(wins), "losses": String(losses),
+          "winrate": rate + "%", "lvl-num": String(rank.lvl), "lvl-label": "LEVEL " + rank.lvl,
+          "lvl-next": rank.lvl >= 10 ? "NEXT: MAX LEVEL" : "NEXT: LEVEL " + (rank.lvl + 1),
+          "prog-label": rank.pct + "% ДО СЛЕДУЮЩЕГО LVL"
+        };
+        Object.entries(values).forEach(([key,value]) => { if (field(key)) field(key).textContent = value; });
+        if (field("prog-fill")) field("prog-fill").style.width = rank.pct + "%";
+        const profileCard = shell.querySelector(".profile");
+        if (profileCard) profileCard.style.setProperty("--lc",color);
+        const ring = shell.querySelector(".ring");
+        if (ring) {
+          ring.style.setProperty("--lc",color); ring.style.setProperty("--lcr",rgb.join(","));
+          ring.style.setProperty("--s","58deg"); ring.style.setProperty("--e","28deg"); ring.style.setProperty("--a","332deg");
+        }
+        const pill = shell.querySelector(".elo-pill");
+        if (pill) pill.style.setProperty("--elo-level-color",color);
+        const list = field("profile-ratings-list");
+        if (list) {
+          list.replaceChildren();
+          const byMode = new Map(ratings.map(r => [r.mode,r]));
+          Object.entries(PROFILE_MODE_LABELS).forEach(([mode,label]) => {
+            const r = byMode.get(mode) || {};
+            const row = document.createElement("div"); row.className = "profile-rating-row";
+            const name = document.createElement("div"); name.className = "profile-rating-name"; name.textContent = label;
+            const meta = document.createElement("span"); meta.className = "profile-rating-meta";
+            meta.textContent = (r.wins || 0) + "W / " + (r.losses || 0) + "L" + (Number(r.games || 0) < 5 ? " · КАЛИБРОВКА" : "");
+            name.append(meta);
+            const ratingElo = document.createElement("div"); ratingElo.className = "profile-rating-elo";
+            ratingElo.textContent = Number(r.elo ?? 1000).toLocaleString("ru-RU") + " ELO";
+            row.append(name,ratingElo); list.append(row);
+          });
+        }
+        const title = field("profile-ratings-list")?.previousElementSibling?.querySelector("h2");
+        if (title) title.textContent = "РЕЙТИНГИ ИГРОКА";
+      }
+      async function showPlayerProfile(playerId) {
+        profileModalScrollTop = $("wrap").scrollTop;
+        $("wrap").style.overflowY = "hidden";
+        $("wrap").style.touchAction = "none";
+        document.body.classList.add("profile-modal-open");
+        document.querySelector("nav").style.pointerEvents = "none";
+        $("player-profile-modal").hidden = false;
+        $("player-profile-content").innerHTML = '<div class="empty"><strong>Загружаем профиль…</strong></div>';
         try {
           const data = await api("/api/v1/players/" + encodeURIComponent(playerId));
-          const p = data.player || {}, stats = data.stats || {};
-          content.replaceChildren();
-          const hero = document.createElement("div"); hero.className = "player-profile-hero";
-          const title = document.createElement("h3"); title.textContent = p.nickname || "Профиль игрока";
-          const identity = document.createElement("p"); identity.textContent = "Block Strike ID: " + (p.bs_id || "—");
-          const note = document.createElement("p"); note.textContent = "Игрок VORTEX FACEIT";
-          hero.append(title,identity,note);
-          const grid = document.createElement("div"); grid.className = "player-profile-stats";
-          [["Матчи",stats.games||0],["Победы",stats.wins||0],["Поражения",stats.losses||0]].forEach(([label,value]) => {
-            const item=document.createElement("div"); item.className="player-profile-stat";
-            const number=document.createElement("b"); number.textContent=String(value);
-            const caption=document.createElement("small"); caption.textContent=label;
-            item.append(number,caption); grid.append(item);
-          });
-          content.append(hero,grid);
-          const heading=document.createElement("div"); heading.className="section-title";
-          const h=document.createElement("h2"); h.textContent="РЕЙТИНГИ ИГРОКА";
-          const tag=document.createElement("span"); tag.textContent="VORTEX";
-          heading.append(h,tag); content.append(heading);
-          const ratings=document.createElement("div"); ratings.className="list";
-          (data.ratings||[]).forEach(r=>{
-            const row=document.createElement("div"); row.className="rowcard";
-            const mode=document.createElement("strong"); mode.textContent=r.mode||"Режим";
-            const elo=document.createElement("span"); elo.className="rowvalue"; elo.textContent=String(r.elo||0)+" ELO"+(r.place?" · #"+r.place:"");
-            row.append(mode,elo); ratings.append(row);
-          });
-          if(!ratings.children.length) showEmpty(ratings,"Рейтинги пока не опубликованы","");
-          content.append(ratings);
-        } catch(error) { content.replaceChildren(); showEmpty(content,"Не удалось загрузить профиль",formatApiError(error)); }
+          makePublicProfileClone(data);
+        } catch(error) {
+          $("player-profile-content").replaceChildren();
+          showEmpty($("player-profile-content"),"Не удалось загрузить профиль",formatApiError(error));
+        }
       }
-      $("player-profile-close").addEventListener("click",()=>{$("player-profile-modal").hidden=true;});
-      $("player-profile-modal").addEventListener("click",event=>{if(event.target===$("player-profile-modal")) $("player-profile-modal").hidden=true;});
+      $("player-profile-close").addEventListener("click",closePlayerProfile);
+      $("player-profile-modal").addEventListener("click",event=>{if(event.target===$("player-profile-modal")) closePlayerProfile();});
+      document.addEventListener("keydown",event=>{if(event.key==="Escape" && !$("player-profile-modal").hidden) closePlayerProfile();});
+      document.addEventListener("click",event=>{
+        if (event.target.closest("button,a,input,select,textarea,[data-no-profile]")) return;
+        const card = event.target.closest("[data-player-id]");
+        if (card?.dataset.playerId) showPlayerProfile(card.dataset.playerId);
+      });
       $("players-search-results").addEventListener("click", event => {
         const button = event.target.closest("button[data-social-action]");
-        if (!button) return;
+        if (!button) {
+          const card = event.target.closest(".player-search-card");
+          if (card?.dataset.playerId) showPlayerProfile(card.dataset.playerId);
+          return;
+        }
         if (button.dataset.socialAction === "player-profile") return showPlayerProfile(button.dataset.socialId);
         if (button.dataset.socialAction === "friend-send-search") {
           return runSocialAction("/friends/requests/by-bs-id", {target_bs_id:String(button.dataset.socialId || "").trim()});
@@ -1859,6 +1946,7 @@
           nav.style.setProperty("display", "grid", "important");
           nav.setAttribute("aria-hidden", "false");
           requestAnimationFrame(() => syncNavIndicator(activeNavIndex));
+          sendPresenceHeartbeat();
           loadProfile();
           loadMatches();
           loadRating();
