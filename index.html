@@ -1646,7 +1646,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const avatar=document.createElement("span"); avatar.className="match-team-avatar"+(isSelf?" is-self":"");
         const initial=document.createElement("span");initial.className="match-avatar-initial";initial.textContent=(String(nickname||"V").trim()[0]||"V").toUpperCase();avatar.append(initial);
         const url=isSelf ? (tg?.initDataUnsafe?.user?.photo_url || $("avatar-inner")?.querySelector("img")?.src || "") : ("/api/v1/players/"+encodeURIComponent(userId)+"/avatar");
-        if(url){const img=document.createElement("img");img.alt="";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.onload=()=>avatar.classList.add("is-loaded");img.onerror=()=>{img.remove();avatar.classList.remove("is-loaded");};avatar.append(img);if(url.startsWith("http"))img.src=url;else loadProtectedPlayerImage(img,url,()=>{img.remove();});}
+        if(url){const img=document.createElement("img");img.alt="";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.onload=()=>avatar.classList.add("is-loaded");img.onerror=()=>{img.remove();avatar.classList.remove("is-loaded");};avatar.append(img);if(/^(https?:|blob:|data:)/i.test(url))img.src=url;else loadProtectedPlayerImage(img,url,()=>{img.remove();});}
         return avatar;
       }
       let matchPartyState = null;
@@ -1660,6 +1660,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const party=fresh?.party, rawMembers=party?.members || [{user_id:myId,nickname:myName,leader:true}];
           const members=[...new Map(rawMembers.map(member=>[Number(member.user_id),member])).values()];
           const leaderId=Number(party?.leader_id||myId), isLeader=leaderId===myId, sharedMode=party?.mode||"";
+          members.sort((a,b)=>(Number(b.user_id)===leaderId)-(Number(a.user_id)===leaderId)||Number(a.user_id)-Number(b.user_id));
           if(sharedMode && matchModeLabels[sharedMode]) selectedMatchMode=sharedMode;
           const size=matchTeamSize();
           const signature=JSON.stringify({partyId:party?.id||0,leaderId,mode:sharedMode,members:members.map(m=>[m.user_id,m.nickname,m.leader]),size});
@@ -1949,7 +1950,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       const protectedAvatarCache = new Map();
       function loadProtectedPlayerImage(img, url, onError) {
         if (!url) { if (onError) onError(); return; }
-        if (url.startsWith("http://") || url.startsWith("https://")) { img.src = url; return; }
+        if (/^(https?:|blob:|data:)/i.test(url)) { img.src = url; return; }
         let pending=protectedAvatarCache.get(url);
         if(!pending){
           pending=fetch(apiBase+url,{method:"GET",headers:{"X-Telegram-Init-Data":tg?.initData||""},credentials:"omit"})
