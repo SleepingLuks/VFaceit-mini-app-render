@@ -1674,6 +1674,67 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           ...(body === undefined ? {} : { body })
         });
       }
+      let playerActionsModal = null;
+      function closePlayerActions() { if (playerActionsModal) { playerActionsModal.remove(); playerActionsModal = null; } }
+      function makeActionButton(label, handler, danger = false) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        if (danger) button.classList.add("danger");
+        button.addEventListener("click", async () => { button.disabled = true; try { await handler(); } finally { button.disabled = false; } });
+        return button;
+      }
+      async function openPlayerActions(playerId, nickname = "Игрок") {
+        closePlayerActions();
+        const overlay = document.createElement("div"); overlay.className = "player-actions-modal";
+        const panel = document.createElement("section"); panel.className = "player-actions-window";
+        const title = document.createElement("h3"); title.textContent = nickname;
+        const hint = document.createElement("p"); hint.textContent = "ДЕЙСТВИЯ С ИГРОКОМ";
+        const list = document.createElement("div"); list.className = "player-actions-list";
+        panel.append(title, hint, list);
+        const close = document.createElement("button"); close.type = "button"; close.className = "player-actions-close"; close.textContent = "ЗАКРЫТЬ";
+        close.addEventListener("click", closePlayerActions); panel.append(close); overlay.append(panel);
+        overlay.addEventListener("click", event => { if (event.target === overlay) closePlayerActions(); });
+        document.body.append(overlay); playerActionsModal = overlay;
+        try {
+          const state = await socialCall("/players/" + encodeURIComponent(playerId) + "/actions", "GET");
+          const add = (label, fn, danger = false) => list.append(makeActionButton(label, async () => { await fn(); closePlayerActions(); }));
+          if (state.is_self) {
+            add("ОТКРЫТЬ ПРОФИЛЬ", () => showPlayerProfile(playerId));
+          } else {
+            if (state.is_friend) add("УДАЛИТЬ ИЗ ДРУЗЕЙ", () => runSocialAction("/friends/" + playerId, undefined, "DELETE"), true);
+            else if (!state.friend_request_sent && !state.friend_request_received) add("ДОБАВИТЬ В ДРУЗЬЯ", () => runSocialAction("/friends/requests", {target_user_id:Number(playerId)}));
+            if (state.can_invite_clan) add("ПРИГЛАСИТЬ В КЛАН", async () => { await runSocialAction("/clans/" + state.clan_id + "/invites", {target_user_id:Number(playerId)}); });
+            if (state.can_invite_party) add("ПРИГЛАСИТЬ В ЛОББИ", () => runSocialAction("/party/invites", {target_user_id:Number(playerId)}));
+            else if (state.can_start_party) add("СОЗДАТЬ ЛОББИ И ПРИГЛАСИТЬ", async () => { await runSocialAction("/party", {max_size:Math.max(2, matchTeamSize())}); await runSocialAction("/party/invites", {target_user_id:Number(playerId)}); });
+            if (state.can_kick_party) add("ВЫГНАТЬ ИЗ ЛОББИ", () => runSocialAction("/party/kick", {target_user_id:Number(playerId)}), true);
+            add("ПРОФИЛЬ", () => showPlayerProfile(playerId));
+          }
+          if (!list.children.length) {
+            const note = document.createElement("p"); note.textContent = state.friend_request_received ? "Игрок уже отправил тебе заявку — открой раздел «Друзья», чтобы принять её." : state.target_in_party ? "Игрок уже находится в лобби." : state.target_in_clan ? "Игрок уже состоит в клане." : "Нет доступных действий."; list.append(note);
+          }
+        } catch (error) { const note=document.createElement("p"); note.textContent=formatApiError(error); list.append(note); }
+      }
+      let clanCardModal = null;
+      function closeClanCard() { if (clanCardModal) { clanCardModal.remove(); clanCardModal = null; } }
+      async function openClanCard(clanId) {
+        closeClanCard();
+        const overlay=document.createElement("div"); overlay.className="player-actions-modal";
+        const panel=document.createElement("section"); panel.className="player-actions-window";
+        const title=document.createElement("h3"); title.textContent="ЗАГРУЗКА КЛАНА…";
+        const desc=document.createElement("p");
+        const list=document.createElement("div"); list.className="player-actions-list";
+        const close=document.createElement("button"); close.type="button"; close.className="player-actions-close"; close.textContent="ЗАКРЫТЬ"; close.addEventListener("click",closeClanCard);
+        panel.append(title,desc,list,close); overlay.append(panel); overlay.addEventListener("click",e=>{if(e.target===overlay)closeClanCard();}); document.body.append(overlay); clanCardModal=overlay;
+        try {
+          const data=await socialCall("/clans/"+encodeURIComponent(clanId),"GET"); const clan=data.clan;
+          title.textContent="["+clan.tag+"] "+clan.name; desc.textContent=(clan.description||"Без описания")+" · "+clan.members.length+"/"+clan.max_members+" участников";
+          (clan.members||[]).forEach(member=>list.append(makeActionButton((member.role==="leader"?"♛ ":"")+member.nickname+" · "+member.role,()=>{closeClanCard();openPlayerActions(member.user_id,member.nickname);})));
+          if(data.can_join) list.append(makeActionButton("ПОДАТЬ ЗАЯВКУ",async()=>{await runSocialAction("/clans/"+clan.id+"/join");closeClanCard();}));
+          if(!list.children.length){const note=document.createElement("p");note.textContent="В клане пока нет участников.";list.append(note);}
+        } catch(error){desc.textContent=formatApiError(error);}
+      }
+
       async function sendPresenceHeartbeat() {
         if (document.hidden || !tg?.initData) return;
         try { await socialCall("/presence/heartbeat", "POST"); } catch (_) {}
@@ -2109,9 +2170,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             details.append(name, meta);
             const actions = document.createElement("div");
             actions.className = "player-search-actions";
-            actions.append(
-              socialButton("ДОБАВИТЬ В ДРУЗЬЯ", "friend-send-search", player.bs_id)
-            );
+            actions.append(socialButton("ДЕЙСТВИЯ", "player-actions", player.user_id));
             card.append(createPlayerAvatar(player.avatar_url || ("/api/v1/players/" + player.user_id + "/avatar"), player.nickname, 38), details, actions);
             list.append(card);
           });
@@ -2215,6 +2274,14 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         }
         const title = field("profile-ratings-list")?.previousElementSibling?.querySelector("h2");
         if (title) title.textContent = "РЕЙТИНГИ ИГРОКА";
+        if (p.clan) {
+          const clanCard=document.createElement("section"); clanCard.className="player-profile-card";
+          const heading=document.createElement("h3"); heading.textContent="КЛАН";
+          const tag=document.createElement("button"); tag.type="button"; tag.textContent="["+p.clan.tag+"] "+p.clan.name; tag.className="social-btn";
+          tag.addEventListener("click",()=>openClanCard(p.clan.id));
+          const description=document.createElement("p"); description.textContent=(p.clan.description||"Без описания")+" · "+p.clan.members+"/"+p.clan.max_members+" участников";
+          clanCard.append(heading,tag,description); content.append(clanCard);
+        }
       }
       async function showPlayerProfile(playerId) {
         // Move the fixed modal outside .wrap so it sits above the bottom navigation.
@@ -2241,15 +2308,14 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       document.addEventListener("click",event=>{
         if (event.target.closest("button,a,input,select,textarea,[data-no-profile]")) return;
         const card = event.target.closest("[data-player-id]");
-        if (card?.dataset.playerId) showPlayerProfile(card.dataset.playerId);
+        if (card?.dataset.playerId) openPlayerActions(card.dataset.playerId, card.querySelector("strong,.players-preview-name")?.textContent || "Игрок");
       });
       $("players-search-results").addEventListener("click", event => {
         const button = event.target.closest("button[data-social-action]");
         if (!button) return;
         if (button.dataset.socialAction === "player-profile") return showPlayerProfile(button.dataset.socialId);
-        if (button.dataset.socialAction === "friend-send-search") {
-          return runSocialAction("/friends/requests/by-bs-id", {target_bs_id:String(button.dataset.socialId || "").trim()});
-        }
+        if (button.dataset.socialAction === "player-actions") return openPlayerActions(button.dataset.socialId, button.closest(".rowcard")?.querySelector("strong")?.textContent || "Игрок");
+        if (button.dataset.socialAction === "friend-send-search") return runSocialAction("/friends/requests/by-bs-id", {target_bs_id:String(button.dataset.socialId || "").trim()});
       });
       $("players-search-input").setAttribute("enterkeyhint", "search");
       $("players-search-input").addEventListener("keydown", event => {
