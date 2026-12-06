@@ -621,6 +621,27 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     body.admin-theme .player-profile-window .stats .stat svg *{
       fill:#ff6877!important;stroke:#ff6877!important;
     }
+
+    /* Admin settings gear becomes red, with a soft glow */
+    body.admin-theme .navitem[data-tab="settings"] i{color:#ff596b!important}
+    body.admin-theme .navitem[data-tab="settings"] i svg{
+      stroke:#ff596b!important;filter:drop-shadow(0 0 7px rgba(255,55,75,.78))!important;
+    }
+    body.admin-theme .navitem[data-tab="settings"] i svg *{stroke:#ff596b!important}
+    /* A red wave expands from the Settings button as admin mode turns on */
+    body.admin-theme.admin-theme-reveal::after{
+      content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
+      background:radial-gradient(circle at var(--admin-reveal-x,50%) var(--admin-reveal-y,85%),
+        rgba(255,35,58,.30) 0%,rgba(220,24,48,.18) 34%,rgba(170,12,35,.10) 62%,transparent 100%);
+      clip-path:circle(0 at var(--admin-reveal-x,50%) var(--admin-reveal-y,85%));
+      animation:admin-red-spread 1.15s cubic-bezier(.18,.72,.18,1) forwards;
+    }
+    @keyframes admin-red-spread{
+      0%{clip-path:circle(0 at var(--admin-reveal-x,50%) var(--admin-reveal-y,85%));opacity:1}
+      78%{opacity:1}
+      100%{clip-path:circle(150vmax at var(--admin-reveal-x,50%) var(--admin-reveal-y,85%));opacity:0}
+    }
+    @media(prefers-reduced-motion:reduce){body.admin-theme.admin-theme-reveal::after{animation-duration:.01ms}}
   </style>
 </head>
 <body>
@@ -862,9 +883,19 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       let isAdminUser = false;
       const adminModeButton = $("admin-mode-toggle");
       const adminModeStorageKey = "vortex-admin-theme";
-      function setAdminTheme(enabled) {
+      function setAdminTheme(enabled, animate = true) {
         if (!isAdminUser) return;
+        const settingsButton = document.querySelector('nav .navitem[data-tab="settings"]');
+        document.body.classList.remove("admin-theme-reveal");
         document.body.classList.toggle("admin-theme", !!enabled);
+        if (enabled && animate && settingsButton) {
+          const rect = settingsButton.getBoundingClientRect();
+          document.body.style.setProperty("--admin-reveal-x", (rect.left + rect.width / 2) + "px");
+          document.body.style.setProperty("--admin-reveal-y", (rect.top + rect.height / 2) + "px");
+          void document.body.offsetWidth;
+          document.body.classList.add("admin-theme-reveal");
+          document.body.addEventListener("animationend", () => document.body.classList.remove("admin-theme-reveal"), {once:true});
+        }
         const statusLabel = document.querySelector("#connection-status .status-label");
         if (statusLabel && document.getElementById("connection-status")?.classList.contains("is-online") && document.getElementById("connection-status")?.classList.contains("is-label-online")) {
           statusLabel.textContent = enabled ? "ADMIN" : "ONLINE";
@@ -2326,7 +2357,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           if (isAdminUser) {
             let savedAdminTheme = false;
             try { savedAdminTheme = localStorage.getItem(adminModeStorageKey) === "1"; } catch (_) {}
-            setAdminTheme(savedAdminTheme);
+            setAdminTheme(savedAdminTheme, false);
           }
           renderSiteAccess(access.site_enabled);
           if (access.is_admin) loadAdmins().catch(showApiError);
