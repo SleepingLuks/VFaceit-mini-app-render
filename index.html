@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <script src="./api-config.js?v=20261206-7"></script>
+  <script src="./api-config.js?v=20261206-8"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root{color-scheme:dark;--bg:#16142a;--panel:rgba(31,28,52,.66);--line:rgba(125,105,195,.28);--muted:#8f8bad;--white:#f1eff9;--violet:#7a4fc0;--lc:#8f86b8;--lcr:143,134,184;--a:0deg;--f:0deg}
@@ -96,7 +96,7 @@
     .players-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px;border:1px solid rgba(185,156,245,.42);border-radius:12px;background:rgba(117,81,180,.18);color:inherit;font:inherit;text-align:left;cursor:pointer}.players-preview-head strong{font-size:13px;letter-spacing:.12em}.players-preview-head small{font-size:10px;color:#c7b6e8}
     .players-friends-list{display:grid;align-content:start;gap:9px;min-height:0;flex:1;max-height:none;overflow:auto;padding:2px 5px 2px 1px;scrollbar-width:thin}
     .players-preview-person{cursor:pointer;display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid rgba(145,119,205,.3);border-radius:12px;background:rgba(15,13,27,.55);font-size:11px;color:#e5e0f2}
-    .player-list-avatar{display:inline-grid;place-items:center;overflow:hidden;flex:none;border-radius:50%;border:1px solid rgba(177,145,245,.38);background:linear-gradient(145deg,#514078,#19152b);color:#e6d9ff;font-size:13px;font-weight:800}.player-list-avatar img{display:block;width:100%;height:100%;object-fit:cover}.player-list-avatar>span{display:grid;place-items:center;width:100%;height:100%}.player-search-card{display:flex;align-items:center;gap:10px}.player-search-card>div:first-of-type{min-width:0;flex:1}.players-preview-person{gap:8px}.social-row-main{display:flex;align-items:center;gap:9px;min-width:0}.social-row-main>strong,.social-row-main>small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#77718b}.players-preview-dot.online{background:#65d69b;box-shadow:0 0 7px #65d69b}
+    .player-list-avatar{display:inline-grid;place-items:center;overflow:hidden;flex:none;border-radius:50%;border:1px solid rgba(177,145,245,.38);background:linear-gradient(145deg,#514078,#19152b);color:#e6d9ff;font-size:13px;font-weight:800}.player-list-avatar img{display:block;width:100%;height:100%;object-fit:cover}.player-list-avatar>span{display:grid;place-items:center;width:100%;height:100%}.player-search-card{display:flex;align-items:center;gap:10px}.player-search-card>div:first-of-type{min-width:0;flex:1}.players-preview-person{gap:8px}.social-row-main{display:flex;align-items:center;gap:9px;min-width:0}.social-row-identity{display:flex;flex-direction:column;min-width:0;flex:1}.social-row-identity>strong,.social-row-identity>small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#77718b}.players-preview-dot.online{background:#65d69b;box-shadow:0 0 7px #65d69b}
     .players-preview-name{display:block;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-actions{display:flex;gap:6px;flex:none}.players-preview-actions button{border:1px solid rgba(145,119,205,.38);border-radius:8px;padding:6px 8px;background:rgba(117,81,180,.16);color:#e5dcf7;font:700 8px Inter,sans-serif;cursor:pointer}.players-preview-actions button.danger{color:#ff9aaa;border-color:rgba(255,110,134,.35)}
     .players-preview-empty{font-size:10px;color:#918aa8;line-height:1.5}
     .players-preview-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#bca8e8}.players-side-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.players-side-cards .players-feature{min-height:78px}
@@ -1254,7 +1254,10 @@
         const detail = document.createElement("small");
         detail.textContent = detailText || "";
         if (playerId != null) main.append(createPlayerAvatar("/api/v1/players/" + encodeURIComponent(playerId) + "/avatar", titleText, 34));
-        main.append(title, detail);
+        const identity = document.createElement("div");
+        identity.className = "social-row-identity";
+        identity.append(title, detail);
+        main.append(identity);
         const controls = document.createElement("div");
         controls.className = "social-actions";
         actions.forEach(button => controls.append(button));
