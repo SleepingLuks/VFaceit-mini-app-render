@@ -1351,7 +1351,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
           $("player-name").textContent = p.nickname;
           $("player-id").textContent = p.faceit_id ? "BS ID: " + p.faceit_id : "Профиль Block Strike не привязан";
-          $("faceit-id").textContent = "PLAYER";
+          $("faceit-id").textContent = isAdminUser ? "ADMIN" : "PLAYER";
           $("wins").textContent = p.wins;
           $("winrate").textContent = p.win_rate + "%";
           applyVortexProfile(p);
