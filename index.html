@@ -829,6 +829,10 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       function setAdminTheme(enabled) {
         if (!isAdminUser) return;
         document.body.classList.toggle("admin-theme", !!enabled);
+        const statusLabel = document.querySelector("#connection-status .status-label");
+        if (statusLabel && document.getElementById("connection-status")?.classList.contains("is-online") && document.getElementById("connection-status")?.classList.contains("is-label-online")) {
+          statusLabel.textContent = enabled ? "ADMIN" : "ONLINE";
+        }
         adminModeButton?.setAttribute("aria-pressed", enabled ? "true" : "false");
         document.querySelector('meta[name="theme-color"]')?.setAttribute("content", enabled ? "#17090d" : "#15131f");
         try { localStorage.setItem(adminModeStorageKey, enabled ? "1" : "0"); } catch (_) {}
@@ -871,7 +875,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               label.textContent = "";
               connectionStatus.classList.remove("is-fading");
               connectionStatus.classList.add("is-label-online");
-              const word = isAdminUser ? "ADMIN" : "ONLINE";
+              const word = document.body.classList.contains("admin-theme") ? "ADMIN" : "ONLINE";
               let position = 0;
               const typeNext = () => {
                 if (position >= word.length) return;
