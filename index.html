@@ -1608,9 +1608,12 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           }
           const button=$("match-search-start");
           if(button){
-            button.hidden=!data.queue&&!selectedMatchMode;
-            button.textContent=data.queue?"ОТМЕНИТЬ ПОИСК":data.active?"МАТЧ УЖЕ ИДЁТ":"НАЧАТЬ ПОИСК";
-            button.disabled=Boolean(data.active&&!data.queue)||(!data.queue&&!selectedMatchMode);
+            const shouldHide=!data.queue&&!selectedMatchMode;
+            const nextText=data.queue?"ОТМЕНИТЬ ПОИСК":data.active?"МАТЧ УЖЕ ИДЁТ":"НАЧАТЬ ПОИСК";
+            const shouldDisable=Boolean(data.active&&!data.queue)||(!data.queue&&!selectedMatchMode);
+            if(button.hidden!==shouldHide) button.hidden=shouldHide;
+            if(button.textContent!==nextText) button.textContent=nextText;
+            if(button.disabled!==shouldDisable) button.disabled=shouldDisable;
           }
           matchesLoaded = true;
           await renderMatchTeam();
