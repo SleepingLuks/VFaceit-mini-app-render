@@ -1591,13 +1591,130 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const data = await api("/api/v1/matches");
           renderActive($("matches-active"), data.active, data.queue);
           renderHistory($("matches-history"), data.history);
+          const button=$("match-search-start");
+          if(button){button.textContent=data.queue?"ОТМЕНИТЬ ПОИСК":"НАЧАТЬ ПОИСК";button.disabled=!selectedMatchMode;}
           matchesLoaded = true;
+          await renderMatchTeam();
+          await loadMatchInvites();
         } catch (error) {
           showApiError(error);
         } finally {
           matchesLoading = false;
         }
       }
+      setInterval(()=>{if(!document.hidden && !$("view-matches").hidden)loadMatches();},8000);
+
+      let selectedMatchMode = "1v1";
+      let selectedLobbySlot = 1;
+      const matchModeLabels = { "1v1":"1×1 · COMPACT", "4v4":"4×4 · BOMB", "5v5":"5×5 · BOMB", "melee1v1":"РЕЗНЯ · 1×1", "melee2v2":"РЕЗНЯ · 2×2" };
+      function matchTeamSize() { return ({ "1v1":1, "4v4":4, "5v5":5, "melee1v1":1, "melee2v2":2 })[selectedMatchMode] || 1; }
+      function setMatchMode(mode) {
+        if (!matchModeLabels[mode]) return;
+        selectedMatchMode = mode;
+        $("match-mode-label").textContent = matchModeLabels[mode];
+        $("match-mode-menu").hidden = true;
+        $("match-search-start").disabled = false;
+        $("match-side-select").hidden = !["4v4","5v5"].includes(mode);
+        $("match-side-select").querySelectorAll("button").forEach(button => button.classList.toggle("active", Number(button.dataset.matchSide) === selectedLobbySlot));
+        $("match-mode-menu").querySelectorAll("button").forEach(button => button.classList.toggle("active", button.dataset.matchMode === mode));
+        renderMatchTeam();
+      }
+      function makeMatchAvatar(userId, nickname, isSelf = false) {
+        const avatar=document.createElement("span"); avatar.className="match-team-avatar";
+        const initial=document.createElement("span"); initial.textContent=(String(nickname||"V").trim()[0]||"V").toUpperCase(); avatar.append(initial);
+        const url=isSelf ? (tg?.initDataUnsafe?.user?.photo_url || $("avatar-inner")?.querySelector("img")?.src || "") : ("/api/v1/players/"+encodeURIComponent(userId)+"/avatar");
+        if(url){const img=document.createElement("img");img.alt="";img.referrerPolicy="no-referrer";avatar.replaceChildren(img);if(url.startsWith("http"))img.src=url;else loadProtectedPlayerImage(img,url,()=>{avatar.replaceChildren(initial);});}
+        return avatar;
+      }
+      let matchPartyState = null;
+      async function renderMatchTeam() {
+        const target=$("match-team-slots"); if(!target) return;
+        target.replaceChildren();
+        const myId=Number(tg?.initDataUnsafe?.user?.id || 0);
+        const myName=tg?.initDataUnsafe?.user?.first_name || "ТЫ";
+        try { matchPartyState=await socialCall("/party","GET"); } catch(_) { matchPartyState={party:null}; }
+        const members=matchPartyState?.party?.members || [{user_id:myId,nickname:myName,leader:true}];
+        const size=matchTeamSize();
+        $("match-team-count").textContent=Math.min(members.length,size)+" / "+size;
+        members.slice(0,size).forEach(member=>{
+          const slot=document.createElement("div");slot.className="match-team-slot";
+          slot.append(makeMatchAvatar(member.user_id,member.nickname,Number(member.user_id)===myId));
+          const label=document.createElement("small");label.textContent=Number(member.user_id)===myId?"ТЫ":member.nickname;slot.append(label);target.append(slot);
+        });
+        for(let n=members.length;n<size;n++){
+          const slot=document.createElement("div");slot.className="match-team-slot is-empty";
+          const avatar=document.createElement("span");avatar.className="match-team-avatar";
+          const button=document.createElement("button");button.type="button";button.textContent="+";button.setAttribute("aria-label","Пригласить игрока");button.addEventListener("click",()=>openLobbyInvitePicker());
+          avatar.append(button);const label=document.createElement("small");label.textContent="СВОБОДНО";slot.append(avatar,label);target.append(slot);
+        }
+      }
+      let invitePicker = null;
+      function closeLobbyInvitePicker(){if(invitePicker){invitePicker.remove();invitePicker=null;}}
+      async function openLobbyInvitePicker(){
+        closeLobbyInvitePicker();
+        const overlay=document.createElement("div");overlay.className="player-actions-modal";
+        const panel=document.createElement("section");panel.className="player-actions-window";
+        const title=document.createElement("h3");title.textContent="ПРИГЛАСИТЬ В ЛОББИ";
+        const tabs=document.createElement("div");tabs.className="match-invite-actions";
+        const list=document.createElement("div");list.className="player-actions-list";
+        const close=document.createElement("button");close.type="button";close.className="player-actions-close";close.textContent="ЗАКРЫТЬ";close.addEventListener("click",closeLobbyInvitePicker);
+        panel.append(title,tabs,list,close);overlay.append(panel);overlay.addEventListener("click",e=>{if(e.target===overlay)closeLobbyInvitePicker();});document.body.append(overlay);invitePicker=overlay;
+        async function showSource(source){
+          localStorage.setItem("vortex-lobby-invite-source",source);list.replaceChildren();
+          try{
+            let players=[];
+            if(source==="friends"){const data=await socialCall("/friends","GET");players=data.friends||[];}
+            else {const data=await socialCall("/clans","GET");players=data.mine?.members||[];}
+            if(!players.length){const note=document.createElement("p");note.textContent=source==="friends"?"Список друзей пока пуст.":"Ты пока не состоишь в клане.";list.append(note);return;}
+            players.forEach(player=>{
+              if(Number(player.user_id)===Number(tg?.initDataUnsafe?.user?.id))return;
+              const button=makeActionButton("＋ "+(player.nickname||"Игрок")+" · ПРИГЛАСИТЬ",async()=>{
+                let party=await socialCall("/party","GET");
+                if(!party.party){await socialCall("/party","POST",{max_size:Math.max(2,matchTeamSize())});party=await socialCall("/party","GET");}
+                if(Number(party.party.max_size)<matchTeamSize())throw new Error("Размер созданного лобби меньше выбранного режима. Выйди из текущего лобби и создай новое.");
+                await socialCall("/party/invites","POST",{target_user_id:Number(player.user_id)});
+                closeLobbyInvitePicker();status.textContent="Приглашение отправлено игроку "+(player.nickname||"Игрок");await renderMatchTeam();await loadMatchInvites();
+              });
+              list.append(button);
+            });
+          }catch(error){const note=document.createElement("p");note.textContent=formatApiError(error);list.append(note);}
+        }
+        tabs.append(makeActionButton("ДРУЗЬЯ",()=>showSource("friends")),makeActionButton("КЛАН",()=>showSource("clan")));
+        await showSource(localStorage.getItem("vortex-lobby-invite-source")==="clan"?"clan":"friends");
+      }
+      async function loadMatchInvites(){
+        const target=$("match-invites");if(!target)return;
+        try{
+          const data=await socialCall("/party","GET");const incoming=Array.isArray(data.incoming)?data.incoming:[];
+          $("match-invites-count").textContent=String(incoming.length);target.replaceChildren();
+          if(!incoming.length){showEmpty(target,"Новых приглашений пока нет","Когда игрок позовёт тебя в лобби, приглашение появится здесь.");return;}
+          incoming.forEach(invite=>{
+            const card=document.createElement("div");card.className="match-invite-card";
+            const info=document.createElement("div");const name=document.createElement("strong");name.textContent=(invite.nickname||"Игрок")+" приглашает тебя в лобби";
+            const detail=document.createElement("small");detail.textContent="Команда "+invite.members+"/"+invite.max_size+" · VORTEX";info.append(name,detail);
+            const actions=document.createElement("div");actions.className="match-invite-actions";
+            actions.append(makeActionButton("ПРИНЯТЬ",async()=>{await socialCall("/party/invites/"+invite.id+"/accept");await loadMatchInvites();await renderMatchTeam();}));
+            card.append(info,actions);target.append(card);
+          });
+        }catch(error){target.textContent=formatApiError(error);}
+      }
+      async function startMatchSearch(){
+        const button=$("match-search-start");button.disabled=true;
+        try{
+          const active=await api("/api/v1/matches");
+          if(active.queue){await api("/api/v1/matches/queue",{method:"DELETE"});status.textContent="Поиск отменён.";}
+          else {const result=await api("/api/v1/matches/queue",{method:"POST",body:{mode:selectedMatchMode,lobby_slot:selectedLobbySlot}});status.textContent=result.message||"Поиск запущен.";}
+          await loadMatches();
+        }catch(error){showApiError(error);}
+        finally{button.disabled=false;}
+      }
+      $("match-mode-trigger").addEventListener("click",()=>{$("match-mode-menu").hidden=!$("match-mode-menu").hidden;});
+      $("match-mode-menu").querySelectorAll("[data-match-mode]").forEach(button=>button.addEventListener("click",()=>setMatchMode(button.dataset.matchMode)));
+      $("match-side-select").querySelectorAll("[data-match-side]").forEach(button=>button.addEventListener("click",()=>{selectedLobbySlot=Number(button.dataset.matchSide);$("match-side-select").querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));}));
+      $("match-search-start").addEventListener("click",startMatchSearch);
+      setMatchMode(selectedMatchMode);
+      renderMatchTeam();
+      loadMatchInvites();
 
       let ratingLoaded = false;
       let ratingLoading = false;
