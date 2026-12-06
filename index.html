@@ -2123,7 +2123,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             identity.append(name,elo);
             const role=document.createElement("span");role.className="clan-card-role";role.textContent=roleNames[member.role]||"УЧАСТНИК";
             row.append(avatar,identity,role);
-            row.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openPlayerActions(member.user_id,member.nickname);});
+            row.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openPlayerActions(member.user_id,member.nickname,row);});
             members.append(row);
           });
           if(!sorted.length){const empty=document.createElement("div");empty.className="lobby-invite-empty";empty.textContent="В клане пока нет участников.";members.append(empty);}
