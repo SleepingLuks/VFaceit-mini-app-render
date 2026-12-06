@@ -684,6 +684,41 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       100%{background-size:340% 340%;opacity:0;filter:blur(72px)}
     }
     @media(prefers-reduced-motion:reduce){body.admin-theme.admin-theme-reveal::after{animation-duration:.01ms}}
+
+    /* Bottom navigation must stay neutral in admin mode: no per-button red borders or fills. */
+    body.admin-theme nav button.navitem,
+    body.admin-theme nav button.navitem:hover,
+    body.admin-theme nav button.navitem:focus,
+    body.admin-theme nav button.navitem:focus-visible,
+    body.admin-theme nav button.navitem:active,
+    body.admin-theme nav button.navitem.active{
+      border:1px solid transparent!important;
+      outline:none!important;
+      outline-offset:0!important;
+      background:transparent!important;
+      background-color:transparent!important;
+      box-shadow:none!important;
+    }
+    body.admin-theme nav button.navitem:hover,
+    body.admin-theme nav button.navitem:focus-visible,
+    body.admin-theme nav button.navitem:active{
+      color:#eee8fa!important;
+    }
+    body.admin-theme nav button.navitem.active{
+      color:#fff!important;
+      text-shadow:none!important;
+      filter:none!important;
+    }
+    body.admin-theme nav button.navitem.active i{
+      color:#eadcff!important;
+      -webkit-text-fill-color:#eadcff!important;
+      background:none!important;
+      text-shadow:none!important;
+      filter:none!important;
+    }
+    body.admin-theme nav button.navitem svg{
+      filter:none!important;
+    }
   </style>
 </head>
 <body>
