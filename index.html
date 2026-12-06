@@ -1669,7 +1669,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           trigger.title=party&&!isLeader?"Только лидер лобби выбирает режим":"";
           const searchButton=$("match-search-start");
           if(searchButton && party && !isLeader){searchButton.disabled=true;searchButton.classList.add("is-locked");}
-          else if(searchButton)searchButton.classList.remove("is-locked");
+          else if(searchButton){searchButton.classList.remove("is-locked");if(party && isLeader)searchButton.disabled=false;}
           if(sharedMode && matchModeLabels[sharedMode]) {$("match-mode-label").textContent=matchModeLabels[sharedMode];searchButton.hidden=false;searchButton.disabled=!isLeader;}
           if(signature===matchTeamRenderSignature) return;
           matchTeamRenderSignature=signature; target.replaceChildren();
@@ -1858,7 +1858,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         closePlayerActions();
         const overlay = document.createElement("div"); overlay.className = "player-actions-modal";
         const panel = document.createElement("section"); panel.className = "player-actions-window";
-        if(anchor?.getBoundingClientRect){const r=anchor.getBoundingClientRect();panel.style.left=Math.max(10,Math.min(innerWidth-258,r.left))+"px";panel.style.top=Math.max(10,Math.min(innerHeight-350,r.bottom+7))+"px";}else{panel.style.left="50%";panel.style.top="50%";panel.style.transform="translate(-50%,-50%)";}
+        if(anchor?.getBoundingClientRect){const r=anchor.getBoundingClientRect();panel.style.left=Math.max(10,Math.min(innerWidth-206,r.left))+"px";panel.style.top=Math.max(10,Math.min(innerHeight-260,r.bottom+7))+"px";}else{panel.style.left="50%";panel.style.top="50%";panel.style.transform="translate(-50%,-50%)";}
         const title = document.createElement("h3"); title.textContent = nickname;
         const hint = document.createElement("p"); hint.textContent = "ДЕЙСТВИЯ С ИГРОКОМ";
         const list = document.createElement("div"); list.className = "player-actions-list";
@@ -1875,7 +1875,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           list.replaceChildren();
           const add = (label, fn, danger = false) => list.append(makeActionButton(label, async () => { await fn(); closePlayerActions(); }));
           if (state.is_self) {
-            add("ОТКРЫТЬ ПРОФИЛЬ", () => showPlayerProfile(playerId));
+            add("ОТКРЫТЬ ПРОФИЛЬ", () => {closePlayerActions();document.querySelector('[data-tab="profile"]')?.click();});
           } else {
             if (state.is_friend) add("УДАЛИТЬ ИЗ ДРУЗЕЙ", () => runSocialAction("/friends/" + playerId, undefined, "DELETE"), true);
             else if (!state.friend_request_sent && !state.friend_request_received) add("ДОБАВИТЬ В ДРУЗЬЯ", () => runSocialAction("/friends/requests", {target_user_id:Number(playerId)}));
@@ -1945,7 +1945,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             .catch(error=>{protectedAvatarCache.delete(url);throw error;});
           protectedAvatarCache.set(url,pending);
         }
-        pending.then(objectUrl=>{if(img.isConnected)img.src=objectUrl;}).catch(()=>{if(onError)onError();});
+        pending.then(objectUrl=>{img.src=objectUrl;}).catch(()=>{if(onError)onError();});
       }
       function createPlayerAvatar(url, name, size = 36) {
         const box = document.createElement("span");
@@ -2003,8 +2003,9 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         try {
           const result = await socialCall(path, method, body);
           status.textContent = result.message || "Изменения сохранены.";
-          if (["friends", "teams", "clans"].includes(currentPlayersPage)) await loadSocialPage(currentPlayersPage);
-          loadFriendsPreview();
+          playerActionCache?.clear?.();
+          if (["friends", "teams", "clans"].includes(currentPlayersPage)) void loadSocialPage(currentPlayersPage);
+          void loadFriendsPreview();
         } catch (error) {
           const diagnostic = formatApiError(error);
           status.textContent = diagnostic;
