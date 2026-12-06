@@ -2193,11 +2193,17 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               const actions = (!mine && c.join_type !== "closed")
                 ? [socialButton("ЗАПРОСИТЬ ВСТУПЛЕНИЕ", "clan-join", c.id)]
                 : [];
-              browse.append(socialRow(
+              const clanRow = socialRow(
                 "[" + c.tag + "] " + c.name,
-                c.members + "/" + c.max_members + " участников · " + c.games + " матчей",
+                (c.description || "Без описания") + " · " + c.members + "/" + c.max_members + " участников · " + c.games + " матчей",
                 actions
-              ));
+              );
+              clanRow.style.cursor = "pointer";
+              clanRow.addEventListener("click", event => {
+                if (event.target.closest("button")) return;
+                openClanCard(c.id);
+              });
+              browse.append(clanRow);
             });
             target.append(browse);
           }
