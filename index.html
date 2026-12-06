@@ -1514,7 +1514,7 @@
         }
         list.innerHTML = '<div class="empty"><strong>Ищем игроков…</strong></div>';
         try {
-          const data = await api("/api/v1/players/search?q=" + encodeURIComponent(query));
+          const data = await api("/api/v1/players/search?q=" + encodeURIComponent(query) + "&mode=" + encodeURIComponent(leaderboardMode));
           if (requestId !== playersSearchRequest || $("players-search-input").value.trim() !== query) return;
           list.replaceChildren();
           (data.players || []).forEach(player => {
