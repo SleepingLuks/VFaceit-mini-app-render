@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <script src="./api-config.js?v=20261206-5"></script>
+  <script src="./api-config.js?v=20261206-6"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root{color-scheme:dark;--bg:#16142a;--panel:rgba(31,28,52,.66);--line:rgba(125,105,195,.28);--muted:#8f8bad;--white:#f1eff9;--violet:#7a4fc0;--lc:#8f86b8;--lcr:143,134,184;--a:0deg;--f:0deg}
@@ -96,7 +96,7 @@
     .players-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px;border:1px solid rgba(185,156,245,.42);border-radius:12px;background:rgba(117,81,180,.18);color:inherit;font:inherit;text-align:left;cursor:pointer}.players-preview-head strong{font-size:13px;letter-spacing:.12em}.players-preview-head small{font-size:10px;color:#c7b6e8}
     .players-friends-list{display:grid;align-content:start;gap:9px;min-height:0;flex:1;max-height:none;overflow:auto;padding:2px 5px 2px 1px;scrollbar-width:thin}
     .players-preview-person{cursor:pointer;display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid rgba(145,119,205,.3);border-radius:12px;background:rgba(15,13,27,.55);font-size:11px;color:#e5e0f2}
-    .players-preview-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#77718b}.players-preview-dot.online{background:#65d69b;box-shadow:0 0 7px #65d69b}
+    .player-list-avatar{display:inline-grid;place-items:center;overflow:hidden;flex:none;border-radius:50%;border:1px solid rgba(177,145,245,.38);background:linear-gradient(145deg,#514078,#19152b);color:#e6d9ff;font-size:13px;font-weight:800}.player-list-avatar img{display:block;width:100%;height:100%;object-fit:cover}.player-list-avatar>span{display:grid;place-items:center;width:100%;height:100%}.player-search-card{display:flex;align-items:center;gap:10px}.player-search-card>div:first-of-type{min-width:0;flex:1}.players-preview-person{gap:8px}.social-row-main{display:flex;align-items:center;gap:9px;min-width:0}.social-row-main>strong,.social-row-main>small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#77718b}.players-preview-dot.online{background:#65d69b;box-shadow:0 0 7px #65d69b}
     .players-preview-name{display:block;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-actions{display:flex;gap:6px;flex:none}.players-preview-actions button{border:1px solid rgba(145,119,205,.38);border-radius:8px;padding:6px 8px;background:rgba(117,81,180,.16);color:#e5dcf7;font:700 8px Inter,sans-serif;cursor:pointer}.players-preview-actions button.danger{color:#ff9aaa;border-color:rgba(255,110,134,.35)}
     .players-preview-empty{font-size:10px;color:#918aa8;line-height:1.5}
     .players-preview-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#bca8e8}.players-side-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.players-side-cards .players-feature{min-height:78px}
@@ -752,7 +752,7 @@
 
 
       /* ===== VORTEX visual helpers (display only) ===== */
-      const LVL_MIN = [0, 801, 951, 1101, 1251, 1401, 1551, 1701, 1851, 2001];
+      const LVL_MIN = [0, 250, 500, 750, 1000, 1201, 1401, 1601, 1801, 2001];
       const LVL_RGB = {1:[154,157,168],2:[105,189,120],3:[82,199,165],4:[78,182,216],5:[86,142,232],6:[119,119,232],7:[152,112,223],8:[189,105,206],9:[225,123,85],10:[240,68,85]};
       const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
       const ringEl = $("ring");
@@ -1204,6 +1204,30 @@
         panel.append(heading);
         return panel;
       }
+      function createPlayerAvatar(url, name, size = 36) {
+        const box = document.createElement("span");
+        box.className = "player-list-avatar";
+        box.style.width = size + "px";
+        box.style.height = size + "px";
+        box.style.flex = "0 0 " + size + "px";
+        const initial = (String(name || "V").trim()[0] || "V").toUpperCase();
+        const fallback = () => {
+          box.replaceChildren();
+          const letter = document.createElement("span");
+          letter.textContent = initial;
+          box.append(letter);
+        };
+        if (!url) { fallback(); return box; }
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.onerror = fallback;
+        img.src = url.startsWith("http") ? url : apiBase + url;
+        box.append(img);
+        return box;
+      }
+
       function socialRow(titleText, detailText, actions = [], playerId) {
         const row = document.createElement("div");
         row.className = "social-row";
@@ -1215,7 +1239,7 @@
         title.title = String(titleText || "");
         const detail = document.createElement("small");
         detail.textContent = detailText || "";
-        main.append(title, detail);
+        main.append(createPlayerAvatar("/api/v1/players/" + encodeURIComponent(playerId) + "/avatar", titleText, 34), title, detail);
         const controls = document.createElement("div");
         controls.className = "social-actions";
         actions.forEach(button => controls.append(button));
@@ -1270,17 +1294,13 @@
             name.textContent = friend.nickname || "Игрок";
             const actions = document.createElement("span");
             actions.className = "players-preview-actions";
-            const profile = document.createElement("button");
-            profile.type = "button";
-            profile.textContent = "ПРОФИЛЬ";
-            profile.addEventListener("click", () => showPlayerProfile(friend.user_id));
             const remove = document.createElement("button");
             remove.type = "button";
             remove.className = "danger";
             remove.textContent = "УДАЛИТЬ";
             remove.addEventListener("click", () => runSocialAction("/friends/" + friend.user_id, undefined, "DELETE"));
-            actions.append(profile, remove);
-            item.append(dot, name, actions);
+            actions.append(remove);
+            item.append(dot, createPlayerAvatar(friend.avatar_url || ("/api/v1/players/" + friend.user_id + "/avatar"), friend.nickname, 32), name, actions);
             list.append(item);
           });
         } catch (error) {
@@ -1559,10 +1579,9 @@
             const actions = document.createElement("div");
             actions.className = "player-search-actions";
             actions.append(
-              socialButton("ПРОФИЛЬ", "player-profile", player.user_id, "secondary"),
               socialButton("ДОБАВИТЬ В ДРУЗЬЯ", "friend-send-search", player.bs_id)
             );
-            card.append(details, actions);
+            card.append(createPlayerAvatar(player.avatar_url || ("/api/v1/players/" + player.user_id + "/avatar"), player.nickname, 38), details, actions);
             list.append(card);
           });
           if (!list.children.length) showEmpty(list, "Игроки не найдены", "Проверь написание ника или Block Strike ID.");
@@ -1610,6 +1629,7 @@
         const rank = levelInfo({elo}), rgb = LVL_RGB[rank.lvl], color = "rgb(" + rgb.join(",") + ")";
         const avatar = field("avatar-inner");
         if (avatar) {
+          avatar.replaceChildren();
           avatar.classList.add("avatar-inner-public");
           const initial = document.createElement("span");
           initial.textContent = nickname.trim().charAt(0).toUpperCase() || "V";
@@ -1690,6 +1710,16 @@
         if (button.dataset.socialAction === "player-profile") return showPlayerProfile(button.dataset.socialId);
         if (button.dataset.socialAction === "friend-send-search") {
           return runSocialAction("/friends/requests/by-bs-id", {target_bs_id:String(button.dataset.socialId || "").trim()});
+        }
+      });
+      $("players-search-input").setAttribute("enterkeyhint", "search");
+      $("players-search-input").addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.keyCode === 13) {
+          event.preventDefault();
+          const input = $("players-search-input");
+          input.blur();
+          clearTimeout(playersSearchTimer);
+          searchPlayers();
         }
       });
       $("players-search-input").addEventListener("input", () => {
