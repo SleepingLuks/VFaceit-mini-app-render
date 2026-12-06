@@ -1738,19 +1738,48 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         updateMatchSearchStatus();
       }
       let matchTeamRenderBusy = false;
+      let matchTeamRenderQueued = false;
       let matchTeamRenderSignature = "";
       const matchModeLabels = { "1v1":"1×1 · DUEL", "4v4":"4×4 · BOMB", "5v5":"5×5 · BOMB", "melee1v1":"РЕЗНЯ · 1×1", "melee2v2":"РЕЗНЯ · 2×2" };
       function matchTeamSize() { return ({ "1v1":1, "4v4":4, "5v5":5, "melee1v1":1, "melee2v2":2 })[selectedMatchMode] || 1; }
-      function setMatchMode(mode) {
-        if (!matchModeLabels[mode]) return;
-        if (matchPartyState?.party && Number(matchPartyState.party.leader_id)!==Number(tg?.initDataUnsafe?.user?.id||0)) return;
-        selectedMatchMode = mode;
-        $("match-search-start").hidden = false;
-        $("match-search-start").disabled = false;
+      let matchModeSaving = false;
+      function syncMatchModeTiles(){
+        const party=matchPartyState?.party;
+        const myId=Number(tg?.initDataUnsafe?.user?.id||0);
+        const isLeader=!party||Number(party.leader_id)===myId;
+        $("match-mode-menu")?.querySelectorAll("[data-match-mode]").forEach(tile=>{
+          tile.classList.toggle("active",tile.dataset.matchMode===selectedMatchMode);
+          tile.disabled=!isLeader||matchModeSaving;
+          tile.title=!isLeader?"Режим выбирает создатель лобби":matchModeSaving?"Сохраняем режим…":"";
+          tile.setAttribute("aria-pressed",String(tile.dataset.matchMode===selectedMatchMode));
+        });
+      }
+      async function setMatchMode(mode) {
+        if (!matchModeLabels[mode] || matchModeSaving) return;
+        const party=matchPartyState?.party;
+        const myId=Number(tg?.initDataUnsafe?.user?.id||0);
+        if(party && Number(party.leader_id)!==myId) return;
+        const previous=selectedMatchMode;
+        selectedMatchMode=mode;
+        $("match-search-start").hidden=false;
         $("match-side-select")?.setAttribute("hidden","");
-        if(matchPartyState?.party && Number(matchPartyState.party.leader_id)===Number(tg?.initDataUnsafe?.user?.id||0)) socialCall("/party/mode","POST",{mode}).catch(showApiError);
-        $("match-mode-menu").querySelectorAll("button").forEach(button => button.classList.toggle("active", button.dataset.matchMode === mode));
+        syncMatchModeTiles();
         syncMatchSearchButton();
+        if(party){
+          matchModeSaving=true;
+          syncMatchModeTiles();
+          try{
+            const saved=await socialCall("/party/mode","POST",{mode});
+            if(saved?.mode && matchModeLabels[saved.mode]) selectedMatchMode=saved.mode;
+          }catch(error){
+            selectedMatchMode=matchPartyState?.party?.mode||previous;
+            showApiError(error);
+          }finally{
+            matchModeSaving=false;
+            syncMatchModeTiles();
+            syncMatchSearchButton();
+          }
+        }
         renderMatchTeam(false);
       }
       function makeMatchAvatar(userId, nickname, isSelf = false) {
@@ -1762,7 +1791,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       }
       let matchPartyState = null;
       async function renderMatchTeam(refresh=true) {
-        const target=$("match-team-slots"); if(!target || matchTeamRenderBusy) return;
+        const target=$("match-team-slots"); if(!target) return;
+        if(matchTeamRenderBusy){matchTeamRenderQueued=true;return;}
         matchTeamRenderBusy=true;
         try {
           const myId=Number(tg?.initDataUnsafe?.user?.id || 0);
@@ -1774,14 +1804,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const leaderId=Number(party?.leader_id||myId), isLeader=leaderId===myId, sharedMode=party?.mode||"";
           members.sort((a,b)=>(Number(b.user_id)===leaderId)-(Number(a.user_id)===leaderId)||Number(a.user_id)-Number(b.user_id));
           if(refresh && sharedMode && matchModeLabels[sharedMode]) selectedMatchMode=sharedMode;
+          syncMatchModeTiles();
           const size=matchTeamSize();
           const signature=JSON.stringify({partyId:party?.id||0,leaderId,mode:sharedMode,members:members.map(m=>[m.user_id,m.nickname,m.leader]),size});
           $("match-team-count").textContent=members.length+" / "+size;
-          const modeTiles=$("match-mode-menu")?.querySelectorAll("[data-match-mode]")||[];
-          modeTiles.forEach(tile=>{
-            tile.disabled=Boolean(party&&!isLeader);
-            tile.title=party&&!isLeader?"Только лидер лобби выбирает режим":"";
-          });
+          syncMatchModeTiles();
           syncMatchSearchButton();
           if(signature===matchTeamRenderSignature) return;
           matchTeamRenderSignature=signature; target.replaceChildren();
@@ -1800,8 +1827,15 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             avatar.append(button);const label=document.createElement("small");label.textContent="СВОБОДНО";slot.append(avatar,label);target.append(slot);
           }
 
-        } catch(_) { /* retain last stable lobby */ }
-        finally { matchTeamRenderBusy=false; }
+        } catch(error) {
+          console.warn("[VORTEX] Не удалось обновить лобби:",error);
+        } finally {
+          matchTeamRenderBusy=false;
+          if(matchTeamRenderQueued){
+            matchTeamRenderQueued=false;
+            queueMicrotask(()=>renderMatchTeam(true));
+          }
+        }
       }
       let invitePicker = null;
       function closeLobbyInvitePicker(){if(invitePicker){invitePicker.remove();invitePicker=null;}}
@@ -1944,6 +1978,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       $("match-mode-menu").querySelectorAll("[data-match-mode]").forEach(button=>button.addEventListener("click",()=>setMatchMode(button.dataset.matchMode)));
       /* Lobby side selector removed. */
       $("match-search-start").addEventListener("click",startMatchSearch);
+      syncMatchModeTiles();
       setMatchMode(selectedMatchMode);
       renderMatchTeam();
       loadMatchInvites();
