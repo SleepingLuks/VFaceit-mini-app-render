@@ -329,6 +329,23 @@ body.admin-theme header{border-bottom-color:rgba(255,70,82,.3)} body.admin-theme
 body.admin-theme .status,body.admin-theme .status.is-online{color:#ff7b86;background-color:rgba(80,18,28,.72);border-color:rgba(255,83,95,.5);box-shadow:0 0 18px rgba(255,55,70,.12)} body.admin-theme .status i,body.admin-theme .status.is-online i{background:#ff5363;box-shadow:0 0 9px #ff5363} body.admin-theme .status:before{background:linear-gradient(90deg,rgba(255,60,75,.2),rgba(255,60,75,.12))} body.admin-theme .status.is-online .status-label,body.admin-theme .status.is-online.is-label-online .status-label{color:#ff7b86}
 body.admin-theme .navitem.active{color:#fff;text-shadow:0 0 12px rgba(255,75,90,.55)} body.admin-theme .navitem.active i{color:#ff626e;text-shadow:0 0 12px rgba(255,75,90,.7);filter:drop-shadow(0 0 6px rgba(255,55,70,.5))} body.admin-theme .navitem[data-tab="rating"] i{-webkit-text-fill-color:transparent;background:linear-gradient(135deg,#ffc4c8 0%,#ff6977 55%,#d92b3d 100%);-webkit-background-clip:text;background-clip:text}
 body.admin-theme .navitem[data-tab="settings"] i svg{filter:drop-shadow(0 0 5px rgba(255,70,85,.55))} body.admin-theme .section-title h2,body.admin-theme .eyebrow{color:#ff8b94}
+    /* Keep bottom navigation selection neutral in admin mode; red remains for the admin interface itself. */
+    body.admin-theme nav:before{
+      border-color:rgba(164,137,205,.42)!important;
+      background:linear-gradient(160deg,rgba(75,58,105,.58),rgba(43,34,66,.72))!important;
+      box-shadow:0 0 14px rgba(120,91,170,.16),inset 0 0 10px rgba(190,165,230,.05)!important;
+    }
+    body.admin-theme button.navitem.active{
+      color:#fff!important;
+      text-shadow:none!important;
+    }
+    body.admin-theme button.navitem.active i{
+      color:#eadcff!important;
+      -webkit-text-fill-color:#eadcff!important;
+      background:none!important;
+      text-shadow:none!important;
+      filter:none!important;
+    }
 body.admin-theme .profile-manage-entry,body.admin-theme .admin-panel,body.admin-theme .profile-manage-panel,body.admin-theme .manage-card,body.admin-theme .rowcard,body.admin-theme .stat-card,body.admin-theme .match-card,body.admin-theme .social-card,body.admin-theme .player-card,body.admin-theme .search-result,body.admin-theme .leaderboard-row,body.admin-theme .form-card,body.admin-theme .registration-field,body.admin-theme .admin-list,body.admin-theme input,body.admin-theme select,body.admin-theme textarea{border-color:rgba(255,76,88,.34)!important}
 body.admin-theme .profile-manage-entry,body.admin-theme .manage-card,body.admin-theme .rowcard,body.admin-theme .stat-card,body.admin-theme .match-card,body.admin-theme .social-card,body.admin-theme .player-card,body.admin-theme .search-result,body.admin-theme .leaderboard-row{background-color:rgba(64,18,27,.62)}
 body.admin-theme .profile-manage-entry .manage-icon{background:rgba(255,55,70,.18);color:#ff8992} body.admin-theme .profile-manage-entry strong,body.admin-theme .admin-title{color:#ffd7da}
