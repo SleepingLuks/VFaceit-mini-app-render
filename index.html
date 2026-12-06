@@ -628,18 +628,27 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       stroke:#ff596b!important;filter:drop-shadow(0 0 7px rgba(255,55,75,.78))!important;
     }
     body.admin-theme .navitem[data-tab="settings"] i svg *{stroke:#ff596b!important}
-    /* A red wave expands from the Settings button as admin mode turns on */
+    /* PLAYER identity badge follows the active admin palette */
+    body.admin-theme #faceit-id,
+    body.admin-theme .player-profile-window #faceit-id{
+      color:#ff8994!important;border-color:rgba(255,76,96,.62)!important;
+      background:linear-gradient(110deg,rgba(119,20,37,.52),rgba(52,12,22,.72))!important;
+      box-shadow:0 0 12px rgba(255,52,75,.16),inset 0 0 8px rgba(255,52,75,.08)!important;
+    }
+    /* A slow, soft red wash blooms from Settings; no hard circular edge */
     body.admin-theme.admin-theme-reveal::after{
-      content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
-      background:radial-gradient(circle at var(--admin-reveal-x,50%) var(--admin-reveal-y,85%),
-        rgba(255,35,58,.30) 0%,rgba(220,24,48,.18) 34%,rgba(170,12,35,.10) 62%,transparent 100%);
-      clip-path:circle(0 at var(--admin-reveal-x,50%) var(--admin-reveal-y,85%));
-      animation:admin-red-spread 1.15s cubic-bezier(.18,.72,.18,1) forwards;
+      content:"";position:fixed;inset:-18%;z-index:9999;pointer-events:none;
+      background:radial-gradient(ellipse at var(--admin-reveal-x,50%) var(--admin-reveal-y,85%),
+        rgba(255,35,58,.27) 0%,rgba(220,24,48,.18) 24%,rgba(170,12,35,.10) 48%,rgba(100,8,25,.035) 68%,transparent 78%);
+      background-size:0% 0%;background-repeat:no-repeat;
+      filter:blur(48px);opacity:0;
+      animation:admin-red-spread 3.4s cubic-bezier(.16,.68,.18,1) forwards;
     }
     @keyframes admin-red-spread{
-      0%{clip-path:circle(0 at var(--admin-reveal-x,50%) var(--admin-reveal-y,85%));opacity:1}
-      78%{opacity:1}
-      100%{clip-path:circle(150vmax at var(--admin-reveal-x,50%) var(--admin-reveal-y,85%));opacity:0}
+      0%{background-size:0% 0%;opacity:0;filter:blur(64px)}
+      14%{opacity:.92}
+      72%{opacity:.78;filter:blur(54px)}
+      100%{background-size:340% 340%;opacity:0;filter:blur(72px)}
     }
     @media(prefers-reduced-motion:reduce){body.admin-theme.admin-theme-reveal::after{animation-duration:.01ms}}
   </style>
