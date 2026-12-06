@@ -513,18 +513,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       border-color:rgba(255,95,108,.5)!important;
     }
 
-    /* ADMIN RED refinement: prevent header collisions and remove leftover purple accents */
-    body.admin-theme header{gap:16px;flex-wrap:wrap;align-items:center}
-    body.admin-theme .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 250px;flex-wrap:wrap}
-    body.admin-theme .brand-admin-label{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:4px;padding:7px 11px;line-height:1.2;letter-spacing:.1em}
-    body.admin-theme .status{flex:none;margin-left:auto;min-width:112px;justify-content:center}
-    @media(max-width:520px){
-      body.admin-theme header{column-gap:10px;row-gap:12px}
-      body.admin-theme .brand{flex:1 1 100%;gap:9px}
-      body.admin-theme .brand-admin-label{margin-left:2px}
-      body.admin-theme .status{margin-left:auto}
-    }
-
     /* Profile outline was drawn by a separate animated pseudo-element */
     body.admin-theme .player-profile-window .profile:before,
     body.admin-theme #view-profile .profile:before{
@@ -617,7 +605,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
         </svg></div>
         <div class="brand-text"><b>VORTEX</b><span>FACEIT</span></div>
-        <span class="brand-admin-label" id="brand-admin-label" hidden>VORTEX ADMIN</span>
       </div>
       <div class="tagline">COMPETITIVE GAMING</div>
       <div class="status" id="connection-status" role="status" aria-live="polite" tabindex="0" title="Обновить страницу" aria-label="Статус подключения. Нажмите, чтобы обновить страницу"><i></i><span class="status-label">OFFLINE</span></div>
@@ -843,7 +830,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         if (!isAdminUser) return;
         document.body.classList.toggle("admin-theme", !!enabled);
         adminModeButton?.setAttribute("aria-pressed", enabled ? "true" : "false");
-        $("brand-admin-label").hidden = !enabled;
         document.querySelector('meta[name="theme-color"]')?.setAttribute("content", enabled ? "#17090d" : "#15131f");
         try { localStorage.setItem(adminModeStorageKey, enabled ? "1" : "0"); } catch (_) {}
       }
@@ -885,7 +871,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               label.textContent = "";
               connectionStatus.classList.remove("is-fading");
               connectionStatus.classList.add("is-label-online");
-              const word = "ONLINE";
+              const word = isAdminUser ? "ADMIN" : "ONLINE";
               let position = 0;
               const typeNext = () => {
                 if (position >= word.length) return;
