@@ -1833,6 +1833,9 @@
             element.hidden = element.id !== "view-" + (navButtons[activeNavIndex]?.dataset.tab || "profile");
           });
           nav.hidden = false;
+          nav.style.setProperty("display", "grid", "important");
+          nav.setAttribute("aria-hidden", "false");
+          requestAnimationFrame(() => syncNavIndicator(activeNavIndex));
           loadProfile();
           loadMatches();
           loadRating();
@@ -1907,6 +1910,7 @@
         requestAnimationFrame(() => nav.classList.add("indicator-ready"));
       });
       window.addEventListener("resize", () => requestAnimationFrame(() => syncNavIndicator()));
+      window.addEventListener("orientationchange", () => setTimeout(() => syncNavIndicator(), 120));
       setAvatar(tg?.initDataUnsafe?.user?.photo_url, $("player-name").textContent);
       // Сначала проверяем права и режим доступа, затем загружаем данные.
       bootstrap();
