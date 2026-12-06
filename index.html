@@ -1795,16 +1795,29 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         tabs.append(friendTab,clanTab);search.addEventListener("input",renderRows);
         await showSource(localStorage.getItem("vortex-lobby-invite-source")==="clan"?"clan":"friends");
       }
+      let matchInvitePollBusy=false;
+      let matchInvitePollReady=false;
+      let knownPartyInviteIds=new Set();
       async function loadMatchInvites(){
-        const target=$("match-invites");if(!target)return;
+        const target=$("match-invites");if(!target||matchInvitePollBusy)return;
+        matchInvitePollBusy=true;
         try{
           const data=await socialCall("/party","GET");const incoming=Array.isArray(data.incoming)?data.incoming:[];
+          const ids=new Set(incoming.map(invite=>Number(invite.id)));
+          if(matchInvitePollReady){
+            const arrived=incoming.filter(invite=>!knownPartyInviteIds.has(Number(invite.id)));
+            if(arrived.length){
+              const invite=arrived[0];
+              status.textContent="Новое приглашение в лобби от "+(invite.nickname||"игрока")+".";
+              try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+            }
+          }
+          knownPartyInviteIds=ids;matchInvitePollReady=true;
           $("match-invites-count").textContent=String(incoming.length);target.replaceChildren();
           if(!incoming.length){showEmpty(target,"Новых приглашений пока нет","Когда игрок позовёт тебя в лобби, приглашение появится здесь.");return;}
           incoming.forEach(invite=>{
             const card=document.createElement("div");card.className="match-invite-card";
             const info=document.createElement("div");const name=document.createElement("strong");name.textContent=(invite.nickname||"Игрок")+" приглашает тебя сыграть в "+(invite.mode_name||"лобби")+".";
-
             const detail=document.createElement("small");detail.textContent="Команда "+invite.members+"/"+invite.max_size+" · VORTEX";info.append(name,detail);
             const actions=document.createElement("div");actions.className="match-invite-actions";
             actions.append(
@@ -1814,7 +1827,10 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             card.append(info,actions);target.append(card);
           });
         }catch(error){target.textContent=formatApiError(error);}
+        finally{matchInvitePollBusy=false;}
       }
+      setInterval(()=>{if(!document.hidden)loadMatchInvites();},6500);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMatchInvites();});
       async function startMatchSearch(){
         const button=$("match-search-start");
         if(matchSearchInFlight)return;
@@ -2037,7 +2053,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             identity.append(name,elo);
             const role=document.createElement("span");role.className="clan-card-role";role.textContent=roleNames[member.role]||"УЧАСТНИК";
             row.append(avatar,identity,role);
-            row.addEventListener("click",()=>{closeClanCard();openPlayerActions(member.user_id,member.nickname,row);});
+            row.addEventListener("click",()=>{closeClanCard();openPlayerActions(member.user_id,member.nickname);});
             members.append(row);
           });
           if(!sorted.length){const empty=document.createElement("div");empty.className="lobby-invite-empty";empty.textContent="В клане пока нет участников.";members.append(empty);}
