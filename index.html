@@ -635,6 +635,17 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       background:linear-gradient(110deg,rgba(119,20,37,.52),rgba(52,12,22,.72))!important;
       box-shadow:0 0 12px rgba(255,52,75,.16),inset 0 0 8px rgba(255,52,75,.08)!important;
     }
+    /* Keep the entire interface palette change gradual, not just the red overlay */
+    body.admin-theme-colors-transition,
+    body.admin-theme-colors-transition *{
+      transition-property:color,background,background-color,border-color,box-shadow,fill,stroke,filter!important;
+      transition-duration:3.8s!important;
+      transition-timing-function:cubic-bezier(.22,.61,.36,1)!important;
+    }
+    @media(prefers-reduced-motion:reduce){
+      body.admin-theme-colors-transition,
+      body.admin-theme-colors-transition *{transition-duration:.01ms!important}
+    }
     /* A slow, soft red wash blooms from Settings; no hard circular edge */
     body.admin-theme.admin-theme-reveal::after{
       content:"";position:fixed;inset:-18%;z-index:9999;pointer-events:none;
@@ -896,6 +907,13 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         if (!isAdminUser) return;
         const settingsButton = document.querySelector('nav .navitem[data-tab="settings"]');
         document.body.classList.remove("admin-theme-reveal");
+        if (animate) {
+          document.body.classList.add("admin-theme-colors-transition");
+          void document.body.offsetWidth;
+          window.setTimeout(() => document.body.classList.remove("admin-theme-colors-transition"), 4100);
+        } else {
+          document.body.classList.remove("admin-theme-colors-transition");
+        }
         document.body.classList.toggle("admin-theme", !!enabled);
         if (enabled && animate && settingsButton) {
           const rect = settingsButton.getBoundingClientRect();
