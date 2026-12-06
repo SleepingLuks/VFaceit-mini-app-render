@@ -2265,8 +2265,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             target.replaceChildren();
             const partyPanel = socialPanel("МОЯ КОМАНДА");
             if (!data.party) {
-              socialMessage(partyPanel, "Ты пока не состоишь в пати. Создай команду до 5 игроков.");
-              partyPanel.append(socialButton("СОЗДАТЬ КОМАНДУ", "party-create"));
+              socialMessage(partyPanel, "Ты сейчас не состоишь в пати. Чтобы пригласить игрока, нажми «+» в свободном слоте команды.");
             } else {
               socialMessage(partyPanel, "Пати #" + data.party.id + " · " + (data.party.members || []).length + "/" + data.party.max_size + " игроков");
               (data.party.members || []).forEach(m => {
@@ -2277,9 +2276,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
                 }
                 partyPanel.append(socialRow((m.leader ? "♛ " : "") + m.nickname, m.elo + " ELO", actions, m.user_id));
               });
-              partyPanel.append(socialButton("＋ ПРИГЛАСИТЬ ИЗ ДРУЗЕЙ / КЛАНА", "party-open-inviter"));
-              partyPanel.append(socialButton("ПОКИНУТЬ КОМАНДУ", "party-leave", undefined, "danger"));
-              if (data.party.leader_id === Number(tg?.initDataUnsafe?.user?.id)) partyPanel.append(socialButton("РАСПУСТИТЬ", "party-disband", undefined, "danger"));
+              partyPanel.append(socialButton("ПОКИНУТЬ ПАТИ", "party-leave", undefined, "danger"));
             }
             target.append(partyPanel);
             const incoming = socialPanel("ПРИГЛАШЕНИЯ · " + (data.incoming || []).length);
