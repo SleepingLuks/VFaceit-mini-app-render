@@ -43,7 +43,7 @@
     @keyframes status-text-fade{0%{opacity:1;filter:blur(0)}55%{opacity:.38;filter:blur(1.5px)}100%{opacity:0;filter:blur(3px)}}
     @media(prefers-reduced-motion:reduce){.status,.status i,.status-label{transition:none}}
     /* profile card */
-    .profile{position:relative;display:grid;grid-template-columns:68px minmax(0,1fr) 84px;grid-template-areas:"avatar info ring" "bar bar bar";gap:14px;align-items:center;padding:16px;border-radius:22px;background:linear-gradient(120deg,rgba(33,30,54,.84),rgba(24,22,42,.76));box-shadow:0 0 30px rgba(110,70,200,.15);margin-bottom:12px}
+    .profile{position:relative;display:grid;grid-template-columns:68px minmax(0,1fr) 84px;grid-template-areas:"avatar info ring" "clan info ring" "bar bar bar";gap:14px;align-items:center;padding:16px;border-radius:22px;background:linear-gradient(120deg,rgba(33,30,54,.84),rgba(24,22,42,.76));box-shadow:0 0 30px rgba(110,70,200,.15);margin-bottom:12px}
     .profile:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:linear-gradient(115deg,#34304f 0%,#6351a0 22%,var(--lc,#8f86b8) 48%,#4c8290 72%,#34304f 100%);background-size:300% 300%;animation:profile-gradient-flow 34s ease-in-out infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;opacity:.9}
      @keyframes profile-gradient-flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
      @media(prefers-reduced-motion:reduce){.profile:before{animation:none}}
@@ -108,9 +108,9 @@
     .players-preview-person{cursor:pointer;display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid rgba(145,119,205,.3);border-radius:12px;background:rgba(15,13,27,.55);font-size:11px;color:#e5e0f2}
     .player-list-avatar{display:inline-grid;place-items:center;overflow:hidden;flex:none;border-radius:50%;border:1px solid rgba(177,145,245,.38);background:linear-gradient(145deg,#514078,#19152b);color:#e6d9ff;font-size:13px;font-weight:800}.player-list-avatar img{display:block;width:100%;height:100%;object-fit:cover}.player-list-avatar>span{display:grid;place-items:center;width:100%;height:100%}.player-search-card{display:flex;align-items:center;gap:10px}.player-search-card>div:first-of-type{min-width:0;flex:1}.players-preview-person{gap:8px}.social-row-main{display:flex;align-items:center;gap:9px;min-width:0}.social-row-identity{display:flex;flex-direction:column;min-width:0;flex:1}.social-row-identity>strong,.social-row-identity>small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#77718b}.players-preview-dot.online{background:#65d69b;box-shadow:0 0 7px #65d69b}
     .players-preview-name{display:block;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-actions{display:flex;gap:6px;flex:none}.players-preview-actions button{border:1px solid rgba(145,119,205,.38);border-radius:8px;padding:6px 8px;background:rgba(117,81,180,.16);color:#e5dcf7;font:700 8px Inter,sans-serif;cursor:pointer}.players-preview-actions button.danger{color:#ff9aaa;border-color:rgba(255,110,134,.35)}
-    .players-preview-head{padding:0;border:0;background:transparent}.players-preview-head>button:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;padding:12px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.players-preview-collapse{flex:none;width:34px;height:34px;border:1px solid rgba(185,156,245,.3);border-radius:9px;background:rgba(117,81,180,.14);color:#d8c9f6;font-size:18px;cursor:pointer}.profile-clan-badge{margin:6px 0 1px}.profile-clan-badge button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-empty{font-size:10px;color:#918aa8;line-height:1.5}
-    .match-search-toolbar{display:flex;align-items:center;gap:9px;margin:12px 0 16px}.match-mode-wrap{position:relative;flex:1;min-width:0}.match-mode-trigger,.match-search-start{min-height:44px;border:1px solid rgba(160,130,220,.35);border-radius:12px;padding:0 14px;background:linear-gradient(130deg,rgba(52,42,79,.95),rgba(28,24,44,.98));color:#eee7ff;font:800 10px Inter,sans-serif;letter-spacing:.07em;cursor:pointer}.match-mode-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px}.match-mode-menu{position:absolute;z-index:20;top:calc(100% + 7px);left:0;right:0;padding:6px;border:1px solid rgba(160,130,220,.42);border-radius:13px;background:#171426;box-shadow:0 16px 35px rgba(0,0,0,.4)}.match-mode-menu button{display:block;width:100%;padding:11px;border:0;border-radius:8px;background:transparent;color:#d9d1ec;text-align:left;font:700 11px Inter,sans-serif}.match-mode-menu button.active{background:rgba(145,105,220,.2);color:#fff}.match-search-start{flex:none;background:linear-gradient(120deg,#8054c9,#5c3b9a);border-color:rgba(190,160,255,.5);min-width:128px}.match-search-start:disabled{opacity:.45;cursor:not-allowed}.match-team-slots{display:flex;align-items:center;gap:10px;overflow-x:auto;padding:12px 2px 16px;scrollbar-width:none}.match-team-slot{position:relative;display:grid;justify-items:center;gap:6px;flex:0 0 58px}.match-team-avatar{display:grid;place-items:center;width:52px;height:52px;border:1px solid rgba(165,130,230,.42);border-radius:50%;background:linear-gradient(145deg,rgba(70,54,105,.8),rgba(24,21,38,.95));color:#d8c8f6;font-size:18px;overflow:hidden}.match-team-avatar img{width:100%;height:100%;object-fit:cover}.match-team-slot small{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9a0bf;font-size:8px}.match-team-slot.is-empty .match-team-avatar{border-style:dashed;background:rgba(40,33,59,.55)}.match-team-slot button{position:absolute;inset:0;border:0;border-radius:50%;background:transparent;color:#d9c7ff;font-size:23px;cursor:pointer}.match-side-select{display:flex;gap:7px;margin:0 0 12px}.match-side-select button{flex:1;padding:8px;border:1px solid rgba(145,119,205,.25);border-radius:9px;background:rgba(27,23,42,.8);color:#a9a0bf;font:700 9px Inter,sans-serif}.match-side-select button.active{border-color:#a987e8;color:#eadfff;background:rgba(117,81,180,.25)}.match-invite-list{display:grid;gap:8px;margin:10px 0 18px}.match-invite-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid rgba(145,119,205,.25);border-radius:12px;background:rgba(33,27,51,.7)}.match-invite-card strong{font-size:11px}.match-invite-card small{display:block;margin-top:4px;color:#a69dbb;font-size:9px}.match-invite-actions{display:flex;gap:6px;flex-wrap:wrap}.match-invite-actions button{padding:8px 10px;border:1px solid rgba(160,130,220,.4);border-radius:8px;background:rgba(117,81,180,.2);color:#eee5ff;font:800 9px Inter,sans-serif}
-    .player-actions-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(5,4,10,.76);backdrop-filter:blur(8px)}.player-actions-window{width:min(100%,340px);max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;padding:17px;border:1px solid rgba(160,130,220,.42);border-radius:18px;background:linear-gradient(145deg,#211b34,#11101d);box-shadow:0 22px 70px rgba(0,0,0,.5)}.player-actions-window h3{margin:0 0 5px;font-size:16px}.player-actions-window p{margin:0 0 13px;color:#a9a1bd;font-size:10px}.player-actions-list{display:grid;gap:7px}.player-actions-list button{width:100%;min-height:38px;padding:9px 12px;border:1px solid rgba(145,119,205,.28);border-radius:10px;background:rgba(117,81,180,.15);color:#eee7ff;text-align:left;font:800 10px Inter,sans-serif}.player-actions-list button.danger{border-color:rgba(210,85,95,.35);background:rgba(160,48,60,.13);color:#ffb4bb}.player-actions-close{margin-top:10px;width:100%;padding:9px;border:0;background:transparent;color:#aaa2bd;font:700 10px Inter,sans-serif}
+    .players-preview-head{padding:0;border:0;background:transparent}.players-preview-head>button:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;padding:12px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.players-preview-collapse{flex:none;width:34px;height:34px;border:1px solid rgba(185,156,245,.3);border-radius:9px;background:rgba(117,81,180,.14);color:#d8c9f6;font-size:18px;cursor:pointer}.profile-clan-badge{grid-area:clan;align-self:start;margin:-9px 0 0;min-width:0}.profile-clan-badge button{max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 6px;font-size:8px}.players-preview-empty{font-size:10px;color:#918aa8;line-height:1.5}
+    .match-search-toolbar{display:flex;align-items:center;gap:9px;margin:12px 0 16px}.match-mode-wrap{position:relative;flex:1;min-width:0}.match-mode-trigger,.match-search-start{min-height:44px;border:1px solid rgba(160,130,220,.35);border-radius:12px;padding:0 14px;background:linear-gradient(130deg,rgba(52,42,79,.95),rgba(28,24,44,.98));color:#eee7ff;font:800 10px Inter,sans-serif;letter-spacing:.07em;cursor:pointer}.match-mode-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px}.match-mode-menu{position:absolute;z-index:20;top:calc(100% + 7px);left:0;right:0;padding:6px;border:1px solid rgba(160,130,220,.42);border-radius:13px;background:#171426;box-shadow:0 16px 35px rgba(0,0,0,.4)}.match-mode-menu button{display:block;width:100%;padding:11px;border:0;border-radius:8px;background:transparent;color:#d9d1ec;text-align:left;font:700 11px Inter,sans-serif}.match-mode-menu button.active{background:rgba(145,105,220,.2);color:#fff}.match-search-start{flex:none;background:linear-gradient(120deg,#8054c9,#5c3b9a);border-color:rgba(190,160,255,.5);min-width:128px}.match-search-start:disabled{opacity:.45;cursor:not-allowed}.match-mode-trigger:disabled,.match-mode-trigger.is-locked{opacity:.48;filter:grayscale(1);cursor:not-allowed}.match-leader-crown{position:absolute;right:-2px;top:-7px;z-index:3;color:#ffd66b;font-size:18px;line-height:1;text-shadow:0 1px 8px rgba(255,205,70,.65);pointer-events:none}.match-team-slots{display:flex;align-items:center;justify-content:center;gap:12px;overflow-x:auto;padding:12px 2px 16px;scrollbar-width:none}.match-team-slot{position:relative;display:grid;justify-items:center;gap:6px;flex:0 0 58px}.match-team-avatar{display:grid;place-items:center;width:52px;height:52px;border:1px solid rgba(165,130,230,.42);border-radius:50%;background:linear-gradient(145deg,rgba(70,54,105,.8),rgba(24,21,38,.95));color:#d8c8f6;font-size:18px;overflow:hidden}.match-team-avatar img{width:100%;height:100%;object-fit:cover}.match-team-slot small{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9a0bf;font-size:8px}.match-team-slot.is-empty .match-team-avatar{border-style:dashed;background:rgba(40,33,59,.55)}.match-team-slot button{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;padding:0;border:0;border-radius:50%;background:transparent;color:#d9c7ff;font-size:23px;line-height:1;cursor:pointer}.match-side-select{display:flex;gap:7px;margin:0 0 12px}.match-side-select button{flex:1;padding:8px;border:1px solid rgba(145,119,205,.25);border-radius:9px;background:rgba(27,23,42,.8);color:#a9a0bf;font:700 9px Inter,sans-serif}.match-side-select button.active{border-color:#a987e8;color:#eadfff;background:rgba(117,81,180,.25)}.match-invite-list{display:grid;gap:8px;margin:10px 0 18px}.match-invite-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid rgba(145,119,205,.25);border-radius:12px;background:rgba(33,27,51,.7)}.match-invite-card strong{font-size:11px}.match-invite-card small{display:block;margin-top:4px;color:#a69dbb;font-size:9px}.match-invite-actions{display:flex;gap:6px;flex-wrap:wrap}.match-invite-actions button{padding:8px 10px;border:1px solid rgba(160,130,220,.4);border-radius:8px;background:rgba(117,81,180,.2);color:#eee5ff;font:800 9px Inter,sans-serif}
+    .player-actions-modal{position:fixed;inset:0;z-index:1200;pointer-events:none;background:transparent}.player-actions-window{position:fixed;width:min(248px,calc(100vw - 20px));max-height:min(330px,calc(100dvh - 20px));overflow:auto;overscroll-behavior:contain;padding:12px;border:1px solid rgba(160,130,220,.48);border-radius:13px;background:linear-gradient(145deg,#211b34,#11101d);box-shadow:0 12px 34px rgba(0,0,0,.42);pointer-events:auto}.player-actions-window h3{margin:0 0 5px;font-size:16px}.player-actions-window p{margin:0 0 13px;color:#a9a1bd;font-size:10px}.player-actions-list{display:grid;gap:7px}.player-actions-list button{width:100%;min-height:38px;padding:9px 12px;border:1px solid rgba(145,119,205,.28);border-radius:10px;background:rgba(117,81,180,.15);color:#eee7ff;text-align:left;font:800 10px Inter,sans-serif}.player-actions-list button.danger{border-color:rgba(210,85,95,.35);background:rgba(160,48,60,.13);color:#ffb4bb}.player-actions-close{margin-top:10px;width:100%;padding:9px;border:0;background:transparent;color:#aaa2bd;font:700 10px Inter,sans-serif}
     .players-friends-preview.is-collapsed,.players-clans-preview.is-collapsed{aspect-ratio:auto;min-height:0;height:auto;padding-bottom:12px}.players-friends-preview.is-collapsed .players-friends-list,.players-friends-preview.is-collapsed .players-preview-foot,.players-clans-preview.is-collapsed .players-clans-list,.players-clans-preview.is-collapsed .players-preview-foot{display:none}.players-friends-preview,.players-clans-preview{width:100%;max-width:none;min-height:0;aspect-ratio:1/1}.players-clans-preview{padding:16px;border:1px solid rgba(145,119,205,.42);border-radius:18px;background:linear-gradient(135deg,rgba(39,32,63,.97),rgba(21,19,37,.98));display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.16)}.players-clans-list{display:grid;align-content:start;gap:9px;min-height:0;flex:1;overflow:auto;padding:2px 5px 2px 1px;scrollbar-width:thin}.players-clan-preview-item{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid rgba(145,119,205,.3);border-radius:12px;background:rgba(15,13,27,.55);cursor:pointer}.players-clan-preview-item strong{display:block;font-size:11px}.players-clan-preview-item small{display:block;margin-top:4px;color:#9d96b7;font-size:9px;line-height:1.4;overflow-wrap:anywhere}.players-community-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.players-side-cards{display:none!important}@media(max-width:560px){.players-community-grid{grid-template-columns:1fr}.players-friends-preview,.players-clans-preview{aspect-ratio:auto;min-height:230px}}
     .players-preview-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#bca8e8}.players-side-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.players-side-cards .players-feature{min-height:78px}
     .players-side-cards{display:grid;gap:9px;align-content:start}.players-side-cards .players-feature{min-height:74px;padding:11px}
@@ -836,7 +836,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         </div>
         <button class="match-search-start" id="match-search-start" type="button" disabled hidden>НАЧАТЬ ПОИСК</button>
       </div>
-      <div class="match-side-select" id="match-side-select" hidden><button type="button" data-match-side="1" class="active">ЛОББИ 1</button><button type="button" data-match-side="2">ЛОББИ 2</button></div>
+      
       <div class="section-title"><h2>ТВОЯ КОМАНДА</h2><span id="match-team-count">1 / 1</span></div>
       <div class="match-team-slots" id="match-team-slots"><div class="match-team-slot"><span class="match-team-avatar" id="match-self-avatar">V</span><small>ТЫ</small></div></div>
       <div class="section-title"><h2>ПРИГЛАШЕНИЯ</h2><span id="match-invites-count">0</span></div>
@@ -1380,7 +1380,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           clanBadge.hidden=!player.clan;
           if(player.clan){
             const clanButton=document.createElement("button");clanButton.type="button";clanButton.className="social-btn";
-            clanButton.textContent="["+player.clan.tag+"] "+player.clan.name;
+            clanButton.textContent="["+player.clan.tag+"]";
             clanButton.addEventListener("click",()=>openClanCard(player.clan.id));
             clanBadge.append(clanButton);
           }
@@ -1624,17 +1624,20 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
       let selectedMatchMode = "";
       let selectedLobbySlot = 1;
+      let matchTeamRenderBusy = false;
+      let matchTeamRenderSignature = "";
       const matchModeLabels = { "1v1":"1×1 · COMPACT", "4v4":"4×4 · BOMB", "5v5":"5×5 · BOMB", "melee1v1":"РЕЗНЯ · 1×1", "melee2v2":"РЕЗНЯ · 2×2" };
       function matchTeamSize() { return ({ "1v1":1, "4v4":4, "5v5":5, "melee1v1":1, "melee2v2":2 })[selectedMatchMode] || 1; }
       function setMatchMode(mode) {
         if (!matchModeLabels[mode]) return;
+        if (matchPartyState?.party && Number(matchPartyState.party.leader_id)!==Number(tg?.initDataUnsafe?.user?.id||0)) return;
         selectedMatchMode = mode;
         $("match-mode-label").textContent = matchModeLabels[mode];
         $("match-mode-menu").hidden = true;
         $("match-search-start").hidden = false;
         $("match-search-start").disabled = false;
-        $("match-side-select").hidden = !["4v4","5v5"].includes(mode);
-        $("match-side-select").querySelectorAll("button").forEach(button => button.classList.toggle("active", Number(button.dataset.matchSide) === selectedLobbySlot));
+        $("match-side-select")?.setAttribute("hidden","");
+        if(matchPartyState?.party && Number(matchPartyState.party.leader_id)===Number(tg?.initDataUnsafe?.user?.id||0)) socialCall("/party/mode","POST",{mode}).catch(showApiError);
         $("match-mode-menu").querySelectorAll("button").forEach(button => button.classList.toggle("active", button.dataset.matchMode === mode));
         renderMatchTeam();
       }
@@ -1647,29 +1650,43 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       }
       let matchPartyState = null;
       async function renderMatchTeam() {
-        const target=$("match-team-slots"); if(!target) return;
-        target.replaceChildren();
-        const myId=Number(tg?.initDataUnsafe?.user?.id || 0);
-        const myName=tg?.initDataUnsafe?.user?.first_name || "ТЫ";
-        try { matchPartyState=await socialCall("/party","GET"); } catch(_) { matchPartyState={party:null}; }
-        const members=matchPartyState?.party?.members || [{user_id:myId,nickname:myName,leader:true}];
-        const size=matchTeamSize();
-        $("match-team-count").textContent=members.length+" / "+size;
-        members.forEach(member=>{
-          const slot=document.createElement("div");slot.className="match-team-slot";
-          slot.append(makeMatchAvatar(member.user_id,member.nickname,Number(member.user_id)===myId));
-          const label=document.createElement("small");label.textContent=Number(member.user_id)===myId?"ТЫ":member.nickname;slot.append(label);target.append(slot);
-        });
-        for(let n=members.length;n<size;n++){
-          const slot=document.createElement("div");slot.className="match-team-slot is-empty";
-          const avatar=document.createElement("span");avatar.className="match-team-avatar";
-          const button=document.createElement("button");button.type="button";button.textContent="+";button.setAttribute("aria-label","Пригласить игрока");button.addEventListener("click",()=>openLobbyInvitePicker());
-          avatar.append(button);const label=document.createElement("small");label.textContent="СВОБОДНО";slot.append(avatar,label);target.append(slot);
-        }
+        const target=$("match-team-slots"); if(!target || matchTeamRenderBusy) return;
+        matchTeamRenderBusy=true;
+        try {
+          const myId=Number(tg?.initDataUnsafe?.user?.id || 0);
+          const myName=tg?.initDataUnsafe?.user?.first_name || "ТЫ";
+          const fresh=await socialCall("/party","GET"); matchPartyState=fresh;
+          const party=fresh?.party, members=party?.members || [{user_id:myId,nickname:myName,leader:true}];
+          const leaderId=Number(party?.leader_id||myId), isLeader=leaderId===myId, sharedMode=party?.mode||"";
+          if(sharedMode && matchModeLabels[sharedMode]) selectedMatchMode=sharedMode;
+          const size=matchTeamSize();
+          const signature=JSON.stringify({partyId:party?.id||0,leaderId,mode:sharedMode,members:members.map(m=>[m.user_id,m.nickname,m.leader]),size});
+          $("match-team-count").textContent=members.length+" / "+size;
+          const trigger=$("match-mode-trigger"); trigger.disabled=Boolean(party&&!isLeader);
+          trigger.classList.toggle("is-locked",Boolean(party&&!isLeader));
+          trigger.title=party&&!isLeader?"Только лидер лобби выбирает режим":"";
+          if(sharedMode && matchModeLabels[sharedMode]) $("match-mode-label").textContent=matchModeLabels[sharedMode];
+          if(signature===matchTeamRenderSignature) return;
+          matchTeamRenderSignature=signature; target.replaceChildren();
+          members.forEach(member=>{
+            const slot=document.createElement("div");slot.className="match-team-slot";slot.dataset.playerId=String(member.user_id);
+            const avatar=makeMatchAvatar(member.user_id,member.nickname,Number(member.user_id)===myId);
+            if(Number(member.user_id)===leaderId){const crown=document.createElement("span");crown.className="match-leader-crown";crown.textContent="♛";crown.title="Лидер лобби";avatar.append(crown);}
+            slot.append(avatar);const label=document.createElement("small");label.textContent=Number(member.user_id)===myId?"ТЫ":member.nickname;slot.append(label);
+            slot.addEventListener("click",event=>{event.stopPropagation();openPlayerActions(member.user_id,member.nickname,slot);});target.append(slot);
+          });
+          for(let n=members.length;n<size;n++){
+            const slot=document.createElement("div");slot.className="match-team-slot is-empty";
+            const avatar=document.createElement("span");avatar.className="match-team-avatar";
+            const button=document.createElement("button");button.type="button";button.textContent="+";button.setAttribute("aria-label","Пригласить игрока");button.addEventListener("click",event=>{event.stopPropagation();if(isLeader)openLobbyInvitePicker(button);});
+            avatar.append(button);const label=document.createElement("small");label.textContent="СВОБОДНО";slot.append(avatar,label);target.append(slot);
+          }
+        } catch(_) { /* retain last stable lobby */ }
+        finally { matchTeamRenderBusy=false; }
       }
       let invitePicker = null;
       function closeLobbyInvitePicker(){if(invitePicker){invitePicker.remove();invitePicker=null;}}
-      async function openLobbyInvitePicker(){
+      async function openLobbyInvitePicker(anchor){
         closeLobbyInvitePicker();
         const overlay=document.createElement("div");overlay.className="player-actions-modal";
         const panel=document.createElement("section");panel.className="player-actions-window";
@@ -1678,6 +1695,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const list=document.createElement("div");list.className="player-actions-list";
         const close=document.createElement("button");close.type="button";close.className="player-actions-close";close.textContent="ЗАКРЫТЬ";close.addEventListener("click",closeLobbyInvitePicker);
         panel.append(title,tabs,list,close);overlay.append(panel);overlay.addEventListener("click",e=>{if(e.target===overlay)closeLobbyInvitePicker();});document.body.append(overlay);invitePicker=overlay;
+        if(anchor){const r=anchor.getBoundingClientRect();panel.style.left=Math.max(10,Math.min(innerWidth-258,r.left-90))+"px";panel.style.top=Math.max(10,Math.min(innerHeight-350,r.bottom+8))+"px";}else{panel.style.left="50%";panel.style.top="50%";panel.style.transform="translate(-50%,-50%)";}
         async function showSource(source){
           localStorage.setItem("vortex-lobby-invite-source",source);list.replaceChildren();
           try{
@@ -1735,9 +1753,9 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         }catch(error){showApiError(error);}
         finally{button.disabled=false;}
       }
-      $("match-mode-trigger").addEventListener("click",()=>{$("match-mode-menu").hidden=!$("match-mode-menu").hidden;});
+      $("match-mode-trigger").addEventListener("click",()=>{if(!$("match-mode-trigger").disabled)$("match-mode-menu").hidden=!$("match-mode-menu").hidden;});
       $("match-mode-menu").querySelectorAll("[data-match-mode]").forEach(button=>button.addEventListener("click",()=>setMatchMode(button.dataset.matchMode)));
-      $("match-side-select").querySelectorAll("[data-match-side]").forEach(button=>button.addEventListener("click",()=>{selectedLobbySlot=Number(button.dataset.matchSide);$("match-side-select").querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));}));
+      /* Lobby side selector removed. */
       $("match-search-start").addEventListener("click",startMatchSearch);
       setMatchMode(selectedMatchMode);
       renderMatchTeam();
@@ -1828,20 +1846,24 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         button.addEventListener("click", async () => { button.disabled = true; try { await handler(); } finally { button.disabled = false; } });
         return button;
       }
-      async function openPlayerActions(playerId, nickname = "Игрок") {
+      const playerActionCache=new Map();
+      async function openPlayerActions(playerId, nickname = "Игрок", anchor = null) {
         closePlayerActions();
         const overlay = document.createElement("div"); overlay.className = "player-actions-modal";
         const panel = document.createElement("section"); panel.className = "player-actions-window";
+        if(anchor?.getBoundingClientRect){const r=anchor.getBoundingClientRect();panel.style.left=Math.max(10,Math.min(innerWidth-258,r.left))+"px";panel.style.top=Math.max(10,Math.min(innerHeight-350,r.bottom+7))+"px";}else{panel.style.left="50%";panel.style.top="50%";panel.style.transform="translate(-50%,-50%)";}
         const title = document.createElement("h3"); title.textContent = nickname;
         const hint = document.createElement("p"); hint.textContent = "ДЕЙСТВИЯ С ИГРОКОМ";
         const list = document.createElement("div"); list.className = "player-actions-list";
         panel.append(title, hint, list);
         const close = document.createElement("button"); close.type = "button"; close.className = "player-actions-close"; close.textContent = "ЗАКРЫТЬ";
         close.addEventListener("click", closePlayerActions); panel.append(close); overlay.append(panel);
-        overlay.addEventListener("click", event => { if (event.target === overlay) closePlayerActions(); });
         document.body.append(overlay); playerActionsModal = overlay;
+        const loading=document.createElement("p");loading.textContent="Загрузка…";list.append(loading);
         try {
-          const state = await socialCall("/players/" + encodeURIComponent(playerId) + "/actions", "GET");
+          let state=playerActionCache.get(String(playerId));
+          if(!state){state=await socialCall("/players/" + encodeURIComponent(playerId) + "/actions", "GET");playerActionCache.set(String(playerId),state);if(playerActionCache.size>100)playerActionCache.delete(playerActionCache.keys().next().value);}
+          list.replaceChildren();
           const add = (label, fn, danger = false) => list.append(makeActionButton(label, async () => { await fn(); closePlayerActions(); }));
           if (state.is_self) {
             add("ОТКРЫТЬ ПРОФИЛЬ", () => showPlayerProfile(playerId));
@@ -2370,7 +2392,10 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const field = key => shell.querySelector('[data-vortex-field="' + key + '"]');
         const p = data.player || {}, stats = data.stats || {};
         const ownClanBadge = field("profile-clan-badge");
-        if (ownClanBadge) { ownClanBadge.hidden = true; ownClanBadge.replaceChildren(); }
+        if (ownClanBadge) {
+          ownClanBadge.replaceChildren();ownClanBadge.hidden=!p.clan;
+          if(p.clan){const clanButton=document.createElement("button");clanButton.type="button";clanButton.className="social-btn";clanButton.textContent="["+p.clan.tag+"]";clanButton.addEventListener("click",()=>openClanCard(p.clan.id));ownClanBadge.append(clanButton);}
+        }
         const ratings = Array.isArray(data.ratings) ? data.ratings : [];
         const primary = ratings.find(x => x.mode === "1v1") || ratings[0] || {};
         const elo = Number(primary.elo ?? 1000), wins = Number(stats.wins || 0);
