@@ -1658,7 +1658,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         }
         const mode=queue.mode||selectedMatchMode||"1v1";
         const joinedRaw=String(queue.joined_at||"").trim();
-        const joinedIso=joinedRaw && !/(Z|[+-]\\d{2}:?\\d{2})$/i.test(joinedRaw)
+        const joinedIso=joinedRaw && !/(Z|[+-]\d{2}:?\d{2})$/i.test(joinedRaw)
           ? joinedRaw.replace(" ","T")+"Z" : joinedRaw;
         const started=joinedIso?Date.parse(joinedIso):NaN;
         const elapsedMs=Math.max(0,Date.now()-(Number.isFinite(started)?started:(matchSearchStartedAt||Date.now())));
