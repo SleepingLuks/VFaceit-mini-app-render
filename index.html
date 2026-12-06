@@ -1867,8 +1867,10 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         document.body.append(overlay); playerActionsModal = overlay;
         const loading=document.createElement("p");loading.textContent="Загрузка…";list.append(loading);
         try {
-          let state=playerActionCache.get(String(playerId));
-          if(!state){state=await socialCall("/players/" + encodeURIComponent(playerId) + "/actions", "GET");playerActionCache.set(String(playerId),state);if(playerActionCache.size>100)playerActionCache.delete(playerActionCache.keys().next().value);}
+          const cached=playerActionCache.get(String(playerId));
+          let state;
+          if(cached && Date.now()-cached.at<10000) state=cached.value;
+          else {state=await socialCall("/players/" + encodeURIComponent(playerId) + "/actions", "GET");playerActionCache.set(String(playerId),{value:state,at:Date.now()});if(playerActionCache.size>100)playerActionCache.delete(playerActionCache.keys().next().value);}
           list.replaceChildren();
           const add = (label, fn, danger = false) => list.append(makeActionButton(label, async () => { await fn(); closePlayerActions(); }));
           if (state.is_self) {
