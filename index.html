@@ -276,7 +276,7 @@
     .social-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(145,119,205,.13)}
     .social-row:first-of-type{border-top:0}
     .social-row-main{min-width:0;flex:1}
-    .social-row-main strong{display:block;font-size:12px;overflow-wrap:anywhere}
+    .social-row-main strong{display:block;max-width:100%;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.social-row-main{min-width:0;flex:1}.social-row{min-width:0;flex-wrap:wrap}.social-actions{max-width:100%}
     .social-row-main small{display:block;margin-top:4px;color:#9690ae;font-size:10px}
     .social-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
     .social-btn{border:1px solid rgba(177,145,245,.4);border-radius:10px;padding:8px 10px;background:rgba(112,78,170,.22);color:#eadfff;font:700 10px Inter,sans-serif;cursor:pointer}
@@ -1198,6 +1198,7 @@
         main.className = "social-row-main";
         const title = document.createElement("strong");
         title.textContent = titleText;
+        title.title = String(titleText || "");
         const detail = document.createElement("small");
         detail.textContent = detailText || "";
         main.append(title, detail);
