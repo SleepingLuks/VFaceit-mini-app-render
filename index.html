@@ -512,6 +512,91 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       background:linear-gradient(145deg,#8f2637,#35101a)!important;
       border-color:rgba(255,95,108,.5)!important;
     }
+
+    /* ADMIN RED refinement: prevent header collisions and remove leftover purple accents */
+    body.admin-theme header{gap:16px;flex-wrap:wrap;align-items:center}
+    body.admin-theme .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 250px;flex-wrap:wrap}
+    body.admin-theme .brand-admin-label{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:4px;padding:7px 11px;line-height:1.2;letter-spacing:.1em}
+    body.admin-theme .status{flex:none;margin-left:auto;min-width:112px;justify-content:center}
+    @media(max-width:520px){
+      body.admin-theme header{column-gap:10px;row-gap:12px}
+      body.admin-theme .brand{flex:1 1 100%;gap:9px}
+      body.admin-theme .brand-admin-label{margin-left:2px}
+      body.admin-theme .status{margin-left:auto}
+    }
+
+    /* Profile outline was drawn by a separate animated pseudo-element */
+    body.admin-theme .player-profile-window .profile:before,
+    body.admin-theme #view-profile .profile:before{
+      background:linear-gradient(115deg,#54121e 0%,#a52b3b 28%,#ff6675 52%,#8e1d30 76%,#54121e 100%)!important;
+      opacity:.92!important;
+    }
+    body.admin-theme .player-profile-window .profile,
+    body.admin-theme #view-profile .profile{
+      border:1px solid rgba(255,86,101,.58)!important;
+      box-shadow:0 0 24px rgba(190,25,48,.13)!important;
+    }
+    body.admin-theme .player-profile-window .profile .avatar,
+    body.admin-theme #view-profile .profile .avatar{
+      background:linear-gradient(145deg,#ff7a86,#681525)!important;
+      box-shadow:0 0 0 3px rgba(255,76,91,.16),0 0 18px rgba(190,35,55,.28)!important;
+    }
+
+    /* Ratings: separate roomy tiles with a soft red fill, not text-tight strips */
+    body.admin-theme #profile-ratings-list,
+    body.admin-theme .player-profile-window .profile-ratings-list{
+      display:grid!important;gap:9px!important;padding:10px!important;
+      border:1px solid rgba(255,82,98,.3)!important;border-radius:16px!important;
+      background:rgba(25,6,12,.56)!important;
+    }
+    body.admin-theme #profile-ratings-list .profile-rating-row,
+    body.admin-theme .player-profile-window .profile-rating-row{
+      display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+      align-items:center!important;gap:14px!important;
+      min-height:58px!important;margin:0!important;padding:11px 14px!important;
+      border:1px solid rgba(255,91,105,.28)!important;border-radius:12px!important;
+      background:linear-gradient(110deg,rgba(112,22,38,.62) 0%,rgba(75,13,27,.52) 58%,rgba(39,8,17,.68) 100%)!important;
+      box-shadow:inset 0 1px rgba(255,190,195,.035),0 5px 14px rgba(0,0,0,.13)!important;
+    }
+    body.admin-theme #profile-ratings-list .profile-rating-name,
+    body.admin-theme .player-profile-window .profile-rating-name{
+      color:#ffe7e9!important;font-size:11px!important;line-height:1.4!important;
+      letter-spacing:.045em!important;overflow-wrap:anywhere;
+    }
+    body.admin-theme #profile-ratings-list .profile-rating-meta,
+    body.admin-theme .player-profile-window .profile-rating-meta{
+      display:block!important;margin-top:4px!important;color:#d6a0a6!important;
+      font-size:9px!important;line-height:1.4!important;letter-spacing:.015em!important;
+    }
+    body.admin-theme #profile-ratings-list .profile-rating-elo,
+    body.admin-theme .player-profile-window .profile-rating-elo{
+      display:inline-flex!important;align-items:center;justify-content:center;
+      min-width:96px;padding:8px 11px!important;border:1px solid rgba(255,91,105,.24)!important;
+      border-radius:9px!important;background:linear-gradient(120deg,rgba(147,30,47,.55),rgba(72,13,26,.68))!important;
+      color:#ffb0b7!important;font-size:13px!important;line-height:1.2!important;
+      text-align:center;white-space:nowrap;
+    }
+    body.admin-theme .player-profile-window .profile-ratings-title{margin-bottom:10px!important}
+
+    /* Card icons: consistent red icon wells and no purple SVG glow */
+    body.admin-theme .players-feature-icon,
+    body.admin-theme .players-feature-arrow,
+    body.admin-theme .profile-manage-entry .manage-icon,
+    body.admin-theme .stat-top i,
+    body.admin-theme .stat-icon{
+      border-color:rgba(255,91,105,.42)!important;
+      background:linear-gradient(145deg,rgba(153,31,49,.58),rgba(61,12,23,.82))!important;
+      color:#ff8994!important;
+      box-shadow:0 4px 12px rgba(130,15,32,.16)!important;
+    }
+    body.admin-theme .players-feature-icon svg,
+    body.admin-theme .players-feature-arrow svg,
+    body.admin-theme .profile-manage-entry .manage-icon svg,
+    body.admin-theme .stat svg{
+      filter:drop-shadow(0 0 4px rgba(255,73,91,.3))!important;
+    }
+    body.admin-theme .player-profile-window .profile-ratings-title h2,
+    body.admin-theme #view-profile .profile-ratings-title h2{color:#ff9aa3!important}
   </style>
 </head>
 <body>
