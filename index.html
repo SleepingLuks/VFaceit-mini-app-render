@@ -1655,12 +1655,16 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         }
       }
       let lastMatchesPollAt=0;
+      // Match history/queue data is heavier and does not need to block party synchronization.
       setInterval(()=>{
         if(document.hidden || $("view-matches").hidden || matchesLoading)return;
-        const count=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members.length:1;
-        const interval=count>1?900:2500;
-        if(Date.now()-lastMatchesPollAt>=interval){lastMatchesPollAt=Date.now();loadMatches();}
+        if(Date.now()-lastMatchesPollAt>=4000){lastMatchesPollAt=Date.now();loadMatches();}
       },250);
+      // Poll the shared lobby independently so a slow /matches request cannot delay kicks or mode changes.
+      setInterval(()=>{
+        if(document.hidden || $("view-matches").hidden)return;
+        renderMatchTeam(true);
+      },650);
 
       let selectedMatchMode = "1v1";
       let selectedLobbySlot = 1;
@@ -1716,7 +1720,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       function updatePartySyncTimer(){
         const target=$("party-sync-indicator");if(!target)return;
         const count=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members.length:1;
-        const interval=count>1?900:2500;
+        const interval=count>1?650:4000;
         const remaining=Math.max(0,Math.ceil((interval-(Date.now()-lastPartySyncAt))/1000));
         target.textContent=count>1?"БЫСТРАЯ СИНХРОНИЗАЦИЯ · "+(remaining?remaining+" СЕК":"ОБНОВЛЕНИЕ…"):"СИНХРОНИЗАЦИЯ · "+(remaining?remaining+" СЕК":"ОБНОВЛЕНИЕ…");
       }
