@@ -2357,6 +2357,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         content.append(shell);
         const field = key => shell.querySelector('[data-vortex-field="' + key + '"]');
         const p = data.player || {}, stats = data.stats || {};
+        const ownClanBadge = field("profile-clan-badge");
+        if (ownClanBadge) { ownClanBadge.hidden = true; ownClanBadge.replaceChildren(); }
         const ratings = Array.isArray(data.ratings) ? data.ratings : [];
         const primary = ratings.find(x => x.mode === "1v1") || ratings[0] || {};
         const elo = Number(primary.elo ?? 1000), wins = Number(stats.wins || 0);
