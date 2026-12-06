@@ -1674,11 +1674,12 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           if(signature===matchTeamRenderSignature) return;
           matchTeamRenderSignature=signature; target.replaceChildren();
           members.forEach(member=>{
+            if(Number(member.user_id)!==myId)prefetchPlayerActions(member.user_id);
             const slot=document.createElement("div");slot.className="match-team-slot";slot.dataset.playerId=String(member.user_id);
             const avatar=makeMatchAvatar(member.user_id,member.nickname,Number(member.user_id)===myId);
             if(Number(member.user_id)===leaderId){const crown=document.createElement("span");crown.className="match-leader-crown";crown.textContent="♛";crown.title="Лидер лобби";avatar.append(crown);}
             slot.append(avatar);const label=document.createElement("small");label.textContent=member.nickname||"Игрок";slot.append(label);
-            slot.addEventListener("click",event=>{event.stopPropagation();openPlayerActions(member.user_id,member.nickname,slot);});target.append(slot);
+            slot.addEventListener("click",event=>{event.stopPropagation();if(Number(member.user_id)===myId)document.querySelector('[data-tab="profile"]')?.click();else openPlayerActions(member.user_id,member.nickname,slot);});target.append(slot);
           });
           for(let n=members.length;n<size;n++){
             const slot=document.createElement("div");slot.className="match-team-slot is-empty";
@@ -1854,6 +1855,12 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         return button;
       }
       const playerActionCache=new Map();
+      function prefetchPlayerActions(playerId){
+        const cached=playerActionCache.get(String(playerId));
+        if(cached && Date.now()-cached.at<10000)return;
+        socialCall("/players/"+encodeURIComponent(playerId)+"/actions","GET")
+          .then(value=>playerActionCache.set(String(playerId),{value,at:Date.now()})).catch(()=>{});
+      }
       async function openPlayerActions(playerId, nickname = "Игрок", anchor = null) {
         closePlayerActions();
         const overlay = document.createElement("div"); overlay.className = "player-actions-modal";
@@ -1870,8 +1877,14 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         try {
           const cached=playerActionCache.get(String(playerId));
           let state;
-          if(cached && Date.now()-cached.at<10000) state=cached.value;
-          else {state=await socialCall("/players/" + encodeURIComponent(playerId) + "/actions", "GET");playerActionCache.set(String(playerId),{value:state,at:Date.now()});if(playerActionCache.size>100)playerActionCache.delete(playerActionCache.keys().next().value);}
+          if(cached) {
+            state=cached.value;
+            if(Date.now()-cached.at>10000)socialCall("/players/"+encodeURIComponent(playerId)+"/actions","GET").then(value=>playerActionCache.set(String(playerId),{value,at:Date.now()})).catch(()=>{});
+          } else {
+            state=await socialCall("/players/"+encodeURIComponent(playerId)+"/actions","GET");
+            playerActionCache.set(String(playerId),{value:state,at:Date.now()});
+            if(playerActionCache.size>100)playerActionCache.delete(playerActionCache.keys().next().value);
+          }
           list.replaceChildren();
           const add = (label, fn, danger = false) => list.append(makeActionButton(label, async () => { await fn(); closePlayerActions(); }));
           if (state.is_self) {
