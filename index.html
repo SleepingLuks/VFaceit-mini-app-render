@@ -2137,7 +2137,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const values = {
           "player-name": nickname,
           "player-id": p.bs_id ? "BS ID: " + p.bs_id : "Профиль Block Strike не привязан",
-          "faceit-id": "PLAYER", "rating-text": elo.toLocaleString("ru-RU") + " elo",
+          "faceit-id": p.is_admin === true ? "ADMIN" : "PLAYER", "rating-text": elo.toLocaleString("ru-RU") + " elo",
           "matches": String(games), "wins": String(wins), "losses": String(losses),
           "winrate": rate + "%", "lvl-num": String(rank.lvl), "lvl-label": "LEVEL " + rank.lvl,
           "lvl-next": rank.lvl >= 10 ? "NEXT: MAX LEVEL" : "NEXT: LEVEL " + (rank.lvl + 1),
