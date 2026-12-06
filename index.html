@@ -54,7 +54,7 @@
     .info{grid-area:info;min-width:0}
     .idline{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;margin-top:6px;margin-bottom:0}
     .tag{font-size:9px;font-weight:800;letter-spacing:.14em;color:#b99cf5;border:1px solid rgba(150,115,230,.4);border-radius:99px;padding:3px 8px;flex:none}
-    #faceit-id{display:inline-flex;align-items:center;width:max-content;margin:0 0 8px;padding:2px 7px;font-size:8px;line-height:1.2}
+    #faceit-id,.player-profile-window [data-vortex-field="faceit-id"]{display:inline-flex!important;align-items:center;width:max-content!important;max-width:max-content!important;min-width:0!important;flex:0 0 auto;margin:0 0 8px;padding:2px 7px;font-size:8px;line-height:1.2;white-space:nowrap}
     .hint{font-size:11px;color:var(--muted);overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;min-width:0}
     .player{font-weight:800;font-size:21px;line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
     .elo-pill{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin-top:14px;padding:5px 13px;border-radius:99px;border:1px solid rgba(140,110,215,.3);background:rgba(38,32,62,.62);font-weight:800;font-size:15px;line-height:1;white-space:nowrap;color:#c7b6e8;position:relative}
@@ -109,6 +109,7 @@
     .player-list-avatar{display:inline-grid;place-items:center;overflow:hidden;flex:none;border-radius:50%;border:1px solid rgba(177,145,245,.38);background:linear-gradient(145deg,#514078,#19152b);color:#e6d9ff;font-size:13px;font-weight:800}.player-list-avatar img{display:block;width:100%;height:100%;object-fit:cover}.player-list-avatar>span{display:grid;place-items:center;width:100%;height:100%}.player-search-card{display:flex;align-items:center;gap:10px}.player-search-card>div:first-of-type{min-width:0;flex:1}.players-preview-person{gap:8px}.social-row-main{display:flex;align-items:center;gap:9px;min-width:0}.social-row-identity{display:flex;flex-direction:column;min-width:0;flex:1}.social-row-identity>strong,.social-row-identity>small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#77718b}.players-preview-dot.online{background:#65d69b;box-shadow:0 0 7px #65d69b}
     .players-preview-name{display:block;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-actions{display:flex;gap:6px;flex:none}.players-preview-actions button{border:1px solid rgba(145,119,205,.38);border-radius:8px;padding:6px 8px;background:rgba(117,81,180,.16);color:#e5dcf7;font:700 8px Inter,sans-serif;cursor:pointer}.players-preview-actions button.danger{color:#ff9aaa;border-color:rgba(255,110,134,.35)}
     .players-preview-empty{font-size:10px;color:#918aa8;line-height:1.5}
+    .players-friends-preview.is-collapsed,.players-clans-preview.is-collapsed{aspect-ratio:auto;min-height:0;height:auto;padding-bottom:12px}.players-friends-preview.is-collapsed .players-friends-list,.players-friends-preview.is-collapsed .players-preview-foot,.players-clans-preview.is-collapsed .players-clans-list,.players-clans-preview.is-collapsed .players-preview-foot{display:none}.players-friends-preview,.players-clans-preview{width:100%;max-width:none;min-height:0;aspect-ratio:1/1}.players-clans-preview{padding:16px;border:1px solid rgba(145,119,205,.42);border-radius:18px;background:linear-gradient(135deg,rgba(39,32,63,.97),rgba(21,19,37,.98));display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.16)}.players-clans-list{display:grid;align-content:start;gap:9px;min-height:0;flex:1;overflow:auto;padding:2px 5px 2px 1px;scrollbar-width:thin}.players-clan-preview-item{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid rgba(145,119,205,.3);border-radius:12px;background:rgba(15,13,27,.55);cursor:pointer}.players-clan-preview-item strong{display:block;font-size:11px}.players-clan-preview-item small{display:block;margin-top:4px;color:#9d96b7;font-size:9px;line-height:1.4;overflow-wrap:anywhere}.players-community-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.players-side-cards{display:none!important}@media(max-width:560px){.players-community-grid{grid-template-columns:1fr}.players-friends-preview,.players-clans-preview{aspect-ratio:auto;min-height:230px}}
     .players-preview-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#bca8e8}.players-side-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.players-side-cards .players-feature{min-height:78px}
     .players-side-cards{display:grid;gap:9px;align-content:start}.players-side-cards .players-feature{min-height:74px;padding:11px}
     .players-search-title{margin-top:18px}
@@ -834,10 +835,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             <span class="players-friends-list" id="players-friends-preview"><span class="players-preview-empty">Загружаем друзей…</span></span>
             <span class="players-preview-foot">Нажми на заголовок, чтобы открыть входящие и исходящие заявки <b>›</b></span>
           </section>
-          <div class="players-side-cards">
-            <button class="players-feature" type="button" data-players-page="clans"><span class="players-feature-icon">⚑</span><span class="players-feature-copy"><strong>Кланы</strong><small>Мой клан, приглашения и поиск</small></span><span class="players-feature-arrow">›</span></button>
-            <button class="players-feature" type="button" data-players-page="teams"><span class="players-feature-icon">⬡</span><span class="players-feature-copy"><strong>Команды</strong><small>Пати и приглашения</small></span><span class="players-feature-arrow">›</span></button>
-          </div>
+          <section class="players-clans-preview" id="players-clans-card">
+            <button class="players-preview-head" id="players-clans-open" type="button"><strong>КЛАНЫ</strong><small id="players-clans-count">ЗАГРУЗКА…</small></button>
+            <span class="players-clans-list" id="players-clans-preview"><span class="players-preview-empty">Загружаем кланы…</span></span>
+            <span class="players-preview-foot">Мой клан и доступные сообщества <b>›</b></span>
+          </section>
         </div>
         <div class="section-title players-search-title"><h2>ПОИСК ИГРОКА</h2><span>НИК / BLOCK STRIKE ID</span></div>
         <label class="leaderboard-search" aria-label="Поиск игрока">
@@ -1796,7 +1798,27 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           list.textContent = formatApiError(error);
         }
       }
-      setInterval(() => { if (!document.hidden) loadFriendsPreview(); }, 30000);
+      async function loadClansPreview() {
+        const list = $("players-clans-preview"), count = $("players-clans-count");
+        if (!list || !count) return;
+        try {
+          const data = await socialCall("/clans", "GET");
+          const mine = data.mine || null;
+          const clans = Array.isArray(data.clans) ? data.clans : [];
+          count.textContent = mine ? "МОЙ КЛАН · " + (mine.members || []).length + " УЧАСТН." : clans.length + " КЛАНОВ";
+          list.replaceChildren();
+          const entries = mine ? [mine, ...clans.filter(x => Number(x.id) !== Number(mine.id)).slice(0, 5)] : clans.slice(0, 6);
+          if (!entries.length) { const empty=document.createElement("span"); empty.className="players-preview-empty"; empty.textContent="Кланов пока нет. Можно создать свой."; list.append(empty); return; }
+          entries.forEach(clan => {
+            const item=document.createElement("div"); item.className="players-clan-preview-item";
+            const copy=document.createElement("div"); copy.style.minWidth="0";
+            const name=document.createElement("strong"); name.textContent="[" + String(clan.tag || "V") + "] " + (clan.name || "Клан");
+            const desc=document.createElement("small"); desc.textContent=(clan.description || "Без описания") + " · " + (Array.isArray(clan.members) ? clan.members.length : (clan.members || 0)) + " участников";
+            copy.append(name,desc); item.append(copy); item.addEventListener("click",()=>openPlayersPage("clans")); list.append(item);
+          });
+        } catch(error) { count.textContent="НЕДОСТУПНО"; list.textContent=formatApiError(error); }
+      }
+      setInterval(() => { if (!document.hidden) { loadFriendsPreview(); loadClansPreview(); } }, 30000);
       let currentPlayersPage = "";
       async function loadSocialPage(page) {
         status.textContent = "";
@@ -2237,6 +2259,9 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         button.addEventListener("click", () => openPlayersPage(button.dataset.playersPage));
       });
       $("players-friends-open").addEventListener("click", () => openPlayersPage("friends"));
+      $("players-clans-open").addEventListener("click", () => openPlayersPage("clans"));
+      $("players-friends-open").addEventListener("dblclick", () => $("players-friends-card").classList.toggle("is-collapsed"));
+      $("players-clans-open").addEventListener("dblclick", () => $("players-clans-card").classList.toggle("is-collapsed"));
       $("players-back").addEventListener("click", () => {
         playersSubpage.hidden = true;
         playersHub.hidden = false;
@@ -2484,6 +2509,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           loadMatches();
           loadRating();
           loadFriendsPreview();
+          loadClansPreview();
           // Лидерборд загружается по кнопке внутри раздела «Игроки».
         } catch (error) {
           document.querySelectorAll(".view, nav").forEach(element => {
