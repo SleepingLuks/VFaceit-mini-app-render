@@ -1592,7 +1592,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           renderActive($("matches-active"), data.active, data.queue);
           renderHistory($("matches-history"), data.history);
           const button=$("match-search-start");
-          if(button){button.textContent=data.queue?"ОТМЕНИТЬ ПОИСК":"НАЧАТЬ ПОИСК";button.disabled=!selectedMatchMode;}
+          if(button){button.textContent=data.queue?"ОТМЕНИТЬ ПОИСК":data.active?"МАТЧ УЖЕ ИДЁТ":"НАЧАТЬ ПОИСК";button.disabled=!selectedMatchMode||Boolean(data.active&&!data.queue);}
           matchesLoaded = true;
           await renderMatchTeam();
           await loadMatchInvites();
@@ -1704,7 +1704,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         try{
           const active=await api("/api/v1/matches");
           if(active.queue){await api("/api/v1/matches/queue",{method:"DELETE"});status.textContent="Поиск отменён.";}
-          else {const result=await api("/api/v1/matches/queue",{method:"POST",body:{mode:selectedMatchMode,lobby_slot:selectedLobbySlot}});status.textContent=result.message||"Поиск запущен.";}
+          else {
+            if(active.active) throw new Error("У тебя уже есть активный матч.");
+            const result=await api("/api/v1/matches/queue",{method:"POST",body:{mode:selectedMatchMode,lobby_slot:selectedLobbySlot}});
+            status.textContent=result.message||"Поиск запущен.";
+          }
           await loadMatches();
         }catch(error){showApiError(error);}
         finally{button.disabled=false;}
