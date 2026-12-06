@@ -1654,8 +1654,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         try { matchPartyState=await socialCall("/party","GET"); } catch(_) { matchPartyState={party:null}; }
         const members=matchPartyState?.party?.members || [{user_id:myId,nickname:myName,leader:true}];
         const size=matchTeamSize();
-        $("match-team-count").textContent=Math.min(members.length,size)+" / "+size;
-        members.slice(0,size).forEach(member=>{
+        $("match-team-count").textContent=members.length+" / "+size;
+        members.forEach(member=>{
           const slot=document.createElement("div");slot.className="match-team-slot";
           slot.append(makeMatchAvatar(member.user_id,member.nickname,Number(member.user_id)===myId));
           const label=document.createElement("small");label.textContent=Number(member.user_id)===myId?"ТЫ":member.nickname;slot.append(label);target.append(slot);
