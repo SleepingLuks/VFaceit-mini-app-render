@@ -656,35 +656,31 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     body.admin-theme-colors-transition,
     body.admin-theme-colors-transition *{
       transition-property:color,background-color,border-color,fill,stroke,outline-color!important;
-      transition-duration:3.8s!important;
+      transition-duration:3.2s!important;
       transition-timing-function:cubic-bezier(.22,.61,.36,1)!important;
     }
     body.admin-theme-colors-transition button{
       transition-property:color,background-color,border-color,fill,stroke,outline-color,transform!important;
-      transition-duration:3.8s,3.8s,3.8s,3.8s,3.8s,3.8s,.14s!important;
+      transition-duration:3.2s,3.2s,3.2s,3.2s,3.2s,3.2s,.14s!important;
       transition-timing-function:cubic-bezier(.22,.61,.36,1)!important;
     }
-    @media(prefers-reduced-motion:reduce){
-      body.admin-theme-colors-transition,
-      body.admin-theme-colors-transition *{transition-duration:.01ms!important}
-    }
-    /* GPU-friendly soft color bloom: transform + opacity only (no animated blur/background-size). */
+        /* GPU-friendly soft color bloom: transform + opacity only (no animated blur/background-size). */
     body.admin-theme.admin-theme-reveal::after{
       content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
       background:radial-gradient(ellipse at var(--admin-reveal-x,50%) var(--admin-reveal-y,85%),
         rgba(255,35,58,.27) 0%,rgba(220,24,48,.18) 24%,rgba(170,12,35,.10) 48%,rgba(100,8,25,.035) 68%,transparent 78%);
       opacity:0;transform:scale(.12);
       transform-origin:var(--admin-reveal-x,50%) var(--admin-reveal-y,85%);
-      animation:admin-red-spread 3.4s cubic-bezier(.16,.68,.18,1) forwards;
+      animation:admin-red-spread 4.2s cubic-bezier(.18,.62,.2,1) forwards;
       will-change:transform,opacity;
     }
     @keyframes admin-red-spread{
       0%{opacity:0;transform:scale(.12)}
-      14%{opacity:.92;transform:scale(.5)}
-      72%{opacity:.78;transform:scale(5.5)}
+      12%{opacity:.96;transform:scale(.42)}
+      38%{opacity:.9;transform:scale(1.8)}
+      76%{opacity:.62;transform:scale(5.2)}
       100%{opacity:0;transform:scale(8.5)}
     }
-    @media(prefers-reduced-motion:reduce){body.admin-theme.admin-theme-reveal::after{animation-duration:.01ms}}
     /* Bottom navigation must stay neutral in admin mode: no per-button red borders or fills. */
     body.admin-theme nav button.navitem,
     body.admin-theme nav button.navitem:hover,
