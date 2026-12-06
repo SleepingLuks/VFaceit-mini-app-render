@@ -570,11 +570,10 @@
       // Каждый новый запуск страницы начинается с явного красного OFFLINE.
       connectionStatus.classList.remove("is-connecting", "is-fading", "is-online", "is-label-online");
       connectionStatus.querySelector(".status-label").textContent = "OFFLINE";
-      window.addEventListener("pageshow", () => {
-        setConnectionState(false);
-        matchesLoaded = false;
-        ratingLoaded = false;
-        bootstrap();
+      let bootstrapStarted = false;
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) return;
+        if (!bootstrapStarted) bootstrap();
       });
       if (tg) {
         tg.ready();
@@ -1244,14 +1243,26 @@
             return;
           }
           friends.slice(0, 8).forEach(friend => {
-            const item = document.createElement("span");
+            const item = document.createElement("div");
             item.className = "players-preview-person";
             const dot = document.createElement("i");
             dot.className = "players-preview-dot" + (friend.online ? " online" : "");
             const name = document.createElement("span");
             name.className = "players-preview-name";
             name.textContent = friend.nickname || "Игрок";
-            item.append(dot, name);
+            const actions = document.createElement("span");
+            actions.className = "players-preview-actions";
+            const profile = document.createElement("button");
+            profile.type = "button";
+            profile.textContent = "ПРОФИЛЬ";
+            profile.addEventListener("click", () => showPlayerProfile(friend.user_id));
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "danger";
+            remove.textContent = "УДАЛИТЬ";
+            remove.addEventListener("click", () => runSocialAction("/friends/" + friend.user_id, undefined, "DELETE"));
+            actions.append(profile, remove);
+            item.append(dot, name, actions);
             list.append(item);
           });
         } catch (error) {
@@ -1275,14 +1286,6 @@
             data.incoming = Array.isArray(data.incoming) ? data.incoming : [];
             data.outgoing = Array.isArray(data.outgoing) ? data.outgoing : [];
             target.replaceChildren();
-            const friends = socialPanel("МОИ ДРУЗЬЯ · " + data.friends.length);
-            if (!data.friends.length) socialMessage(friends, "Пока нет друзей. Найди игрока через общий поиск.");
-            data.friends.forEach(p => friends.append(socialRow(
-              p.nickname,
-              (p.online ? "● В сети" : "○ Не в сети") + " · " + p.elo + " ELO",
-              [socialButton("УДАЛИТЬ", "friend-remove", p.user_id, "danger")]
-            )));
-            target.append(friends);
             const requests = document.createElement("div");
             requests.className = "friends-requests-grid";
             const incoming = socialPanel("ВХОДЯЩИЕ · " + data.incoming.length);
@@ -1510,6 +1513,9 @@
         const requestId = ++playersSearchRequest;
         if (query.length < 2) {
           list.replaceChildren();
+          const profileBox = $("players-profile-preview");
+          profileBox.hidden = true;
+          profileBox.replaceChildren();
           if (query.length) showEmpty(list, "Нужно минимум 2 символа", "Продолжай вводить ник или Block Strike ID.");
           return;
         }
@@ -1585,6 +1591,8 @@
         playersSearchRequest++;
         if (query.length < 2) {
           $("players-search-results").replaceChildren();
+          $("players-profile-preview").hidden = true;
+          $("players-profile-preview").replaceChildren();
           if (query.length) showEmpty($("players-search-results"), "Нужно минимум 2 символа", "Продолжай вводить ник или Block Strike ID.");
           return;
         }
@@ -1794,6 +1802,8 @@
       });
 
       async function bootstrap() {
+        if (bootstrapStarted) return;
+        bootstrapStarted = true;
         try {
           const access = await api("/api/v1/admin/status");
           $("admin-panel").hidden = !access.is_admin;
@@ -1895,7 +1905,7 @@
         syncNavIndicator(activeNavIndex);
         requestAnimationFrame(() => nav.classList.add("indicator-ready"));
       });
-      window.addEventListener("resize", () => syncNavIndicator());
+      window.addEventListener("resize", () => requestAnimationFrame(() => syncNavIndicator()));
       setAvatar(tg?.initDataUnsafe?.user?.photo_url, $("player-name").textContent);
       // Сначала проверяем права и режим доступа, затем загружаем данные.
       bootstrap();
