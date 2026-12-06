@@ -1204,9 +1204,10 @@
         panel.append(heading);
         return panel;
       }
-      function socialRow(titleText, detailText, actions = []) {
+      function socialRow(titleText, detailText, actions = [], playerId) {
         const row = document.createElement("div");
         row.className = "social-row";
+        if (playerId != null) row.dataset.playerId = String(playerId);
         const main = document.createElement("div");
         main.className = "social-row-main";
         const title = document.createElement("strong");
@@ -1309,13 +1310,13 @@
             if (!data.incoming.length) socialMessage(incoming, "Новых заявок нет.");
             data.incoming.forEach(p => incoming.append(socialRow(
               p.nickname, p.elo + " ELO",
-              [socialButton("ПРИНЯТЬ", "friend-accept", p.id), socialButton("ОТКЛОНИТЬ", "friend-reject", p.id, "danger")]
+              [socialButton("ПРИНЯТЬ", "friend-accept", p.id), socialButton("ОТКЛОНИТЬ", "friend-reject", p.id, "danger")], p.user_id
             )));
             const outgoing = socialPanel("ИСХОДЯЩИЕ · " + data.outgoing.length);
             if (!data.outgoing.length) socialMessage(outgoing, "Нет ожидающих заявок.");
             data.outgoing.forEach(p => outgoing.append(socialRow(
               p.nickname, "Ожидает ответа",
-              [socialButton("ОТМЕНИТЬ", "friend-cancel", p.id, "secondary")]
+              [socialButton("ОТМЕНИТЬ", "friend-cancel", p.id, "secondary")], p.user_id
             )));
             requests.append(incoming, outgoing);
             target.append(requests);
@@ -1334,7 +1335,7 @@
                   actions.push(socialButton("ЛИДЕР", "party-transfer", m.user_id, "secondary"));
                   actions.push(socialButton("УБРАТЬ", "party-kick", m.user_id, "danger"));
                 }
-                partyPanel.append(socialRow((m.leader ? "♛ " : "") + m.nickname, m.elo + " ELO", actions));
+                partyPanel.append(socialRow((m.leader ? "♛ " : "") + m.nickname, m.elo + " ELO", actions, m.user_id));
               });
               const inviteForm = document.createElement("div"); inviteForm.className = "social-form social-form-grid";
               const inviteId = document.createElement("input"); inviteId.type = "number"; inviteId.min = "1"; inviteId.placeholder = "Telegram ID друга";
@@ -1345,7 +1346,7 @@
             target.append(partyPanel);
             const incoming = socialPanel("ПРИГЛАШЕНИЯ · " + (data.incoming || []).length);
             if (!(data.incoming || []).length) socialMessage(incoming, "Нет новых приглашений.");
-            (data.incoming || []).forEach(i => incoming.append(socialRow(i.nickname || ("Игрок #" + i.from_user_id), "Приглашение в команду", [socialButton("ПРИНЯТЬ", "party-accept", i.id)])));
+            (data.incoming || []).forEach(i => incoming.append(socialRow(i.nickname || ("Игрок #" + i.from_user_id), "Приглашение в команду", [socialButton("ПРИНЯТЬ", "party-accept", i.id)], i.from_user_id)));
             target.append(incoming);
           } else if (page === "clans") {
             const listData = await socialCall("/clans", "GET");
@@ -1390,7 +1391,8 @@
                 panel.append(socialRow(
                   (m.role === "leader" ? "♛ " : m.role === "officer" ? "◆ " : "") + m.nickname,
                   m.role + " · " + m.elo + " ELO",
-                  actions
+                  actions,
+                  m.user_id
                 ));
               });
 
@@ -1428,7 +1430,8 @@
                 [
                   socialButton("ПРИНЯТЬ", "clan-join-accept", r.id),
                   socialButton("ОТКЛОНИТЬ", "clan-join-reject", r.id, "danger")
-                ]
+                ],
+                r.user_id
               )));
               target.append(requestsPanel);
             }
