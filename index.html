@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <script src="./api-config.js?v=20261206-4"></script>
+  <script src="./api-config.js?v=20261206-5"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root{color-scheme:dark;--bg:#16142a;--panel:rgba(31,28,52,.66);--line:rgba(125,105,195,.28);--muted:#8f8bad;--white:#f1eff9;--violet:#7a4fc0;--lc:#8f86b8;--lcr:143,134,184;--a:0deg;--f:0deg}
@@ -1288,6 +1288,7 @@
           list.textContent = formatApiError(error);
         }
       }
+      setInterval(() => { if (!document.hidden) loadFriendsPreview(); }, 30000);
       let currentPlayersPage = "";
       async function loadSocialPage(page) {
         status.textContent = "";
