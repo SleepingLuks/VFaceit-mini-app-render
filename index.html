@@ -745,6 +745,19 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 .match-search-start:not(:disabled):hover{background:rgba(255,255,255,.09)!important;border-color:rgba(190,160,255,.45)!important}
 .match-search-start:disabled{background:rgba(255,255,255,.025)!important;border-color:rgba(190,177,220,.1)!important;color:#777181!important}
 @media(max-width:420px){.match-mode-menu{gap:7px}.match-mode-menu button{min-height:54px;font-size:9px!important}}
+
+/* Compact matchmaking tiles; keep the team controls independent. */
+.match-mode-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+.match-mode-menu button{min-height:40px!important;height:40px!important;padding:6px 5px!important;border-radius:10px!important;font-size:9px!important;line-height:1.15!important;letter-spacing:.025em!important}
+.match-mode-menu button:disabled{opacity:.42;cursor:not-allowed}
+.match-mode-heading{margin:0 0 7px!important}
+.match-team-slots{min-height:84px}
+.match-team-slot.is-empty .match-team-avatar{display:grid!important;place-items:center!important;width:52px!important;height:52px!important;border:1px dashed rgba(185,156,245,.52)!important;border-radius:50%!important;background:rgba(40,33,59,.55)!important;overflow:visible!important}
+.match-team-slot.is-empty .match-team-avatar button{position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;width:100%!important;height:100%!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#e0d0ff!important;font-size:25px!important;line-height:1!important;opacity:1!important;visibility:visible!important}
+.match-team-avatar{overflow:visible!important}
+.match-team-avatar img{z-index:1}
+.match-team-avatar.is-loaded img{z-index:2}
+.match-leader-crown{left:-8px!important;top:-8px!important;width:28px!important;height:22px!important;transform:rotate(-38deg)!important;transform-origin:50% 50%!important}
 </style>
 </head>
 <body>
@@ -1732,7 +1745,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         if (!matchModeLabels[mode]) return;
         if (matchPartyState?.party && Number(matchPartyState.party.leader_id)!==Number(tg?.initDataUnsafe?.user?.id||0)) return;
         selectedMatchMode = mode;
-        $("match-mode-label").textContent = matchModeLabels[mode];
         $("match-search-start").hidden = false;
         $("match-search-start").disabled = false;
         $("match-side-select")?.setAttribute("hidden","");
@@ -1765,10 +1777,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const size=matchTeamSize();
           const signature=JSON.stringify({partyId:party?.id||0,leaderId,mode:sharedMode,members:members.map(m=>[m.user_id,m.nickname,m.leader]),size});
           $("match-team-count").textContent=members.length+" / "+size;
-          const trigger=$("match-mode-trigger"); trigger.disabled=Boolean(party&&!isLeader);
-          trigger.classList.toggle("is-locked",Boolean(party&&!isLeader));
-          trigger.title=party&&!isLeader?"Только лидер лобби выбирает режим":"";
-          if(refresh && sharedMode && matchModeLabels[sharedMode]) {$("match-mode-label").textContent=matchModeLabels[sharedMode];}
+          const modeTiles=$("match-mode-menu")?.querySelectorAll("[data-match-mode]")||[];
+          modeTiles.forEach(tile=>{
+            tile.disabled=Boolean(party&&!isLeader);
+            tile.title=party&&!isLeader?"Только лидер лобби выбирает режим":"";
+          });
           syncMatchSearchButton();
           if(signature===matchTeamRenderSignature) return;
           matchTeamRenderSignature=signature; target.replaceChildren();
