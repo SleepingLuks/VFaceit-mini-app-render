@@ -47,7 +47,7 @@
     .profile:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:linear-gradient(115deg,#34304f 0%,#6351a0 22%,var(--lc,#8f86b8) 48%,#4c8290 72%,#34304f 100%);background-size:300% 300%;animation:profile-gradient-flow 34s ease-in-out infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;opacity:.9}
      @keyframes profile-gradient-flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
      @media(prefers-reduced-motion:reduce){.profile:before{animation:none}}
-    .avatar{grid-area:avatar;width:68px;height:68px;border-radius:50%;padding:3px;background:linear-gradient(145deg,#9a6cf0,#3a2a78);box-shadow:0 0 0 3px rgba(120,80,210,.16),0 0 22px rgba(130,80,230,.45)}
+    .avatar{grid-area:avatar;width:68px;height:68px;transform:translateY(-3px);border-radius:50%;padding:3px;background:linear-gradient(145deg,#9a6cf0,#3a2a78);box-shadow:0 0 0 3px rgba(120,80,210,.16),0 0 22px rgba(130,80,230,.45)}
     #avatar-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:linear-gradient(160deg,#1c2bd0,#0a0e50);display:grid;place-items:center}
     #avatar-inner img{width:100%;height:100%;object-fit:cover;display:block}
     #avatar-inner span{font-weight:800;font-size:26px;color:#cfd6ff}
@@ -780,11 +780,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     <section id="view-profile" class="view">
       <section class="profile">
         <div class="avatar"><div id="avatar-inner"></div></div>
+        <div id="profile-clan-badge" class="profile-clan-badge" hidden></div>
         <div class="info">
           <div class="tag" id="faceit-id">PLAYER</div>
           <div class="player" id="player-name">Загрузка профиля</div>
           <div class="idline"><span class="hint" id="player-id">Подключаем Telegram…</span></div>
-          <div id="profile-clan-badge" class="profile-clan-badge" hidden></div>
           <span class="elo-pill"><span id="rating-text" class="elo-gradient-text" aria-label="elo">— ELO</span></span>
         </div>
         <div class="prog">
@@ -1656,7 +1656,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const myId=Number(tg?.initDataUnsafe?.user?.id || 0);
           const myName=tg?.initDataUnsafe?.user?.first_name || "ТЫ";
           const fresh=await socialCall("/party","GET"); matchPartyState=fresh;
-          const party=fresh?.party, members=party?.members || [{user_id:myId,nickname:myName,leader:true}];
+          const party=fresh?.party, rawMembers=party?.members || [{user_id:myId,nickname:myName,leader:true}];
+          const members=[...new Map(rawMembers.map(member=>[Number(member.user_id),member])).values()];
           const leaderId=Number(party?.leader_id||myId), isLeader=leaderId===myId, sharedMode=party?.mode||"";
           if(sharedMode && matchModeLabels[sharedMode]) selectedMatchMode=sharedMode;
           const size=matchTeamSize();
@@ -1665,6 +1666,9 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const trigger=$("match-mode-trigger"); trigger.disabled=Boolean(party&&!isLeader);
           trigger.classList.toggle("is-locked",Boolean(party&&!isLeader));
           trigger.title=party&&!isLeader?"Только лидер лобби выбирает режим":"";
+          const searchButton=$("match-search-start");
+          if(searchButton && party && !isLeader){searchButton.disabled=true;searchButton.classList.add("is-locked");}
+          else if(searchButton)searchButton.classList.remove("is-locked");
           if(sharedMode && matchModeLabels[sharedMode]) $("match-mode-label").textContent=matchModeLabels[sharedMode];
           if(signature===matchTeamRenderSignature) return;
           matchTeamRenderSignature=signature; target.replaceChildren();
@@ -1678,7 +1682,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           for(let n=members.length;n<size;n++){
             const slot=document.createElement("div");slot.className="match-team-slot is-empty";
             const avatar=document.createElement("span");avatar.className="match-team-avatar";
-            const button=document.createElement("button");button.type="button";button.textContent="+";button.setAttribute("aria-label","Пригласить игрока");button.addEventListener("click",event=>{event.stopPropagation();if(isLeader)openLobbyInvitePicker(button);});
+            const button=document.createElement("button");button.type="button";button.textContent="+";button.disabled=!isLeader;button.setAttribute("aria-label","Пригласить игрока");button.addEventListener("click",event=>{event.stopPropagation();if(isLeader)openLobbyInvitePicker(button);});
             avatar.append(button);const label=document.createElement("small");label.textContent="СВОБОДНО";slot.append(avatar,label);target.append(slot);
           }
         } catch(_) { /* retain last stable lobby */ }
@@ -1708,6 +1712,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               const button=makeActionButton("＋ "+(player.nickname||"Игрок")+" · ПРИГЛАСИТЬ",async()=>{
                 let party=await socialCall("/party","GET");
                 if(!party.party){await socialCall("/party","POST",{max_size:Math.max(2,matchTeamSize())});party=await socialCall("/party","GET");}
+                if(selectedMatchMode)await socialCall("/party/mode","POST",{mode:selectedMatchMode});
                 if(Number(party.party.max_size)<matchTeamSize())throw new Error("Размер созданного лобби меньше выбранного режима. Выйди из текущего лобби и создай новое.");
                 await socialCall("/party/invites","POST",{target_user_id:Number(player.user_id),mode:selectedMatchMode});
                 closeLobbyInvitePicker();status.textContent="Приглашение отправлено игроку "+(player.nickname||"Игрок");await renderMatchTeam();await loadMatchInvites();
@@ -1742,6 +1747,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       async function startMatchSearch(){
         const button=$("match-search-start");button.disabled=true;
         try{
+          if(matchPartyState?.party && Number(matchPartyState.party.leader_id)!==Number(tg?.initDataUnsafe?.user?.id||0))throw new Error("Начать поиск может только лидер лобби.");
           const active=await api("/api/v1/matches");
           if(active.queue){await api("/api/v1/matches/queue",{method:"DELETE"});status.textContent="Поиск отменён.";}
           else {
@@ -1872,7 +1878,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             else if (!state.friend_request_sent && !state.friend_request_received) add("ДОБАВИТЬ В ДРУЗЬЯ", () => runSocialAction("/friends/requests", {target_user_id:Number(playerId)}));
             if (state.can_invite_clan) add("ПРИГЛАСИТЬ В КЛАН", async () => { await runSocialAction("/clans/" + state.clan_id + "/invites", {target_user_id:Number(playerId)}); });
             if (state.can_invite_party) add("ПРИГЛАСИТЬ В ЛОББИ", () => runSocialAction("/party/invites", {target_user_id:Number(playerId),mode:selectedMatchMode}));
-            else if (state.can_start_party) add("СОЗДАТЬ ЛОББИ И ПРИГЛАСИТЬ", async () => { await runSocialAction("/party", {max_size:5}); await runSocialAction("/party/invites", {target_user_id:Number(playerId),mode:selectedMatchMode}); });
+            else if (state.can_start_party) add("СОЗДАТЬ ЛОББИ И ПРИГЛАСИТЬ", async () => { await runSocialAction("/party", {max_size:5}); if(selectedMatchMode)await socialCall("/party/mode","POST",{mode:selectedMatchMode}); await runSocialAction("/party/invites", {target_user_id:Number(playerId),mode:selectedMatchMode}); });
             if (state.can_kick_party) add("ВЫГНАТЬ ИЗ ЛОББИ", () => runSocialAction("/party/kick", {target_user_id:Number(playerId)}), true);
             add("ПРОФИЛЬ", () => showPlayerProfile(playerId));
           }
