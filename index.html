@@ -635,16 +635,21 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       background:linear-gradient(110deg,rgba(119,20,37,.52),rgba(52,12,22,.72))!important;
       box-shadow:0 0 12px rgba(255,52,75,.16),inset 0 0 8px rgba(255,52,75,.08)!important;
     }
-    /* Keep the entire interface palette change gradual, not just the red overlay */
+    /* Slow palette changes without overriding component motion (buttons, nav indicator, switches). */
     body.admin-theme-colors-transition,
     body.admin-theme-colors-transition *{
-      transition-property:color,background,background-color,border-color,box-shadow,fill,stroke,filter!important;
+      transition-property:color,background,background-color,border-color,box-shadow,fill,stroke,outline-color!important;
       transition-duration:3.8s!important;
       transition-timing-function:cubic-bezier(.22,.61,.36,1)!important;
+    }
+    /* Buttons keep their quick press feedback while their colors follow the slow theme fade. */
+    body.admin-theme-colors-transition button{
+      transition:color 3.8s cubic-bezier(.22,.61,.36,1),background 3.8s cubic-bezier(.22,.61,.36,1),background-color 3.8s cubic-bezier(.22,.61,.36,1),border-color 3.8s cubic-bezier(.22,.61,.36,1),box-shadow 3.8s cubic-bezier(.22,.61,.36,1),fill 3.8s cubic-bezier(.22,.61,.36,1),stroke 3.8s cubic-bezier(.22,.61,.36,1),outline-color 3.8s cubic-bezier(.22,.61,.36,1),transform .14s cubic-bezier(.2,.8,.2,1),filter .14s ease!important;
     }
     @media(prefers-reduced-motion:reduce){
       body.admin-theme-colors-transition,
       body.admin-theme-colors-transition *{transition-duration:.01ms!important}
+      body.admin-theme-colors-transition button{transition-duration:.01ms!important}
     }
     /* A slow, soft red wash blooms from Settings; no hard circular edge */
     body.admin-theme.admin-theme-reveal::after{
