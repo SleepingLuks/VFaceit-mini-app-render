@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script src="./api-config.js?v=1"></script>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <script src="./api-config.js?v=20261206-2"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root{color-scheme:dark;--bg:#16142a;--panel:rgba(31,28,52,.66);--line:rgba(125,105,195,.28);--muted:#8f8bad;--white:#f1eff9;--violet:#7a4fc0;--lc:#8f86b8;--lcr:143,134,184;--a:0deg;--f:0deg}
@@ -90,24 +91,24 @@
     .section-title{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}.section-title h2{font-size:13px;margin:0;letter-spacing:.06em;color:#d9d5ee}.section-title span{font-size:10px;color:var(--muted);letter-spacing:.12em}
     .empty{background:var(--panel);border:1px dashed rgba(125,105,195,.4);border-radius:16px;padding:20px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.empty strong{display:block;color:#e2dff2;font-size:13px;margin-bottom:5px}
     .list{display:grid;gap:8px}
-    .players-community-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0 18px;align-items:stretch}
-    .players-friends-preview{min-width:0;min-height:160px;padding:12px;border:1px solid rgba(145,119,205,.3);border-radius:16px;background:linear-gradient(135deg,rgba(39,32,63,.95),rgba(21,19,37,.96));color:var(--white);font:inherit;text-align:left;display:flex;flex-direction:column;gap:9px;cursor:pointer}
-    .players-preview-head{display:flex;align-items:center;justify-content:space-between;gap:5px}.players-preview-head strong{font-size:11px;letter-spacing:.1em}.players-preview-head small{font-size:8px;color:#aaa0c7}
-    .players-friends-list{display:grid;gap:6px;max-height:106px;overflow:auto;scrollbar-width:thin}
-    .players-preview-person{display:flex;align-items:center;gap:7px;min-width:0;font-size:10px;color:#e5e0f2}
+    .players-community-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0 18px;align-items:start}
+    .players-friends-preview{min-width:0;min-height:640px;max-height:72vh;padding:16px;border:1px solid rgba(145,119,205,.42);border-radius:18px;background:linear-gradient(135deg,rgba(39,32,63,.97),rgba(21,19,37,.98));color:var(--white);display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.16)}
+    .players-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px;border:1px solid rgba(185,156,245,.42);border-radius:12px;background:rgba(117,81,180,.18);color:inherit;font:inherit;text-align:left;cursor:pointer}.players-preview-head strong{font-size:13px;letter-spacing:.12em}.players-preview-head small{font-size:10px;color:#c7b6e8}
+    .players-friends-list{display:grid;align-content:start;gap:9px;min-height:0;flex:1;max-height:none;overflow:auto;padding:2px 5px 2px 1px;scrollbar-width:thin}
+    .players-preview-person{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid rgba(145,119,205,.3);border-radius:12px;background:rgba(15,13,27,.55);font-size:11px;color:#e5e0f2}
     .players-preview-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#77718b}.players-preview-dot.online{background:#65d69b;box-shadow:0 0 7px #65d69b}
-    .players-preview-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .players-preview-name{display:block;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.players-preview-actions{display:flex;gap:6px;flex:none}.players-preview-actions button{border:1px solid rgba(145,119,205,.38);border-radius:8px;padding:6px 8px;background:rgba(117,81,180,.16);color:#e5dcf7;font:700 8px Inter,sans-serif;cursor:pointer}.players-preview-actions button.danger{color:#ff9aaa;border-color:rgba(255,110,134,.35)}
     .players-preview-empty{font-size:10px;color:#918aa8;line-height:1.5}
-    .players-preview-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#bca8e8}
+    .players-preview-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#bca8e8}.players-side-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.players-side-cards .players-feature{min-height:78px}
     .players-side-cards{display:grid;gap:9px;align-content:start}.players-side-cards .players-feature{min-height:74px;padding:11px}
     .players-search-title{margin-top:18px}
-    .player-search-card{align-items:flex-start}.player-search-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+    .player-search-card{align-items:flex-start;min-width:0;flex-wrap:wrap}.player-search-card>div:first-child{min-width:0;flex:1}.player-search-card strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player-search-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:100%}
     .player-search-actions .social-btn{font-size:9px;padding:8px 9px}
     .player-profile-card{margin:10px 0;padding:14px;border:1px solid rgba(145,119,205,.32);border-radius:16px;background:rgba(35,29,55,.92)}
     .player-profile-card h3{margin:0 0 6px;font-size:14px}.player-profile-card p{margin:4px 0;color:#aaa2c0;font-size:11px}
     .friends-requests-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .friends-requests-grid>.social-panel{min-width:0}
-    @media(max-width:520px){.players-community-grid{gap:8px}.players-friends-preview{padding:10px;min-height:150px}.players-side-cards .players-feature{gap:7px;padding:10px}.players-side-cards .players-feature-icon{width:30px;height:30px;font-size:18px}.players-side-cards .players-feature-copy strong{font-size:10px}.players-side-cards .players-feature-copy small{font-size:8px}.friends-requests-grid{grid-template-columns:1fr}}
+    @media(max-width:520px){.players-community-grid{gap:8px}.players-friends-preview{padding:10px;min-height:520px;max-height:68vh}.players-side-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.players-side-cards .players-feature{gap:7px;padding:10px}.players-side-cards .players-feature-icon{width:30px;height:30px;font-size:18px}.players-side-cards .players-feature-copy strong{font-size:10px}.players-side-cards .players-feature-copy small{font-size:8px}.friends-requests-grid{grid-template-columns:1fr}}
     .players-intro{margin:0 0 14px;color:#a9a4c3;font-size:12px;line-height:1.6}
     .players-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
     .players-feature{display:flex;align-items:center;gap:11px;width:100%;min-width:0;padding:14px 12px;border:1px solid rgba(145,119,205,.25);border-radius:16px;background:linear-gradient(125deg,rgba(38,32,62,.88),rgba(22,20,39,.9));color:var(--white);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s ease,transform .2s ease,background .2s ease}
@@ -393,11 +394,11 @@
         <div class="eyebrow">VORTEX FACEIT COMMUNITY</div>
         <div class="section-title"><h2>ИГРОКИ</h2><span>COMMUNITY</span></div>
         <div class="players-community-grid">
-          <button class="players-friends-preview" id="players-friends-open" type="button">
-            <span class="players-preview-head"><strong>ДРУЗЬЯ</strong><small id="players-friends-count">ЗАГРУЗКА…</small></span>
+          <section class="players-friends-preview" id="players-friends-card">
+            <button class="players-preview-head" id="players-friends-open" type="button"><strong>ДРУЗЬЯ</strong><small id="players-friends-count">ЗАГРУЗКА…</small></button>
             <span class="players-friends-list" id="players-friends-preview"><span class="players-preview-empty">Загружаем друзей…</span></span>
-            <span class="players-preview-foot">Открыть друзей и заявки <b>›</b></span>
-          </button>
+            <span class="players-preview-foot">Нажми на заголовок, чтобы открыть входящие и исходящие заявки <b>›</b></span>
+          </section>
           <div class="players-side-cards">
             <button class="players-feature" type="button" data-players-page="clans"><span class="players-feature-icon">⚑</span><span class="players-feature-copy"><strong>Кланы</strong><small>Мой клан, приглашения и поиск</small></span><span class="players-feature-arrow">›</span></button>
             <button class="players-feature" type="button" data-players-page="teams"><span class="players-feature-icon">⬡</span><span class="players-feature-copy"><strong>Команды</strong><small>Пати и приглашения</small></span><span class="players-feature-arrow">›</span></button>
