@@ -1980,9 +1980,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       function updatePartySyncTimer(){
         const target=$("party-sync-indicator");if(!target)return;
         const count=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members.length:1;
-        const interval=count>1?650:4000;
-        const remaining=Math.max(0,Math.ceil((interval-(Date.now()-lastPartySyncAt))/1000));
-        target.textContent=count>1?"БЫСТРАЯ СИНХРОНИЗАЦИЯ · "+(remaining?remaining+" СЕК":"ОБНОВЛЕНИЕ…"):"СИНХРОНИЗАЦИЯ · "+(remaining?remaining+" СЕК":"ОБНОВЛЕНИЕ…");
+        target.textContent=count>1?"БЫСТРАЯ СИНХРОНИЗАЦИЯ · АКТИВНА":"СИНХРОНИЗАЦИЯ · АКТИВНА";
       }
       setInterval(()=>{updateMatchSearchStatus();updatePartySyncTimer();},1000);
       function syncMatchSearchButton(){
@@ -2002,7 +2000,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         updateMatchSearchStatus();
       }
       let matchTeamRenderBusy = false;
-      let matchTeamRenderQueued = false;
       let matchTeamRenderSignature = "";
       const matchModeLabels = { "1v1":"1×1 · DUEL", "4v4":"4×4 · BOMB", "5v5":"5×5 · BOMB", "melee1v1":"РЕЗНЯ · 1×1", "melee2v2":"РЕЗНЯ · 2×2" };
       function matchTeamSize() { return ({ "1v1":1, "4v4":4, "5v5":5, "melee1v1":1, "melee2v2":2 })[selectedMatchMode] || 1; }
@@ -2058,7 +2055,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       let matchPartyState = null;
       async function renderMatchTeam(refresh=true) {
         const target=$("match-team-slots"); if(!target) return;
-        if(matchTeamRenderBusy){matchTeamRenderQueued=true;return;}
+        if(matchTeamRenderBusy)return;
         matchTeamRenderBusy=true;
         try {
           const myId=Number(tg?.initDataUnsafe?.user?.id || 0);
@@ -2097,10 +2094,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           console.warn("[VORTEX] Не удалось обновить лобби:",error);
         } finally {
           matchTeamRenderBusy=false;
-          if(matchTeamRenderQueued){
-            matchTeamRenderQueued=false;
-            queueMicrotask(()=>renderMatchTeam(true));
-          }
         }
       }
       let invitePicker = null;
