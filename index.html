@@ -159,6 +159,16 @@
     .rowcard strong{display:block;font-size:12px}.rowcard small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
     .rowvalue{text-align:right;font-size:12px;font-weight:800;white-space:nowrap}.positive{color:#5fe0a0}.negative{color:#ff6e86}
 
+    .active-match-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+    .active-match-room{grid-column:1/-1;margin-top:8px;padding:12px;border:1px solid rgba(177,145,245,.24);border-radius:12px;background:rgba(90,65,135,.10)}
+    .active-match-room>strong{display:block;margin-bottom:9px;font-size:10px;letter-spacing:.12em;color:#d8c7f6}
+    .active-match-room-row{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(177,145,245,.12)}
+    .active-match-room-row span{font-size:9px;color:var(--muted)}
+    .active-match-room-row strong{font-size:12px;overflow-wrap:anywhere}
+    .active-match-room-row button{padding:7px 9px;border:1px solid rgba(177,145,245,.35);border-radius:8px;background:rgba(112,78,170,.2);color:var(--white);font-size:8px;font-weight:800}
+    body.admin-theme .active-match-room{border-color:rgba(255,76,88,.3)}
+    body.admin-theme .active-match-room-row button{border-color:rgba(255,76,88,.4);background:rgba(110,25,38,.25)}
+
     .admin-tools{margin-top:20px;padding-top:16px;border-top:1px solid rgba(160,130,225,.22)}
     .admin-tools-title{font-size:11px;font-weight:900;letter-spacing:.16em;color:#d9c8ff;margin-bottom:10px}
     .admin-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1322,7 +1332,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           return;
         }
         target.hidden = false;
-        target.className = "rowcard";
+        target.className = "rowcard active-match-card";
         target.replaceChildren();
         const left = document.createElement("div");
         const title = document.createElement("strong");
@@ -1336,6 +1346,42 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
         left.append(title, detail);
         target.append(left, right);
+
+        if (match.room && match.room.name && match.room.password) {
+          const room = document.createElement("div");
+          room.className = "active-match-room";
+          const heading = document.createElement("strong");
+          heading.textContent = "ДАННЫЕ КОМНАТЫ";
+          room.append(heading);
+          const addCopyRow = (label, value) => {
+            const row = document.createElement("div");
+            row.className = "active-match-room-row";
+            const caption = document.createElement("span");
+            caption.textContent = label;
+            const data = document.createElement("strong");
+            data.textContent = value;
+            const copy = document.createElement("button");
+            copy.type = "button";
+            copy.textContent = "КОПИРОВАТЬ";
+            copy.addEventListener("click", async () => {
+              try {
+                if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
+                else if (tg?.Clipboard?.writeText) tg.Clipboard.writeText(value);
+                else throw new Error("CLIPBOARD_UNAVAILABLE");
+                copy.textContent = "СКОПИРОВАНО";
+                setTimeout(() => { copy.textContent = "КОПИРОВАТЬ"; }, 1600);
+              } catch (_) {
+                copy.textContent = "НЕ УДАЛОСЬ";
+                setTimeout(() => { copy.textContent = "КОПИРОВАТЬ"; }, 1600);
+              }
+            });
+            row.append(caption, data, copy);
+            room.append(row);
+          };
+          addCopyRow("НАЗВАНИЕ", match.room.name);
+          addCopyRow("ПАРОЛЬ", match.room.password);
+          target.append(room);
+        }
       }
 
       async function api(path, options = {}) {
