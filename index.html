@@ -1897,14 +1897,17 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           renderActive($("matches-active"), data.active, data.queue);
           renderHistory($("matches-history"), data.history);
           renderHistory($("matches-history-preview"), data.history, 5);
-          if(data.queue?.mode && matchModeLabels[data.queue.mode]) {
-            selectedLobbySlot=Number(data.queue.lobby_slot||1);
-            selectedMatchMode=data.queue.mode;
-            syncMatchModeTiles();
+          // Не перезаписываем оптимистичное состояние, пока запрос поиска/отмены выполняется.
+          if(!matchSearchInFlight){
+            if(data.queue?.mode && matchModeLabels[data.queue.mode]) {
+              selectedLobbySlot=Number(data.queue.lobby_slot||1);
+              selectedMatchMode=data.queue.mode;
+              syncMatchModeTiles();
+            }
+            matchQueueSnapshot=data.queue||null;
+            matchActiveSnapshot=data.active||null;
+            syncMatchSearchButton();
           }
-          matchQueueSnapshot=data.queue||null;
-          matchActiveSnapshot=data.active||null;
-          syncMatchSearchButton();
           matchesLoaded = true;
           await renderMatchTeam();
           await loadMatchInvites();
@@ -2218,21 +2221,65 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       async function startMatchSearch(){
         const button=$("match-search-start");
         if(matchSearchInFlight)return;
-        if(!matchPartyLoaded){showApiError(new Error("Проверяем состав лобби. Попробуй ещё раз через секунду."));return;}
-        if(matchPartyState?.party && Number(matchPartyState.party.leader_id)!==Number(tg?.initDataUnsafe?.user?.id||0)){syncMatchSearchButton();showApiError(new Error("Начать поиск может только лидер лобби."));return;}
-        matchSearchInFlight=true;matchSearchStartedAt=Date.now();syncMatchSearchButton();
+        if(!matchPartyLoaded){showApiError(new Error("Лобби ещё загружается. Подожди секунду и нажми снова."));return;}
+        if(matchPartyState?.party && Number(matchPartyState.party.leader_id)!==Number(tg?.initDataUnsafe?.user?.id||0)){
+          syncMatchSearchButton();showApiError(new Error("Начать поиск может только лидер лобби."));return;
+        }
+        const wasQueued=Boolean(matchQueueSnapshot);
+        const previousQueue=matchQueueSnapshot;
+        if(!wasQueued && matchActiveSnapshot){showApiError(new Error("У тебя уже есть активный матч."));return;}
+        matchSearchInFlight=true;
+        matchSearchStartedAt=Date.now();
+        if(wasQueued){
+          matchQueueSnapshot=null;
+        }else{
+          const myId=Number(tg?.initDataUnsafe?.user?.id||0);
+          const myName=$("player-name")?.textContent?.trim()||tg?.initDataUnsafe?.user?.username||"Ты";
+          matchQueueSnapshot={
+            mode:selectedMatchMode,
+            lobby_slot:selectedLobbySlot,
+            joined_at:new Date().toISOString(),
+            players:1,
+            required:({"1v1":2,"4v4":8,"5v5":10,"melee1v1":2,"melee2v2":4})[selectedMatchMode]||2,
+            found_players:[{user_id:myId,nickname:myName}]
+          };
+        }
+        syncMatchSearchButton();
+        updateMatchSearchStatus();
         try{
-          const active=await api("/api/v1/matches");
-          if(active.queue){await api("/api/v1/matches/queue",{method:"DELETE"});status.textContent="Поиск отменён.";}
-          else {
-            if(active.active) throw new Error("У тебя уже есть активный матч.");
-            const result=await api("/api/v1/matches/queue",{method:"POST",body:{mode:selectedMatchMode,lobby_slot:selectedLobbySlot}});
-            status.textContent=result.message||"Поиск запущен.";
+          if(wasQueued){
+            await api("/api/v1/matches/queue",{method:"DELETE"});
+            status.textContent="Поиск отменён.";
+            matchQueueSnapshot=null;
+          }else{
+            const result=await api("/api/v1/matches/queue",{
+              method:"POST",
+              body:{mode:selectedMatchMode,lobby_slot:selectedLobbySlot}
+            });
+            if(result.matched){
+              matchQueueSnapshot=null;
+              status.textContent=result.message||"Матч найден! Проверь сообщения от бота.";
+            }else{
+              matchQueueSnapshot={
+                mode:result.mode||selectedMatchMode,
+                lobby_slot:selectedLobbySlot,
+                joined_at:new Date().toISOString(),
+                players:Number(result.players||1),
+                required:Number(result.required||matchQueueSnapshot?.required||2),
+                found_players:matchQueueSnapshot?.found_players||[]
+              };
+              status.textContent=result.message||"Поиск запущен.";
+            }
           }
-          await loadMatches();
+        }catch(error){
+          matchQueueSnapshot=previousQueue;
+          showApiError(error);
+        }finally{
+          matchSearchInFlight=false;
+          syncMatchSearchButton();
           updateMatchSearchStatus();
-        }catch(error){showApiError(error);}
-        finally{matchSearchInFlight=false;syncMatchSearchButton();}
+          loadMatches();
+        }
       }
       $("match-mode-menu").querySelectorAll("[data-match-mode]").forEach(button=>button.addEventListener("click",()=>setMatchMode(button.dataset.matchMode)));
       $("match-history-open").addEventListener("click", () => showMatchesPage("history"));
