@@ -797,6 +797,10 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 /* Compact matchmaking tiles; keep the team controls independent. */
 .match-mode-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
 .match-mode-menu button{min-height:40px!important;height:40px!important;padding:6px 5px!important;border-radius:10px!important;font-size:9px!important;line-height:1.15!important;letter-spacing:.025em!important}
+.match-mode-menu button{flex-direction:column!important;gap:3px!important}
+.match-mode-menu button>span{display:block;font-size:9px;line-height:1.05}
+.match-mode-queue-count{display:block;color:#9e91b9!important;font-size:7px!important;font-weight:800!important;line-height:1!important;letter-spacing:.045em!important;white-space:nowrap}
+.match-mode-menu button.active .match-mode-queue-count{color:#cdb9f2!important}
 .match-mode-menu button:disabled{opacity:.42;cursor:not-allowed}
 .match-mode-heading{margin:0 0 7px!important}
 .match-team-slots{min-height:84px}
@@ -922,11 +926,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           <div class="match-mode-wrap" id="match-mode-wrap">
             <div class="match-mode-heading">ВЫБЕРИ РЕЖИМ</div>
             <div class="match-mode-menu" id="match-mode-menu">
-              <button type="button" data-match-mode="1v1">1×1 · DUEL</button>
-              <button type="button" data-match-mode="4v4">4×4 · BOMB</button>
-              <button type="button" data-match-mode="5v5">5×5 · BOMB</button>
-              <button type="button" data-match-mode="melee1v1">РЕЗНЯ · 1×1</button>
-              <button type="button" data-match-mode="melee2v2">РЕЗНЯ · 2×2</button>
+              <button type="button" data-match-mode="1v1"><span>1×1 · DUEL</span><small class="match-mode-queue-count" data-lobby-count="1v1">В ОЧЕРЕДИ · —</small></button>
+              <button type="button" data-match-mode="4v4"><span>4×4 · BOMB</span><small class="match-mode-queue-count" data-lobby-count="4v4">В ОЧЕРЕДИ · —</small></button>
+              <button type="button" data-match-mode="5v5"><span>5×5 · BOMB</span><small class="match-mode-queue-count" data-lobby-count="5v5">В ОЧЕРЕДИ · —</small></button>
+              <button type="button" data-match-mode="melee1v1"><span>РЕЗНЯ · 1×1</span><small class="match-mode-queue-count" data-lobby-count="melee1v1">В ОЧЕРЕДИ · —</small></button>
+              <button type="button" data-match-mode="melee2v2"><span>РЕЗНЯ · 2×2</span><small class="match-mode-queue-count" data-lobby-count="melee2v2">В ОЧЕРЕДИ · —</small></button>
             </div>
           </div>
         </div>
@@ -1822,7 +1826,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         if (!Array.isArray(lobbies)) return;
         lobbies.forEach(item => {
           const target = document.querySelector('[data-lobby-count="' + item.mode + '"]');
-          if (target) target.textContent = Number(item.players || 0) + "/" + Number(item.required || 0);
+          if (target) target.textContent = "В ОЧЕРЕДИ · " + Number(item.players || 0);
         });
       }
       async function loadMatchReportPanel(match) {
@@ -1894,6 +1898,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         matchesLoading = true;
         try {
           const data = await api("/api/v1/matches");
+          renderLobbyCounts(data.lobbies);
           renderActive($("matches-active"), data.active, data.queue);
           renderHistory($("matches-history"), data.history);
           renderHistory($("matches-history-preview"), data.history, 5);
