@@ -973,13 +973,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
         <button class="match-search-start" id="match-search-start" type="button" disabled hidden>НАЧАТЬ ПОИСК</button>
         <div class="empty" id="matches-active" hidden><strong>Загрузка…</strong></div>
-        <section class="match-report-panel" id="match-report-panel" hidden>
-          <div class="match-report-head"><strong>ОТЧЁТ ПО МАТЧУ</strong><span id="match-report-status">ОЖИДАНИЕ</span></div>
-          <p>После игры прикрепи TAB-скриншот. Отчёт увидит администрация BS VORTEX.</p>
-          <input id="match-report-file" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-          <button id="match-report-submit" type="button" disabled>ОТПРАВИТЬ СКРИНШОТ</button>
-          <div class="match-report-note" id="match-report-note" role="status"></div>
-        </section>
+
 
         <div class="section-title"><h2>ТВОЯ КОМАНДА</h2><span id="match-team-count">1 / 1</span></div>
         <div class="party-sync-indicator" id="party-sync-indicator">СИНХРОНИЗАЦИЯ…</div>
@@ -996,6 +990,13 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         <div class="eyebrow">MATCH CENTER</div>
         <div class="section-title"><h2>ИСТОРИЯ МАТЧЕЙ</h2><span>LAST 20</span></div>
         <div class="list" id="matches-history"><div class="empty"><strong>Загрузка истории…</strong></div></div>
+        <section class="match-report-panel" id="match-report-panel" hidden>
+          <div class="match-report-head"><strong>ОТЧЁТ ПО МАТЧУ</strong><span id="match-report-status">ОЖИДАНИЕ</span></div>
+          <p>После игры прикрепи TAB-скриншот. Его можно отправить сейчас или позже из истории матча.</p>
+          <input id="match-report-file" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <button id="match-report-submit" type="button" disabled>ОТПРАВИТЬ СКРИНШОТ</button>
+          <div class="match-report-note" id="match-report-note" role="status"></div>
+        </section>
       </div>
     </section>
 
@@ -1344,6 +1345,16 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               ? (item.elo_change > 0 ? "+" : "") + item.elo_change + " elo"
               : "—";
         card.append(left, right);
+        const reportButton = document.createElement("button");
+        reportButton.type = "button";
+        reportButton.className = "admin-report-open";
+        reportButton.textContent = "ОТЧЁТ / TAB-СКРИНШОТ";
+        reportButton.addEventListener("click", async () => {
+          showMatchesPage("history");
+          await loadMatchReportPanel(item);
+          $("match-report-panel")?.scrollIntoView({behavior:"smooth", block:"start"});
+        });
+        card.append(reportButton);
         return card;
       }
 
@@ -1904,7 +1915,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             await api("/api/v1/matches/" + matchId + "/reports", {method:"POST", formData});
           }
           input.value = "";
-          note.textContent = "Скриншоты отправлены администрации.";
+          note.textContent = "Скриншоты отправлены. Отчёт сохранён в истории матча.";
           await loadMatchReportPanel({match_id:matchId});
         } catch (error) {
           note.textContent = formatApiError(error);
@@ -1923,7 +1934,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const data = await api("/api/v1/matches");
           renderActive($("matches-active"), data.active, data.queue);
           renderHistory($("matches-history"), data.history);
-          await loadMatchReportPanel(data.active);
           renderLobbyCounts(data.lobbies);
           if(data.queue?.mode && !selectedMatchMode) {
             selectedLobbySlot=Number(data.queue.lobby_slot||1);
