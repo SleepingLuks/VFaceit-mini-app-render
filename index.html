@@ -917,39 +917,9 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     <section id="view-matches" class="view" hidden>
       <div id="matches-home">
         <div class="eyebrow">MATCH CENTER</div>
-        <div class="section-title"><h2>ВЫБЕРИ ЛОББИ</h2><span>RANKED QUEUE</span></div>
-        <div class="match-lobby-grid">
-          <button class="match-lobby-card" type="button" data-lobby-mode="1v1">
-            <span class="match-lobby-card-top"><strong>1×1 COMPACT</strong><span>⚔️</span></span>
-            <span class="match-lobby-card-bottom"><small>КОМПАКТНЫЙ РЕЖИМ</small><b data-lobby-count="1v1">0/2</b></span>
-          </button>
-          <button class="match-lobby-card" type="button" data-lobby-mode="4v4">
-            <span class="match-lobby-card-top"><strong>4×4 BOMB</strong><span>💣</span></span>
-            <span class="match-lobby-card-bottom"><small>КОМАНДНЫЙ РЕЖИМ</small><b data-lobby-count="4v4">0/8</b></span>
-          </button>
-          <button class="match-lobby-card" type="button" data-lobby-mode="5v5">
-            <span class="match-lobby-card-top"><strong>5×5 BOMB</strong><span>💣</span></span>
-            <span class="match-lobby-card-bottom"><small>КОМАНДНЫЙ РЕЖИМ</small><b data-lobby-count="5v5">0/10</b></span>
-          </button>
-          <button class="match-lobby-card" type="button" data-lobby-mode="melee1v1">
-            <span class="match-lobby-card-top"><strong>РЕЗНЯ 1×1</strong><span>🗡️</span></span>
-            <span class="match-lobby-card-bottom"><small>БЛИЖНИЙ БОЙ</small><b data-lobby-count="melee1v1">0/2</b></span>
-          </button>
-          <button class="match-lobby-card" type="button" data-lobby-mode="melee2v2">
-            <span class="match-lobby-card-top"><strong>РЕЗНЯ 2×2</strong><span>🗡️</span></span>
-            <span class="match-lobby-card-bottom"><small>КОМАНДНЫЙ БЛИЖНИЙ БОЙ</small><b data-lobby-count="melee2v2">0/4</b></span>
-          </button>
-        </div>
-        <button class="match-history-open" id="match-history-open" type="button">ИСТОРИЯ МАТЧЕЙ <span>→</span></button>
-      </div>
-
-      <div id="matches-lobby" hidden>
-        <button class="match-subpage-back" id="match-lobby-back" type="button">← ВСЕ РЕЖИМЫ</button>
-        <div class="eyebrow">MATCH CENTER</div>
-        <div class="section-title"><h2 id="match-lobby-title">ВЫБРАННОЕ ЛОББИ</h2><span>RANKED</span></div>
-
+        <div class="section-title"><h2>ПОИСК МАТЧА</h2><span>RANKED QUEUE</span></div>
         <div class="match-search-toolbar">
-          <div class="match-mode-wrap" id="match-mode-wrap" hidden>
+          <div class="match-mode-wrap" id="match-mode-wrap">
             <div class="match-mode-heading">ВЫБЕРИ РЕЖИМ</div>
             <div class="match-mode-menu" id="match-mode-menu">
               <button type="button" data-match-mode="1v1">1×1 · DUEL</button>
@@ -960,7 +930,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             </div>
           </div>
         </div>
-
         <div class="match-search-status" id="match-search-status" hidden>
           <div class="match-search-status-top">
             <div><small>VORTEX MATCHMAKING · ПОИСК АКТИВЕН</small><strong id="match-search-mode">1×1 · DUEL</strong></div>
@@ -970,21 +939,19 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           <div class="match-search-progress"><i id="match-search-progress-fill"></i></div>
           <div class="match-search-found" id="match-search-found" aria-live="polite"></div>
         </div>
-
         <button class="match-search-start" id="match-search-start" type="button" disabled hidden>НАЧАТЬ ПОИСК</button>
         <div class="empty" id="matches-active" hidden><strong>Загрузка…</strong></div>
-
-
         <div class="section-title"><h2>ТВОЯ КОМАНДА</h2><span id="match-team-count">1 / 1</span></div>
         <div class="party-sync-indicator" id="party-sync-indicator">СИНХРОНИЗАЦИЯ…</div>
         <div class="match-team-slots" id="match-team-slots"><div class="match-team-slot"><span class="match-team-avatar" id="match-self-avatar">V</span><small>Загрузка</small></div></div>
         <div class="match-team-leave-row"><button class="match-team-leave" id="match-team-leave" type="button" hidden>ПОКИНУТЬ ЛОББИ</button></div>
-
         <div class="section-title"><h2>ПРИГЛАШЕНИЯ</h2><span id="match-invites-count">0</span></div>
         <div class="match-invite-list" id="match-invites"><div class="empty">Новых приглашений пока нет.</div></div>
-        <button class="match-history-open" id="match-history-open-lobby" type="button">ИСТОРИЯ МАТЧЕЙ <span>→</span></button>
+        <button class="match-history-open" id="match-history-open" type="button">
+          <span>ПОСЛЕДНИЕ МАТЧИ</span><span>ВСЯ ИСТОРИЯ →</span>
+        </button>
+        <div class="list" id="matches-history-preview"><div class="empty"><strong>Загрузка истории…</strong></div></div>
       </div>
-
       <div id="matches-history-page" hidden>
         <button class="match-subpage-back" id="match-history-back" type="button">← НАЗАД</button>
         <div class="eyebrow">MATCH CENTER</div>
@@ -1358,13 +1325,15 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         return card;
       }
 
-      function renderHistory(target, history) {
+      function renderHistory(target, history, limit = null) {
+        if (!target) return;
         target.replaceChildren();
         if (!history?.length) {
           showEmpty(target, "Матчей пока нет", "Завершённые матчи появятся здесь.");
           return;
         }
-        history.forEach(item => target.append(matchCard(item)));
+        const rows = Number.isInteger(limit) ? history.slice(0, limit) : history;
+        rows.forEach(item => target.append(matchCard(item)));
       }
 
       function renderActive(target, match, queue) {
@@ -1847,7 +1816,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
       function showMatchesPage(page) {
         $("matches-home").hidden = page !== "home";
-        $("matches-lobby").hidden = page !== "lobby";
         $("matches-history-page").hidden = page !== "history";
       }
       function renderLobbyCounts(lobbies) {
@@ -1857,22 +1825,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           if (target) target.textContent = Number(item.players || 0) + "/" + Number(item.required || 0);
         });
       }
-      async function openMatchLobby(mode) {
-        if (!matchModeLabels[mode]) return;
-        const party = matchPartyState?.party;
-        const myId = Number(tg?.initDataUnsafe?.user?.id || 0);
-        const isNonLeader = Boolean(party && Number(party.leader_id) !== myId);
-        if (!isNonLeader) await setMatchMode(mode);
-        showMatchesPage("lobby");
-        await renderMatchTeam();
-        const currentParty = matchPartyState?.party;
-        const actualMode = currentParty && Number(currentParty.leader_id) !== myId
-          ? (currentParty.mode || selectedMatchMode)
-          : (selectedMatchMode || mode);
-        $("match-lobby-title").textContent = matchModeLabels[actualMode] || actualMode;
-        await loadMatchInvites();
-      }
-
       async function loadMatchReportPanel(match) {
         const panel = $("match-report-panel");
         if (!panel) return;
@@ -1944,14 +1896,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const data = await api("/api/v1/matches");
           renderActive($("matches-active"), data.active, data.queue);
           renderHistory($("matches-history"), data.history);
-          renderLobbyCounts(data.lobbies);
-          if(data.queue?.mode && !selectedMatchMode) {
+          renderHistory($("matches-history-preview"), data.history, 5);
+          if(data.queue?.mode && matchModeLabels[data.queue.mode]) {
             selectedLobbySlot=Number(data.queue.lobby_slot||1);
-            setMatchMode(data.queue.mode);
-          }
-          if(data.queue?.mode) {
-            $("match-lobby-title").textContent = matchModeLabels[data.queue.mode] || data.queue.mode;
-            showMatchesPage("lobby");
+            selectedMatchMode=data.queue.mode;
+            syncMatchModeTiles();
           }
           matchQueueSnapshot=data.queue||null;
           matchActiveSnapshot=data.active||null;
@@ -1991,7 +1940,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const wrap=$("match-mode-wrap"),panel=$("match-search-status");
         if(!wrap||!panel)return;
         const searching=Boolean(queue);
-        wrap.hidden=true;
+        wrap.hidden=searching;
         panel.hidden=!searching;
         if(!searching){
           matchSearchRosterSignature="";
@@ -2293,16 +2242,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         finally{matchSearchInFlight=false;syncMatchSearchButton();}
       }
       $("match-mode-menu").querySelectorAll("[data-match-mode]").forEach(button=>button.addEventListener("click",()=>setMatchMode(button.dataset.matchMode)));
-      /* Lobby side selector removed. */
-      document.querySelectorAll("[data-lobby-mode]").forEach(button => {
-        button.addEventListener("click", () => openMatchLobby(button.dataset.lobbyMode));
-      });
-      $("match-lobby-back").addEventListener("click", () => showMatchesPage("home"));
       $("match-history-open").addEventListener("click", () => showMatchesPage("history"));
-      $("match-history-open-lobby").addEventListener("click", () => showMatchesPage("history"));
-      $("match-history-back").addEventListener("click", () => {
-        showMatchesPage(matchQueueSnapshot?.mode ? "lobby" : "home");
-      });
+      $("match-history-back").addEventListener("click", () => showMatchesPage("home"));
       $("match-search-start").addEventListener("click",startMatchSearch);
       syncMatchModeTiles();
       setMatchMode(selectedMatchMode);
