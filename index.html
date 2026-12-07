@@ -190,6 +190,13 @@
     .match-report-panel button,.admin-report-open{width:100%;min-height:40px;margin-top:9px;border:1px solid rgba(177,145,245,.4);border-radius:10px;background:rgba(112,78,170,.24);color:#f4edff;font-size:10px;font-weight:800}
     .match-report-panel button:disabled{opacity:.45}
     .match-report-note{margin-top:8px;color:#b9acd6;font-size:10px;line-height:1.5}
+    .admin-result-editor{margin-top:10px;padding:11px;border:1px solid rgba(177,145,245,.28);border-radius:12px;background:rgba(9,8,15,.45)}
+    .admin-result-editor>strong{display:block;margin-bottom:10px;color:#eee7ff;font-size:10px}
+    .admin-result-score{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .admin-result-team{margin:13px 0 5px;color:#cbb7f5;font-size:9px;font-weight:900;letter-spacing:.12em}
+    .admin-result-player{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:6px;align-items:center;padding:5px 0;border-top:1px solid rgba(160,130,225,.12)}
+    .admin-result-player strong{font-size:10px;overflow-wrap:anywhere;color:#eee7ff}
+    .admin-result-player input,.admin-result-score input{min-width:0;width:100%;padding:8px 5px;border:1px solid rgba(160,130,225,.25);border-radius:8px;background:#171426;color:#fff;font-size:11px;text-align:center}
     .admin-report-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
     .admin-report-item{min-width:0;padding:8px;border:1px solid rgba(160,130,225,.18);border-radius:10px;background:rgba(0,0,0,.18)}
     .admin-report-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:7px;background:#09090d}
@@ -3402,8 +3409,90 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             }
           });
           row.append(reportsButton, reportsBox);
+          if (match.status === "pending" && !match.winner) {
+            const resultButton = document.createElement("button");
+            resultButton.type = "button";
+            resultButton.className = "admin-report-open";
+            resultButton.textContent = "ВВЕСТИ K/D И СЧЁТ";
+            const resultBox = document.createElement("div");
+            resultBox.hidden = true;
+            resultButton.addEventListener("click", async () => {
+              resultBox.hidden = !resultBox.hidden;
+              if (!resultBox.hidden) await openAdminResultEditor(match, resultBox);
+            });
+            row.append(resultButton,resultBox);
+          }
           list.append(row);
         });
+      }
+
+      async function openAdminResultEditor(match, target) {
+        target.replaceChildren();
+        const editor = document.createElement("div");
+        editor.className = "admin-result-editor";
+        const heading = document.createElement("strong");
+        heading.textContent = "ВВОД РЕЗУЛЬТАТА · MATCH #" + match.match_id;
+        editor.append(heading);
+        const score = document.createElement("div");
+        score.className = "admin-result-score";
+        const score1 = document.createElement("input");
+        score1.type = "number"; score1.min = "0"; score1.max = "99"; score1.placeholder = "СЧЁТ КОМАНДЫ 1";
+        const score2 = document.createElement("input");
+        score2.type = "number"; score2.min = "0"; score2.max = "99"; score2.placeholder = "СЧЁТ КОМАНДЫ 2";
+        score.append(score1, score2); editor.append(score);
+        const teamNames = ["КОМАНДА 1", "КОМАНДА 2"];
+        const statInputs = [];
+        [1,2].forEach(team => {
+          const teamTitle = document.createElement("div");
+          teamTitle.className = "admin-result-team";
+          teamTitle.textContent = teamNames[team-1];
+          editor.append(teamTitle);
+          (match.players || []).filter(player => Number(player.team) === team).forEach(player => {
+            const row = document.createElement("div");
+            row.className = "admin-result-player";
+            const name = document.createElement("strong");
+            name.textContent = player.nickname || ("ID " + player.user_id);
+            const kills = document.createElement("input");
+            kills.type = "number"; kills.min = "0"; kills.max = "5000"; kills.placeholder = "K"; kills.inputMode = "numeric";
+            kills.setAttribute("aria-label", "Убийства · " + name.textContent);
+            const deaths = document.createElement("input");
+            deaths.type = "number"; deaths.min = "0"; deaths.max = "5000"; deaths.placeholder = "D"; deaths.inputMode = "numeric";
+            deaths.setAttribute("aria-label", "Смерти · " + name.textContent);
+            row.append(name, kills, deaths); editor.append(row);
+            statInputs.push({user_id:Number(player.user_id),kills,deaths});
+          });
+        });
+        const submit = document.createElement("button");
+        submit.type = "button"; submit.className = "admin-report-open"; submit.textContent = "ПРОВЕРИТЬ И ПОДТВЕРДИТЬ РЕЗУЛЬТАТ";
+        const note = document.createElement("div");
+        note.className = "admin-tool-note"; note.setAttribute("role","status");
+        submit.addEventListener("click", async () => {
+          const a = Number(score1.value), b = Number(score2.value);
+          if (score1.value === "" || score2.value === "" || a === b || statInputs.some(x => x.kills.value === "" || x.deaths.value === "")) {
+            note.textContent = "Заполни счёт и K/D каждого игрока. Счёт не должен быть равным.";
+            return;
+          }
+          submit.disabled = true; submit.textContent = "СОХРАНЕНИЕ…"; note.textContent = "";
+          try {
+            const result = await api("/api/v1/admin/matches/" + match.match_id + "/result", {
+              method:"POST",
+              body:{
+                score_team1:a,
+                score_team2:b,
+                stats:statInputs.map(x=>({user_id:x.user_id,kills:Number(x.kills.value),deaths:Number(x.deaths.value)}))
+              }
+            });
+            note.textContent = "МАТЧ ЗАВЕРШЁН · ПОБЕДИТЕЛЬ: КОМАНДА " + result.winner + " · СЧЁТ " + result.score + ". ELO и статистика обновлены.";
+            submit.textContent = "РЕЗУЛЬТАТ СОХРАНЁН";
+            await loadAdminMatches();
+            loadAdminAudit().catch(()=>{});
+          } catch (error) {
+            note.textContent = formatApiError(error);
+            submit.disabled = false; submit.textContent = "ПРОВЕРИТЬ И ПОДТВЕРДИТЬ РЕЗУЛЬТАТ";
+          }
+        });
+        editor.append(submit,note);
+        target.append(editor);
       }
 
       async function loadAdminMatchReports(matchId, target) {
