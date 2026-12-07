@@ -3436,11 +3436,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const score = document.createElement("div");
         score.className = "admin-result-score";
         const score1 = document.createElement("input");
-        score1.type = "number"; score1.min = "0"; score1.max = "99"; score1.placeholder = "СЧЁТ КОМАНДЫ 1";
+        score1.type = "number"; score1.min = "0"; score1.max = "99"; score1.placeholder = "СЧЁТ CT";
         const score2 = document.createElement("input");
-        score2.type = "number"; score2.min = "0"; score2.max = "99"; score2.placeholder = "СЧЁТ КОМАНДЫ 2";
+        score2.type = "number"; score2.min = "0"; score2.max = "99"; score2.placeholder = "СЧЁТ T";
         score.append(score1, score2); editor.append(score);
-        const teamNames = ["КОМАНДА 1", "КОМАНДА 2"];
+        const teamNames = ["CT · КОМАНДА 1", "T · КОМАНДА 2"];
         const statInputs = [];
         [1,2].forEach(team => {
           const teamTitle = document.createElement("div");
@@ -3482,7 +3482,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
                 stats:statInputs.map(x=>({user_id:x.user_id,kills:Number(x.kills.value),deaths:Number(x.deaths.value)}))
               }
             });
-            note.textContent = "МАТЧ ЗАВЕРШЁН · ПОБЕДИТЕЛЬ: КОМАНДА " + result.winner + " · СЧЁТ " + result.score + ". ELO и статистика обновлены.";
+            note.textContent = "МАТЧ ЗАВЕРШЁН · ПОБЕДИТЕЛЬ: " + (result.winner === 1 ? "CT" : "T") + " · СЧЁТ " + result.score + ". ELO и статистика обновлены.";
             submit.textContent = "РЕЗУЛЬТАТ СОХРАНЁН";
             await loadAdminMatches();
             loadAdminAudit().catch(()=>{});
