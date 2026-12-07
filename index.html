@@ -1424,6 +1424,16 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           addCopyRow("ПАРОЛЬ", match.room.password);
           target.append(room);
         }
+        const reportButton = document.createElement("button");
+        reportButton.type = "button";
+        reportButton.className = "admin-report-open";
+        reportButton.textContent = "ОТКРЫТЬ ОТЧЁТ МАТЧА";
+        reportButton.addEventListener("click", async () => {
+          showMatchesPage("history");
+          await loadMatchReportPanel(match);
+          $("match-report-panel")?.scrollIntoView({behavior:"smooth", block:"start"});
+        });
+        target.append(reportButton);
       }
 
       async function api(path, options = {}) {
