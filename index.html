@@ -1769,7 +1769,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const wrap=$("match-mode-wrap"),panel=$("match-search-status");
         if(!wrap||!panel)return;
         const searching=Boolean(queue);
-        wrap.hidden=searching;
+        wrap.hidden=true;
         panel.hidden=!searching;
         if(!searching){
           matchSearchRosterSignature="";
