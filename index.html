@@ -1860,8 +1860,10 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           return;
         }
         panel.hidden = false;
+        const previousMatchId = panel.dataset.matchId || "";
         panel.dataset.matchId = String(match.match_id);
         const input = $("match-report-file");
+        if (previousMatchId && previousMatchId !== String(match.match_id)) input.value = "";
         const button = $("match-report-submit");
         const note = $("match-report-note");
         const label = $("match-report-status");
