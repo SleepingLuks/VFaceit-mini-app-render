@@ -1080,6 +1080,10 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
           <section class="admin-tool-view" id="admin-tool-matches" hidden>
             <h3>ОТЧЁТЫ МАТЧЕЙ</h3>
+            <div class="admin-add-row">
+              <button type="button" data-admin-match-filter="pending">ОЖИДАЮТ РЕЗУЛЬТАТА</button>
+              <button type="button" data-admin-match-filter="all">ВСЕ МАТЧИ</button>
+            </div>
             <button class="admin-toggle" id="admin-matches-refresh" type="button">ОБНОВИТЬ ОТЧЁТЫ</button>
             <div id="admin-matches-list" class="admin-list">Нажми «Обновить отчёты».</div>
           </section>
@@ -3285,10 +3289,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         else if (window.confirm(confirmText)) await send();
       }
 
+      let adminMatchFilter = "pending";
       async function loadAdminMatches() {
         const list = $("admin-matches-list");
         list.textContent = "Загрузка матчей…";
-        const result = await api("/api/v1/admin/matches?limit=30");
+        const result = await api("/api/v1/admin/matches?limit=50&status=" + encodeURIComponent(adminMatchFilter));
         list.replaceChildren();
         if (!result.matches || !result.matches.length) {
           list.textContent = "Матчи не найдены.";
@@ -3330,6 +3335,12 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         if (event.key === "Enter") searchAdminPlayers();
       });
       $("admin-elo-submit").addEventListener("click", submitAdminElo);
+      document.querySelectorAll("[data-admin-match-filter]").forEach(button => {
+        button.addEventListener("click", () => {
+          adminMatchFilter = button.dataset.adminMatchFilter || "all";
+          loadAdminMatches().catch(showApiError);
+        });
+      });
       $("admin-matches-refresh").addEventListener("click", () => loadAdminMatches().catch(showApiError));
       $("admin-audit-refresh").addEventListener("click", () => loadAdminAudit().catch(showApiError));
 
