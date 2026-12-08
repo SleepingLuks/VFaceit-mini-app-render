@@ -3343,8 +3343,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         if (!modal || modal.hidden) return;
         modal.hidden = true;
         document.body.classList.remove("profile-modal-open");
-        api("/api/v1/history/me/recap/" + encodeURIComponent(matchId) + "/seen", {method:"POST"})
-          .catch(() => {});
       }
 
       function showMatchRecap(recap) {
@@ -3430,9 +3428,10 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
       async function loadMatchRecap() {
         const response = await api("/api/v1/history/me/recap");
-        if (response?.available && response.recap?.match_id) {
-          showMatchRecap(response.recap);
-        }
+        if (!response?.available || !response.recap?.match_id) return;
+        const matchId = Number(response.recap.match_id);
+        await api("/api/v1/history/me/recap/" + encodeURIComponent(matchId) + "/seen", {method:"POST"});
+        showMatchRecap(response.recap);
       }
 
       async function loadProfile() {
@@ -3914,6 +3913,21 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
       let matchesLoaded = false;
       let matchesLoading = false;
+      let matchQueueRetryInFlight = false;
+      async function retryFullMatchQueue() {
+        if (matchQueueRetryInFlight || matchSearchInFlight || document.hidden) return;
+        matchQueueRetryInFlight = true;
+        try {
+          const result = await api("/api/v1/matches/queue/attempt", {method:"POST"});
+          if (result?.matched) {
+            matchQueueSnapshot = null;
+            status.textContent = result.message || "Матч найден!";
+            await loadMatches();
+          }
+        } finally {
+          matchQueueRetryInFlight = false;
+        }
+      }
       async function loadMatches() {
         if (matchesLoading) return;
         matchesLoading = true;
@@ -3923,6 +3937,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           renderActive($("matches-active"), data.active, data.queue);
           renderHistory($("matches-history"), data.history);
           renderHistory($("matches-history-preview"), data.history, 5);
+          if (data.queue && Number(data.queue.players || 0) >= Number(data.queue.required || 2)) retryFullMatchQueue().catch(() => {});
           // Не перезаписываем оптимистичное состояние, пока запрос поиска/отмены выполняется.
           if(!matchSearchInFlight){
             if(data.queue?.mode && matchModeLabels[data.queue.mode]) {
