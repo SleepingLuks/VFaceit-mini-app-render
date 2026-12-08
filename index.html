@@ -810,6 +810,23 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 .match-mode-menu button:disabled{opacity:.42;cursor:not-allowed}
 .match-mode-heading{margin:0 0 7px!important}
 .match-team-slots{min-height:84px}
+.match-chat{margin:14px 0 18px;padding:13px;border:1px solid rgba(190,177,220,.16);border-radius:15px;background:linear-gradient(145deg,rgba(34,29,53,.82),rgba(18,16,29,.78));}
+.match-chat[hidden]{display:none!important}
+.match-chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.match-chat-head strong{font-size:10px;font-weight:900;letter-spacing:.13em;color:#e8ddfa}
+.match-chat-head small{font-size:8px;color:#a99dbd;font-weight:800;letter-spacing:.08em}
+.match-chat-messages{display:flex;flex-direction:column;gap:8px;max-height:210px;min-height:54px;overflow:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.match-chat-message{max-width:92%;align-self:flex-start;padding:8px 10px;border:1px solid rgba(190,177,220,.12);border-radius:11px 11px 11px 3px;background:rgba(255,255,255,.045);overflow-wrap:anywhere}
+.match-chat-message.is-self{align-self:flex-end;border-color:rgba(173,133,245,.28);background:rgba(139,101,194,.16);border-radius:11px 11px 3px 11px}
+.match-chat-message b{display:block;margin-bottom:3px;color:#cdb9f2;font-size:9px}
+.match-chat-message p{margin:0;color:#eee8f7;font-size:11px;line-height:1.4;white-space:pre-wrap}
+.match-chat-empty{padding:13px 5px;text-align:center;color:#89829b;font-size:10px}
+.match-chat-compose{display:flex;gap:7px;margin-top:8px}
+.match-chat-compose input{min-width:0;flex:1;height:39px;padding:0 11px;border:1px solid rgba(190,177,220,.18);border-radius:10px;background:rgba(0,0,0,.2);color:#f1eff9;font:11px Inter,sans-serif;outline:none}
+.match-chat-compose button{flex:none;min-width:62px;padding:0 12px;border:1px solid rgba(173,133,245,.38);border-radius:10px;background:rgba(139,101,194,.2);color:#e9ddfb;font-size:9px;font-weight:900}
+.match-chat-compose button:disabled{opacity:.45}
+.match-chat-closed{padding:10px;border:1px solid rgba(255,177,92,.2);border-radius:10px;background:rgba(255,150,60,.07);color:#e6bd91;font-size:10px;text-align:center}
+
 .match-team-slot.is-empty .match-team-avatar{display:grid!important;place-items:center!important;width:52px!important;height:52px!important;border:1px dashed rgba(185,156,245,.52)!important;border-radius:50%!important;background:rgba(40,33,59,.55)!important;overflow:visible!important}
 .match-team-slot.is-empty .match-team-avatar button{position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;width:100%!important;height:100%!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#e0d0ff!important;font-size:25px!important;line-height:1!important;opacity:1!important;visibility:visible!important}
 .match-team-avatar{overflow:visible!important}
@@ -977,6 +994,15 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         <div class="party-sync-indicator" id="party-sync-indicator">СИНХРОНИЗАЦИЯ…</div>
         <div class="match-team-slots" id="match-team-slots"><div class="match-team-slot"><span class="match-team-avatar" id="match-self-avatar">V</span><small>Загрузка</small></div></div>
         <div class="match-team-leave-row"><button class="match-team-leave" id="match-team-leave" type="button" hidden>ПОКИНУТЬ ЛОББИ</button></div>
+        <section class="match-chat" id="match-chat" hidden>
+          <div class="match-chat-head"><strong>ЧАТ ЛОББИ</strong><small id="match-chat-count">ОЖИДАНИЕ СОСТАВА</small></div>
+          <div class="match-chat-messages" id="match-chat-messages" aria-live="polite"><div class="match-chat-empty">Сообщений пока нет. Начни общение.</div></div>
+          <form class="match-chat-compose" id="match-chat-form">
+            <input id="match-chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Написать сообщение…">
+            <button id="match-chat-send" type="submit">ОТПРАВИТЬ</button>
+          </form>
+          <div class="match-chat-closed" id="match-chat-closed" hidden>ИГРОВАЯ КОМНАТА СОЗДАНА · ЧАТ ЗАКРЫТ</div>
+        </section>
         <div class="section-title"><h2>ПРИГЛАШЕНИЯ</h2><span id="match-invites-count">0</span></div>
         <div class="match-invite-list" id="match-invites"><div class="empty">Новых приглашений пока нет.</div></div>
         <button class="match-history-open" id="match-history-open" type="button">
@@ -2185,6 +2211,56 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           matchTeamRenderBusy=false;
         }
       }
+
+      let partyChatBusy=false;
+      let partyChatLastSignature="";
+      async function loadPartyChat(){
+        const panel=$("match-chat");if(!panel||partyChatBusy||$("view-matches").hidden)return;
+        partyChatBusy=true;
+        try{
+          const data=await socialCall("/party/chat","GET");
+          panel.hidden=false;
+          const input=$("match-chat-input"),send=$("match-chat-send"),form=$("match-chat-form");
+          const closed=Boolean(data.closed);
+          $("match-chat-count").textContent=closed?"ЗАКРЫТО":Number(data.members||0)+"/"+Number(data.max_size||0)+" УЧАСТНИКОВ";
+          $("match-chat-form").hidden=closed;
+          $("match-chat-closed").hidden=!closed;
+          if(closed){$("match-chat-messages").replaceChildren();return;}
+          const messages=Array.isArray(data.messages)?data.messages:[];
+          const signature=String(data.party_id)+":"+messages.map(m=>m.id).join(",");
+          if(signature!==partyChatLastSignature){
+            const list=$("match-chat-messages"),nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<42;
+            list.replaceChildren();
+            if(!messages.length){const empty=document.createElement("div");empty.className="match-chat-empty";empty.textContent="Сообщений пока нет. Начни общение.";list.append(empty);}
+            messages.forEach(item=>{
+              const row=document.createElement("div");row.className="match-chat-message"+(Number(item.user_id)===Number(tg?.initDataUnsafe?.user?.id||0)?" is-self":"");
+              const name=document.createElement("b");name.textContent=item.nickname||"Игрок";
+              const body=document.createElement("p");body.textContent=item.message||"";
+              row.append(name,body);list.append(row);
+            });
+            if(nearBottom)list.scrollTop=list.scrollHeight;
+            partyChatLastSignature=signature;
+          }
+        }catch(error){
+          if(error?.status===404||String(error?.message||"").includes("не состоишь в лобби")){
+            panel.hidden=true;partyChatLastSignature="";
+          }else console.warn("[VORTEX] Lobby chat:",error);
+        }finally{partyChatBusy=false;}
+      }
+      $("match-chat-form")?.addEventListener("submit",async event=>{
+        event.preventDefault();
+        const input=$("match-chat-input"),button=$("match-chat-send"),message=input.value.trim();
+        if(!message||button.disabled)return;
+        button.disabled=true;
+        try{
+          await socialCall("/party/chat","POST",{message});
+          input.value="";partyChatLastSignature="";await loadPartyChat();
+        }catch(error){showApiError(error);}
+        finally{button.disabled=false;input.focus();}
+      });
+      setInterval(()=>{if(!document.hidden)loadPartyChat();},2200);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadPartyChat();});
+
       let invitePicker = null;
       function closeLobbyInvitePicker(){if(invitePicker){invitePicker.remove();invitePicker=null;}}
       async function openLobbyInvitePicker(){
