@@ -3300,7 +3300,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             add("ОТКРЫТЬ ПРОФИЛЬ", () => {closePlayerActions();document.querySelector('[data-tab="profile"]')?.click();});
           } else {
             add("ПРОФИЛЬ", () => {closePlayerActions();showPlayerProfile(playerId);});
-            if (state.is_friend) add("💬 ЛИЧНЫЕ СООБЩЕНИЯ", () => openFriendChat(playerId,nickname));
+            if (state.is_friend || isAdminUser) add(isAdminUser ? "✉ НАПИСАТЬ ИГРОКУ" : "💬 ЛИЧНЫЕ СООБЩЕНИЯ", () => openFriendChat(playerId,nickname));
             if (!state.is_friend && !state.friend_request_sent && !state.friend_request_received) add("ДОБАВИТЬ В ДРУЗЬЯ", () => runSocialAction("/friends/requests", {target_user_id:Number(playerId)}));
             if (state.can_invite_party) add("⚔️ ПРИГЛАСИТЬ В ЛОББИ", () => runSocialAction("/party/invites", {target_user_id:Number(playerId)}));
             if (state.in_party) add("💬 ЧАТ ЛОББИ", async () => { closePlayerActions(); document.querySelector('[data-tab="matches"]')?.click(); await loadPartyChat(); });
@@ -4474,6 +4474,159 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         target.append(gallery);
       }
 
+      let supportReportType = "bug";
+      let selectedSupportTarget = null;
+      let adminReportFilter = "all";
+
+      function setSupportReportType(type) {
+        supportReportType = type;
+        selectedSupportTarget = null;
+        document.querySelectorAll("[data-support-type]").forEach(button => button.classList.toggle("active", button.dataset.supportType === type));
+        $("support-target-wrap").hidden = type !== "player";
+        $("support-target-selected").hidden = true;
+        $("support-target-results").replaceChildren();
+      }
+      document.querySelectorAll("[data-support-type]").forEach(button => button.addEventListener("click", () => setSupportReportType(button.dataset.supportType)));
+
+      async function searchSupportTarget() {
+        const query = $("support-target-query").value.trim();
+        const box = $("support-target-results");
+        if (query.length < 2) { box.textContent = "Введи минимум 2 символа."; return; }
+        box.textContent = "Поиск игрока…";
+        try {
+          const data = await api("/api/v1/players/search?q=" + encodeURIComponent(query));
+          box.replaceChildren();
+          (data.players || []).forEach(player => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = player.nickname + " · BS ID " + (player.bs_id || "—");
+            button.addEventListener("click", () => {
+              selectedSupportTarget = player;
+              $("support-target-selected").hidden = false;
+              $("support-target-selected").textContent = "Выбрана жалоба на: " + player.nickname + " · " + (player.bs_id || player.user_id);
+            });
+            box.append(button);
+          });
+          if (!box.children.length) box.textContent = "Игрок не найден.";
+        } catch (error) { box.textContent = formatApiError(error); }
+      }
+
+      function supportStatusLabel(status) {
+        return ({open:"НОВОЕ",in_progress:"В РАБОТЕ",resolved:"ЗАКРЫТО"})[status] || status;
+      }
+      async function loadMySupportReports() {
+        const box = $("support-my-list");
+        box.textContent = "Загрузка…";
+        try {
+          const data = await api("/api/v1/support/reports");
+          box.replaceChildren();
+          if (!data.items?.length) { box.textContent = "У тебя пока нет обращений."; return; }
+          data.items.forEach(ticket => {
+            const card = document.createElement("article"); card.className = "support-ticket";
+            const title = document.createElement("strong");
+            title.textContent = "#" + ticket.id + " · " + (ticket.report_type === "bug" ? "ОШИБКА" : "ЖАЛОБА НА ИГРОКА") + " · " + ticket.subject;
+            const meta = document.createElement("small");
+            meta.textContent = supportStatusLabel(ticket.status) + " · " + ticket.created_at + (ticket.target_nickname ? " · Игрок: " + ticket.target_nickname : "");
+            const desc = document.createElement("p"); desc.textContent = ticket.description;
+            const thread = document.createElement("div"); thread.className = "support-thread";
+            (ticket.messages || []).forEach(message => {
+              const item = document.createElement("article");
+              const who = document.createElement("small"); who.textContent = Number(message.sender_id) === Number(tg?.initDataUnsafe?.user?.id) ? "ТЫ" : "ОТ АДМИНИСТРАЦИИ";
+              const body = document.createElement("p"); body.textContent = message.message;
+              item.append(who, body); thread.append(item);
+            });
+            card.append(title, meta, desc, thread);
+            if (ticket.status !== "resolved") {
+              const reply = document.createElement("textarea"); reply.className = "admin-report-reply"; reply.rows = 2; reply.maxLength = 2000; reply.placeholder = "Ответить администрации…";
+              const send = document.createElement("button"); send.type = "button"; send.textContent = "ОТПРАВИТЬ ОТВЕТ";
+              send.addEventListener("click", async () => {
+                if (!reply.value.trim()) return;
+                send.disabled = true;
+                try { await api("/api/v1/support/reports/" + ticket.id + "/reply", {method:"POST",body:{message:reply.value.trim()}}); await loadMySupportReports(); }
+                catch(error){ showApiError(error); send.disabled=false; }
+              });
+              card.append(reply, send);
+            }
+            box.append(card);
+          });
+        } catch(error) { box.textContent = formatApiError(error); }
+      }
+
+      async function submitSupportReport() {
+        const subject = $("support-subject").value.trim();
+        const description = $("support-description").value.trim();
+        if (subject.length < 3 || description.length < 10) { $("support-note").textContent = "Заполни тему и подробности (минимум 10 символов)."; return; }
+        if (supportReportType === "player" && !selectedSupportTarget) { $("support-note").textContent = "Сначала найди и выбери игрока."; return; }
+        const button = $("support-submit"); button.disabled = true; button.textContent = "ОТПРАВКА…";
+        try {
+          const page = document.querySelector(".view:not([hidden])")?.id?.replace("view-","") || "support";
+          await api("/api/v1/support/reports", {method:"POST",body:{
+            report_type:supportReportType,subject,description,
+            target_user_id:supportReportType === "player" ? selectedSupportTarget.user_id : null,
+            page_context:page
+          }});
+          $("support-note").textContent = "Обращение отправлено. Ответ администрации появится здесь.";
+          $("support-subject").value = ""; $("support-description").value = "";
+          selectedSupportTarget = null; $("support-target-selected").hidden = true;
+          await loadMySupportReports();
+        } catch(error) { $("support-note").textContent = formatApiError(error); }
+        finally { button.disabled=false; button.textContent="ОТПРАВИТЬ ОБРАЩЕНИЕ"; }
+      }
+      $("support-target-search").addEventListener("click", searchSupportTarget);
+      $("support-target-query").addEventListener("keydown", event => { if(event.key==="Enter"){event.preventDefault();searchSupportTarget();} });
+      $("support-submit").addEventListener("click", submitSupportReport);
+      $("support-refresh").addEventListener("click", () => loadMySupportReports());
+
+      async function loadAdminReports() {
+        const box = $("admin-reports-list"); box.textContent = "Загрузка обращений…";
+        const data = await api("/api/v1/admin/reports?status=" + adminReportFilter);
+        box.replaceChildren();
+        if (!data.items?.length) { box.textContent = "Обращений в этой категории нет."; return; }
+        data.items.forEach(ticket => {
+          const card = document.createElement("div"); card.className="admin-tool-row admin-mod-row";
+          const title = document.createElement("strong");
+          title.textContent="#" + ticket.id + " · " + (ticket.report_type==="bug"?"БАГ":"ЖАЛОБА") + " · " + ticket.subject;
+          const meta = document.createElement("small");
+          meta.textContent="Кто: "+ticket.reporter_nickname+" (#"+ticket.reporter_id+") · Когда: "+ticket.created_at;
+          const target = document.createElement("small");
+          target.textContent="Кому: "+(ticket.target_nickname ? ticket.target_nickname+" (#"+ticket.target_user_id+")" : "—")+" · Где: "+(ticket.page_context||"не указано");
+          const status = document.createElement("small"); status.textContent="Статус: "+supportStatusLabel(ticket.status);
+          const open = document.createElement("button"); open.type="button"; open.className="admin-report-open"; open.textContent="ОТКРЫТЬ И ОТВЕТИТЬ";
+          open.addEventListener("click",()=>openAdminReport(ticket.id));
+          card.append(title,meta,target,status,open); box.append(card);
+        });
+      }
+      async function openAdminReport(reportId) {
+        const panel=$("admin-report-detail"); panel.hidden=false; panel.textContent="Загрузка переписки…";
+        try {
+          const data=await api("/api/v1/admin/reports/"+reportId);
+          const ticket=data.report; panel.replaceChildren();
+          const title=document.createElement("h4"); title.textContent="#"+ticket.id+" · "+ticket.subject;
+          const info=document.createElement("p"); info.textContent="Отправитель: "+ticket.reporter_id+" · Тип: "+ticket.report_type+" · Где: "+(ticket.page_context||"не указано")+" · Создано: "+ticket.created_at;
+          const thread=document.createElement("div"); thread.className="support-thread";
+          (data.messages||[]).forEach(message=>{
+            const item=document.createElement("article");const who=document.createElement("small");who.textContent=(message.nickname||message.sender_id)+" · "+message.created_at;
+            const body=document.createElement("p");body.textContent=message.message;item.append(who,body);thread.append(item);
+          });
+          const reply=document.createElement("textarea");reply.className="admin-report-reply";reply.rows=3;reply.maxLength=2000;reply.placeholder="Ответ игроку…";
+          const actions=document.createElement("div");actions.className="admin-report-actions";
+          const send=document.createElement("button");send.type="button";send.textContent="ОТПРАВИТЬ ОТВЕТ";
+          send.addEventListener("click",async()=>{if(!reply.value.trim())return;send.disabled=true;try{await api("/api/v1/admin/reports/"+reportId+"/reply",{method:"POST",body:{message:reply.value.trim()}});await openAdminReport(reportId);await loadAdminReports();}catch(error){showApiError(error);send.disabled=false;}});
+          const dm=document.createElement("button");dm.type="button";dm.textContent="НАПИСАТЬ В ЛИЧНЫЙ ЧАТ";
+          dm.addEventListener("click",()=>openFriendChat(Number(ticket.reporter_id),ticket.reporter_nickname||"Игрок"));
+          const status=document.createElement("select");
+          [["open","НОВОЕ"],["in_progress","В РАБОТЕ"],["resolved","ЗАКРЫТЬ"]].forEach(([value,label])=>{const o=document.createElement("option");o.value=value;o.textContent=label;status.append(o);});
+          status.value=ticket.status;
+          const save=document.createElement("button");save.type="button";save.textContent="СОХРАНИТЬ СТАТУС";
+          save.addEventListener("click",async()=>{save.disabled=true;try{await api("/api/v1/admin/reports/"+reportId,{method:"PATCH",body:{status:status.value}});await loadAdminReports();await openAdminReport(reportId);}catch(error){showApiError(error);}finally{save.disabled=false;}});
+          actions.append(send,dm,status,save);panel.append(title,info,thread,reply,actions);
+        }catch(error){panel.textContent=formatApiError(error);}
+      }
+      document.querySelectorAll("[data-report-filter]").forEach(button=>button.addEventListener("click",()=>{
+        adminReportFilter=button.dataset.reportFilter;loadAdminReports().catch(showApiError);
+      }));
+      $("admin-reports-refresh").addEventListener("click",()=>loadAdminReports().catch(showApiError));
+
       let selectedModerationPlayer = null;
       let adminModerationStatus = "active";
 
@@ -4816,6 +4969,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           try { localStorage.setItem("vortex-active-tab", button.dataset.tab); } catch (_) {}
           if (button.dataset.tab === "matches") loadMatches();
           if (button.dataset.tab === "rating") { playersHub.hidden = false; playersSubpage.hidden = true; }
+          if (button.dataset.tab === "support") loadMySupportReports();
           syncNavIndicator(index);
         });
       });
