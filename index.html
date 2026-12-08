@@ -3082,7 +3082,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             target.append(title);
             [["МАТЧИ",c.matches],["ПОБЕДЫ",c.wins],["ПОРАЖЕНИЯ",c.losses],["УБИЙСТВА",c.kills],["СМЕРТИ",c.deaths],["K/D",c.kd],["ПРОЦЕНТ ПОБЕД",String(c.win_rate||0)+"%"]].forEach(([a,b])=>target.append(vortexArchiveLine(a,b??0)));
             const heading=document.createElement("strong");heading.textContent="ПОСЛЕДНИЕ МАТЧИ";heading.style.cssText="display:block;margin:14px 0 8px;color:#d8c5ff;font-size:10px";target.append(heading);
-            (vortexArchiveCache.matches||[]).slice(0,30).forEach(m=>{
+            (vortexArchiveCache.matches||[]).forEach(m=>{
               const row=document.createElement("div");row.style.cssText="padding:10px;margin:6px 0;border:1px solid rgba(145,119,205,.2);border-radius:10px;background:rgba(12,10,22,.4)";
               const top=document.createElement("strong");top.style.cssText="display:block;font-size:10px;color:"+(m.result==="win"?"#7de0b3":"#ff9cae");top.textContent="#"+m.match_id+" · "+(m.result==="win"?"ПОБЕДА":"ПОРАЖЕНИЕ")+" · "+(m.score||"—");
               const sub=document.createElement("small");sub.style.cssText="display:block;margin-top:5px;color:#aaa2c0;font-size:9px";sub.textContent=(m.mode||"")+" · K/D "+m.kills+"/"+m.deaths+" · ELO "+(m.elo_change===null?"—":(m.elo_change>0?"+":"")+m.elo_change);
