@@ -352,6 +352,38 @@
       background:linear-gradient(120deg,rgba(104,70,166,.42),rgba(48,31,83,.62));
       color:#ddc7ff;font-size:13px;line-height:1.2;text-align:center;white-space:nowrap;
     }
+    #view-profile .profile-rating-row,
+    .player-profile-window .profile-rating-row{
+      grid-template-columns:minmax(0,1fr) auto;gap:12px;min-height:0;padding:12px;
+      border-color:rgba(190,164,255,.24);
+      background:linear-gradient(125deg,rgba(94,66,145,.34),rgba(43,31,73,.58) 62%,rgba(25,19,43,.82));
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 7px 18px rgba(0,0,0,.16);
+    }
+    .profile-rating-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .profile-rating-brand{
+      display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;
+      border:1px solid rgba(204,181,255,.28);background:rgba(154,119,220,.14);
+      color:#d9c5ff;font-size:8px;font-weight:850;letter-spacing:.09em;white-space:nowrap
+    }
+    .profile-rating-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+    .profile-rating-stat{
+      display:flex;flex-direction:column;gap:3px;padding:6px 7px;border-radius:8px;
+      border:1px solid rgba(196,171,255,.12);background:rgba(12,9,24,.28);min-width:0
+    }
+    .profile-rating-stat b{color:#f0eaff;font-size:12px;font-weight:850;line-height:1.1;font-variant-numeric:tabular-nums}
+    .profile-rating-stat small{color:#ad9acb;font-size:7px;font-weight:750;letter-spacing:.07em;white-space:nowrap}
+    .profile-rating-progress{margin-top:7px;color:#bda9e5;font-size:8px;font-weight:700;letter-spacing:.035em}
+    #view-profile .profile-rating-elo,.player-profile-window .profile-rating-elo{
+      flex-direction:column;gap:2px;min-width:88px;padding:9px 10px;
+      border-radius:11px;background:linear-gradient(145deg,rgba(129,91,193,.42),rgba(54,37,91,.72));
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08);font-size:14px;font-weight:900
+    }
+    .profile-rating-elo small{color:#bca9df;font-size:7px;font-weight:800;letter-spacing:.1em}
+    @media(max-width:380px){
+      #view-profile .profile-rating-row,.player-profile-window .profile-rating-row{gap:8px;padding:9px}
+      #view-profile .profile-rating-elo,.player-profile-window .profile-rating-elo{min-width:76px;padding:8px 6px;font-size:12px}
+      .profile-rating-stat{padding:5px 4px}.profile-rating-stat small{font-size:6px}
+    }
     .manage-field input:disabled{opacity:.58;cursor:not-allowed}
     .avatar-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
     .avatar-file-picker{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid rgba(174,135,245,.32);border-radius:13px;background:linear-gradient(115deg,rgba(117,79,184,.2),rgba(42,32,68,.52));cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
@@ -2549,6 +2581,56 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         "1v1":"1×1 DUEL", "4v4":"4×4 BOMB", "5v5":"5×5 BOMB",
         "melee1v1":"РЕЗНЯ 1×1", "melee2v2":"РЕЗНЯ 2×2"
       };
+      function createProfileRatingRow(label, rating) {
+        const row = document.createElement("div");
+        row.className = "profile-rating-row";
+        const info = document.createElement("div");
+        info.className = "profile-rating-name";
+        const heading = document.createElement("div");
+        heading.className = "profile-rating-heading";
+        const modeName = document.createElement("span");
+        modeName.textContent = label;
+        const brand = document.createElement("span");
+        brand.className = "profile-rating-brand";
+        brand.textContent = "VORTEX FACEIT";
+        heading.append(modeName, brand);
+        const games = Math.max(0, Number(rating.games ?? rating.matches ?? 0));
+        const wins = Math.max(0, Number(rating.wins || 0));
+        const losses = Math.max(0, Number(rating.losses || 0));
+        const stats = document.createElement("div");
+        stats.className = "profile-rating-stats";
+        [["ПОБЕДЫ", wins], ["ПОРАЖЕНИЯ", losses], ["МАТЧИ", games]].forEach(([caption, value]) => {
+          const item = document.createElement("div");
+          item.className = "profile-rating-stat";
+          const number = document.createElement("b");
+          number.textContent = Number(value).toLocaleString("ru-RU");
+          const title = document.createElement("small");
+          title.textContent = caption;
+          item.append(number, title);
+          stats.append(item);
+        });
+        info.append(heading, stats);
+        if (games < 3) {
+          const progress = document.createElement("div");
+          progress.className = "profile-rating-progress";
+          progress.textContent = "НАЧАЛЬНЫЙ РЕЙТИНГ · " + games + "/3 МАТЧА";
+          info.append(progress);
+        } else if (rating.rank && rating.rank.name) {
+          const rank = document.createElement("div");
+          rank.className = "profile-rating-progress";
+          rank.textContent = rating.rank.name;
+          info.append(rank);
+        }
+        const elo = document.createElement("div");
+        elo.className = "profile-rating-elo";
+        const eloValue = document.createElement("span");
+        eloValue.textContent = Math.max(0, Number(rating.elo ?? 0)).toLocaleString("ru-RU") + " ELO";
+        const eloLabel = document.createElement("small");
+        eloLabel.textContent = "РЕЙТИНГ";
+        elo.append(eloValue, eloLabel);
+        row.append(info, elo);
+        return row;
+      }
       function renderProfileRatings(ratings) {
         const target = $("profile-ratings-list");
         if (!target) return;
@@ -2556,22 +2638,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const byMode = new Map((ratings || []).map(item => [item.mode, item]));
         Object.entries(PROFILE_MODE_LABELS).forEach(([mode, label]) => {
           const rating = byMode.get(mode) || {};
-          const row = document.createElement("div");
-          row.className = "profile-rating-row";
-          const name = document.createElement("div");
-          name.className = "profile-rating-name";
-          name.textContent = label;
-          const meta = document.createElement("span");
-          meta.className = "profile-rating-meta";
-          meta.textContent = (rating.rank && rating.rank.name ? rating.rank.name + " · " : "") +
-            (rating.wins || 0) + "W / " + (rating.losses || 0) + "L" +
-            (rating.calibrating ? " · КАЛИБРОВКА" : "");
-          name.append(meta);
-          const elo = document.createElement("div");
-          elo.className = "profile-rating-elo";
-          elo.textContent = (Number(rating.elo ?? 1000)).toLocaleString("ru-RU") + " ELO";
-          row.append(name, elo);
-          target.append(row);
+          target.append(createProfileRatingRow(label, rating));
         });
       }
 
@@ -4254,14 +4321,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const byMode = new Map(ratings.map(r => [r.mode,r]));
           Object.entries(PROFILE_MODE_LABELS).forEach(([mode,label]) => {
             const r = byMode.get(mode) || {};
-            const row = document.createElement("div"); row.className = "profile-rating-row";
-            const name = document.createElement("div"); name.className = "profile-rating-name"; name.textContent = label;
-            const meta = document.createElement("span"); meta.className = "profile-rating-meta";
-            meta.textContent = (r.wins || 0) + "W / " + (r.losses || 0) + "L" + (Number(r.games || 0) < 5 ? " · КАЛИБРОВКА" : "");
-            name.append(meta);
-            const ratingElo = document.createElement("div"); ratingElo.className = "profile-rating-elo";
-            ratingElo.textContent = Number(r.elo ?? 1000).toLocaleString("ru-RU") + " ELO";
-            row.append(name,ratingElo); list.append(row);
+            list.append(createProfileRatingRow(label, r));
           });
         }
         const title = field("profile-ratings-list")?.previousElementSibling?.querySelector("h2");
