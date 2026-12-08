@@ -3484,6 +3484,22 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const players = (match.players || []).map(player => player.nickname + " [" + (player.team || "—") + "]").join(", ");
           const statusText = match.winner == null ? "Результат не указан" : "Победитель: команда " + match.winner + " · " + (match.score || "счёт не указан");
           row.append(title, document.createTextNode((match.status || "—") + " · " + (match.map || "карта не выбрана") + "\n" + statusText + "\n" + players));
+          if (match.room) {
+            const roomInfo = document.createElement("div");
+            roomInfo.className = "admin-room-info";
+            const roomTitle = document.createElement("strong");
+            roomTitle.textContent = "КОМНАТА ГОТОВА · " + (match.room.name || "—");
+            const roomDetails = document.createElement("div");
+            roomDetails.textContent = "ПАРОЛЬ: " + (match.room.password || "—") + " · HOST: " + (match.room.host || "—") + " · КАРТА: " + (match.room.map || match.map || "—");
+            const hostHint = document.createElement("small");
+            hostHint.textContent = "Host создаёт комнату в игре. Остальные игроки подключаются по этим данным.";
+            roomInfo.append(roomTitle, roomDetails, hostHint);
+            row.append(roomInfo);
+          } else {
+            const roomPending = document.createElement("small");
+            roomPending.textContent = "ДАННЫЕ КОМНАТЫ ПОЯВЯТСЯ ПОСЛЕ ЗАВЕРШЕНИЯ MAP VETO";
+            row.append(roomPending);
+          }
           const reportsButton = document.createElement("button");
           reportsButton.type = "button";
           reportsButton.className = "admin-report-open";
