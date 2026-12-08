@@ -4613,7 +4613,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const send=document.createElement("button");send.type="button";send.textContent="ОТПРАВИТЬ ОТВЕТ";
           send.addEventListener("click",async()=>{if(!reply.value.trim())return;send.disabled=true;try{await api("/api/v1/admin/reports/"+reportId+"/reply",{method:"POST",body:{message:reply.value.trim()}});await openAdminReport(reportId);await loadAdminReports();}catch(error){showApiError(error);send.disabled=false;}});
           const dm=document.createElement("button");dm.type="button";dm.textContent="НАПИСАТЬ В ЛИЧНЫЙ ЧАТ";
-          dm.addEventListener("click",()=>openFriendChat(Number(ticket.reporter_id),ticket.reporter_nickname||"Игрок"));
+          dm.addEventListener("click",()=>openFriendChat(Number(ticket.reporter_id),ticket.reporter_nickname||String(ticket.reporter_id)));
           const status=document.createElement("select");
           [["open","НОВОЕ"],["in_progress","В РАБОТЕ"],["resolved","ЗАКРЫТЬ"]].forEach(([value,label])=>{const o=document.createElement("option");o.value=value;o.textContent=label;status.append(o);});
           status.value=ticket.status;
