@@ -1454,6 +1454,83 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     [class*="danger"],[class*="ban"],[class*="delete"]{text-shadow:none!important}
     @media(prefers-reduced-motion:reduce){.winter-snow{display:none!important}}
 
+  
+    /* VORTEX winter glass: return to soft lilac, keep the snow */
+    :root{
+      --bg:#171526!important;
+      --panel:rgba(35,30,57,.40)!important;
+      --line:rgba(190,174,235,.14)!important;
+      --muted:#aaa4c4!important;
+      --white:#f2efff!important;
+      --violet:#c5b2f2!important;
+      --lc:#c8b8ed!important;
+      --lcr:200,184,237!important;
+    }
+    html{background:#171526!important}
+    body{
+      background:
+        radial-gradient(ellipse 90% 58% at 50% 0,rgba(151,130,205,.18),transparent 72%),
+        radial-gradient(ellipse 85% 55% at 50% 100%,rgba(111,104,160,.12),transparent 72%),
+        rgba(19,18,34,.94)!important;
+      color:#f2efff!important;
+    }
+    .profile:before{
+      background:linear-gradient(115deg,#62547f 0%,#b8a8df 30%,#e0d8f4 50%,#9cadd0 74%,#62547f 100%)!important;
+      opacity:.52!important;
+    }
+    .profile,.stat,.empty,.players-friends-preview,.players-preview-person,
+    .match-mode-wrap,.match-search-status,.admin-tool-row,.season-card,
+    .season-results-card,.player-card,.friend-card{
+      border-color:rgba(193,178,231,.14)!important;
+      box-shadow:0 10px 28px rgba(0,0,0,.14)!important;
+    }
+    .profile{background:linear-gradient(125deg,rgba(53,45,79,.48),rgba(29,27,48,.38))!important}
+    .stat,.empty,.players-friends-preview,.players-preview-person,
+    .admin-tool-row{background:rgba(37,33,59,.38)!important}
+    .status{
+      color:#d7c9f5!important;
+      background:rgba(64,54,88,.32)!important;
+      border:1px solid rgba(193,178,231,.14)!important;
+      box-shadow:none!important;
+    }
+    .status i{background:#c9b7ef!important;box-shadow:0 0 8px rgba(201,183,239,.48)!important}
+    .status.is-online{color:#d9cef4!important;background:rgba(75,85,91,.22)!important;border-color:rgba(193,178,231,.14)!important;box-shadow:none!important}
+    .status.is-online .status-label,.status.is-online.is-label-online .status-label{color:#d9cef4!important}
+    .avatar{background:linear-gradient(145deg,#d0c2f2,#71618f)!important;box-shadow:0 0 0 2px rgba(193,178,231,.12)!important}
+    .elo-pill,.tag,.players-preview-head,.players-preview-collapse{
+      border-color:rgba(193,178,231,.16)!important;
+      background-color:rgba(145,123,190,.12)!important;
+      color:#d8cbf5!important;
+    }
+    .bar{border:1px solid rgba(193,178,231,.2)!important;box-shadow:inset 0 0 8px rgba(0,0,0,.32)!important}
+    .bar i{background:linear-gradient(90deg,#7965a9,#b39cdb,#ded3f5)!important;box-shadow:0 0 8px rgba(190,169,231,.24)!important}
+    .stat b,.eyebrow,.section-title h2,.brand-text b,.brand-text span{color:#d0c2ef!important}
+    .match-mode-wrap,.match-search-status{background:linear-gradient(125deg,rgba(87,72,121,.28),rgba(29,27,48,.42))!important}
+    .match-mode-trigger,.match-search-start,button.primary,.admin-action-button{
+      background:linear-gradient(120deg,rgba(132,108,177,.92),rgba(91,76,133,.94))!important;
+      border:1px solid rgba(193,178,231,.16)!important;
+      color:#f6f2ff!important;
+      box-shadow:0 5px 16px rgba(30,22,48,.16)!important;
+    }
+    .match-mode-menu{border-color:rgba(193,178,231,.15)!important;background:rgba(27,25,45,.94)!important}
+    .match-mode-menu button.active{background:rgba(145,123,190,.2)!important;color:#fff!important}
+    .players-preview-actions button,.players-preview-actions button.danger,
+    .admin-report-open,.admin-tool-row button{
+      border-color:rgba(193,178,231,.15)!important;
+      color:#d9cef4!important;
+      background:rgba(125,104,164,.12)!important;
+    }
+    .winter-snow{opacity:.82!important}
+    /* Remove any remaining crimson admin progress styling */
+    body.admin-theme .profile .bar{border-color:rgba(193,178,231,.2)!important;box-shadow:inset 0 0 8px rgba(0,0,0,.32)!important}
+    body.admin-theme .profile .bar i{background:linear-gradient(90deg,#7965a9,#b39cdb,#ded3f5)!important;box-shadow:0 0 8px rgba(190,169,231,.24)!important}
+    .players-preview-actions button.danger{color:#d9cef4!important}
+    input,select,textarea,button,.admin-tool-row,.admin-report-open,[class*="admin-"]{
+      border-color:rgba(193,178,231,.14)!important;
+    }
+    [class*="danger"],[class*="ban"],[class*="delete"]{text-shadow:none!important}
+    @media(prefers-reduced-motion:reduce){.winter-snow{display:none!important}}
+
   </style>
 </head>
 <body>
