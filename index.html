@@ -1652,6 +1652,77 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     .admin-profile-actions button:disabled{opacity:.5}
     .admin-profile-reset-buttons button{border-color:rgba(255,125,125,.28);background:rgba(75,18,26,.5)}
     .admin-profile-note{min-height:16px;margin:9px 0 0;color:#ffb6bd;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+
+    /* VORTEX ADMIN: force every admin control and tool surface into the red palette. */
+    body.admin-theme .admin-panel,
+    body.admin-theme .admin-panel .admin-tool-view,
+    body.admin-theme .admin-panel .admin-result-editor,
+    body.admin-theme .admin-panel .match-report-panel,
+    body.admin-theme .admin-panel .admin-list,
+    body.admin-theme .admin-panel .admin-selected-player{
+      border-color:rgba(255,75,91,.48)!important;
+      background-color:rgba(48,10,19,.88)!important;
+      background-image:linear-gradient(145deg,rgba(112,20,36,.34),rgba(24,5,11,.94))!important;
+      color:#ffe9eb!important;
+      box-shadow:inset 0 1px rgba(255,190,195,.025),0 8px 24px rgba(0,0,0,.2)!important;
+    }
+    body.admin-theme .admin-panel :is(button,.button,.btn,[role="button"]),
+    body.admin-theme .admin-tools-grid button,
+    body.admin-theme .admin-tool-view button,
+    body.admin-theme .match-report-panel button,
+    body.admin-theme .admin-report-open,
+    body.admin-theme .admin-profile-actions button{
+      border:1px solid rgba(255,86,101,.55)!important;
+      background:linear-gradient(115deg,rgba(139,26,43,.76),rgba(68,12,25,.94))!important;
+      color:#fff0f1!important;
+      box-shadow:inset 0 1px rgba(255,190,195,.04),0 4px 12px rgba(100,8,22,.18)!important;
+    }
+    body.admin-theme .admin-panel :is(button,.button,.btn,[role="button"]):is(:hover,:focus-visible,:active),
+    body.admin-theme .admin-tools-grid button:is(:hover,:focus-visible,:active),
+    body.admin-theme .admin-tool-view button:is(:hover,:focus-visible,:active){
+      border-color:#ff7a86!important;
+      background:linear-gradient(115deg,rgba(181,35,54,.9),rgba(101,15,32,.98))!important;
+      color:#fff!important;
+      outline-color:#ff6575!important;
+    }
+    body.admin-theme .admin-panel :is(input,select,textarea),
+    body.admin-theme .admin-tool-view :is(input,select,textarea),
+    body.admin-theme .admin-profile-actions :is(input,select,textarea){
+      border-color:rgba(255,83,98,.5)!important;
+      background:#210911!important;
+      color:#fff0f1!important;
+      accent-color:#ff596b;
+    }
+    body.admin-theme .admin-panel :is(h2,h3,h4,strong,label,.admin-title,.admin-mod-label,.admin-tool-note,.admin-caption,.admin-moderation-hint,.admin-mod-row p,.admin-mod-row small,.match-report-head,.match-report-panel p){
+      color:#ffd9dd!important;
+    }
+    body.admin-theme .admin-panel .admin-state i{background:#ff6474!important;box-shadow:0 0 10px rgba(255,75,95,.55)!important}
+    body.admin-theme .admin-panel .admin-selected-player{color:#ffc0c6!important}
+    body.admin-theme .admin-panel .admin-mod-list-head{border-color:rgba(255,76,88,.35)!important}
+    body.admin-theme .admin-panel .match-report-head span{color:#ff9aa3!important}
+    body.admin-theme .admin-panel button:disabled{opacity:.48!important;filter:saturate(.6)}
+    body.admin-theme .admin-panel .admin-tool-view a{color:#ff9aa3!important}
+    body.admin-theme .admin-panel .admin-tool-view :is(.positive,.success){color:#ff9aa3!important}
+
+    /* Keep the bottom navigation labels on one line on narrow Telegram WebViews. */
+    nav .navitem{
+      display:flex!important;flex-direction:column!important;
+      align-items:center!important;justify-content:center!important;
+      white-space:nowrap!important;line-height:1.12!important;
+      min-width:0!important;overflow:visible!important;
+      padding:6px 0!important;gap:0!important;
+    }
+    nav .navitem i{flex:none!important;margin:0 0 3px!important}
+    nav .navitem[data-tab="players"]{
+      font-size:clamp(7px,2.05vw,9px)!important;
+      letter-spacing:-.045em!important;
+    }
+    @media(max-width:390px){
+      nav{gap:2px!important;padding:7px 5px!important}
+      nav .navitem{font-size:8px!important}
+      nav .navitem[data-tab="players"]{font-size:7px!important;letter-spacing:-.055em!important}
+      nav .navitem i{margin-bottom:2px!important}
+    }
 </style>
 </head>
 <body>
