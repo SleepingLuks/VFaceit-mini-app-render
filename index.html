@@ -282,6 +282,29 @@
     .navitem.active i{transform:translateY(-2px) scale(1.12);text-shadow:0 0 12px rgba(194,153,255,.8)}
     .navitem:active i{transform:translateY(2px) scale(.94)}
     .api-note{font-size:10px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.5}
+    .support-compose{display:grid;gap:10px;padding:15px;border:1px solid rgba(169,139,232,.25);border-radius:16px;background:linear-gradient(145deg,rgba(50,39,75,.72),rgba(19,17,31,.96))}
+    .support-compose label{margin-top:3px;color:#bcb1d5;font-size:9px;font-weight:900;letter-spacing:.12em}
+    .support-compose input,.support-compose textarea,.admin-report-reply{width:100%;padding:12px;border:1px solid rgba(169,139,232,.26);border-radius:10px;background:#151222;color:#f4f0ff;font:600 12px Inter,sans-serif;outline:none}
+    .support-compose textarea{resize:vertical;min-height:110px}
+    .support-type-switch{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:5px}
+    .support-type-switch button,.support-search-row button,.support-compose>button,.support-list-title button{padding:10px;border:1px solid rgba(169,139,232,.28);border-radius:9px;background:rgba(104,78,151,.16);color:#d9cafa;font-size:9px;font-weight:900}
+    .support-type-switch button.active{border-color:#a98be8;background:rgba(133,97,197,.32);color:#fff}
+    .support-search-row{display:flex;gap:7px}.support-search-row input{min-width:0;flex:1}
+    .support-target-results{display:grid;gap:5px}.support-target-results button{padding:9px;border:1px solid rgba(169,139,232,.2);border-radius:9px;background:#211b30;color:#eee7ff;text-align:left}
+    #support-target-selected{padding:9px;border-radius:8px;background:rgba(104,78,151,.2);color:#d9cafa;font-size:10px}
+    #support-note{min-height:14px;color:#bfb2db;font-size:10px}
+    .support-list-title{margin-top:20px}.support-list-title button{margin-left:auto}
+    .support-ticket{display:grid;gap:7px;margin:8px 0;padding:13px;border:1px solid rgba(169,139,232,.2);border-radius:12px;background:rgba(26,22,40,.8)}
+    .support-ticket strong{color:#eee7ff;font-size:12px}.support-ticket small{color:#9f96b7;font-size:9px}
+    .support-ticket p{margin:0;color:#c9c1d9;font-size:11px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+    .support-ticket button,.admin-report-actions button{padding:8px 10px;border:1px solid rgba(169,139,232,.28);border-radius:8px;background:rgba(105,78,150,.2);color:#e8dcff;font-size:9px;font-weight:800}
+    .support-thread{display:grid;gap:7px;padding-top:8px;border-top:1px solid rgba(169,139,232,.15)}
+    .support-thread article{padding:9px;border-radius:9px;background:rgba(255,255,255,.035)}
+    .support-thread article small{display:block;margin-bottom:5px}
+    .admin-report-actions{display:flex;flex-wrap:wrap;gap:6px}
+    .admin-report-reply{min-height:70px;resize:vertical}
+    nav .support-navitem i{font-style:normal;font-size:21px;color:#c7a8ff}
+
     .profile-manage-entry{width:100%;display:flex;align-items:center;gap:14px;padding:17px;border:1px solid rgba(177,145,245,.28);border-radius:16px;background:linear-gradient(135deg,rgba(112,78,170,.22),rgba(25,22,43,.72));color:var(--white);font:inherit;text-align:left;cursor:pointer}
     .profile-manage-entry[hidden]{display:none}
     .profile-manage-entry .manage-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:13px;background:rgba(160,120,240,.16);color:#d9b7ff;font-size:21px}
@@ -1527,6 +1550,31 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       </div>
     </section>
 
+    <section id="view-support" class="view" hidden>
+      <div class="eyebrow">VORTEX SUPPORT CENTER</div>
+      <div class="section-title"><h2>ЖАЛОБЫ И ПОМОЩЬ</h2><span>SUPPORT</span></div>
+      <section class="support-compose">
+        <div class="support-type-switch" role="group" aria-label="Тип обращения">
+          <button type="button" class="active" data-support-type="bug">СООБЩИТЬ О БАГЕ</button>
+          <button type="button" data-support-type="player">ЖАЛОБА НА ИГРОКА</button>
+        </div>
+        <div id="support-target-wrap" hidden>
+          <label for="support-target-query">ИГРОК, НА КОТОРОГО ЖАЛУЕШЬСЯ</label>
+          <div class="support-search-row"><input id="support-target-query" maxlength="32" placeholder="Ник или BS ID"><button id="support-target-search" type="button">НАЙТИ</button></div>
+          <div id="support-target-results" class="support-target-results"></div>
+          <div id="support-target-selected" hidden></div>
+        </div>
+        <label for="support-subject">ТЕМА</label>
+        <input id="support-subject" maxlength="100" placeholder="Кратко опиши проблему">
+        <label for="support-description">ПОДРОБНОСТИ</label>
+        <textarea id="support-description" maxlength="3000" rows="5" placeholder="Что произошло? Укажи детали, время матча или шаги воспроизведения ошибки."></textarea>
+        <button id="support-submit" type="button">ОТПРАВИТЬ ОБРАЩЕНИЕ</button>
+        <div id="support-note" role="status"></div>
+      </section>
+      <div class="section-title support-list-title"><h2>МОИ ОБРАЩЕНИЯ</h2><button id="support-refresh" type="button">ОБНОВИТЬ</button></div>
+      <div id="support-my-list" class="support-list">Загрузка обращений…</div>
+    </section>
+
     <section id="view-settings" class="view" hidden>
       <div class="eyebrow">VORTEX ACCOUNT</div>
       <div class="section-title"><h2>НАСТРОЙКИ</h2><span>PROFILE & ACCESS</span></div>
@@ -1564,6 +1612,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           <div class="admin-tools-grid">
             <button type="button" data-admin-tool="elo">🏆 ВЫДАЧА ELO</button>
             <button type="button" data-admin-tool="moderation">🛡 БАНЫ И МУТЫ</button>
+            <button type="button" data-admin-tool="reports">✉ ЖАЛОБЫ И ОБРАЩЕНИЯ</button>
             <button type="button" data-admin-tool="matches">📋 ОТЧЁТЫ МАТЧЕЙ</button>
             <button type="button" data-admin-tool="audit">🕘 ИСТОРИЯ ДЕЙСТВИЙ</button>
           </div>
@@ -1627,6 +1676,20 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               </div>
             </div>
             <div id="admin-mod-list" class="admin-list">Активные наказания появятся здесь.</div>
+          </section>
+
+          <section class="admin-tool-view" id="admin-tool-reports" hidden>
+            <h3>ЖАЛОБЫ И ОБРАЩЕНИЯ</h3>
+            <p class="admin-moderation-hint">Кто отправил, на кого, откуда и когда. Открой обращение, ответь или перейди в личный чат с игроком.</p>
+            <div class="admin-add-row">
+              <button type="button" data-report-filter="all">ВСЕ</button>
+              <button type="button" data-report-filter="open">НОВЫЕ</button>
+              <button type="button" data-report-filter="in_progress">В РАБОТЕ</button>
+              <button type="button" data-report-filter="resolved">ЗАКРЫТЫЕ</button>
+            </div>
+            <button class="admin-toggle" id="admin-reports-refresh" type="button">ОБНОВИТЬ ОБРАЩЕНИЯ</button>
+            <div id="admin-reports-list" class="admin-list">Обращения появятся здесь.</div>
+            <div id="admin-report-detail" class="admin-report-detail" hidden></div>
           </section>
 
           <section class="admin-tool-view" id="admin-tool-matches" hidden>
@@ -1701,6 +1764,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       <button class="navitem active" type="button" data-tab="profile"><i class="profile-icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><defs><linearGradient id="profile-person-gradient" x1="4" y1="3" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><circle cx="12" cy="7.4" r="3.35" fill="url(#profile-person-gradient)" fill-opacity=".2" stroke="url(#profile-person-gradient)" stroke-width="1.65"/><path d="M4.15 20.4c.48-4.12 3.45-6.65 7.85-6.65s7.37 2.53 7.85 6.65H4.15Z" fill="url(#profile-person-gradient)" fill-opacity=".17" stroke="url(#profile-person-gradient)" stroke-width="1.65" stroke-linejoin="round"/><path d="M8.25 15.15c1.05.75 2.28 1.12 3.75 1.12s2.7-.37 3.75-1.12" stroke="url(#profile-person-gradient)" stroke-opacity=".8" stroke-width="1.1" stroke-linecap="round"/></svg></i>Профиль</button>
       <button class="navitem" type="button" data-tab="matches"><i class="matches-clock-icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><defs><linearGradient id="matches-clock-gradient" x1="4" y1="3" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><circle cx="12" cy="12" r="8.65" fill="url(#matches-clock-gradient)" fill-opacity=".13" stroke="url(#matches-clock-gradient)" stroke-width="1.65"/><path d="M12 6.8v5.45l3.55 2.15" stroke="url(#matches-clock-gradient)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.1 2.9 6.6 4.4M15.9 2.9l1.5 1.5" stroke="url(#matches-clock-gradient)" stroke-width="1.45" stroke-linecap="round" opacity=".8"/></svg></i>Матчи</button>
       <button class="navitem" type="button" data-tab="rating"><i class="players-nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="url(#players-nav-gradient)" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="players-nav-gradient" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4Z" fill="url(#players-nav-gradient)" fill-opacity=".32"/><path d="M8 6H4.5v2a3.5 3.5 0 0 0 3.8 3.5M16 6h3.5v2a3.5 3.5 0 0 1-3.8 3.5M12 12.5V17m-3.5 3h7M10 17h4l1 3H9l1-3Z"/></svg></i>Сообщество</button>
+      <button class="navitem support-navitem" type="button" data-tab="support"><i aria-hidden="true">✉</i>Жалобы</button>
       <button class="navitem" type="button" data-tab="settings"><i class="settings-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="url(#settings-gear-gradient)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="settings-gear-gradient" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><path d="M10.1 2.9h3.8l.55 2.05a7.4 7.4 0 0 1 1.65.96l2.02-.62 1.9 3.3-1.48 1.5a7.6 7.6 0 0 1 0 1.92l1.48 1.5-1.9 3.3-2.02-.62a7.4 7.4 0 0 1-1.65.96l-.55 2.05h-3.8l-.55-2.05a7.4 7.4 0 0 1-1.65-.96l-2.02.62-1.9-3.3 1.48-1.5a7.6 7.6 0 0 1 0-1.92l-1.48-1.5 1.9-3.3 2.02.62a7.4 7.4 0 0 1 1.65-.96l.55-2.05Z" transform="translate(0 0) scale(1)"/><circle cx="12" cy="11" r="3.15"/></svg></i>Ещё</button>
     </nav>
 
@@ -4124,12 +4188,13 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       document.querySelectorAll("[data-admin-tool]").forEach(button => {
         button.addEventListener("click", () => {
           const key = button.dataset.adminTool;
-          ["elo", "matches", "audit", "moderation"].forEach(name => {
+          ["elo", "matches", "audit", "moderation", "reports"].forEach(name => {
             $("admin-tool-" + name).hidden = name !== key;
           });
           if (key === "matches") loadAdminMatches().catch(showApiError);
           if (key === "audit") loadAdminAudit().catch(showApiError);
           if (key === "moderation") loadAdminModeration().catch(showApiError);
+          if (key === "reports") loadAdminReports().catch(showApiError);
         });
       });
 
