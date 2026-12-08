@@ -3211,7 +3211,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               const delta=document.createElement("strong");delta.textContent=(up?"+":"")+event.delta;delta.style.cssText="align-self:center;font-size:12px;color:"+(up?"#9b83ee":"#ef829b");row.append(left,delta);target.append(row);
             });
             if(!eloRows.length){const empty=document.createElement("p");empty.textContent="История ELO начнёт записываться с новых матчей и изменений рейтинга.";empty.style.color="#aaa2c0";target.append(empty);}
-            const heading=document.createElement("strong");heading.textContent="ПОСЛЕДНИЕ МАТЧИ";heading.style.cssText="display:block;margin:14px 0 8px;color:#d8c5ff;font-size:10px";target.append(heading);
+            const heading=document.createElement("strong");heading.textContent="ВСЯ ИСТОРИЯ МАТЧЕЙ · ВСЕ СЕЗОНЫ";heading.style.cssText="display:block;margin:14px 0 8px;color:#d8c5ff;font-size:10px";target.append(heading);
             (vortexArchiveCache.matches||[]).forEach(m=>{
               const row=document.createElement("div");row.style.cssText="padding:10px;margin:6px 0;border:1px solid rgba(145,119,205,.2);border-radius:10px;background:rgba(12,10,22,.4)";
               const top=document.createElement("strong");top.style.cssText="display:block;font-size:10px;color:"+(m.result==="win"?"#7de0b3":"#ff9cae");top.textContent="#"+m.match_id+" · "+(m.result==="win"?"ПОБЕДА":"ПОРАЖЕНИЕ")+" · "+(m.score||"—");
