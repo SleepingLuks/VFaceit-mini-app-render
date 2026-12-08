@@ -1337,7 +1337,19 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     .vortex-punishment-meta small{display:block;margin-bottom:4px;color:#9388ad;font-size:8px;font-weight:900;letter-spacing:.13em}
     .vortex-punishment-meta strong{display:block;color:#eee7fa;font-size:11px;overflow-wrap:anywhere}
     .vortex-punishment-close{width:100%;min-height:43px;border:1px solid rgba(190,160,255,.45);border-radius:12px;background:linear-gradient(120deg,#7952b9,#50377f);color:#fff;font:900 10px Inter,sans-serif;letter-spacing:.1em}
-</style>
+
+    .season-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 8px;padding:17px;border:1px solid rgba(164,132,226,.42);border-radius:18px;background:radial-gradient(ellipse at 100% 0,rgba(132,88,205,.24),transparent 58%),linear-gradient(120deg,rgba(37,31,61,.96),rgba(20,18,36,.96));box-shadow:0 12px 30px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.04)}
+    .season-entry-copy{display:grid;gap:5px;min-width:0}.season-entry-copy span,.season-results-head span{font-size:9px;font-weight:900;letter-spacing:.2em;color:#b99cf5}.season-entry-copy strong{font-size:17px;letter-spacing:.04em}.season-entry-copy small{font-size:10px;color:#9992b5}
+    #season-results-open{flex:none;border:1px solid rgba(190,157,245,.55);border-radius:11px;padding:11px 13px;background:linear-gradient(120deg,rgba(117,81,180,.42),rgba(70,48,113,.34));color:#eee5ff;font:800 10px Inter,sans-serif;letter-spacing:.06em}
+    .season-results-panel{margin:12px 0 20px;padding:15px;border:1px solid rgba(154,126,215,.38);border-radius:20px;background:linear-gradient(145deg,rgba(34,29,55,.97),rgba(19,17,33,.98));box-shadow:0 15px 38px rgba(0,0,0,.2)}
+    .season-results-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.season-results-head h2{font-size:18px;margin:4px 0 0;letter-spacing:.04em}.season-results-head button{width:32px;height:32px;border:1px solid rgba(145,119,205,.35);border-radius:9px;background:rgba(117,81,180,.14);color:#d8c9f6}
+    #season-select{width:100%;height:42px;margin-bottom:12px;padding:0 12px;border:1px solid rgba(145,119,205,.34);border-radius:11px;background:#211c36;color:#eeeafa;font:700 12px Inter,sans-serif}
+    .season-champion{position:relative;overflow:hidden;margin-bottom:12px;padding:18px;border:1px solid rgba(198,163,255,.5);border-radius:16px;background:radial-gradient(ellipse at 80% 0,rgba(185,145,255,.24),transparent 60%),linear-gradient(125deg,rgba(91,64,137,.34),rgba(27,23,45,.9));text-align:center}
+    .season-champion .crown{font-size:26px}.season-champion .champion-label{display:block;margin:5px 0;font-size:9px;letter-spacing:.2em;color:#c4a9f2;font-weight:900}.season-champion strong{display:block;font-size:21px;overflow-wrap:anywhere}.season-champion small{display:block;margin-top:7px;color:#bcb3d2;font-size:10px}.season-champion .champion-elo{margin-top:9px;color:#d8bdff;font-size:17px;font-weight:900}
+    .season-stat-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.season-stat-tabs button{flex:none;padding:8px 11px;border:1px solid rgba(145,119,205,.28);border-radius:9px;background:rgba(28,24,47,.8);color:#aaa4c4;font:800 9px Inter,sans-serif}.season-stat-tabs button.active{border-color:rgba(185,156,245,.72);background:rgba(117,81,180,.3);color:#f0e8ff}
+    .season-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid rgba(145,119,205,.23);border-radius:12px;background:rgba(17,15,30,.55)}.season-row-main{min-width:0}.season-row-main strong{display:block;font-size:12px;overflow-wrap:anywhere}.season-row-main small{display:block;margin-top:4px;font-size:9px;color:#9891b0}.season-row-value{text-align:right;flex:none;font-size:13px;font-weight:900;color:#d6bdff}.season-row:nth-child(-n+3){border-color:rgba(179,145,235,.36)}
+
+  </style>
 </head>
 <body>
   <div class="bg bg-tr" aria-hidden="true"><svg viewBox="0 0 720 420" preserveAspectRatio="xMaxYMin slice" stroke-width=".7" stroke-linejoin="round"><polygon points="0,0 77,0 100,46" fill="rgb(22,15,50)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="0,0 100,46 0,78" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="77,0 164,0 100,46" fill="rgb(24,16,54)" fill-opacity="0.20" stroke="rgba(178,132,255,0.07)"/><polygon points="164,0 147,46 100,46" fill="rgb(31,19,68)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="164,0 269,0 261,81" fill="rgb(29,18,63)" fill-opacity="0.36" stroke="rgba(178,132,255,0.11)"/><polygon points="164,0 261,81 147,46" fill="rgb(28,17,62)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="269,0 318,0 289,98" fill="rgb(36,21,77)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="269,0 289,98 261,81" fill="rgb(31,19,68)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="318,0 401,0 289,98" fill="rgb(36,21,77)" fill-opacity="0.50" stroke="rgba(178,132,255,0.16)"/><polygon points="401,0 431,79 289,98" fill="rgb(25,16,55)" fill-opacity="0.55" stroke="rgba(178,132,255,0.17)"/><polygon points="401,0 486,0 488,50" fill="rgb(38,22,81)" fill-opacity="0.68" stroke="rgba(178,132,255,0.20)"/><polygon points="401,0 488,50 431,79" fill="rgb(36,21,77)" fill-opacity="0.65" stroke="rgba(178,132,255,0.20)"/><polygon points="486,0 539,0 488,50" fill="rgb(60,31,125)" fill-opacity="0.75" stroke="rgba(178,132,255,0.22)"/><polygon points="539,0 527,72 488,50" fill="rgb(31,19,67)" fill-opacity="0.76" stroke="rgba(178,132,255,0.23)"/><polygon points="539,0 641,0 527,72" fill="rgb(99,51,185)" fill-opacity="0.84" stroke="rgba(178,132,255,0.25)"/><polygon points="641,0 610,52 527,72" fill="rgb(70,35,141)" fill-opacity="0.87" stroke="rgba(178,132,255,0.26)"/><polygon points="641,0 720,0 720,55" fill="rgb(49,26,102)" fill-opacity="0.95" stroke="rgba(178,132,255,0.30)"/><polygon points="641,0 720,55 610,52" fill="rgb(83,42,161)" fill-opacity="0.95" stroke="rgba(178,132,255,0.28)"/><polygon points="0,78 100,46 0,112" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,46 78,137 0,112" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,46 147,46 183,141" fill="rgb(30,18,65)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="100,46 183,141 78,137" fill="rgb(26,17,58)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="147,46 261,81 183,141" fill="rgb(26,17,58)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="261,81 249,140 183,141" fill="rgb(38,22,82)" fill-opacity="0.34" stroke="rgba(178,132,255,0.11)"/><polygon points="261,81 289,98 249,140" fill="rgb(37,21,79)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="289,98 331,137 249,140" fill="rgb(32,19,69)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="289,98 431,79 331,137" fill="rgb(29,18,63)" fill-opacity="0.51" stroke="rgba(178,132,255,0.16)"/><polygon points="431,79 385,169 331,137" fill="rgb(43,24,91)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="431,79 488,50 513,160" fill="rgb(32,19,69)" fill-opacity="0.68" stroke="rgba(178,132,255,0.20)"/><polygon points="431,79 513,160 385,169" fill="rgb(27,17,60)" fill-opacity="0.61" stroke="rgba(178,132,255,0.19)"/><polygon points="488,50 527,72 513,160" fill="rgb(50,26,105)" fill-opacity="0.73" stroke="rgba(178,132,255,0.22)"/><polygon points="527,72 574,129 513,160" fill="rgb(36,20,76)" fill-opacity="0.75" stroke="rgba(178,132,255,0.22)"/><polygon points="527,72 610,52 574,129" fill="rgb(81,41,158)" fill-opacity="0.82" stroke="rgba(178,132,255,0.24)"/><polygon points="610,52 622,128 574,129" fill="rgb(64,32,132)" fill-opacity="0.84" stroke="rgba(178,132,255,0.25)"/><polygon points="610,52 720,55 720,115" fill="rgb(89,45,169)" fill-opacity="0.95" stroke="rgba(178,132,255,0.28)"/><polygon points="610,52 720,115 622,128" fill="rgb(44,24,93)" fill-opacity="0.89" stroke="rgba(178,132,255,0.26)"/><polygon points="0,112 78,137 73,230" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,112 73,230 0,226" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="78,137 183,141 73,230" fill="rgb(27,17,60)" fill-opacity="0.16" stroke="rgba(178,132,255,0.06)"/><polygon points="183,141 152,237 73,230" fill="rgb(24,16,53)" fill-opacity="0.18" stroke="rgba(178,132,255,0.07)"/><polygon points="183,141 249,140 152,237" fill="rgb(30,18,66)" fill-opacity="0.27" stroke="rgba(178,132,255,0.09)"/><polygon points="249,140 263,181 152,237" fill="rgb(23,15,52)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="249,140 331,137 300,234" fill="rgb(29,18,64)" fill-opacity="0.40" stroke="rgba(178,132,255,0.13)"/><polygon points="249,140 300,234 263,181" fill="rgb(27,17,59)" fill-opacity="0.36" stroke="rgba(178,132,255,0.12)"/><polygon points="331,137 385,169 300,234" fill="rgb(42,23,89)" fill-opacity="0.45" stroke="rgba(178,132,255,0.14)"/><polygon points="385,169 398,238 300,234" fill="rgb(29,18,64)" fill-opacity="0.46" stroke="rgba(178,132,255,0.14)"/><polygon points="385,169 513,160 473,185" fill="rgb(31,18,67)" fill-opacity="0.61" stroke="rgba(178,132,255,0.18)"/><polygon points="385,169 473,185 398,238" fill="rgb(26,17,58)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="513,160 574,129 473,185" fill="rgb(52,27,108)" fill-opacity="0.69" stroke="rgba(178,132,255,0.21)"/><polygon points="574,129 569,226 473,185" fill="rgb(47,25,98)" fill-opacity="0.69" stroke="rgba(178,132,255,0.21)"/><polygon points="574,129 622,128 625,186" fill="rgb(80,41,157)" fill-opacity="0.79" stroke="rgba(178,132,255,0.23)"/><polygon points="574,129 625,186 569,226" fill="rgb(51,27,107)" fill-opacity="0.74" stroke="rgba(178,132,255,0.22)"/><polygon points="622,128 720,115 720,200" fill="rgb(64,32,132)" fill-opacity="0.85" stroke="rgba(178,132,255,0.25)"/><polygon points="622,128 720,200 625,186" fill="rgb(82,41,158)" fill-opacity="0.80" stroke="rgba(178,132,255,0.24)"/><polygon points="0,226 73,230 97,258" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,226 97,258 0,307" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="73,230 152,237 97,258" fill="rgb(23,15,52)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="152,237 143,257 97,258" fill="rgb(23,16,52)" fill-opacity="0.15" stroke="rgba(178,132,255,0.06)"/><polygon points="152,237 263,181 210,297" fill="rgb(25,16,56)" fill-opacity="0.25" stroke="rgba(178,132,255,0.09)"/><polygon points="152,237 210,297 143,257" fill="rgb(29,18,64)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="263,181 300,234 210,297" fill="rgb(26,17,58)" fill-opacity="0.31" stroke="rgba(178,132,255,0.10)"/><polygon points="300,234 298,283 210,297" fill="rgb(29,18,64)" fill-opacity="0.31" stroke="rgba(178,132,255,0.10)"/><polygon points="300,234 398,238 396,262" fill="rgb(38,22,82)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="300,234 396,262 298,283" fill="rgb(39,22,83)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="398,238 473,185 396,262" fill="rgb(25,16,56)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="473,185 496,258 396,262" fill="rgb(38,21,80)" fill-opacity="0.55" stroke="rgba(178,132,255,0.17)"/><polygon points="473,185 569,226 496,258" fill="rgb(59,30,122)" fill-opacity="0.62" stroke="rgba(178,132,255,0.19)"/><polygon points="569,226 570,257 496,258" fill="rgb(43,24,92)" fill-opacity="0.62" stroke="rgba(178,132,255,0.19)"/><polygon points="569,226 625,186 635,263" fill="rgb(68,34,137)" fill-opacity="0.70" stroke="rgba(178,132,255,0.21)"/><polygon points="569,226 635,263 570,257" fill="rgb(32,19,70)" fill-opacity="0.66" stroke="rgba(178,132,255,0.20)"/><polygon points="625,186 720,200 635,263" fill="rgb(34,20,74)" fill-opacity="0.74" stroke="rgba(178,132,255,0.22)"/><polygon points="720,200 720,266 635,263" fill="rgb(52,27,109)" fill-opacity="0.71" stroke="rgba(178,132,255,0.21)"/><polygon points="0,307 97,258 0,378" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="97,258 100,338 0,378" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="97,258 143,257 100,338" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="143,257 186,333 100,338" fill="rgb(23,15,51)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="143,257 210,297 233,371" fill="rgb(23,15,52)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="143,257 233,371 186,333" fill="rgb(24,16,53)" fill-opacity="0.18" stroke="rgba(178,132,255,0.07)"/><polygon points="210,297 298,283 330,326" fill="rgb(24,16,54)" fill-opacity="0.29" stroke="rgba(178,132,255,0.10)"/><polygon points="210,297 330,326 233,371" fill="rgb(27,17,60)" fill-opacity="0.25" stroke="rgba(178,132,255,0.08)"/><polygon points="298,283 396,262 433,333" fill="rgb(29,18,63)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="298,283 433,333 330,326" fill="rgb(25,16,56)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="396,262 496,258 464,366" fill="rgb(37,21,80)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/><polygon points="396,262 464,366 433,333" fill="rgb(25,16,56)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="496,258 570,257 464,366" fill="rgb(44,24,93)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="570,257 549,338 464,366" fill="rgb(32,19,70)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="570,257 635,263 549,338" fill="rgb(59,30,123)" fill-opacity="0.60" stroke="rgba(178,132,255,0.18)"/><polygon points="635,263 611,326 549,338" fill="rgb(35,20,75)" fill-opacity="0.58" stroke="rgba(178,132,255,0.18)"/><polygon points="635,263 720,266 611,326" fill="rgb(27,17,59)" fill-opacity="0.64" stroke="rgba(178,132,255,0.19)"/><polygon points="720,266 720,355 611,326" fill="rgb(28,17,61)" fill-opacity="0.60" stroke="rgba(178,132,255,0.18)"/><polygon points="0,378 100,338 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,378 63,420 0,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,338 186,333 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="186,333 167,420 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="186,333 233,371 167,420" fill="rgb(22,15,51)" fill-opacity="0.15" stroke="rgba(178,132,255,0.06)"/><polygon points="233,371 231,420 167,420" fill="rgb(22,15,51)" fill-opacity="0.14" stroke="rgba(178,132,255,0.06)"/><polygon points="233,371 330,326 231,420" fill="rgb(23,15,52)" fill-opacity="0.22" stroke="rgba(178,132,255,0.08)"/><polygon points="330,326 317,420 231,420" fill="rgb(30,18,66)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="330,326 433,333 431,420" fill="rgb(27,17,60)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="330,326 431,420 317,420" fill="rgb(34,20,74)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="433,333 464,366 431,420" fill="rgb(41,23,86)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="464,366 479,420 431,420" fill="rgb(38,21,81)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="464,366 549,338 565,420" fill="rgb(44,24,93)" fill-opacity="0.45" stroke="rgba(178,132,255,0.14)"/><polygon points="464,366 565,420 479,420" fill="rgb(34,20,73)" fill-opacity="0.40" stroke="rgba(178,132,255,0.13)"/><polygon points="549,338 611,326 565,420" fill="rgb(49,26,102)" fill-opacity="0.50" stroke="rgba(178,132,255,0.15)"/><polygon points="611,326 665,420 565,420" fill="rgb(43,24,91)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/><polygon points="611,326 720,355 665,420" fill="rgb(56,29,115)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="720,355 720,420 665,420" fill="rgb(50,27,106)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/></svg></div>
@@ -1552,6 +1564,19 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           </div>
           <div class="list" id="leaderboard-list" aria-live="polite"></div>
         </div>
+        <section class="season-entry">
+          <div class="season-entry-copy"><span>VORTEX CHAMPIONSHIP</span><strong>ИТОГИ СЕЗОНА</strong><small>Чемпионы, ELO, убийства и победы</small></div>
+          <button id="season-results-open" type="button">ОТКРЫТЬ <span>↗</span></button>
+        </section>
+        <section id="season-results-panel" class="season-results-panel" hidden>
+          <div class="season-results-head"><div><span>SEASON ARCHIVE</span><h2 id="season-card-title">ИТОГИ СЕЗОНА</h2></div><button id="season-results-close" type="button">✕</button></div>
+          <select id="season-select" aria-label="Выбрать сезон"></select>
+          <div class="season-champion" id="season-champion"></div>
+          <div class="season-stat-tabs" id="season-stat-tabs">
+            <button class="active" data-season-stat="elo">ELO</button><button data-season-stat="kills">KILLS</button><button data-season-stat="kd">K/D</button><button data-season-stat="wins">WINS</button><button data-season-stat="matches">MATCHES</button>
+          </div>
+          <div id="season-leaderboard" class="list"><div class="empty">Загрузка итогов…</div></div>
+        </section>
       </div>
       <div id="players-subpage" hidden>
         <button class="manage-button secondary players-back" id="players-back" type="button">← Игроки</button>
@@ -3218,6 +3243,73 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           ratingLoading = false;
         }
       }
+
+      let seasonStat = "elo";
+      let seasonLoadedId = null;
+      let seasonLoading = false;
+      let seasonBoards = {};
+      function renderSeasonBoard(){
+        const list=$("season-leaderboard");
+        const rows=seasonBoards[seasonStat]||[];
+        list.replaceChildren();
+        if(!rows.length){showEmpty(list,"Пока нет результатов","Статистика появится после подтверждённых матчей сезона.");return;}
+        const fields={elo:["ELO"," elo"],kills:["KILLS"," убийств"],kd:["K/D",""],wins:["WINS"," побед"],matches:["MATCHES"," матчей"]};
+        rows.forEach(row=>{
+          const card=document.createElement("div");card.className="season-row";
+          const left=document.createElement("div");left.className="season-row-main";
+          const name=document.createElement("strong");name.textContent=(row.place===1?"🥇":row.place===2?"🥈":row.place===3?"🥉":"#"+row.place)+"  "+row.nickname;
+          const meta=document.createElement("small");meta.textContent="BS ID: "+(row.bs_id||"—")+" · "+row.wins+" побед · "+row.matches+" матчей";
+          left.append(name,meta);
+          const value=document.createElement("div");value.className="season-row-value";
+          const v=seasonStat==="kd"?row.kd:row[seasonStat];value.textContent=String(v??0)+fields[seasonStat][1];
+          card.append(left,value);list.append(card);
+        });
+      }
+      async function loadSeasonResults(seasonId){
+        if(seasonLoading)return;seasonLoading=true;
+        $("season-leaderboard").innerHTML='<div class="empty"><strong>Загружаем архив…</strong></div>';
+        try{
+          const data=await api("/api/v1/seasons/"+encodeURIComponent(seasonId));
+          seasonBoards=data.leaderboards||{};seasonLoadedId=Number(seasonId);
+          $("season-card-title").textContent=data.name||"ИТОГИ СЕЗОНА";
+          const champ=data.champion;const box=$("season-champion");box.replaceChildren();
+          if(champ){
+            const crown=document.createElement("div");crown.className="crown";crown.textContent="♛";
+            const label=document.createElement("span");label.className="champion-label";label.textContent="ЧЕМПИОН СЕЗОНА";
+            const name=document.createElement("strong");name.textContent=champ.nickname;
+            const stats=document.createElement("small");stats.textContent=champ.kills+" KILLS · "+champ.kd+" K/D · "+champ.wins+" WINS";
+            const elo=document.createElement("div");elo.className="champion-elo";elo.textContent=champ.elo+" ELO";
+            box.append(crown,label,name,stats,elo);
+          }else{box.textContent="Чемпион определится после первых матчей.";}
+          renderSeasonBoard();
+        }catch(error){showApiError(error);showEmpty($("season-leaderboard"),"Не удалось загрузить сезон","Попробуй открыть итоги ещё раз.");}
+        finally{seasonLoading=false;}
+      }
+      async function openSeasonResults(){
+        $("season-results-panel").hidden=false;
+        $("season-results-open").hidden=true;
+        if(seasonLoadedId!==null)return;
+        try{
+          const data=await api("/api/v1/seasons");
+          const select=$("season-select");select.replaceChildren();
+          (data.seasons||[]).forEach(season=>{
+            const option=document.createElement("option");option.value=season.id;
+            option.textContent=season.name+(season.status==="active"?" · АКТИВНЫЙ":" · ЗАВЕРШЁН");
+            select.append(option);
+          });
+          if(!select.options.length){showEmpty($("season-leaderboard"),"Сезонов пока нет","");return;}
+          select.value=String(data.active_season_id||data.seasons[0].id);
+          await loadSeasonResults(select.value);
+        }catch(error){showApiError(error);showEmpty($("season-leaderboard"),"Не удалось открыть архив","Проверь подключение и попробуй снова.");}
+      }
+      $("season-results-open").addEventListener("click",openSeasonResults);
+      $("season-results-close").addEventListener("click",()=>{$("season-results-panel").hidden=true;$("season-results-open").hidden=false;});
+      $("season-select").addEventListener("change",event=>loadSeasonResults(event.target.value));
+      $("season-stat-tabs").querySelectorAll("[data-season-stat]").forEach(button=>button.addEventListener("click",()=>{
+        seasonStat=button.dataset.seasonStat;
+        $("season-stat-tabs").querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
+        renderSeasonBoard();
+      }));
 
       const playersHub = $("players-hub");
       const playersSubpage = $("players-subpage");
