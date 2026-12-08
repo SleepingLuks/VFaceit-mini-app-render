@@ -3146,16 +3146,55 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             availableModes.forEach(mode=>{const option=document.createElement("option");option.value=mode;option.textContent=mode;modeSelect.append(option);});target.append(modeSelect);
             const chartWrap=document.createElement("div");chartWrap.style.cssText="padding:8px;border:1px solid rgba(145,119,205,.22);border-radius:12px;background:rgba(12,10,22,.5)";target.append(chartWrap);
             const renderEloChart=()=>{
-              chartWrap.replaceChildren();const points=eloRows.filter(x=>x.mode===modeSelect.value);
-              if(!points.length){const empty=document.createElement("p");empty.textContent="История изменений ELO для этого режима начнёт записываться с новых матчей и действий администратора.";empty.style.cssText="color:#aaa2c0;font-size:10px";chartWrap.append(empty);return;}
-              const w=600,h=190,pad=28,values=points.flatMap(x=>[x.old_elo,x.new_elo]),min=Math.min(...values),max=Math.max(...values),span=Math.max(100,max-min),y=v=>h-pad-((v-(min-span*.08))/(span*1.16))*(h-pad*2),x=i=>pad+(i/Math.max(1,points.length-1))*(w-pad*2),ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
-              svg.setAttribute("viewBox","0 0 "+w+" "+h);svg.setAttribute("width","100%");svg.setAttribute("role","img");svg.setAttribute("aria-label","График изменения ELO");
-              for(let j=0;j<4;j++){const gy=pad+j*(h-pad*2)/3,line=document.createElementNS(ns,"line");line.setAttribute("x1",pad);line.setAttribute("x2",w-pad);line.setAttribute("y1",gy);line.setAttribute("y2",gy);line.setAttribute("stroke","rgba(180,160,220,.16)");svg.append(line);}
-              let current=points[0].old_elo;const coords=[[x(0),y(current)]];points.forEach((p,i)=>{current=p.new_elo;coords.push([x(i),y(current)]);});
-              for(let i=1;i<coords.length;i++){const line=document.createElementNS(ns,"line");line.setAttribute("x1",coords[i-1][0]);line.setAttribute("y1",coords[i-1][1]);line.setAttribute("x2",coords[i][0]);line.setAttribute("y2",coords[i][1]);line.setAttribute("stroke",points[i-1].delta>=0?"#9b83ee":"#ef829b");line.setAttribute("stroke-width","3");line.setAttribute("stroke-linecap","round");svg.append(line);}
-              coords.forEach((p,i)=>{const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",p[0]);dot.setAttribute("cy",p[1]);dot.setAttribute("r","4");dot.setAttribute("fill",i===0?"#aaa2c0":(points[i-1]?.delta>=0?"#9b83ee":"#ef829b"));svg.append(dot);});
-              const last=points[points.length-1],summary=document.createElement("div");summary.style.cssText="display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#aaa2c0;font-size:10px";
-              const start=document.createElement("span");start.textContent="НАЧАЛО · "+points[0].old_elo;const end=document.createElement("strong");end.textContent="ПОСЛЕДНИЙ · "+last.new_elo+" ELO";end.style.color=last.delta>=0?"#9b83ee":"#ef829b";summary.append(start,end);chartWrap.append(svg,summary);
+              chartWrap.replaceChildren();
+              const points=eloRows.filter(x=>x.mode===modeSelect.value).slice().sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
+              if(!points.length){
+                const empty=document.createElement("div");empty.style.cssText="padding:18px 10px;text-align:center";
+                const mark=document.createElement("div");mark.textContent="⌁";mark.style.cssText="font-size:34px;color:#a98bff;text-shadow:0 0 22px rgba(169,139,255,.55)";
+                const msg=document.createElement("p");msg.textContent="ТРАЕКТОРИЯ ПОКА НЕ СФОРМИРОВАНА";msg.style.cssText="margin:5px 0;color:#e4d9ff;font-size:10px;font-weight:800;letter-spacing:.12em";
+                const sub=document.createElement("small");sub.textContent="Новые матчи и изменения рейтинга создадут твою историю движения ELO.";sub.style.cssText="color:#9189aa;font-size:9px;line-height:1.5";
+                empty.append(mark,msg,sub);chartWrap.append(empty);return;
+              }
+              const values=points.flatMap(p=>[Number(p.old_elo)||0,Number(p.new_elo)||0]);
+              const low=Math.min(...values),high=Math.max(...values),range=Math.max(120,high-low),min=low-range*.18,max=high+range*.22;
+              const w=680,h=250,left=54,right=22,top=32,bottom=34,innerW=w-left-right,innerH=h-top-bottom;
+              const X=i=>left+(i/Math.max(1,points.length))*innerW;
+              const Y=v=>top+(1-(v-min)/(max-min))*innerH;
+              const coords=[[X(0),Y(points[0].old_elo),points[0].old_elo,null]];
+              points.forEach((p,i)=>coords.push([X(i+1),Y(p.new_elo),p.new_elo,p]));
+              const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+              svg.setAttribute("viewBox","0 0 "+w+" "+h);svg.setAttribute("width","100%");svg.setAttribute("role","img");svg.setAttribute("aria-label","Уникальная траектория рейтинга VORTEX ELO PULSE");svg.style.cssText="display:block;overflow:visible;max-width:100%;font-family:Inter,sans-serif";
+              const defs=document.createElementNS(ns,"defs");
+              defs.innerHTML='<linearGradient id="vxp-line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7960c9"/><stop offset=".55" stop-color="#b18cff"/><stop offset="1" stop-color="#e3c5ff"/></linearGradient><linearGradient id="vxp-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a985ff" stop-opacity=".28"/><stop offset="1" stop-color="#7a4fc0" stop-opacity="0"/></linearGradient><filter id="vxp-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+              svg.append(defs);
+              for(let j=0;j<4;j++){
+                const val=min+(max-min)*(j/3),gy=Y(val),line=document.createElementNS(ns,"line");
+                line.setAttribute("x1",left);line.setAttribute("x2",w-right);line.setAttribute("y1",gy);line.setAttribute("y2",gy);line.setAttribute("stroke","rgba(185,166,225,.14)");line.setAttribute("stroke-dasharray",j===3?"0":"3 7");svg.append(line);
+                const label=document.createElementNS(ns,"text");label.setAttribute("x",left-10);label.setAttribute("y",gy+3);label.setAttribute("text-anchor","end");label.setAttribute("fill","#817997");label.setAttribute("font-size","10");label.textContent=Math.round(val);svg.append(label);
+              }
+              const pathFor=arr=>{
+                if(arr.length<2)return "";
+                let d="M "+arr[0][0]+" "+arr[0][1];
+                for(let i=1;i<arr.length;i++){const prev=arr[i-1],cur=arr[i],mid=(prev[0]+cur[0])/2;d+=" C "+mid+" "+prev[1]+", "+mid+" "+cur[1]+", "+cur[0]+" "+cur[1];}
+                return d;
+              };
+              const linePath=pathFor(coords),areaPath=linePath+" L "+coords[coords.length-1][0]+" "+(h-bottom)+" L "+coords[0][0]+" "+(h-bottom)+" Z";
+              const area=document.createElementNS(ns,"path");area.setAttribute("d",areaPath);area.setAttribute("fill","url(#vxp-area)");svg.append(area);
+              const glow=document.createElementNS(ns,"path");glow.setAttribute("d",linePath);glow.setAttribute("fill","none");glow.setAttribute("stroke","#a985ff");glow.setAttribute("stroke-width","9");glow.setAttribute("stroke-linecap","round");glow.setAttribute("opacity",".22");glow.setAttribute("filter","url(#vxp-glow)");svg.append(glow);
+              const main=document.createElementNS(ns,"path");main.setAttribute("d",linePath);main.setAttribute("fill","none");main.setAttribute("stroke","url(#vxp-line)");main.setAttribute("stroke-width","3.2");main.setAttribute("stroke-linecap","round");main.setAttribute("stroke-linejoin","round");svg.append(main);
+              points.forEach((p,i)=>{
+                const a=coords[i],b=coords[i+1],up=(Number(p.delta)||0)>=0;
+                const eventLine=document.createElementNS(ns,"line");eventLine.setAttribute("x1",b[0]);eventLine.setAttribute("x2",b[0]);eventLine.setAttribute("y1",b[1]+(up?8:-8));eventLine.setAttribute("y2",h-bottom);eventLine.setAttribute("stroke",up?"rgba(157,133,238,.25)":"rgba(239,130,155,.28)");eventLine.setAttribute("stroke-dasharray","2 5");svg.append(eventLine);
+                const node=document.createElementNS(ns,"circle");node.setAttribute("cx",b[0]);node.setAttribute("cy",b[1]);node.setAttribute("r",i===points.length-1?"6":"4.5");node.setAttribute("fill",up?"#c2a7ff":"#ff9caf");node.setAttribute("stroke","#171326");node.setAttribute("stroke-width","2");node.setAttribute("filter",i===points.length-1?"url(#vxp-glow)":"none");
+                const tip=document.createElementNS(ns,"title");tip.textContent=(p.date||"Дата не указана")+" · "+(p.source==="match"?"Матч #"+p.match_id:p.source==="admin_adjustment"?"Изменение администратора":p.source==="admin_reset"?"Сброс рейтинга":"Изменение ELO")+" · "+p.old_elo+" → "+p.new_elo+" ("+(up?"+":"")+p.delta+")";node.append(tip);svg.append(node);
+                if(i===points.length-1){const tag=document.createElementNS(ns,"text");tag.setAttribute("x",b[0]-8);tag.setAttribute("y",b[1]-15);tag.setAttribute("text-anchor","end");tag.setAttribute("fill","#eadfff");tag.setAttribute("font-size","11");tag.setAttribute("font-weight","800");tag.textContent=p.new_elo+" ELO";svg.append(tag);}
+              });
+              const first=points[0],last=points[points.length-1],peak=Math.max(...values),net=(Number(last.new_elo)||0)-(Number(first.old_elo)||0);
+              const head=document.createElement("div");head.style.cssText="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:2px 2px 8px";
+              [[ "ТЕКУЩИЙ",last.new_elo+"", "#e9dcff"],["ЛУЧШИЙ",peak+"","#c6a8ff"],["ПРОГРЕСС",(net>0?"+":"")+net,"#"+(net>=0?"a98bff":"ff91a8")]].forEach(([k,v,c])=>{const cell=document.createElement("div");cell.style.cssText="padding:9px 7px;border:1px solid rgba(158,132,218,.2);border-radius:10px;background:linear-gradient(145deg,rgba(103,76,157,.18),rgba(20,17,34,.6));min-width:0";const small=document.createElement("small");small.textContent=k;small.style.cssText="display:block;color:#9189aa;font-size:8px;letter-spacing:.1em";const strong=document.createElement("strong");strong.textContent=v;strong.style.cssText="display:block;margin-top:4px;color:"+c+";font-size:15px;overflow-wrap:anywhere";cell.append(small,strong);head.append(cell);});
+              const axis=document.createElement("div");axis.style.cssText="display:flex;justify-content:space-between;gap:8px;margin:0 5px 2px;color:#817997;font-size:8px;letter-spacing:.06em";const firstDate=document.createElement("span"),lastDate=document.createElement("span");firstDate.textContent=first.date||"СТАРТ";lastDate.textContent=last.date||"СЕЙЧАС";axis.append(firstDate,lastDate);
+              chartWrap.append(head,svg,axis);
+              const legend=document.createElement("div");legend.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin:9px 5px 2px;color:#9189aa;font-size:8px";legend.innerHTML='<span>● <span style="color:#c2a7ff">РОСТ</span></span><span>● <span style="color:#ff9caf">ПАДЕНИЕ</span></span><span style="margin-left:auto">НАЖМИ НА ТОЧКУ — ПОДРОБНОСТИ В ПОДСКАЗКЕ</span>';chartWrap.append(legend);
             };
             modeSelect.addEventListener("change",renderEloChart);renderEloChart();
             const historyTitle=document.createElement("strong");historyTitle.textContent="ИСТОРИЯ ИЗМЕНЕНИЙ ELO";historyTitle.style.cssText="display:block;margin:14px 0 8px;color:#d8c5ff;font-size:10px";target.append(historyTitle);
