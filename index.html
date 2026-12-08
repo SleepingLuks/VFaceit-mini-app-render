@@ -175,6 +175,18 @@
     .admin-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .admin-tools-grid button{min-height:58px;padding:11px;border:1px solid rgba(160,130,225,.3);border-radius:12px;background:rgba(90,65,135,.18);color:#eee7ff;font:800 10px Inter,sans-serif;text-align:left}
     .admin-tool-view{margin-top:14px;padding:13px;border:1px solid rgba(160,130,225,.26);border-radius:14px;background:rgba(15,12,27,.35)}
+    .admin-moderation-hint{margin:-3px 0 12px;color:#a7a0bf;font-size:10px;line-height:1.5}
+    .admin-mod-label{display:block;margin:12px 0 6px;color:#aaa2c6;font-size:9px;font-weight:900;letter-spacing:.12em}
+    .admin-tool-view textarea{display:block;width:100%;min-height:72px;padding:11px;border:1px solid rgba(160,130,225,.3);border-radius:10px;background:#171426;color:#f1eff9;font:600 12px Inter,sans-serif;resize:vertical}
+    .admin-mod-submit{width:100%;margin-top:12px}
+    .admin-mod-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0 8px;padding-top:13px;border-top:1px solid rgba(160,130,225,.18)}
+    .admin-mod-list-head strong{color:#e3d8fa;font-size:9px;letter-spacing:.1em}
+    .admin-mod-list-head div{display:flex;gap:5px}
+    .admin-mod-list-head button{padding:7px 9px;border:1px solid rgba(160,130,225,.25);border-radius:8px;background:rgba(90,65,135,.18);color:#ddd3f3;font-size:8px;font-weight:800}
+    .admin-mod-row{display:flex;flex-direction:column;gap:6px}
+    .admin-mod-row p{margin:0;color:#c6bfd9;font-size:10px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+    .admin-mod-row>small{color:#9c95b5;font-size:9px}
+
     .admin-tool-view h3{margin:0 0 12px;font-size:11px;letter-spacing:.12em;color:#e3d8fa}
     .admin-tool-view input,.admin-tool-view select{min-width:0;width:100%;padding:11px;border:1px solid rgba(160,130,225,.3);border-radius:10px;background:#171426;color:#f1eff9;font:600 12px Inter,sans-serif}
     .admin-tool-view .admin-add-row{display:flex;gap:7px;margin:9px 0}
@@ -1551,6 +1563,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           <div class="admin-tools-title">ADMIN CONTROL</div>
           <div class="admin-tools-grid">
             <button type="button" data-admin-tool="elo">🏆 ВЫДАЧА ELO</button>
+            <button type="button" data-admin-tool="moderation">🛡 БАНЫ И МУТЫ</button>
             <button type="button" data-admin-tool="matches">📋 ОТЧЁТЫ МАТЧЕЙ</button>
             <button type="button" data-admin-tool="audit">🕘 ИСТОРИЯ ДЕЙСТВИЙ</button>
           </div>
@@ -1576,6 +1589,44 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             <input id="admin-elo-reason" type="text" maxlength="300" placeholder="Причина изменения ELO">
             <button class="admin-toggle" id="admin-elo-submit" type="button" disabled>ПОДТВЕРДИТЬ ИЗМЕНЕНИЕ</button>
             <div class="admin-tool-note" id="admin-elo-note" role="status"></div>
+          </section>
+
+          <section class="admin-tool-view admin-moderation-view" id="admin-tool-moderation" hidden>
+            <h3>УПРАВЛЕНИЕ НАКАЗАНИЯМИ</h3>
+            <p class="admin-moderation-hint">Бан закрывает доступ к сайту. Мут запрещает сообщения и поиск матчей.</p>
+            <div class="admin-add-row">
+              <input id="admin-mod-query" type="search" maxlength="64" placeholder="Ник, BS ID или Telegram ID">
+              <button id="admin-mod-search" type="button">НАЙТИ</button>
+            </div>
+            <div id="admin-mod-results" class="admin-list">Найди игрока для выдачи наказания.</div>
+            <div id="admin-mod-selected" class="admin-selected-player" hidden></div>
+            <label class="admin-mod-label" for="admin-mod-kind">ТИП НАКАЗАНИЯ</label>
+            <select id="admin-mod-kind">
+              <option value="ban">БАН · запрет доступа к сайту</option>
+              <option value="mute">МУТ · запрет чата и поиска</option>
+            </select>
+            <label class="admin-mod-label" for="admin-mod-duration">СРОК</label>
+            <select id="admin-mod-duration">
+              <option value="">Навсегда</option>
+              <option value="1">1 час</option>
+              <option value="6">6 часов</option>
+              <option value="24">24 часа</option>
+              <option value="168">7 дней</option>
+              <option value="720">30 дней</option>
+              <option value="2160">90 дней</option>
+            </select>
+            <label class="admin-mod-label" for="admin-mod-reason">ПРИЧИНА</label>
+            <textarea id="admin-mod-reason" maxlength="500" rows="3" placeholder="Подробно укажи причину наказания"></textarea>
+            <button class="admin-toggle admin-mod-submit" id="admin-mod-submit" type="button" disabled>ВЫДАТЬ НАКАЗАНИЕ</button>
+            <div class="admin-tool-note" id="admin-mod-note" role="status"></div>
+            <div class="admin-mod-list-head">
+              <strong>НАКАЗАНИЯ ИГРОКОВ</strong>
+              <div>
+                <button type="button" id="admin-mod-filter" data-status="active">АКТИВНЫЕ</button>
+                <button type="button" id="admin-mod-refresh">ОБНОВИТЬ</button>
+              </div>
+            </div>
+            <div id="admin-mod-list" class="admin-list">Активные наказания появятся здесь.</div>
           </section>
 
           <section class="admin-tool-view" id="admin-tool-matches" hidden>
@@ -4073,11 +4124,12 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       document.querySelectorAll("[data-admin-tool]").forEach(button => {
         button.addEventListener("click", () => {
           const key = button.dataset.adminTool;
-          ["elo", "matches", "audit"].forEach(name => {
+          ["elo", "matches", "audit", "moderation"].forEach(name => {
             $("admin-tool-" + name).hidden = name !== key;
           });
           if (key === "matches") loadAdminMatches().catch(showApiError);
           if (key === "audit") loadAdminAudit().catch(showApiError);
+          if (key === "moderation") loadAdminModeration().catch(showApiError);
         });
       });
 
@@ -4356,6 +4408,154 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         });
         target.append(gallery);
       }
+
+      let selectedModerationPlayer = null;
+      let adminModerationStatus = "active";
+
+      async function searchModerationPlayers() {
+        const query = $("admin-mod-query").value.trim();
+        const list = $("admin-mod-results");
+        if (query.length < 2) {
+          list.textContent = "Введи минимум 2 символа.";
+          return;
+        }
+        list.textContent = "Поиск игроков…";
+        try {
+          const result = await api("/api/v1/admin/players?q=" + encodeURIComponent(query));
+          list.replaceChildren();
+          if (!result.players?.length) {
+            list.textContent = "Игроки не найдены.";
+            return;
+          }
+          result.players.forEach(player => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "admin-list-item";
+            const name = document.createElement("span");
+            name.textContent = player.nickname;
+            const meta = document.createElement("small");
+            meta.textContent = "BS ID: " + (player.bs_id || "—") + " · ID: " + player.user_id;
+            item.append(name, meta);
+            item.addEventListener("click", () => {
+              selectedModerationPlayer = player;
+              $("admin-mod-selected").hidden = false;
+              $("admin-mod-selected").textContent = "Выбран игрок: " + player.nickname + " · BS ID " + (player.bs_id || "—");
+              $("admin-mod-submit").disabled = false;
+            });
+            list.append(item);
+          });
+        } catch (error) {
+          list.textContent = "Не удалось найти игрока.";
+          showApiError(error);
+        }
+      }
+
+      async function loadAdminModeration() {
+        const list = $("admin-mod-list");
+        list.textContent = "Загрузка наказаний…";
+        const result = await api("/api/v1/admin/moderation?status=" + adminModerationStatus);
+        list.replaceChildren();
+        if (!result.items?.length) {
+          list.textContent = adminModerationStatus === "active" ? "Активных наказаний нет." : "История наказаний пуста.";
+          return;
+        }
+        result.items.forEach(entry => {
+          const row = document.createElement("div");
+          row.className = "admin-tool-row admin-mod-row";
+          const title = document.createElement("strong");
+          const kindLabel = entry.kind === "ban" ? "БАН" : "МУТ";
+          title.textContent = kindLabel + " · " + entry.nickname + " · #" + entry.id;
+          const meta = document.createElement("small");
+          meta.textContent = "BS ID: " + (entry.bs_id || "—") + " · Администратор: " + entry.created_by;
+          const reason = document.createElement("p");
+          reason.textContent = "Причина: " + entry.reason;
+          const expiry = document.createElement("small");
+          expiry.textContent = entry.revoked_at
+            ? "Снято: " + entry.revoked_at
+            : entry.expires_at ? "До: " + entry.expires_at : "Срок: навсегда";
+          row.append(title, meta, reason, expiry);
+          if (!entry.revoked_at && (adminModerationStatus === "all" || !entry.expires_at || Date.parse(entry.expires_at) > Date.now())) {
+            const revoke = document.createElement("button");
+            revoke.type = "button";
+            revoke.className = "admin-report-open";
+            revoke.textContent = "СНЯТЬ НАКАЗАНИЕ";
+            revoke.addEventListener("click", async () => {
+              if (!window.confirm("Снять наказание с игрока " + entry.nickname + "?")) return;
+              revoke.disabled = true;
+              try {
+                await api("/api/v1/admin/moderation/" + entry.id, { method: "DELETE" });
+                await loadAdminModeration();
+                $("admin-mod-note").textContent = "Наказание снято.";
+              } catch (error) {
+                revoke.disabled = false;
+                showApiError(error);
+              }
+            });
+            row.append(revoke);
+          }
+          list.append(row);
+        });
+      }
+
+      async function submitAdminModeration() {
+        if (!selectedModerationPlayer) return;
+        const kind = $("admin-mod-kind").value;
+        const durationValue = $("admin-mod-duration").value;
+        const reason = $("admin-mod-reason").value.trim();
+        if (reason.length < 3) {
+          $("admin-mod-note").textContent = "Укажи причину наказания (минимум 3 символа).";
+          return;
+        }
+        if (kind === "mute" && !durationValue) {
+          $("admin-mod-note").textContent = "Для мута обязательно выбери срок.";
+          return;
+        }
+        const duration_hours = durationValue ? Number(durationValue) : null;
+        const actionLabel = kind === "ban" ? "заблокировать" : "выдать мут";
+        const period = duration_hours ? " на " + duration_hours + " ч." : " навсегда";
+        const confirmText = "Подтвердить: " + actionLabel + " игрока " + selectedModerationPlayer.nickname + period + "?\nПричина: " + reason;
+        if (!window.confirm(confirmText)) return;
+        const button = $("admin-mod-submit");
+        button.disabled = true;
+        button.textContent = "ПРИМЕНЕНИЕ…";
+        try {
+          await api("/api/v1/admin/moderation", {
+            method: "POST",
+            body: {
+              user_id: selectedModerationPlayer.user_id,
+              kind,
+              reason,
+              duration_hours
+            }
+          });
+          $("admin-mod-note").textContent = (kind === "ban" ? "Бан" : "Мут") + " выдан игроку " + selectedModerationPlayer.nickname + ".";
+          $("admin-mod-reason").value = "";
+          await loadAdminModeration();
+        } catch (error) {
+          $("admin-mod-note").textContent = "Не удалось применить наказание.";
+          showApiError(error);
+        } finally {
+          button.disabled = !selectedModerationPlayer;
+          button.textContent = "ВЫДАТЬ НАКАЗАНИЕ";
+        }
+      }
+
+      $("admin-mod-search").addEventListener("click", searchModerationPlayers);
+      $("admin-mod-query").addEventListener("keydown", event => {
+        if (event.key === "Enter") searchModerationPlayers();
+      });
+      $("admin-mod-submit").addEventListener("click", submitAdminModeration);
+      $("admin-mod-kind").addEventListener("change", () => {
+        if ($("admin-mod-kind").value === "mute" && !$("admin-mod-duration").value) {
+          $("admin-mod-duration").value = "24";
+        }
+      });
+      $("admin-mod-filter").addEventListener("click", () => {
+        adminModerationStatus = adminModerationStatus === "active" ? "all" : "active";
+        $("admin-mod-filter").textContent = adminModerationStatus === "active" ? "АКТИВНЫЕ" : "ВСЯ ИСТОРИЯ";
+        loadAdminModeration().catch(showApiError);
+      });
+      $("admin-mod-refresh").addEventListener("click", () => loadAdminModeration().catch(showApiError));
 
       async function loadAdminAudit() {
         const list = $("admin-audit-list");
