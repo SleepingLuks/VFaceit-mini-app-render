@@ -1723,6 +1723,91 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       nav .navitem[data-tab="players"]{font-size:7px!important;letter-spacing:-.055em!important}
       nav .navitem i{margin-bottom:2px!important}
     }
+
+
+    /* VORTEX ADMIN FINAL OVERRIDE — applied after every normal theme rule. */
+    body.admin-theme #view-profile .profile,
+    body.admin-theme #view-profile .stat,
+    body.admin-theme #view-matches :is(.match-mode-wrap,.match-search-status,.match-chat,.match-lobby-card,.match-history-card,.match-detail-card,.match-detail-versus>div,.match-detail-stat,.match-detail-report),
+    body.admin-theme #view-rating :is(.players-friends-preview,.players-clans-preview,.players-feature,.players-preview-head,.players-preview-person,.player-search-card,.player-profile-window,.player-profile-hero,.player-profile-stat),
+    body.admin-theme #view-players :is(.players-friends-preview,.players-clans-preview,.players-feature,.players-preview-head,.players-preview-person,.player-search-card,.player-profile-window,.player-profile-hero,.player-profile-stat),
+    body.admin-theme #view-support :is(.social-panel,.social-row,.support-card,.report-card),
+    body.admin-theme #admin-panel,
+    body.admin-theme #admin-panel :is(.admin-tool-view,.admin-result-editor,.match-report-panel,.admin-list,.admin-selected-player,.admin-tool-row,.admin-mod-row,.admin-report-card,.admin-audit-row),
+    body.admin-theme .profile-manage-panel,
+    body.admin-theme .profile-manage-panel .manage-card,
+    body.admin-theme .player-profile-window,
+    body.admin-theme .player-profile-window :is(.profile,.stats,.stat,.profile-ratings-title) {
+      border-color:rgba(255,76,91,.58)!important;
+      background:linear-gradient(145deg,rgba(92,17,31,.94),rgba(27,6,14,.98))!important;
+      color:#fff0f1!important;
+      box-shadow:inset 0 1px rgba(255,190,195,.04),0 9px 26px rgba(0,0,0,.24)!important;
+    }
+    body.admin-theme .view :is([class*="card"],[class*="panel"],[class*="window"],[class*="menu"],[class*="preview"],[class*="feature"],[class*="modal"],[class*="editor"],[class*="list"],[class*="row"],[class*="wrap"]):not(.view) {
+      border-color:rgba(255,76,91,.42)!important;
+      background-color:rgba(61,12,25,.88)!important;
+      background-image:linear-gradient(145deg,rgba(112,20,36,.32),rgba(24,5,11,.92))!important;
+      color:#ffe9eb;
+    }
+    body.admin-theme button,
+    body.admin-theme [role="button"],
+    body.admin-theme .button,
+    body.admin-theme .btn,
+    body.admin-theme .social-btn,
+    body.admin-theme .match-search-start,
+    body.admin-theme .match-mode-trigger,
+    body.admin-theme .match-history-open,
+    body.admin-theme .match-subpage-back,
+    body.admin-theme .manage-button,
+    body.admin-theme .profile-manage-entry,
+    body.admin-theme .admin-mode-toggle,
+    body.admin-theme .admin-panel button,
+    body.admin-theme .admin-profile-actions button {
+      border-color:rgba(255,86,101,.62)!important;
+      background:linear-gradient(115deg,rgba(145,25,45,.92),rgba(66,9,24,.98))!important;
+      color:#fff0f1!important;
+      box-shadow:inset 0 1px rgba(255,190,195,.045),0 4px 13px rgba(100,8,22,.22)!important;
+    }
+    body.admin-theme button:is(:hover,:focus-visible,:active),
+    body.admin-theme [role="button"]:is(:hover,:focus-visible,:active),
+    body.admin-theme .button:is(:hover,:focus-visible,:active),
+    body.admin-theme .btn:is(:hover,:focus-visible,:active) {
+      border-color:#ff8791!important;
+      background:linear-gradient(115deg,rgba(185,35,57,.98),rgba(102,12,32,.99))!important;
+      color:#fff!important;
+    }
+    body.admin-theme input,
+    body.admin-theme select,
+    body.admin-theme textarea {
+      border-color:rgba(255,83,98,.58)!important;
+      background:#210911!important;
+      color:#fff0f1!important;
+      accent-color:#ff596b!important;
+      caret-color:#ff596b!important;
+    }
+    body.admin-theme :is(h1,h2,h3,h4,.section-title,.eyebrow,.admin-title,.admin-tools-title,.admin-tool-view h3,.manage-card h3,.profile-label,.social-tag,.players-feature-copy strong,.match-chat-head,.match-detail-head strong) {
+      color:#ff9aa3!important;
+    }
+    body.admin-theme :is(small,p,label,.hint,.muted,.caption,.subtext,.match-meta,.player-meta,.social-status,.admin-tool-note,.admin-caption,.admin-moderation-hint) {
+      color:#d7a5aa;
+    }
+    body.admin-theme :is(.positive,.negative,.success,.error,.warning,.social-online,.social-offline,.status-badge) {
+      color:#ff7c88!important;
+    }
+    body.admin-theme svg,
+    body.admin-theme .navitem i {
+      filter:hue-rotate(90deg) saturate(1.35);
+    }
+    body.admin-theme nav,
+    body.admin-theme nav:before {
+      border-color:rgba(255,76,91,.58)!important;
+      background:linear-gradient(145deg,rgba(74,10,25,.98),rgba(28,5,14,.98))!important;
+    }
+    body.admin-theme .navitem.active {
+      background:rgba(145,25,45,.48)!important;
+      color:#fff!important;
+    }
+
 </style>
 </head>
 <body>
