@@ -1405,15 +1405,15 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     :root{--bg:#10131b;--panel:rgba(25,29,39,.76);--line:rgba(190,66,82,.28);--muted:#9699a7;--white:#f1f3f7;--violet:#e34b5d;--lc:#b9c6d8;--lcr:185,198,216}
     html{background:#10131b}
     body{background:radial-gradient(ellipse 90% 55% at 50% 0,rgba(88,112,145,.19) 0,transparent 70%),radial-gradient(ellipse 80% 50% at 50% 100%,rgba(105,27,43,.15) 0,transparent 70%),#10131b}
-    header{border-bottom-color:rgba(205,75,91,.2)}
-    .mark svg{filter:drop-shadow(0 0 7px rgba(220,55,75,.48))}
+    header{border-bottom-color:rgba(140,120,205,.18)}
+    .mark svg{filter:drop-shadow(0 0 7px rgba(150,90,255,.48))}
     .brand-text span,.eyebrow,.tag{color:#e35a6a}
     .tag{border-color:rgba(225,75,95,.4)}
     .profile{background:linear-gradient(120deg,rgba(31,38,51,.9),rgba(20,24,34,.86));box-shadow:0 0 30px rgba(160,45,62,.12)}
     .profile:before{background:linear-gradient(115deg,#343c4d 0%,#873344 24%,#c34b5c 48%,#637c91 72%,#343c4d 100%);background-size:300% 300%}
     .avatar{background:linear-gradient(145deg,#e05265,#56303c);box-shadow:0 0 0 3px rgba(210,65,84,.15),0 0 22px rgba(190,50,70,.3)}
     .elo-pill{border-color:rgba(210,75,91,.32);background:rgba(46,31,40,.62);color:#e9b7c0}
-    .elo-gradient-text{background-image:linear-gradient(100deg,#ffc0c8 0%,#df5368 100%);filter:drop-shadow(0 0 5px rgba(220,75,95,.25))}
+    .elo-gradient-text{background-image:linear-gradient(100deg,#c4a0ff 0%,var(--elo-level-color,#8f86b8) 100%);color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px rgba(160,120,230,.28))}
     .bar{border-color:rgba(215,83,99,.48);box-shadow:0 0 12px rgba(180,45,65,.2),inset 0 0 8px rgba(0,0,0,.5)}
     .bar i{background:linear-gradient(90deg,#8d2639 0%,#c53b50 52%,#ef7583 100%);box-shadow:0 0 9px rgba(220,75,95,.5)}
     .stat{border-color:rgba(190,75,91,.24);background:linear-gradient(135deg,rgba(31,35,47,.82),rgba(20,23,33,.8))}
@@ -1632,7 +1632,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       <p class="registration-secure">Защищённая привязка через подтверждённый Telegram аккаунт.</p>
     </section>
 
-    <section id="view-profile" class="view">\n      <div class="eyebrow">PLAYER OVERVIEW · VORTEX ESPORTS</div>
+    <section id="view-profile" class="view">
+      <div class="eyebrow">PLAYER OVERVIEW · VORTEX ESPORTS</div>
       <section class="profile">
         <div class="avatar"><div id="avatar-inner"></div></div>
         <div id="profile-clan-badge" class="profile-clan-badge" hidden></div>
