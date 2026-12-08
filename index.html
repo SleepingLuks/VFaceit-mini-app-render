@@ -3639,25 +3639,35 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         socialCall("/players/"+encodeURIComponent(playerId)+"/actions","GET")
           .then(value=>playerActionCache.set(String(playerId),{value,at:Date.now()})).catch(()=>{});
       }
+      let lastPlayerActionPoint=null;
+      document.addEventListener("pointerdown",event=>{
+        lastPlayerActionPoint={x:event.clientX,y:event.clientY};
+      },true);
       function positionPlayerActions(panel,anchor,point=null){
         if(!panel)return;
         const width=panel.offsetWidth||174,height=panel.offsetHeight||180;
-        const vv=window.visualViewport,vw=vv?.width||innerWidth,vh=vv?.height||innerHeight,ox=vv?.offsetLeft||0,oy=vv?.offsetTop||0;
+        const vw=document.documentElement.clientWidth||innerWidth;
+        const vh=window.visualViewport?.height||document.documentElement.clientHeight||innerHeight;
+        // Telegram's mobile WebView may dispatch click with (0,0); use the captured touch point.
+        let p=point;
+        if((!p||(!p.x&&!p.y))&&lastPlayerActionPoint)p=lastPlayerActionPoint;
         let left,top;
-        if(point&&Number.isFinite(point.x)&&Number.isFinite(point.y)){
-          left=ox+point.x-width/2;
-          top=oy+point.y-height/2;
+        if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.x!==0||p.y!==0)){
+          left=p.x-width/2;
+          top=p.y-height/2;
         }else if(anchor?.getBoundingClientRect){
           const r=anchor.getBoundingClientRect();
-          left=ox+r.left+r.width/2-width/2;
-          top=oy+r.top+r.height/2-height/2;
+          left=r.left+r.width/2-width/2;
+          top=r.top+r.height/2-height/2;
         }else{
-          left=ox+(vw-width)/2;
-          top=oy+(vh-height)/2;
+          left=(vw-width)/2;
+          top=(vh-height)/2;
         }
-        left=Math.max(ox+8,Math.min(ox+vw-width-8,left));
-        top=Math.max(oy+8,Math.min(oy+vh-height-8,top));
-        panel.style.left=left+"px";panel.style.top=top+"px";panel.style.transform="none";
+        left=Math.max(8,Math.min(vw-width-8,left));
+        top=Math.max(8,Math.min(vh-height-8,top));
+        panel.style.left=left+"px";
+        panel.style.top=top+"px";
+        panel.style.transform="none";
       }
       let friendChatModal=null,friendChatTimer=null,friendChatBusy=false,friendChatSignature="";
       function closeFriendChat(){
