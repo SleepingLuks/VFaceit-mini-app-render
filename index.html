@@ -3629,12 +3629,15 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         $("profile-honors-count").textContent=list.filter(x=>x.ok).length+" / "+list.length;
         const primary=(ratings||[]).find(x=>x.mode==="1v1")||(ratings||[])[0]||{};
         const best=[...(ratings||[])].sort((a,b)=>Number(b.elo||0)-Number(a.elo||0))[0]||{};
-        $("profile-about-name").textContent=player.bs_nickname||player.display_name||"Игрок";
-        $("profile-about-tag").textContent=player.clan?"["+player.clan.tag+"]":"PLAYER CARD";
+        const aboutName=$("profile-about-name");
+        const aboutTag=$("profile-about-tag");
+        const aboutSummary=$("profile-about-summary");
+        if(aboutName) aboutName.textContent=player.bs_nickname||player.display_name||"Игрок";
+        if(aboutTag) aboutTag.textContent=player.clan?"["+player.clan.tag+"]":"PLAYER CARD";
         const summary=games
           ? "Сыграно "+games+" матчей: "+wins+" побед и "+losses+" поражений. Процент побед — "+rate+"%. "+(rate>=60?"Игрок показывает сильную результативность.":rate>=45?"Стабильный участник с потенциалом роста.":"Карьеру ещё можно переломить серией побед.")
           : "Игрок зарегистрирован в VORTEX. Первые матчи откроют статистику, титулы и игровой профиль.";
-        $("profile-about-summary").textContent=summary;
+        if(aboutSummary) aboutSummary.textContent=summary;
         const facts=[
           ["BLOCK STRIKE ID",player.bs_id||"Не указан"],
           ["КЛАН",player.clan?(player.clan.name||player.clan.tag):"Без клана"],
@@ -3643,9 +3646,14 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           ["ПОБЕДЫ / ПОРАЖЕНИЯ",wins+" / "+losses],
           ["ПРОЦЕНТ ПОБЕД",rate+"%"]
         ];
-        const factsEl=$("profile-about-facts");factsEl.replaceChildren();
-        facts.forEach(([label,value])=>{const box=document.createElement("div");box.className="profile-about-fact";const small=document.createElement("small");small.textContent=label;const strong=document.createElement("strong");strong.textContent=value;box.append(small,strong);factsEl.append(box);});
-        const career=$("profile-career-card");career.replaceChildren();
+        const factsEl=$("profile-about-facts");
+        if(factsEl){
+          factsEl.replaceChildren();
+          facts.forEach(([label,value])=>{const box=document.createElement("div");box.className="profile-about-fact";const small=document.createElement("small");small.textContent=label;const strong=document.createElement("strong");strong.textContent=value;box.append(small,strong);factsEl.append(box);});
+        }
+        const career=$("profile-career-card");
+        if(career){
+        career.replaceChildren();
         const next=games<10?10:games<25?25:games<100?100:250;
         const prev=games<10?0:games<25?10:games<100?25:100;
         const progress=Math.min(100,Math.max(0,(games-prev)/(next-prev)*100));
@@ -3656,6 +3664,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const stages=document.createElement("div");stages.className="profile-career-stages";
         [[""+games,"СЫГРАНО"],[""+wins,"ПОБЕДЫ"],[rate+"%","WIN RATE"]].forEach(([v,l])=>{const item=document.createElement("div");item.className="profile-career-stage";const strong=document.createElement("strong");strong.textContent=v;const small=document.createElement("small");small.textContent=l;item.append(strong,small);stages.append(item);});
         career.append(top,track,stages);
+        }
       }
 
       let managerProfileLoaded = false;
