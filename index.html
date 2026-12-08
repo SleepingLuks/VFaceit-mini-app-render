@@ -881,6 +881,79 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     .players-preview-collapse{align-self:center!important;justify-self:center!important;width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;line-height:1!important}
     .players-preview-collapse:before{position:absolute!important;left:50%!important;top:50%!important;width:7px!important;height:7px!important;margin:-4px 0 0 -4px!important;transform:rotate(225deg)!important;transform-origin:center!important}
     .players-preview-collapse.is-collapsed-arrow:before{transform:rotate(45deg)!important}
+  
+    /* VORTEX UI refresh — единая визуальная система профиля */
+    :root{
+      --bg:#11101d;--panel:rgba(35,30,55,.78);--line:rgba(157,132,218,.24);
+      --muted:#aaa3c1;--white:#f4f1fb;--violet:#9870d8;
+    }
+    body{
+      background:
+        radial-gradient(ellipse 95% 48% at 50% -8%,rgba(115,79,177,.22),transparent 72%),
+        radial-gradient(ellipse 70% 45% at 100% 100%,rgba(83,63,132,.13),transparent 75%),
+        #11101d;
+    }
+    .wrap{width:min(100%,760px);padding-left:14px;padding-right:14px}
+    .view{animation:vortex-view-in .34s cubic-bezier(.2,.75,.25,1) both;transform-origin:50% 0}
+    @keyframes vortex-view-in{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+    .profile,.stat,.players-friends-preview,.players-clans-preview,.match-mode-wrap,
+    .match-search-status,.match-chat,.match-report-panel,.admin-panel,.manage-card,
+    .rowcard,.empty,.players-feature,.player-profile-window{
+      border-color:rgba(157,132,218,.28);
+      box-shadow:0 10px 28px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.035);
+    }
+    .profile{background:linear-gradient(125deg,rgba(47,39,70,.94),rgba(25,22,40,.96));}
+    .stat{background:linear-gradient(145deg,rgba(42,35,63,.9),rgba(25,22,40,.94));transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+    .stat:active{transform:scale(.985)}
+    .section-title{margin-top:24px;margin-bottom:12px}
+    .section-title h2{font-size:12px;letter-spacing:.09em}
+    .eyebrow{margin-top:10px;color:#c1a5f4}
+    .view> .section-title:first-of-type{margin-top:12px}
+    button,.players-preview-person,.rowcard{transition:transform .18s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease}
+    button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid rgba(195,164,255,.85);outline-offset:2px}
+    button:not(:disabled):active{transform:scale(.985)}
+    .match-mode-wrap{padding:15px;background:linear-gradient(130deg,rgba(48,39,72,.9),rgba(24,21,39,.96))}
+    .match-mode-menu{padding:7px;background:#1a1728;border-color:rgba(157,132,218,.38)}
+    .match-mode-menu button{min-height:48px;padding:12px;border:1px solid transparent;border-radius:10px}
+    .match-mode-menu button+button{margin-top:4px}
+    .match-mode-menu button.active{border-color:rgba(185,156,245,.38);background:rgba(135,96,201,.2)}
+    .match-team-slots,.match-invite-list,.list{gap:9px}
+    .match-chat{padding:14px;border-radius:18px;background:linear-gradient(145deg,rgba(42,35,63,.92),rgba(24,21,39,.96))}
+    .players-friends-preview,.players-clans-preview{background:linear-gradient(145deg,rgba(42,35,63,.92),rgba(24,21,39,.96))}
+    .players-preview-person,.rowcard{border-radius:13px}
+    .profile-manage-entry,.admin-mode-toggle,.match-history-open,.match-subpage-back,
+    .manage-button,.match-team-leave,.match-search-start,.admin-toggle{
+      border-radius:13px;transition:transform .18s ease,filter .2s ease,box-shadow .2s ease;
+    }
+    .profile-manage-entry{background:linear-gradient(125deg,rgba(52,42,78,.95),rgba(29,25,46,.98));border:1px solid rgba(157,132,218,.32)}
+    .manage-card{background:linear-gradient(145deg,rgba(42,35,63,.94),rgba(24,21,39,.98))}
+    .admin-panel{background:linear-gradient(145deg,rgba(42,35,63,.94),rgba(24,21,39,.98))}
+    nav{
+      width:min(calc(100% - 22px),560px);left:50%;transform:translateX(-50%);
+      bottom:calc(9px + env(safe-area-inset-bottom));border:1px solid rgba(157,132,218,.3);
+      border-radius:20px;background:rgba(22,19,35,.94);
+      box-shadow:0 12px 36px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.06);
+      backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    }
+    .navitem{min-height:62px;font-size:10px;letter-spacing:.01em}
+    .navitem i{margin-bottom:4px}
+    .navitem.active{color:#e5d5ff}
+    nav:before{border-radius:13px;background:linear-gradient(135deg,rgba(132,91,200,.24),rgba(93,67,148,.16));}
+    .foot{opacity:.72}
+    @media(max-width:560px){
+      .wrap{padding-left:12px;padding-right:12px;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+      .profile{border-radius:19px}
+      .stats{gap:8px}
+      .stat{padding:12px;border-radius:15px}
+      .stat b{font-size:28px}
+      .section-title{margin-top:21px}
+      .navitem{min-height:58px;font-size:9px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .view{animation:none}
+      button,.stat,.rowcard{transition:none}
+    }
+
   </style>
 </head>
 <body>
@@ -931,7 +1004,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       <p class="registration-secure">Защищённая привязка через подтверждённый Telegram аккаунт.</p>
     </section>
 
-    <section id="view-profile" class="view">
+    <section id="view-profile" class="view">\n      <div class="eyebrow">PLAYER OVERVIEW · VORTEX ESPORTS</div>
       <section class="profile">
         <div class="avatar"><div id="avatar-inner"></div></div>
         <div id="profile-clan-badge" class="profile-clan-badge" hidden></div>
@@ -1213,8 +1286,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     <nav>
       <button class="navitem active" type="button" data-tab="profile"><i class="profile-icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><defs><linearGradient id="profile-person-gradient" x1="4" y1="3" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><circle cx="12" cy="7.4" r="3.35" fill="url(#profile-person-gradient)" fill-opacity=".2" stroke="url(#profile-person-gradient)" stroke-width="1.65"/><path d="M4.15 20.4c.48-4.12 3.45-6.65 7.85-6.65s7.37 2.53 7.85 6.65H4.15Z" fill="url(#profile-person-gradient)" fill-opacity=".17" stroke="url(#profile-person-gradient)" stroke-width="1.65" stroke-linejoin="round"/><path d="M8.25 15.15c1.05.75 2.28 1.12 3.75 1.12s2.7-.37 3.75-1.12" stroke="url(#profile-person-gradient)" stroke-opacity=".8" stroke-width="1.1" stroke-linecap="round"/></svg></i>Профиль</button>
       <button class="navitem" type="button" data-tab="matches"><i class="matches-clock-icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><defs><linearGradient id="matches-clock-gradient" x1="4" y1="3" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><circle cx="12" cy="12" r="8.65" fill="url(#matches-clock-gradient)" fill-opacity=".13" stroke="url(#matches-clock-gradient)" stroke-width="1.65"/><path d="M12 6.8v5.45l3.55 2.15" stroke="url(#matches-clock-gradient)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.1 2.9 6.6 4.4M15.9 2.9l1.5 1.5" stroke="url(#matches-clock-gradient)" stroke-width="1.45" stroke-linecap="round" opacity=".8"/></svg></i>Матчи</button>
-      <button class="navitem" type="button" data-tab="rating"><i class="players-nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="url(#players-nav-gradient)" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="players-nav-gradient" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4Z" fill="url(#players-nav-gradient)" fill-opacity=".32"/><path d="M8 6H4.5v2a3.5 3.5 0 0 0 3.8 3.5M16 6h3.5v2a3.5 3.5 0 0 1-3.8 3.5M12 12.5V17m-3.5 3h7M10 17h4l1 3H9l1-3Z"/></svg></i>Игроки</button>
-      <button class="navitem" type="button" data-tab="settings"><i class="settings-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="url(#settings-gear-gradient)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="settings-gear-gradient" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><path d="M10.1 2.9h3.8l.55 2.05a7.4 7.4 0 0 1 1.65.96l2.02-.62 1.9 3.3-1.48 1.5a7.6 7.6 0 0 1 0 1.92l1.48 1.5-1.9 3.3-2.02-.62a7.4 7.4 0 0 1-1.65.96l-.55 2.05h-3.8l-.55-2.05a7.4 7.4 0 0 1-1.65-.96l-2.02.62-1.9-3.3 1.48-1.5a7.6 7.6 0 0 1 0-1.92l-1.48-1.5 1.9-3.3 2.02.62a7.4 7.4 0 0 1 1.65-.96l.55-2.05Z" transform="translate(0 0) scale(1)"/><circle cx="12" cy="11" r="3.15"/></svg></i>Настройки</button>
+      <button class="navitem" type="button" data-tab="rating"><i class="players-nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="url(#players-nav-gradient)" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="players-nav-gradient" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4Z" fill="url(#players-nav-gradient)" fill-opacity=".32"/><path d="M8 6H4.5v2a3.5 3.5 0 0 0 3.8 3.5M16 6h3.5v2a3.5 3.5 0 0 1-3.8 3.5M12 12.5V17m-3.5 3h7M10 17h4l1 3H9l1-3Z"/></svg></i>Сообщество</button>
+      <button class="navitem" type="button" data-tab="settings"><i class="settings-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="url(#settings-gear-gradient)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="settings-gear-gradient" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><path d="M10.1 2.9h3.8l.55 2.05a7.4 7.4 0 0 1 1.65.96l2.02-.62 1.9 3.3-1.48 1.5a7.6 7.6 0 0 1 0 1.92l1.48 1.5-1.9 3.3-2.02-.62a7.4 7.4 0 0 1-1.65.96l-.55 2.05h-3.8l-.55-2.05a7.4 7.4 0 0 1-1.65-.96l-2.02.62-1.9-3.3 1.48-1.5a7.6 7.6 0 0 1 0-1.92l-1.48-1.5 1.9-3.3 2.02.62a7.4 7.4 0 0 1 1.65-.96l.55-2.05Z" transform="translate(0 0) scale(1)"/><circle cx="12" cy="11" r="3.15"/></svg></i>Ещё</button>
     </nav>
 
 
