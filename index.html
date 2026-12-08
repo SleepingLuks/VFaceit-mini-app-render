@@ -831,6 +831,28 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 .match-subpage-back{width:auto;margin:0 0 12px}
 @media(max-width:360px){.match-lobby-grid{gap:7px}.match-lobby-card{padding:11px 9px;min-height:92px}.match-lobby-card-top strong{font-size:10px}.match-lobby-card-bottom small{font-size:7px}}
 
+
+    .match-history-card{position:relative;min-height:76px;padding:15px 42px 15px 16px;cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease;outline:none}
+    .match-history-card:hover,.match-history-card:focus-visible{border-color:rgba(180,145,255,.65);background:linear-gradient(110deg,rgba(93,65,143,.34),rgba(25,22,42,.96));box-shadow:0 8px 25px rgba(0,0,0,.22),inset 3px 0 #a77be8}
+    .match-history-card:active{transform:scale(.985)}
+    .match-history-chevron{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#c7a9ff;font-size:20px;font-weight:800}
+    .match-detail-backdrop{position:fixed;z-index:9500;inset:0;display:flex;align-items:center;justify-content:center;padding:18px 12px;background:rgba(4,3,10,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+    .match-detail-card{width:min(520px,100%);max-height:min(88vh,820px);overflow:auto;padding:17px;border:1px solid rgba(174,137,238,.4);border-radius:22px;background:radial-gradient(ellipse at 50% -10%,rgba(120,75,190,.25),transparent 55%),linear-gradient(155deg,#211b35,#100f19 72%);box-shadow:0 28px 90px rgba(0,0,0,.65),inset 0 1px rgba(255,255,255,.06);scrollbar-width:thin}
+    .match-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid rgba(190,160,240,.14)}
+    .match-detail-head>div{display:grid;gap:4px}.match-detail-kicker{font-size:8px;font-weight:900;letter-spacing:.2em;color:#a994d0}.match-detail-head strong{font-size:17px;letter-spacing:.08em;color:#f3edff}
+    .match-detail-close{width:36px;height:36px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:rgba(255,255,255,.05);color:#eee;font-size:24px;line-height:1;cursor:pointer}
+    .match-detail-result{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;padding:15px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:linear-gradient(100deg,rgba(255,255,255,.045),rgba(0,0,0,.18))}
+    .match-detail-result span{font-size:12px;font-weight:950;letter-spacing:.16em}.match-detail-result strong{font-size:clamp(30px,8vw,42px);font-weight:950;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+    .match-detail-card.is-win .match-detail-result span,.match-detail-card.is-win .match-detail-result strong{color:#63e2aa;text-shadow:0 0 22px rgba(65,220,155,.15)}
+    .match-detail-card.is-loss .match-detail-result span,.match-detail-card.is-loss .match-detail-result strong{color:#ff7189;text-shadow:0 0 22px rgba(255,80,110,.15)}
+    .match-detail-versus{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:13px 0 17px;text-align:center}.match-detail-versus>div{min-width:0;padding:12px 8px;border:1px solid rgba(175,145,225,.17);border-radius:13px;background:rgba(255,255,255,.025)}
+    .match-detail-versus small{display:block;margin-bottom:6px;color:#8f86a7;font-size:8px;font-weight:900;letter-spacing:.14em}.match-detail-versus strong{display:block;overflow-wrap:anywhere;color:#eee7fb;font-size:13px}.match-detail-versus>span{color:#8b7aa9;font-size:10px;font-weight:950;letter-spacing:.15em}
+    .match-detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.match-detail-stat{min-width:0;padding:11px;border:1px solid rgba(175,145,225,.14);border-radius:12px;background:rgba(0,0,0,.18)}.match-detail-stat small{display:block;margin-bottom:6px;color:#8f86a7;font-size:8px;font-weight:900;letter-spacing:.12em}.match-detail-stat strong{display:block;overflow-wrap:anywhere;color:#e8ddfa;font-size:12px}
+    .match-detail-section-title{margin:19px 0 9px;color:#cdb9ed;font-size:9px;font-weight:950;letter-spacing:.16em}.match-detail-reports{min-height:42px;color:#a69ab9;font-size:10px;line-height:1.5}.match-detail-reports:has(.match-detail-report){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .match-detail-report{min-width:0;padding:7px;border:1px solid rgba(175,145,225,.16);border-radius:12px;background:rgba(0,0,0,.2)}.match-detail-report-preview{display:block;width:100%;padding:0;border:0;border-radius:8px;background:#08080c;cursor:zoom-in}.match-detail-report-preview img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:8px}.match-detail-report small{display:block;margin-top:7px;color:#aaa0bc;font-size:8px;overflow-wrap:anywhere}
+    .match-detail-actions{margin-top:14px}.match-detail-actions button{width:100%;min-height:44px;border:1px solid rgba(183,146,245,.42);border-radius:12px;background:linear-gradient(110deg,rgba(117,77,184,.38),rgba(62,44,98,.55));color:#f1eaff;font-size:10px;font-weight:900;letter-spacing:.08em}
+    @media(max-width:360px){.match-detail-card{padding:13px}.match-detail-result{padding:12px}.match-detail-stat{padding:9px}}
+
 </style>
 </head>
 <body>
@@ -1303,9 +1325,77 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         element.className = "empty";
       }
 
+      async function openMatchDetail(item) {
+        const previous = document.querySelector(".match-detail-backdrop");
+        if (previous) previous.remove();
+        const overlay = document.createElement("div");
+        overlay.className = "match-detail-backdrop";
+        overlay.setAttribute("role","dialog");
+        overlay.setAttribute("aria-modal","true");
+        overlay.setAttribute("aria-label","Карточка матча #" + item.match_id);
+        const panel = document.createElement("section");
+        panel.className = "match-detail-card";
+        const status = item.result === "win" ? "ПОБЕДА" : item.result === "loss" ? "ПОРАЖЕНИЕ" : resultText(item.result);
+        panel.classList.add(item.result === "win" ? "is-win" : item.result === "loss" ? "is-loss" : "is-neutral");
+        const head = document.createElement("div"); head.className = "match-detail-head";
+        const brand = document.createElement("div");
+        brand.innerHTML = '<span class="match-detail-kicker">VORTEX FACEIT · MATCH CENTER</span><strong>MATCH #' + Number(item.match_id) + '</strong>';
+        const close = document.createElement("button"); close.type="button"; close.className="match-detail-close"; close.textContent="×"; close.setAttribute("aria-label","Закрыть");
+        const closeModal=()=>{overlay.remove();document.removeEventListener("keydown",onKey);};
+        const onKey=e=>{if(e.key==="Escape")closeModal();};
+        close.addEventListener("click",closeModal);
+        head.append(brand,close);
+        const resultLine=document.createElement("div");resultLine.className="match-detail-result";
+        const resultLabel=document.createElement("span");resultLabel.textContent=status;
+        const score=document.createElement("strong");score.textContent=item.score||"—";
+        resultLine.append(resultLabel,score);
+        const versus=document.createElement("div");versus.className="match-detail-versus";
+        const you=document.createElement("div");you.innerHTML='<small>ТВОЯ СТОРОНА</small><strong>YOU</strong>';
+        const vs=document.createElement("span");vs.textContent="VS";
+        const enemy=document.createElement("div");enemy.innerHTML='<small>СОПЕРНИК</small><strong></strong>';enemy.querySelector("strong").textContent=item.opponent||"Игрок";
+        versus.append(you,vs,enemy);
+        const stats=document.createElement("div");stats.className="match-detail-stats";
+        const addStat=(label,value)=>{const cell=document.createElement("div");cell.className="match-detail-stat";const small=document.createElement("small");small.textContent=label;const strong=document.createElement("strong");strong.textContent=value;cell.append(small,strong);stats.append(cell);};
+        addStat("РЕЖИМ",String(item.mode||item.game_mode||"1×1").toUpperCase());
+        addStat("КАРТА",item.map||"—");
+        const eloValue=item.elo_change;
+        addStat("ИЗМЕНЕНИЕ ELO",Number.isFinite(eloValue)?((eloValue>0?"+":"")+eloValue):"—");
+        addStat("МАТЧ",item.created_at||item.finished_at||"Завершён");
+        const reportHead=document.createElement("div");reportHead.className="match-detail-section-title";reportHead.textContent="ОТЧЁТ И TAB-СКРИНШОТЫ";
+        const reports=document.createElement("div");reports.className="match-detail-reports";reports.textContent="Загружаем отчёты…";
+        const actions=document.createElement("div");actions.className="match-detail-actions";
+        const reportButton=document.createElement("button");reportButton.type="button";reportButton.textContent="ОТПРАВИТЬ / ДОБАВИТЬ TAB";
+        reportButton.addEventListener("click",async()=>{closeModal();showMatchesPage("history");await loadMatchReportPanel(item);$("match-report-panel")?.scrollIntoView({behavior:"smooth",block:"start"});});
+        actions.append(reportButton);
+        panel.append(head,resultLine,versus,stats,reportHead,reports,actions);
+        overlay.append(panel);
+        overlay.addEventListener("click",e=>{if(e.target===overlay)closeModal();});
+        document.body.append(overlay);document.addEventListener("keydown",onKey);
+        try{
+          const data=await api("/api/v1/matches/"+encodeURIComponent(item.match_id)+"/reports");
+          const rows=data.reports||[];reports.replaceChildren();
+          if(!rows.length){reports.textContent="Скриншоты к этому матчу пока не прикреплены.";return;}
+          rows.forEach(report=>{
+            const entry=document.createElement("div");entry.className="match-detail-report";
+            const preview=document.createElement("button");preview.type="button";preview.className="match-detail-report-preview";preview.title="Открыть TAB-скриншот";
+            const img=document.createElement("img");img.alt="TAB · "+(report.nickname||"Игрок");img.loading="lazy";
+            loadProtectedPlayerImage(img,report.image_url,()=>{img.alt="Не удалось загрузить скриншот";});
+            preview.append(img);preview.addEventListener("click",()=>openAdminReportLightbox(img.currentSrc||img.src,img.alt));
+            const caption=document.createElement("small");caption.textContent=(report.nickname||"Игрок")+" · "+(report.created_at||"");
+            entry.append(preview,caption);reports.append(entry);
+          });
+        }catch(error){reports.textContent="Не удалось загрузить отчёт: "+formatApiError(error);}
+      }
+
       function matchCard(item) {
-        const card = document.createElement("div");
-        card.className = "rowcard";
+        const card = document.createElement("article");
+        card.className = "rowcard match-history-card";
+        card.setAttribute("role","button");
+        card.setAttribute("tabindex","0");
+        card.setAttribute("aria-label","Открыть карточку матча #"+item.match_id);
+        const open=()=>openMatchDetail(item).catch(error=>showApiError(error));
+        card.addEventListener("click",open);
+        card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
         const left = document.createElement("div");
         const title = document.createElement("strong");
         title.textContent = "#" + item.match_id + " · " + resultText(item.result);
@@ -1314,24 +1404,9 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         left.append(title, detail);
         const right = document.createElement("div");
         right.className = "rowvalue " + (item.elo_change > 0 ? "positive" : item.elo_change < 0 ? "negative" : "");
-        right.textContent = item.result === "cancelled"
-          ? "—"
-          : item.award
-            ? item.award
-            : Number.isFinite(item.elo_change)
-              ? (item.elo_change > 0 ? "+" : "") + item.elo_change + " elo"
-              : "—";
-        card.append(left, right);
-        const reportButton = document.createElement("button");
-        reportButton.type = "button";
-        reportButton.className = "admin-report-open";
-        reportButton.textContent = "ОТЧЁТ / TAB-СКРИНШОТ";
-        reportButton.addEventListener("click", async () => {
-          showMatchesPage("history");
-          await loadMatchReportPanel(item);
-          $("match-report-panel")?.scrollIntoView({behavior:"smooth", block:"start"});
-        });
-        card.append(reportButton);
+        right.textContent = item.result === "cancelled" ? "—" : item.award || (Number.isFinite(item.elo_change) ? (item.elo_change > 0 ? "+" : "") + item.elo_change + " elo" : "ОТКРЫТЬ");
+        const hint=document.createElement("span");hint.className="match-history-chevron";hint.textContent="↗";
+        card.append(left,right,hint);
         return card;
       }
 
