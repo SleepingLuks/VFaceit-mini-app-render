@@ -200,6 +200,12 @@
     .admin-report-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
     .admin-report-item{min-width:0;padding:8px;border:1px solid rgba(160,130,225,.18);border-radius:10px;background:rgba(0,0,0,.18)}
     .admin-report-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:7px;background:#09090d}
+    .admin-report-preview{display:block;width:100%;padding:0;border:0;border-radius:7px;background:transparent;cursor:zoom-in;text-align:inherit}
+    .admin-report-preview img{transition:transform .16s ease}
+    .admin-report-preview:active img{transform:scale(.985)}
+    .admin-report-lightbox{position:fixed;z-index:9999;inset:0;display:flex;align-items:center;justify-content:center;padding:54px 12px 18px;background:rgba(0,0,0,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    .admin-report-lightbox img{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+    .admin-report-lightbox-close{position:absolute;top:12px;right:12px;width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(30,30,36,.9);color:#fff;font-size:25px;cursor:pointer}
     .admin-report-item small{display:block;margin-top:6px;color:var(--muted);font-size:9px;overflow-wrap:anywhere}
     .admin-tool-row{padding:10px 2px;border-bottom:1px solid rgba(160,130,225,.16);font-size:11px;line-height:1.5}
     .admin-tool-row:last-child{border-bottom:0}
@@ -3503,6 +3509,34 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         target.append(editor);
       }
 
+      function openAdminReportLightbox(src, alt) {
+        if (!src) return;
+        const overlay = document.createElement("div");
+        overlay.className = "admin-report-lightbox";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.setAttribute("aria-label", alt || "Скриншот матча");
+        const image = document.createElement("img");
+        image.src = src;
+        image.alt = alt || "Скриншот матча";
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "admin-report-lightbox-close";
+        close.textContent = "×";
+        close.setAttribute("aria-label", "Закрыть скриншот");
+        const closeViewer = () => {
+          overlay.remove();
+          document.removeEventListener("keydown", onKeyDown);
+        };
+        const onKeyDown = event => { if (event.key === "Escape") closeViewer(); };
+        close.addEventListener("click", closeViewer);
+        overlay.addEventListener("click", event => { if (event.target === overlay) closeViewer(); });
+        image.addEventListener("click", event => event.stopPropagation());
+        overlay.append(image, close);
+        document.body.append(overlay);
+        document.addEventListener("keydown", onKeyDown);
+      }
+
       async function loadAdminMatchReports(matchId, target) {
         target.textContent = "Загрузка скриншотов…";
         const result = await api("/api/v1/admin/matches/" + encodeURIComponent(matchId) + "/reports");
@@ -3523,7 +3557,14 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           loadProtectedPlayerImage(img, report.image_url, () => { img.alt = "Не удалось загрузить скриншот"; });
           const caption = document.createElement("small");
           caption.textContent = report.nickname + " · " + (report.created_at || "") + " · " + (report.status || "получен");
-          item.append(img, caption);
+          const preview = document.createElement("button");
+          preview.type = "button";
+          preview.className = "admin-report-preview";
+          preview.title = "Открыть скриншот";
+          preview.setAttribute("aria-label", "Открыть скриншот: " + report.nickname);
+          preview.append(img);
+          preview.addEventListener("click", () => openAdminReportLightbox(img.currentSrc || img.src, img.alt));
+          item.append(preview, caption);
           gallery.append(item);
         });
         target.append(gallery);
