@@ -1602,6 +1602,44 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     .language-card-copy{display:grid;gap:5px;min-width:0}.language-card-copy strong{font-size:10px;letter-spacing:.09em;color:#e9e1fa}.language-card-copy small{font-size:10px;color:#9e97b8}
     #vortex-language{max-width:145px;min-width:116px;padding:10px 28px 10px 10px;border:1px solid rgba(169,139,232,.35);border-radius:10px;background:#211b35;color:#eee8ff;font:700 11px Inter,sans-serif}
 
+
+    /* Restore the compact ONLINE/OFFLINE pill and keep its state colors clear. */
+    .status{
+      min-width:112px;justify-content:center;gap:8px;padding:9px 13px;
+      border:1px solid rgba(145,119,205,.34);
+      border-radius:13px;background:rgba(38,32,62,.72);
+      color:#ff7890;box-shadow:inset 0 0 12px rgba(145,105,220,.07);
+      transition:color .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease;
+    }
+    .status:before{display:none!important}
+    .status.is-online{
+      color:#3fd9a8;background:rgba(26,57,54,.42);
+      border-color:rgba(63,217,168,.42);
+      box-shadow:0 0 13px rgba(63,217,168,.08),inset 0 0 10px rgba(63,217,168,.05);
+    }
+    .status.is-online .status-label,
+    .status.is-online.is-label-online .status-label{color:#3fd9a8}
+    .status.is-online i{background:#2fe3a0;box-shadow:0 0 8px rgba(47,227,160,.65);transform:none}
+    .status-label{width:58px;white-space:nowrap}
+    /* The bottom navigation has one shared moving selection frame, not per-button borders. */
+    nav{border:0!important}
+    button.navitem{border:0!important;outline:0!important;box-shadow:none!important}
+    button.navitem:focus,button.navitem:focus-visible{outline:0!important;box-shadow:none!important}
+    /* Keep action-menu labels inside the popup on narrow Telegram screens. */
+    .player-actions-window{min-width:0;overflow-x:hidden;overflow-y:auto}
+    .player-actions-window h3,
+    .player-actions-window p,
+    .player-actions-list button{
+      min-width:0;max-width:100%;white-space:normal;
+      overflow-wrap:anywhere;word-break:normal;line-height:1.35;
+    }
+    .player-actions-list button{
+      display:block;height:auto;min-height:29px;
+      border:0!important;border-radius:7px;
+      padding:7px 8px;background:rgba(117,81,180,.13);
+    }
+    .player-actions-list button.danger{border:0!important}
+
   </style>
 </head>
 <body>
