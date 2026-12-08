@@ -2902,6 +2902,20 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             data.incoming = Array.isArray(data.incoming) ? data.incoming : [];
             data.outgoing = Array.isArray(data.outgoing) ? data.outgoing : [];
             target.replaceChildren();
+
+            const friendsPanel = socialPanel("МОИ ДРУЗЬЯ · " + data.friends.length);
+            if (!data.friends.length) socialMessage(friendsPanel, "Пока нет друзей. Найди игрока через поиск.");
+            data.friends.forEach(friend => {
+              const actions = [
+                socialButton("ПРОФИЛЬ", "friend-profile", friend.user_id, "secondary"),
+                socialButton("НАПИСАТЬ", "friend-chat", friend.user_id),
+                socialButton("УДАЛИТЬ", "friend-remove", friend.user_id, "danger")
+              ];
+              const presence = friend.online ? "● В СЕТИ" : "○ НЕ В СЕТИ";
+              friendsPanel.append(socialRow(friend.nickname, presence + " · " + friend.elo + " ELO", actions, friend.user_id));
+            });
+            target.append(friendsPanel);
+
             const requests = document.createElement("div");
             requests.className = "friends-requests-grid";
             const incoming = socialPanel("ВХОДЯЩИЕ · " + data.incoming.length);
@@ -3079,7 +3093,15 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               if (action === "friend-accept") return runSocialAction("/friends/requests/" + id + "/accept");
               if (action === "friend-reject") return runSocialAction("/friends/requests/" + id + "/reject");
               if (action === "friend-cancel") return runSocialAction("/friends/requests/" + id + "/cancel");
-              if (action === "friend-remove") return runSocialAction("/friends/" + id, undefined, "DELETE");
+              if (action === "friend-profile") return showPlayerProfile(id);
+              if (action === "friend-chat") {
+                const nickname = button.closest(".social-row")?.querySelector("strong")?.textContent || "Друг";
+                return openFriendChat(id, nickname);
+              }
+              if (action === "friend-remove") {
+                if (!confirm("Удалить игрока из друзей?")) return;
+                return runSocialAction("/friends/" + id, undefined, "DELETE");
+              }
               if (action === "party-accept") return runSocialAction("/party/invites/" + id + "/accept");
               if (action === "party-leave") return runSocialAction("/party/leave");
               if (action === "party-kick") return runSocialAction("/party/kick", {target_user_id:id});
