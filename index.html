@@ -3214,7 +3214,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             const avatar=makeMatchAvatar(member.user_id,member.nickname,Number(member.user_id)===myId);
             if(Number(member.user_id)===leaderId){avatar.classList.add("is-leader");const crown=document.createElement("span");crown.className="match-leader-crown";crown.title="Лидер лобби";avatar.append(crown);}
             slot.append(avatar);const label=document.createElement("small");label.textContent=member.nickname||"Игрок";slot.append(label);
-            slot.addEventListener("click",event=>{event.stopPropagation();if(Number(member.user_id)===myId)document.querySelector('[data-tab="profile"]')?.click();else openPlayerActions(member.user_id,member.nickname,slot);});target.append(slot);
+            slot.addEventListener("click",event=>{event.stopPropagation();if(Number(member.user_id)===myId)document.querySelector('[data-tab="profile"]')?.click();else openPlayerActions(member.user_id,member.nickname,slot,{x:event.clientX,y:event.clientY});});target.append(slot);
           });
           for(let n=members.length;n<size;n++){
             const slot=document.createElement("div");slot.className="match-team-slot is-empty";
@@ -3639,14 +3639,24 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         socialCall("/players/"+encodeURIComponent(playerId)+"/actions","GET")
           .then(value=>playerActionCache.set(String(playerId),{value,at:Date.now()})).catch(()=>{});
       }
-      function positionPlayerActions(panel,anchor){
+      function positionPlayerActions(panel,anchor,point=null){
         if(!panel)return;
         const width=panel.offsetWidth||174,height=panel.offsetHeight||180;
         const vv=window.visualViewport,vw=vv?.width||innerWidth,vh=vv?.height||innerHeight,ox=vv?.offsetLeft||0,oy=vv?.offsetTop||0;
-        if(!anchor?.getBoundingClientRect){panel.style.left=(ox+Math.max(10,(vw-width)/2))+"px";panel.style.top=(oy+Math.max(10,(vh-height)/2))+"px";return;}
-        const r=anchor.getBoundingClientRect();let left=ox+r.left+r.width/2-width/2,top=oy+r.bottom+7;
-        if(top+height>oy+vh-10)top=oy+r.top-height-7;
-        left=Math.max(ox+8,Math.min(ox+vw-width-8,left));top=Math.max(oy+8,Math.min(oy+vh-height-8,top));
+        let left,top;
+        if(point&&Number.isFinite(point.x)&&Number.isFinite(point.y)){
+          left=ox+point.x-width/2;
+          top=oy+point.y-height/2;
+        }else if(anchor?.getBoundingClientRect){
+          const r=anchor.getBoundingClientRect();
+          left=ox+r.left+r.width/2-width/2;
+          top=oy+r.top+r.height/2-height/2;
+        }else{
+          left=ox+(vw-width)/2;
+          top=oy+(vh-height)/2;
+        }
+        left=Math.max(ox+8,Math.min(ox+vw-width-8,left));
+        top=Math.max(oy+8,Math.min(oy+vh-height-8,top));
         panel.style.left=left+"px";panel.style.top=top+"px";panel.style.transform="none";
       }
       let friendChatModal=null,friendChatTimer=null,friendChatBusy=false,friendChatSignature="";
@@ -3701,7 +3711,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         await refresh();friendChatTimer=setInterval(refresh,2500);input.focus();
       }
 
-      async function openPlayerActions(playerId, nickname = "Игрок", anchor = null) {
+      async function openPlayerActions(playerId, nickname = "Игрок", anchor = null, point = null) {
         closePlayerActions();
         const overlay = document.createElement("div"); overlay.className = "player-actions-modal";
         const panel = document.createElement("section"); panel.className = "player-actions-window";
@@ -3713,7 +3723,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const close = document.createElement("button"); close.type = "button"; close.className = "player-actions-close"; close.textContent = "ЗАКРЫТЬ";
         close.addEventListener("click", closePlayerActions); panel.append(close); overlay.append(panel);
         document.body.append(overlay); playerActionsModal = overlay;
-        positionPlayerActions(panel,anchor);
+        positionPlayerActions(panel,anchor,point);
         const loading=document.createElement("p");loading.textContent="Загрузка…";list.append(loading);
         try {
           const cached=playerActionCache.get(String(playerId));
@@ -3743,8 +3753,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           if (!list.children.length) {
             const note = document.createElement("p"); note.textContent = state.friend_request_received ? "Игрок уже отправил тебе заявку — открой раздел «Друзья», чтобы принять её." : state.target_in_party ? "Игрок уже находится в лобби." : state.target_in_clan ? "Игрок уже состоит в клане." : "Нет доступных действий."; list.append(note);
           }
-          requestAnimationFrame(()=>{positionPlayerActions(panel,anchor);requestAnimationFrame(()=>positionPlayerActions(panel,anchor));});
-        } catch (error) { const note=document.createElement("p"); note.textContent=formatApiError(error); list.append(note); requestAnimationFrame(()=>positionPlayerActions(panel,anchor)); }
+          requestAnimationFrame(()=>{positionPlayerActions(panel,anchor,point);requestAnimationFrame(()=>positionPlayerActions(panel,anchor,point));});
+        } catch (error) { const note=document.createElement("p"); note.textContent=formatApiError(error); list.append(note); requestAnimationFrame(()=>positionPlayerActions(panel,anchor,point)); }
       }
       let clanCardModal = null;
       function closeClanCard() { if (clanCardModal) { clanCardModal.remove(); clanCardModal = null; } }
@@ -3790,7 +3800,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             identity.append(name,elo);
             const role=document.createElement("span");role.className="clan-card-role";role.textContent=roleNames[member.role]||"УЧАСТНИК";
             row.append(avatar,identity,role);
-            row.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openPlayerActions(member.user_id,member.nickname,row);});
+            row.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openPlayerActions(member.user_id,member.nickname,row,{x:event.clientX,y:event.clientY});});
             members.append(row);
           });
           if(!sorted.length){const empty=document.createElement("div");empty.className="lobby-invite-empty";empty.textContent="В клане пока нет участников.";members.append(empty);}
@@ -4408,13 +4418,13 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       document.addEventListener("click",event=>{
         if (event.target.closest("button,a,input,select,textarea,[data-no-profile]")) return;
         const card = event.target.closest("[data-player-id]");
-        if (card?.dataset.playerId) openPlayerActions(card.dataset.playerId, card.querySelector("strong,.players-preview-name")?.textContent || "Игрок", card);
+        if (card?.dataset.playerId) openPlayerActions(card.dataset.playerId, card.querySelector("strong,.players-preview-name")?.textContent || "Игрок", card, {x:event.clientX,y:event.clientY});
       });
       $("players-search-results").addEventListener("click", event => {
         const button = event.target.closest("button[data-social-action]");
         if (!button) return;
         if (button.dataset.socialAction === "player-profile") return showPlayerProfile(button.dataset.socialId);
-        if (button.dataset.socialAction === "player-actions") return openPlayerActions(button.dataset.socialId, button.closest(".rowcard")?.querySelector("strong")?.textContent || "Игрок", button);
+        if (button.dataset.socialAction === "player-actions") return openPlayerActions(button.dataset.socialId, button.closest(".rowcard")?.querySelector("strong")?.textContent || "Игрок", button, {x:event.clientX,y:event.clientY});
         if (button.dataset.socialAction === "friend-send-search") return runSocialAction("/friends/requests/by-bs-id", {target_bs_id:String(button.dataset.socialId || "").trim()});
       });
       $("players-search-input").setAttribute("enterkeyhint", "search");
