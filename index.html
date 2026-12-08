@@ -1137,6 +1137,30 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
   background:linear-gradient(110deg,rgba(117,77,184,.24),rgba(62,44,98,.28))!important;
 }
 
+
+/* VORTEX DNA player identity */
+.vortex-dna{position:relative;isolation:isolate;overflow:hidden;margin:14px 0 20px;padding:16px;border:1px solid rgba(177,145,245,.3);border-radius:19px;background:linear-gradient(135deg,rgba(49,35,76,.48),rgba(13,12,24,.42));box-shadow:inset 0 1px rgba(255,255,255,.06),0 12px 32px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.vortex-dna:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-78px;top:-88px;border:1px solid rgba(184,145,255,.2);border-radius:50%;box-shadow:0 0 0 16px rgba(184,145,255,.025),0 0 0 34px rgba(184,145,255,.02),0 0 55px rgba(144,100,220,.16)}
+.vortex-dna-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vortex-dna-head>div{display:grid;gap:5px}
+.vortex-dna-head span{color:#a994d0;font-size:8px;font-weight:900;letter-spacing:.19em}
+.vortex-dna-head strong{color:#f0e8ff;font-size:12px;letter-spacing:.1em}
+.vortex-dna-head i{display:grid;place-items:center;width:30px;height:30px;border:1px solid rgba(190,155,245,.32);border-radius:10px;background:rgba(150,105,220,.12);color:#d9c0ff;font-style:normal}
+.vortex-dna-core{display:flex;align-items:center;gap:15px;margin:19px 0}
+.vortex-dna-orbit{position:relative;display:grid;place-items:center;flex:none;width:76px;height:76px;border:1px solid rgba(181,142,245,.52);border-radius:50%;background:radial-gradient(circle,rgba(154,111,220,.22),rgba(26,20,42,.2) 66%,transparent 68%);box-shadow:0 0 24px rgba(145,95,220,.14),inset 0 0 18px rgba(145,95,220,.14)}
+.vortex-dna-orbit:before,.vortex-dna-orbit:after{content:"";position:absolute;inset:7px;border:1px dashed rgba(197,170,245,.38);border-radius:50%;transform:rotate(35deg) scaleX(.68)}
+.vortex-dna-orbit:after{transform:rotate(-35deg) scaleX(.68)}
+.vortex-dna-glyph{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:linear-gradient(145deg,rgba(177,135,245,.34),rgba(62,42,96,.45));border:1px solid rgba(211,184,255,.48);color:#f0e5ff;font-size:22px;font-weight:950;text-shadow:0 0 18px rgba(191,145,255,.7)}
+.vortex-dna-type{display:grid;gap:5px;min-width:0}
+.vortex-dna-type small,.vortex-dna-metrics small{color:#9b91b3;font-size:8px;font-weight:850;letter-spacing:.13em}
+.vortex-dna-type strong{color:#e5d3ff;font-size:clamp(15px,4vw,19px);font-weight:950;letter-spacing:.055em;overflow-wrap:anywhere}
+.vortex-dna-type span{color:#b5abc8;font-size:10px;line-height:1.4}
+.vortex-dna-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.vortex-dna-metrics>div{display:grid;gap:6px;min-width:0;padding:10px 8px;border:1px solid rgba(180,150,225,.17);border-radius:11px;background:rgba(255,255,255,.035)}
+.vortex-dna-metrics strong{color:#eee6ff;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vortex-dna-foot{margin-top:13px;padding-top:10px;border-top:1px solid rgba(190,160,240,.12);color:#827895;font-size:7px;font-weight:850;letter-spacing:.14em}
+@media(max-width:360px){.vortex-dna{padding:13px}.vortex-dna-orbit{width:65px;height:65px}.vortex-dna-metrics>div{padding:9px 6px}.vortex-dna-metrics strong{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -1226,6 +1250,16 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       </div>
       <div class="section-title profile-ratings-title"><h2>МОИ РЕЙТИНГИ</h2><span>5 MODES</span></div>
       <div id="profile-ratings-list" class="profile-ratings-list"><div class="empty">Загрузка рейтингов…</div></div>
+      <section class="vortex-dna" id="vortex-dna" aria-live="polite">
+        <div class="vortex-dna-head"><div><span>VORTEX IDENTITY SYSTEM</span><strong>ТВОЙ ИГРОВОЙ DNA</strong></div><i>✦</i></div>
+        <div class="vortex-dna-core"><div class="vortex-dna-orbit"><div class="vortex-dna-glyph">V</div></div><div class="vortex-dna-type"><small>ТВОЙ АРХЕТИП</small><strong id="vortex-dna-title">ОПРЕДЕЛЯЕМ…</strong><span id="vortex-dna-caption">Анализ игровой истории</span></div></div>
+        <div class="vortex-dna-metrics">
+          <div><small>ПОБЕДЫ</small><strong id="vortex-dna-winrate">—</strong></div>
+          <div><small>МАТЧИ</small><strong id="vortex-dna-games">—</strong></div>
+          <div><small>РЕЙТИНГ</small><strong id="vortex-dna-elo">—</strong></div>
+        </div>
+        <div class="vortex-dna-foot">DNA ОБНОВЛЯЕТСЯ ПОСЛЕ КАЖДОГО МАТЧА</div>
+      </section>
 
 
     </section>
@@ -1958,6 +1992,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const player = data.player || {};
           const rating = data.primary_rating || {};
           renderProfileRatings(data.ratings);
+          renderVortexDNA(data.stats || {}, data.primary_rating || {});
           const stats = data.stats || {};
           const rank = rating.rank || {};
 
@@ -2026,6 +2061,35 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           row.append(name, elo);
           target.append(row);
         });
+      }
+
+
+      function renderVortexDNA(stats, rating) {
+        const games = Math.max(0, Number(stats.games || 0));
+        const wins = Math.max(0, Number(stats.wins || 0));
+        const rate = Math.max(0, Math.min(100, Number(stats.win_rate || 0)));
+        const elo = Math.max(0, Number(rating.elo ?? 1000));
+        let title = "НОВЫЙ СЛЕД";
+        let caption = "Твоя история только начинается";
+        if (games >= 10) {
+          if (rate >= 65) { title = "ДОМИНАТОР"; caption = "Ты задаёшь темп матчу"; }
+          else if (rate >= 55) { title = "ХЛАДНОКРОВНЫЙ"; caption = "Стабильно превращаешь шанс в победу"; }
+          else if (rate >= 45) { title = "УНИВЕРСАЛ"; caption = "Гибкий стиль и равная борьба"; }
+          else { title = "АНДЕРДОГ"; caption = "Твой камбэк ещё впереди"; }
+        } else if (games > 0) {
+          title = "НАСТРАИВАЮЩИЙСЯ";
+          caption = "Собираем твой игровой почерк";
+        }
+        $("vortex-dna-title").textContent = title;
+        $("vortex-dna-caption").textContent = caption;
+        $("vortex-dna-winrate").textContent = rate + "%";
+        $("vortex-dna-games").textContent = String(games);
+        $("vortex-dna-elo").textContent = Math.round(elo).toLocaleString("ru-RU");
+        const dna = $("vortex-dna");
+        dna.dataset.archetype = title;
+        dna.style.setProperty("--dna-win", rate + "%");
+        dna.style.setProperty("--dna-experience", Math.min(100, games * 2) + "%");
+        dna.style.setProperty("--dna-elo", Math.min(100, elo / 30) + "%");
       }
 
       let managerProfileLoaded = false;
