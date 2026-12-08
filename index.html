@@ -1380,6 +1380,80 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     .winter-snow{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:.72}
     @media(prefers-reduced-motion:reduce){.winter-snow{display:none}}
 
+  
+    /* VORTEX winter palette: glacier, frost and graphite — no red outlines */
+    :root{
+      --bg:#101722!important;
+      --panel:rgba(29,42,58,.76)!important;
+      --line:rgba(157,190,218,.16)!important;
+      --muted:#9aafc2!important;
+      --white:#edf5fc!important;
+      --violet:#b8d5ec!important;
+      --lc:#b9d5e9!important;
+      --lcr:185,213,233!important;
+    }
+    html{background:#101722!important}
+    body{
+      background:
+        radial-gradient(ellipse 95% 58% at 50% 0,rgba(91,132,168,.22),transparent 72%),
+        radial-gradient(ellipse 85% 55% at 50% 100%,rgba(42,73,103,.22),transparent 72%),
+        #101722!important;
+      color:#edf5fc!important;
+    }
+    .profile:before{
+      background:linear-gradient(115deg,#526d85 0%,#9bbbd2 28%,#d2e4f1 50%,#789bb5 74%,#526d85 100%)!important;
+      opacity:.48!important;
+    }
+    .profile,.stat,.empty,.players-friends-preview,.players-preview-person,
+    .match-mode-wrap,.match-search-status,.admin-tool-row,.season-card,
+    .season-results-card,.player-card,.friend-card{
+      border-color:rgba(163,194,219,.17)!important;
+      box-shadow:0 10px 28px rgba(0,0,0,.16)!important;
+    }
+    .status{
+      color:#c6dced!important;
+      background:rgba(50,72,92,.42)!important;
+      border:1px solid rgba(164,195,219,.16)!important;
+      box-shadow:none!important;
+    }
+    .status i{background:#b9d7ec!important;box-shadow:0 0 8px rgba(185,215,236,.65)!important}
+    .status.is-online{color:#d4e9f7!important;background:rgba(63,104,125,.28)!important;border-color:rgba(164,195,219,.2)!important;box-shadow:none!important}
+    .status.is-online .status-label,.status.is-online.is-label-online .status-label{color:#d4e9f7!important}
+    .avatar{background:linear-gradient(145deg,#c4dced,#526e89)!important;box-shadow:0 0 0 2px rgba(178,207,229,.12)!important}
+    .elo-pill,.tag,.players-preview-head,.players-preview-collapse{
+      border-color:rgba(170,202,226,.2)!important;
+      background-color:rgba(102,137,165,.12)!important;
+      color:#c8deef!important;
+    }
+    .bar{border:1px solid rgba(174,204,226,.22)!important;box-shadow:inset 0 0 8px rgba(0,0,0,.35)!important}
+    .bar i{background:linear-gradient(90deg,#668aa8,#a9c9df,#d9eaf5)!important;box-shadow:0 0 8px rgba(170,207,232,.28)!important}
+    .stat b,.eyebrow,.section-title h2,.brand-text b,.brand-text span{color:#c4d9e9!important}
+    .match-mode-wrap,.match-search-status{background:linear-gradient(125deg,rgba(67,95,120,.25),rgba(24,37,52,.92))!important}
+    .match-mode-trigger,.match-search-start,button.primary,.admin-action-button{
+      background:linear-gradient(120deg,#789bb6,#496b88)!important;
+      border:1px solid rgba(190,216,235,.22)!important;
+      color:#f3f8fc!important;
+      box-shadow:0 5px 16px rgba(46,77,103,.2)!important;
+    }
+    .match-mode-menu{border-color:rgba(164,195,219,.18)!important;background:#172332!important}
+    .match-mode-menu button.active{background:rgba(133,172,201,.2)!important;color:#f1f7fc!important}
+    .players-preview-actions button,.players-preview-actions button.danger,
+    .admin-report-open,.admin-tool-row button{
+      border-color:rgba(164,195,219,.2)!important;
+      color:#c9deed!important;
+      background:rgba(107,143,170,.12)!important;
+    }
+    .winter-snow{opacity:.82!important}
+    /* Neutralize legacy crimson accents across admin and nested controls */
+    body.admin-theme .profile .bar{border-color:rgba(174,204,226,.22)!important;box-shadow:inset 0 0 8px rgba(0,0,0,.35)!important}
+    body.admin-theme .profile .bar i{background:linear-gradient(90deg,#668aa8,#a9c9df,#d9eaf5)!important;box-shadow:0 0 8px rgba(170,207,232,.28)!important}
+    .players-preview-actions button.danger{color:#c9deed!important}
+    input,select,textarea,button,.admin-tool-row,.admin-report-open,[class*="admin-"]{
+      border-color:rgba(164,195,219,.18)!important;
+    }
+    [class*="danger"],[class*="ban"],[class*="delete"]{text-shadow:none!important}
+    @media(prefers-reduced-motion:reduce){.winter-snow{display:none!important}}
+
   </style>
 </head>
 <body>
