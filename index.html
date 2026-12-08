@@ -1947,6 +1947,18 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       </div>
       <div class="section-title profile-ratings-title"><h2>МОИ РЕЙТИНГИ</h2><span>5 MODES</span></div>
       <div id="profile-ratings-list" class="profile-ratings-list"><div class="empty">Загрузка рейтингов…</div></div>
+<section class="profile-extra-section" id="vortex-archive-entry">
+        <div class="section-title"><h2>МОЯ СТАТИСТИКА</h2><span>КАРЬЕРА · МАТЧИ · СЕЗОНЫ</span></div>
+        <div class="profile-about-card">
+          <p style="margin:0 0 12px;color:#aaa2c0;font-size:11px;line-height:1.5">Твои результаты, статистика по картам, движение ELO и сезоны — в одном месте.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="social-btn" id="vortex-history-open" type="button">МОЯ СТАТИСТИКА</button>
+            <button class="social-btn" id="vortex-season-card-open" type="button">СЕЗОНЫ</button>
+          </div>
+          <div id="vortex-archive-content" hidden style="margin-top:12px"></div>
+        </div>
+      </section>
+
       <section class="vortex-dna" id="vortex-dna" aria-live="polite">
         <div class="vortex-dna-head"><div><span>VORTEX IDENTITY SYSTEM</span><strong>ТВОЙ ИГРОВОЙ DNA</strong></div><i>✦</i></div>
         <div class="vortex-dna-core"><div class="vortex-dna-orbit"><div class="vortex-dna-glyph">V</div></div><div class="vortex-dna-type"><small>ТВОЙ АРХЕТИП</small><strong id="vortex-dna-title">ОПРЕДЕЛЯЕМ…</strong><span id="vortex-dna-caption">Анализ игровой истории</span></div></div>
@@ -1969,18 +1981,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           <div class="profile-about-facts" id="profile-about-facts"></div>
         </div>
       </section>
-      <section class="profile-extra-section" id="vortex-archive-entry">
-        <div class="section-title"><h2>ИСТОРИЯ VORTEX</h2><span>КАРЬЕРА И СЕЗОНЫ</span></div>
-        <div class="profile-about-card">
-          <p style="margin:0 0 12px;color:#aaa2c0;font-size:11px;line-height:1.5">Вся карьера, результаты матчей и сохранённые итоги прошлых сезонов.</p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <button class="social-btn" id="vortex-history-open" type="button">МОЯ ИСТОРИЯ</button>
-            <button class="social-btn" id="vortex-season-card-open" type="button">КАРТОЧКИ СЕЗОНОВ</button>
-          </div>
-          <div id="vortex-archive-content" hidden style="margin-top:12px"></div>
-        </div>
-      </section>
-      <section class="profile-extra-section" id="profile-performance">
+            <section class="profile-extra-section" id="profile-performance">
         <div class="section-title"><h2>ИГРОВОЙ ПУТЬ</h2><span>CAREER</span></div>
         <div class="profile-career-card" id="profile-career-card"></div>
       </section>
@@ -3127,7 +3128,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           target.replaceChildren();
           if(kind==="history") {
             const c=vortexArchiveCache.career||{};
-            const title=document.createElement("strong");title.textContent="VORTEX HISTORY · "+(vortexArchiveCache.player?.nickname||"ИГРОК");title.style.cssText="display:block;margin:4px 0 10px;color:#d8c5ff;font-size:12px";
+            const title=document.createElement("strong");title.textContent="СТАТИСТИКА · "+(vortexArchiveCache.player?.nickname||"ИГРОК");title.style.cssText="display:block;margin:4px 0 10px;color:#d8c5ff;font-size:12px";
             target.append(title);
 
             [["МАТЧИ",c.matches],["ПОБЕДЫ",c.wins],["ПОРАЖЕНИЯ",c.losses],["УБИЙСТВА",c.kills],["СМЕРТИ",c.deaths],["K/D",c.kd],["ПРОЦЕНТ ПОБЕД",String(c.win_rate||0)+"%"],["ЛУЧШЕ УБИЙСТВ ЗА МАТЧ",c.best_kills]].forEach(([a,b])=>target.append(vortexArchiveLine(a,b??0)));
@@ -3211,7 +3212,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
               const delta=document.createElement("strong");delta.textContent=(up?"+":"")+event.delta;delta.style.cssText="align-self:center;font-size:12px;color:"+(up?"#9b83ee":"#ef829b");row.append(left,delta);target.append(row);
             });
             if(!eloRows.length){const empty=document.createElement("p");empty.textContent="История ELO начнёт записываться с новых матчей и изменений рейтинга.";empty.style.color="#aaa2c0";target.append(empty);}
-            const heading=document.createElement("strong");heading.textContent="ВСЯ ИСТОРИЯ МАТЧЕЙ · ВСЕ СЕЗОНЫ";heading.style.cssText="display:block;margin:14px 0 8px;color:#d8c5ff;font-size:10px";target.append(heading);
+            const heading=document.createElement("strong");heading.textContent="МОИ МАТЧИ";heading.style.cssText="display:block;margin:14px 0 8px;color:#d8c5ff;font-size:10px";target.append(heading);
             (vortexArchiveCache.matches||[]).forEach(m=>{
               const row=document.createElement("div");row.style.cssText="padding:10px;margin:6px 0;border:1px solid rgba(145,119,205,.2);border-radius:10px;background:rgba(12,10,22,.4)";
               const top=document.createElement("strong");top.style.cssText="display:block;font-size:10px;color:"+(m.result==="win"?"#7de0b3":"#ff9cae");top.textContent="#"+m.match_id+" · "+(m.result==="win"?"ПОБЕДА":"ПОРАЖЕНИЕ")+" · "+(m.score||"—");
