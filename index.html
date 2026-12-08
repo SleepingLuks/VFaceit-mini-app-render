@@ -2036,7 +2036,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         </div>
         <div class="match-search-status" id="match-search-status" hidden>
           <div class="match-search-status-top">
-            <div><small>VORTEX MATCHMAKING · ПОИСК АКТИВЕН</small><strong id="match-search-mode">1×1 · DUEL</strong></div>
+            <div><small id="match-search-state">VORTEX MATCHMAKING · ПОИСК АКТИВЕН</small><strong id="match-search-mode">1×1 · DUEL</strong></div>
             <span class="match-search-timer" id="match-search-timer">00:00</span>
           </div>
           <div class="match-search-count"><span>НАЙДЕНО ИГРОКОВ</span><strong id="match-search-count">0 / 2</strong></div>
@@ -3975,6 +3975,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         $("match-search-mode").textContent=matchModeLabels[mode]||mode;
         $("match-search-timer").textContent=minutes+":"+seconds;
         $("match-search-count").textContent=found+" / "+required;
+        const searchState=$("match-search-state");
+        if(searchState) searchState.textContent=found>=required?"VORTEX MATCHMAKING · СОСТАВ СОБРАН · ФОРМИРУЕМ МАТЧ":"VORTEX MATCHMAKING · ПОИСК АКТИВЕН";
         $("match-search-progress-fill").style.width=Math.min(100,found/required*100)+"%";
         const roster=Array.isArray(queue.found_players)?queue.found_players:[];
         const rosterSignature=JSON.stringify(roster.map(player=>[player.user_id,player.nickname]));
