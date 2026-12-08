@@ -1245,6 +1245,25 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     .profile-about-head div{display:flex;flex-direction:column;gap:4px;min-width:0}
     .profile-about-head strong{font-size:15px;overflow-wrap:anywhere}
     .profile-about-head small{font-size:8px;letter-spacing:.16em;color:#a995d4;font-weight:800}
+    .profile-about-badge{
+      flex:0 0 auto;margin-left:auto;align-self:flex-start;padding:6px 8px;border-radius:999px;
+      border:1px solid rgba(199,173,255,.3);background:linear-gradient(120deg,rgba(133,94,194,.24),rgba(65,47,102,.35));
+      color:#d9c7ff;font-size:7px;font-weight:900;letter-spacing:.1em;white-space:nowrap;
+      box-shadow:0 0 14px rgba(150,112,220,.1)
+    }
+    .profile-rating-switcher{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 9px}
+    .profile-rating-tab{
+      min-width:0;padding:9px 3px;border:1px solid rgba(177,145,245,.17);border-radius:9px;
+      background:rgba(24,19,40,.72);color:#a99abd;font-size:9px;font-weight:850;letter-spacing:.025em;
+      white-space:nowrap;cursor:pointer;transition:background .18s,border-color .18s,color .18s
+    }
+    .profile-rating-tab.active{
+      border-color:rgba(197,169,255,.55);background:linear-gradient(135deg,rgba(126,87,190,.42),rgba(62,44,98,.62));
+      color:#f0e7ff;box-shadow:inset 0 1px rgba(255,255,255,.08),0 0 12px rgba(144,103,214,.12)
+    }
+    .profile-ratings-list{display:block}
+    .profile-rating-panel{min-width:0}
+    @media(max-width:360px){.profile-rating-tab{font-size:8px;padding:8px 1px}.profile-about-badge{font-size:6px;padding:5px 6px}}
     .profile-about-card p{font-size:11px;line-height:1.6;color:#b9b2ce;margin:13px 0}
     .profile-about-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .profile-about-fact{padding:9px;border-radius:11px;background:rgba(12,10,23,.42);border:1px solid rgba(145,119,205,.17);min-width:0}
@@ -1669,7 +1688,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       <section class="profile-extra-section" id="profile-about">
         <div class="section-title"><h2>ДОСЬЕ ИГРОКА</h2><span>PLAYER CARD</span></div>
         <div class="profile-about-card">
-          <div class="profile-about-head"><span class="profile-about-mark">V</span><div><strong id="profile-about-name">Игрок</strong><small id="profile-about-tag">VORTEX COMPETITOR</small></div></div>
+          <div class="profile-about-head"><span class="profile-about-mark">V</span><div><strong id="profile-about-name">Игрок</strong><small id="profile-about-tag">PLAYER CARD</small></div><span class="profile-about-badge">VORTEX COMPETITOR</span></div>
           <p id="profile-about-summary">Статистика игрока появится после первых матчей.</p>
           <div class="profile-about-facts" id="profile-about-facts"></div>
         </div>
@@ -2631,15 +2650,38 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         row.append(info, elo);
         return row;
       }
-      function renderProfileRatings(ratings) {
-        const target = $("profile-ratings-list");
+      function renderProfileRatingSelector(target, ratings) {
         if (!target) return;
-        target.replaceChildren();
         const byMode = new Map((ratings || []).map(item => [item.mode, item]));
-        Object.entries(PROFILE_MODE_LABELS).forEach(([mode, label]) => {
-          const rating = byMode.get(mode) || {};
-          target.append(createProfileRatingRow(label, rating));
+        const modes = Object.entries(PROFILE_MODE_LABELS);
+        const selected = modes.some(([mode]) => mode === target.dataset.selectedMode)
+          ? target.dataset.selectedMode : modes[0][0];
+        target.dataset.selectedMode = selected;
+        target.replaceChildren();
+        const switcher = document.createElement("div");
+        switcher.className = "profile-rating-switcher";
+        switcher.setAttribute("role", "group");
+        switcher.setAttribute("aria-label", "Выбор рейтингового режима");
+        modes.forEach(([mode, label]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "profile-rating-tab" + (mode === selected ? " active" : "");
+          button.textContent = ({ "1v1":"1×1", "4v4":"4×4", "5v5":"5×5", "melee1v1":"РЕЗНЯ 1×1", "melee2v2":"РЕЗНЯ 2×2" })[mode];
+          button.setAttribute("aria-pressed", mode === selected ? "true" : "false");
+          button.addEventListener("click", () => {
+            target.dataset.selectedMode = mode;
+            renderProfileRatingSelector(target, ratings);
+          });
+          switcher.append(button);
         });
+        const panel = document.createElement("div");
+        panel.className = "profile-rating-panel";
+        const label = PROFILE_MODE_LABELS[selected];
+        panel.append(createProfileRatingRow(label, byMode.get(selected) || {}));
+        target.append(switcher, panel);
+      }
+      function renderProfileRatings(ratings) {
+        renderProfileRatingSelector($("profile-ratings-list"), ratings);
       }
 
 
@@ -2700,7 +2742,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const primary=(ratings||[]).find(x=>x.mode==="1v1")||(ratings||[])[0]||{};
         const best=[...(ratings||[])].sort((a,b)=>Number(b.elo||0)-Number(a.elo||0))[0]||{};
         $("profile-about-name").textContent=player.bs_nickname||player.display_name||"Игрок";
-        $("profile-about-tag").textContent=player.clan?"["+player.clan.tag+"] · VORTEX COMPETITOR":"VORTEX COMPETITOR";
+        $("profile-about-tag").textContent=player.clan?"["+player.clan.tag+"]":"PLAYER CARD";
         const summary=games
           ? "Сыграно "+games+" матчей: "+wins+" побед и "+losses+" поражений. Процент побед — "+rate+"%. "+(rate>=60?"Игрок показывает сильную результативность.":rate>=45?"Стабильный участник с потенциалом роста.":"Карьеру ещё можно переломить серией побед.")
           : "Игрок зарегистрирован в VORTEX. Первые матчи откроют статистику, титулы и игровой профиль.";
@@ -4316,14 +4358,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const pill = shell.querySelector(".elo-pill");
         if (pill) pill.style.setProperty("--elo-level-color",color);
         const list = field("profile-ratings-list");
-        if (list) {
-          list.replaceChildren();
-          const byMode = new Map(ratings.map(r => [r.mode,r]));
-          Object.entries(PROFILE_MODE_LABELS).forEach(([mode,label]) => {
-            const r = byMode.get(mode) || {};
-            list.append(createProfileRatingRow(label, r));
-          });
-        }
+        if (list) renderProfileRatingSelector(list, ratings);
         const title = field("profile-ratings-list")?.previousElementSibling?.querySelector("h2");
         if (title) title.textContent = "РЕЙТИНГИ ИГРОКА";
 
