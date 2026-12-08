@@ -918,7 +918,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       <p class="registration-copy">Укажи игровой ник и ID из Block Strike. Telegram-аккаунт будет автоматически привязан к твоему профилю VORTEX FACEIT.</p>
       <form id="registration-form" class="registration-form" autocomplete="off">
         <label class="registration-field" for="registration-nickname">ИГРОВОЙ НИК
-          <input id="registration-nickname" name="nickname" type="text" minlength="2" maxlength="12" required pattern="[A-Za-z0-9_:. -]+" placeholder="Например, Luks Ovix" autocapitalize="off" spellcheck="false">
+          <input id="registration-nickname" name="nickname" type="text" minlength="2" maxlength="12" required pattern="[A-Za-z0-9_:.-]+(?: [A-Za-z0-9_:.-]+)*" placeholder="Например, no emotes" autocapitalize="off" spellcheck="false">
           <span class="registration-hint">2–12 символов · латиница, цифры, _ - : . и пробел</span>
         </label>
         <label class="registration-field" for="registration-bs-id">BLOCK STRIKE ID
@@ -1179,7 +1179,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           <h3>ИГРОВОЙ ПРОФИЛЬ</h3>
           <div class="manage-field">
             <label for="manage-nickname">НИК BLOCK STRIKE</label>
-            <input id="manage-nickname" type="text" maxlength="12" autocomplete="off" placeholder="Игровой ник" disabled>
+            <input id="manage-nickname" type="text" minlength="2" maxlength="12" pattern="[A-Za-z0-9_:.-]+(?: [A-Za-z0-9_:.-]+)*" autocomplete="off" placeholder="Например, no emotes" disabled>
             <div class="manage-actions" id="manage-nickname-actions"><button id="manage-edit-nickname" class="manage-button secondary" type="button">ИЗМЕНИТЬ</button></div>
           </div>
           <div class="manage-field">
@@ -1843,6 +1843,14 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const actions = $(isNick ? "manage-nickname-actions" : "manage-bs-id-actions");
         const note = $("manage-profile-note");
         const value = input.value.trim();
+        if (isNick && !/^[A-Za-z0-9_:.-]+(?: [A-Za-z0-9_:.-]+)*$/.test(value)) {
+          note.textContent = "Ник: 2–12 символов, латиница, цифры и один пробел между словами. Без эмодзи и двойных пробелов.";
+          return;
+        }
+        if (isNick && (value.length < 2 || value.length > 12)) {
+          note.textContent = "Ник должен содержать от 2 до 12 символов.";
+          return;
+        }
         const buttons = actions.querySelectorAll("button");
         buttons.forEach(button => button.disabled = true);
         note.textContent = "Сохраняю изменения…";
