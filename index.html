@@ -894,8 +894,57 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         #11101d;
     }
     .wrap{width:min(100%,760px);padding-left:14px;padding-right:14px}
-    .view{animation:vortex-view-in .34s cubic-bezier(.2,.75,.25,1) both;transform-origin:50% 0}
-    @keyframes vortex-view-in{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+    /* Keep animated views from becoming containing blocks for fixed dialogs. */
+    .view{animation:vortex-view-in .28s ease-out both}
+    @keyframes vortex-view-in{from{opacity:0}to{opacity:1}}
+    .profile-manage-panel{
+      position:fixed;z-index:1000;left:50%;top:50%;
+      width:min(560px,calc(100vw - 24px));
+      max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overflow-y:auto;overscroll-behavior:contain;
+      padding:16px;gap:14px;
+      transform:translate(-50%,-50%);
+      border:1px solid rgba(177,145,245,.42);border-radius:20px;
+      background:linear-gradient(145deg,rgba(35,29,58,.99),rgba(18,16,31,.99));
+      box-shadow:0 0 0 100vmax rgba(5,4,12,.82),0 24px 80px rgba(0,0,0,.58);
+      animation:manage-panel-in .2s ease-out both;
+    }
+    @keyframes manage-panel-in{from{opacity:0}to{opacity:1}}
+    .profile-manage-panel[hidden]{display:none!important}
+    .profile-manage-panel .manage-card{
+      min-width:0;padding:16px;border:1px solid rgba(157,132,218,.3);
+      border-radius:16px;background:linear-gradient(145deg,rgba(42,35,63,.94),rgba(24,21,39,.98));
+    }
+    .profile-manage-panel .manage-card h3{margin:0 0 14px;font-size:12px;letter-spacing:.1em}
+    .profile-manage-panel .manage-field{gap:8px;margin:14px 0}
+    .profile-manage-panel .manage-field label{font-size:10px;letter-spacing:.08em;color:#bdb2d8}
+    .profile-manage-panel .manage-field input{
+      min-height:46px;padding:12px 14px;border:1px solid rgba(157,132,218,.32);
+      border-radius:12px;background:rgba(10,9,20,.72);font-size:14px;
+    }
+    .profile-manage-panel .manage-field input:disabled{opacity:.72;color:#e0d9ef}
+    .profile-manage-panel .manage-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .profile-manage-panel .manage-button{min-height:42px;padding:0 16px;border-radius:11px}
+    .profile-manage-panel .manage-note{margin-top:10px;line-height:1.55}
+    .profile-manage-panel .avatar-file-picker{min-height:66px;box-sizing:border-box}
+    .profile-manage-panel .avatar-file-selected{
+      padding:10px 12px;border:1px solid rgba(157,132,218,.25);border-radius:10px;
+      background:rgba(135,96,201,.12);line-height:1.5;
+    }
+    .profile-manage-panel #manage-upload-avatar{flex:1}
+    .profile-manage-panel #manage-delete-avatar{flex:1}
+    @media(max-width:560px){
+      .profile-manage-panel{
+        top:max(12px,env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));
+        left:12px;right:12px;width:auto;max-height:none;
+        transform:none;padding:12px;border-radius:17px;
+      }
+      .profile-manage-panel .manage-card{padding:13px}
+      .profile-manage-panel .manage-actions{display:grid;grid-template-columns:1fr 1fr}
+      .profile-manage-panel .manage-actions>.manage-button{width:100%;padding:0 8px;font-size:9px}
+      .profile-manage-panel #profile-manage-back{width:auto;justify-self:start}
+      .profile-manage-panel .avatar-file-picker{gap:10px;padding:12px}
+    }
     .profile,.stat,.players-friends-preview,.players-clans-preview,.match-mode-wrap,
     .match-search-status,.match-chat,.match-report-panel,.admin-panel,.manage-card,
     .rowcard,.empty,.players-feature,.player-profile-window{
