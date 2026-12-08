@@ -1161,6 +1161,38 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 .vortex-dna-foot{margin-top:13px;padding-top:10px;border-top:1px solid rgba(190,160,240,.12);color:#827895;font-size:7px;font-weight:850;letter-spacing:.14em}
 @media(max-width:360px){.vortex-dna{padding:13px}.vortex-dna-orbit{width:65px;height:65px}.vortex-dna-metrics>div{padding:9px 6px}.vortex-dna-metrics strong{font-size:14px}}
 
+
+    /* Player dossier, titles and career */
+    .profile-extra-section{margin-top:20px}
+    .profile-honors-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .profile-honor{position:relative;display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border:1px solid rgba(151,119,211,.3);border-radius:15px;background:linear-gradient(135deg,rgba(47,38,72,.78),rgba(23,20,39,.88));overflow:hidden}
+    .profile-honor.is-locked{opacity:.48;filter:saturate(.45)}
+    .profile-honor-icon{display:grid;place-items:center;width:39px;height:39px;flex:none;border-radius:12px;background:rgba(145,105,220,.18);border:1px solid rgba(177,145,245,.3);font-size:19px;color:#d5baff}
+    .profile-honor-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+    .profile-honor-copy strong{font-size:10px;letter-spacing:.06em;color:#eee8ff}
+    .profile-honor-copy small{font-size:9px;line-height:1.35;color:#a59cbd}
+    .profile-honor-state{position:absolute;right:8px;top:7px;font-size:7px;font-weight:900;letter-spacing:.1em;color:#9d83d3}
+    .profile-about-card,.profile-career-card{padding:15px;border:1px solid rgba(151,119,211,.32);border-radius:18px;background:linear-gradient(135deg,rgba(40,34,63,.82),rgba(20,18,34,.88));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+    .profile-about-head{display:flex;align-items:center;gap:11px}
+    .profile-about-mark{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#8c60ce,#44306d);font-weight:900;font-size:20px;box-shadow:0 0 18px rgba(140,90,220,.25)}
+    .profile-about-head div{display:flex;flex-direction:column;gap:4px;min-width:0}
+    .profile-about-head strong{font-size:15px;overflow-wrap:anywhere}
+    .profile-about-head small{font-size:8px;letter-spacing:.16em;color:#a995d4;font-weight:800}
+    .profile-about-card p{font-size:11px;line-height:1.6;color:#b9b2ce;margin:13px 0}
+    .profile-about-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .profile-about-fact{padding:9px;border-radius:11px;background:rgba(12,10,23,.42);border:1px solid rgba(145,119,205,.17);min-width:0}
+    .profile-about-fact small{display:block;font-size:8px;color:#928aa9;letter-spacing:.1em;margin-bottom:5px}
+    .profile-about-fact strong{display:block;font-size:11px;color:#e6def5;overflow-wrap:anywhere}
+    .profile-career-top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+    .profile-career-top strong{font-size:11px;letter-spacing:.08em}
+    .profile-career-top span{font-size:9px;color:#b99cf5}
+    .profile-career-track{height:7px;border-radius:20px;background:rgba(8,7,16,.7);overflow:hidden;margin-bottom:12px}
+    .profile-career-track i{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#6844a6,#bd9bff);box-shadow:0 0 10px rgba(173,130,245,.5)}
+    .profile-career-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .profile-career-stage{padding:9px 7px;border-radius:10px;background:rgba(12,10,23,.4);text-align:center}
+    .profile-career-stage strong{display:block;font-size:12px;color:#e8ddff}
+    .profile-career-stage small{display:block;margin-top:4px;font-size:8px;color:#958da9}
+    @media(max-width:390px){.profile-honors-grid{grid-template-columns:1fr}.profile-about-facts{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -1259,6 +1291,22 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           <div><small>РЕЙТИНГ</small><strong id="vortex-dna-elo">—</strong></div>
         </div>
         <div class="vortex-dna-foot">DNA ОБНОВЛЯЕТСЯ ПОСЛЕ КАЖДОГО МАТЧА</div>
+      </section>
+      <section class="profile-extra-section" id="profile-honors">
+        <div class="section-title"><h2>ТИТУЛЫ И ДОСТИЖЕНИЯ</h2><span id="profile-honors-count">0 / 6</span></div>
+        <div class="profile-honors-grid" id="profile-honors-grid"></div>
+      </section>
+      <section class="profile-extra-section" id="profile-about">
+        <div class="section-title"><h2>ДОСЬЕ ИГРОКА</h2><span>PLAYER CARD</span></div>
+        <div class="profile-about-card">
+          <div class="profile-about-head"><span class="profile-about-mark">V</span><div><strong id="profile-about-name">Игрок</strong><small id="profile-about-tag">VORTEX COMPETITOR</small></div></div>
+          <p id="profile-about-summary">Статистика игрока появится после первых матчей.</p>
+          <div class="profile-about-facts" id="profile-about-facts"></div>
+        </div>
+      </section>
+      <section class="profile-extra-section" id="profile-performance">
+        <div class="section-title"><h2>ИГРОВОЙ ПУТЬ</h2><span>CAREER</span></div>
+        <div class="profile-career-card" id="profile-career-card"></div>
       </section>
 
 
@@ -1993,6 +2041,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const rating = data.primary_rating || {};
           renderProfileRatings(data.ratings);
           renderVortexDNA(data.stats || {}, data.primary_rating || {});
+          renderProfileExtras(player, data.stats || {}, data.ratings || [], data.recent_matches || []);
           const stats = data.stats || {};
           const rank = rating.rank || {};
 
@@ -2090,6 +2139,63 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         dna.style.setProperty("--dna-win", rate + "%");
         dna.style.setProperty("--dna-experience", Math.min(100, games * 2) + "%");
         dna.style.setProperty("--dna-elo", Math.min(100, elo / 30) + "%");
+      }
+
+
+      function renderProfileExtras(player, stats, ratings, recentMatches) {
+        const games = Math.max(0, Number(stats.games || 0));
+        const wins = Math.max(0, Number(stats.wins || 0));
+        const losses = Math.max(0, Number(stats.losses || 0));
+        const rate = Math.max(0, Number(stats.win_rate || 0));
+        const list = [
+          {icon:"✦",name:"ПЕРВАЯ ПОБЕДА",desc:"Одержать первую победу",ok:wins>=1},
+          {icon:"⚔",name:"БОЕЦ",desc:"Сыграть 10 матчей",ok:games>=10},
+          {icon:"♜",name:"ВЕТЕРАН",desc:"Сыграть 25 матчей",ok:games>=25},
+          {icon:"◆",name:"СТАЯ МАТЧЕЙ",desc:"Сыграть 100 матчей",ok:games>=100},
+          {icon:"♛",name:"МАСТЕР ПОБЕД",desc:"Одержать 25 побед",ok:wins>=25},
+          {icon:"✧",name:"ЭЛИТА VORTEX",desc:"Достичь 1700 ELO в основном режиме",ok:Number((ratings||[]).find(x=>x.mode==="1v1")?.elo||0)>=1700}
+        ];
+        const grid=$("profile-honors-grid"); grid.replaceChildren();
+        list.forEach(item=>{
+          const card=document.createElement("div"); card.className="profile-honor"+(item.ok?"":" is-locked");
+          const icon=document.createElement("span");icon.className="profile-honor-icon";icon.textContent=item.icon;
+          const copy=document.createElement("div");copy.className="profile-honor-copy";
+          const name=document.createElement("strong");name.textContent=item.name;
+          const desc=document.createElement("small");desc.textContent=item.desc;
+          copy.append(name,desc);
+          const state=document.createElement("span");state.className="profile-honor-state";state.textContent=item.ok?"ОТКРЫТ":"ЗАКРЫТ";
+          card.append(icon,copy,state);grid.append(card);
+        });
+        $("profile-honors-count").textContent=list.filter(x=>x.ok).length+" / "+list.length;
+        const primary=(ratings||[]).find(x=>x.mode==="1v1")||(ratings||[])[0]||{};
+        const best=[...(ratings||[])].sort((a,b)=>Number(b.elo||0)-Number(a.elo||0))[0]||{};
+        $("profile-about-name").textContent=player.bs_nickname||player.display_name||"Игрок";
+        $("profile-about-tag").textContent=player.clan?"["+player.clan.tag+"] · VORTEX COMPETITOR":"VORTEX COMPETITOR";
+        const summary=games
+          ? "Сыграно "+games+" матчей: "+wins+" побед и "+losses+" поражений. Процент побед — "+rate+"%. "+(rate>=60?"Игрок показывает сильную результативность.":rate>=45?"Стабильный участник с потенциалом роста.":"Карьеру ещё можно переломить серией побед.")
+          : "Игрок зарегистрирован в VORTEX. Первые матчи откроют статистику, титулы и игровой профиль.";
+        $("profile-about-summary").textContent=summary;
+        const facts=[
+          ["BLOCK STRIKE ID",player.bs_id||"Не указан"],
+          ["КЛАН",player.clan?(player.clan.name||player.clan.tag):"Без клана"],
+          ["ОСНОВНОЙ РЕЖИМ",primary.mode?PROFILE_MODE_LABELS[primary.mode]||primary.mode:"Нет матчей"],
+          ["ЛУЧШИЙ РЕЙТИНГ",best.mode?(Number(best.elo||1000).toLocaleString("ru-RU")+" ELO"):"1000 ELO"],
+          ["ПОБЕДЫ / ПОРАЖЕНИЯ",wins+" / "+losses],
+          ["ПРОЦЕНТ ПОБЕД",rate+"%"]
+        ];
+        const factsEl=$("profile-about-facts");factsEl.replaceChildren();
+        facts.forEach(([label,value])=>{const box=document.createElement("div");box.className="profile-about-fact";const small=document.createElement("small");small.textContent=label;const strong=document.createElement("strong");strong.textContent=value;box.append(small,strong);factsEl.append(box);});
+        const career=$("profile-career-card");career.replaceChildren();
+        const next=games<10?10:games<25?25:games<100?100:250;
+        const prev=games<10?0:games<25?10:games<100?25:100;
+        const progress=Math.min(100,Math.max(0,(games-prev)/(next-prev)*100));
+        const top=document.createElement("div");top.className="profile-career-top";
+        const label=document.createElement("strong");label.textContent="ПРОГРЕСС К СЛЕДУЮЩЕМУ ТИТУЛУ";
+        const value=document.createElement("span");value.textContent=games+" / "+next+" МАТЧЕЙ";top.append(label,value);
+        const track=document.createElement("div");track.className="profile-career-track";const fill=document.createElement("i");fill.style.width=progress+"%";track.append(fill);
+        const stages=document.createElement("div");stages.className="profile-career-stages";
+        [[""+games,"СЫГРАНО"],[""+wins,"ПОБЕДЫ"],[rate+"%","WIN RATE"]].forEach(([v,l])=>{const item=document.createElement("div");item.className="profile-career-stage";const strong=document.createElement("strong");strong.textContent=v;const small=document.createElement("small");small.textContent=l;item.append(strong,small);stages.append(item);});
+        career.append(top,track,stages);
       }
 
       let managerProfileLoaded = false;
