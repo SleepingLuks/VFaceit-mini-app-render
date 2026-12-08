@@ -3215,29 +3215,53 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
             (vortexArchiveCache.matches||[]).forEach(m=>{
               const row=document.createElement("div");row.style.cssText="padding:10px;margin:6px 0;border:1px solid rgba(145,119,205,.2);border-radius:10px;background:rgba(12,10,22,.4)";
               const top=document.createElement("strong");top.style.cssText="display:block;font-size:10px;color:"+(m.result==="win"?"#7de0b3":"#ff9cae");top.textContent="#"+m.match_id+" · "+(m.result==="win"?"ПОБЕДА":"ПОРАЖЕНИЕ")+" · "+(m.score||"—");
-              const sub=document.createElement("small");sub.style.cssText="display:block;margin-top:5px;color:#aaa2c0;font-size:9px";sub.textContent=(m.mode||"")+" · K/D "+m.kills+"/"+m.deaths+" · ELO "+(m.elo_change===null?"—":(m.elo_change>0?"+":"")+m.elo_change);
-              row.append(top,sub);target.append(row);
+              const sub=document.createElement("small");sub.style.cssText="display:block;margin-top:5px;color:#aaa2c0;font-size:9px;line-height:1.55";sub.textContent=(m.mode||"")+" · "+(m.map||"КАРТА НЕ УКАЗАНА")+" · K/D "+m.kills+"/"+m.deaths+" · ELO "+(m.elo_change===null?"—":(m.elo_change>0?"+":"")+m.elo_change);
+              const season=document.createElement("small");season.style.cssText="display:block;margin-top:4px;color:#b99cf5;font-size:8px;letter-spacing:.04em";season.textContent=(m.season_name||"СЕЗОН НЕ ОПРЕДЕЛЁН")+" · "+(m.date||"ДАТА НЕ УКАЗАНА");
+              row.append(top,sub,season);target.append(row);
             });
             if(!(vortexArchiveCache.matches||[]).length){const empty=document.createElement("p");empty.textContent="Завершённых матчей пока нет.";empty.style.color="#aaa2c0";target.append(empty);}
           } else {
-            const heading=document.createElement("strong");heading.textContent="СОХРАНЁННЫЕ СЕЗОНЫ";heading.style.cssText="display:block;margin:4px 0 10px;color:#d8c5ff;font-size:12px";target.append(heading);
-            (vortexArchiveCache.seasons||[]).forEach(season=>{
-              const button=document.createElement("button");button.type="button";button.className="social-btn";button.style.cssText="display:flex;width:100%;justify-content:space-between;margin:6px 0";
-              const name=document.createElement("span");name.textContent=season.name+" · "+(season.status==="active"?"ТЕКУЩИЙ":"ЗАВЕРШЁН");
-              const value=document.createElement("strong");value.textContent=season.elo+" ELO";button.append(name,value);
-              button.addEventListener("click",async()=>{
-                const card=await api("/api/v1/history/me/seasons/"+season.id);
-                const stats=card.stats;
-                target.querySelectorAll(".vortex-season-detail").forEach(x=>x.remove());
-                const detail=document.createElement("div");detail.className="vortex-season-detail";detail.style.cssText="display:grid;gap:6px;margin-top:10px;padding:10px;border:1px solid rgba(145,119,205,.28);border-radius:12px;background:rgba(12,10,22,.45)";
-                const title=document.createElement("strong");title.textContent=card.season.name+" · ИТОГОВАЯ КАРТОЧКА";title.style.color="#d8c5ff";detail.append(title);
-                if(stats){[["МЕСТО",card.place?("#"+card.place):"—"],["ELO",stats.elo],["ПОБЕДЫ",stats.wins],["ПОРАЖЕНИЯ",stats.losses],["МАТЧИ",stats.matches],["УБИЙСТВА",stats.kills],["СМЕРТИ",stats.deaths],["K/D",stats.kd]].forEach(([a,b])=>detail.append(vortexArchiveLine(a,b)));}
-                else {const empty=document.createElement("p");empty.textContent="В этом сезоне игрок не провёл матчей.";empty.style.color="#aaa2c0";detail.append(empty);}
-                target.append(detail);
+            const seasons=(vortexArchiveCache.seasons||[]).slice().sort((a,b)=>Number(b.id)-Number(a.id));
+            const tabs=document.createElement("div");tabs.style.cssText="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 10px";
+            const list=document.createElement("div");target.append(tabs,list);
+            const renderSeasonGroup=(group)=>{
+              list.replaceChildren();
+              const groups={
+                current:{title:"ТЕКУЩИЙ СЕЗОН",items:seasons.filter(x=>x.period==="current"||x.is_current)},
+                previous:{title:"ПРОШЛЫЙ СЕЗОН",items:seasons.filter(x=>x.period==="previous"||x.is_previous)},
+                archive:{title:"АРХИВ ПРЕДЫДУЩИХ СЕЗОНОВ",items:seasons.filter(x=>x.period==="archive"&&!x.is_current&&!x.is_previous)},
+                all:{title:"ВСЯ ИСТОРИЯ СЕЗОНОВ",items:seasons}
+              };
+              const selected=groups[group]||groups.all;
+              const heading=document.createElement("strong");heading.textContent=selected.title;heading.style.cssText="display:block;margin:4px 0 9px;color:#d8c5ff;font-size:10px;letter-spacing:.1em";list.append(heading);
+              if(!selected.items.length){const empty=document.createElement("p");empty.textContent=group==="current"?"Активный сезон ещё не содержит матчей.":group==="previous"?"Предыдущего завершённого сезона пока нет.":"В этом разделе пока нет сезонов.";empty.style.cssText="color:#aaa2c0;font-size:10px;line-height:1.5";list.append(empty);return;}
+              selected.items.forEach(season=>{
+                const current=season.period==="current"||season.is_current,previous=season.period==="previous"||season.is_previous;
+                const button=document.createElement("button");button.type="button";button.className="social-btn";button.style.cssText="display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;padding:11px";
+                const name=document.createElement("span");name.style.cssText="text-align:left;min-width:0";name.textContent=season.name+" · "+(current?"ТЕКУЩИЙ СЕЗОН":previous?"ПРОШЛЫЙ СЕЗОН":"АРХИВ");
+                const value=document.createElement("strong");value.style.cssText="white-space:nowrap";value.textContent=season.elo.toLocaleString("ru-RU")+" ELO";button.append(name,value);
+                button.addEventListener("click",async()=>{
+                  try{
+                    const card=await api("/api/v1/history/me/seasons/"+season.id),stats=card.stats;
+                    target.querySelectorAll(".vortex-season-detail").forEach(x=>x.remove());
+                    const detail=document.createElement("div");detail.className="vortex-season-detail";detail.style.cssText="display:grid;gap:6px;margin-top:10px;padding:12px;border:1px solid rgba(145,119,205,.28);border-radius:12px;background:rgba(12,10,22,.45)";
+                    const title=document.createElement("strong");title.textContent=(current?"ТЕКУЩИЙ СЕЗОН":previous?"ПРОШЛЫЙ СЕЗОН":"СЕЗОННЫЙ АРХИВ")+" · "+card.season.name;title.style.cssText="color:#d8c5ff;font-size:10px";detail.append(title);
+                    const dates=document.createElement("small");dates.textContent=(card.season.start_at||"Дата начала неизвестна")+" — "+(card.season.end_at||"идёт сейчас");dates.style.cssText="color:#9289aa;font-size:9px";detail.append(dates);
+                    if(stats){[["МЕСТО В СЕЗОНЕ",card.place?("#"+card.place):"—"],["ELO",stats.elo],["ПОБЕДЫ",stats.wins],["ПОРАЖЕНИЯ",stats.losses],["МАТЧИ",stats.matches],["УБИЙСТВА",stats.kills],["СМЕРТИ",stats.deaths],["K/D",stats.kd]].forEach(([a,b])=>detail.append(vortexArchiveLine(a,b)));}
+                    else {const empty=document.createElement("p");empty.textContent="В этом сезоне игрок не провёл подтверждённых матчей.";empty.style.cssText="color:#aaa2c0;font-size:10px";detail.append(empty);}
+                    list.append(detail);
+                  }catch(error){showApiError(error);}
+                });
+                list.append(button);
               });
-              target.append(button);
+            };
+            [["current","ТЕКУЩИЙ"],["previous","ПРОШЛЫЙ"],["archive","АРХИВ"],["all","ВСЕ СЕЗОНЫ"]].forEach(([key,label],index)=>{
+              const tab=document.createElement("button");tab.type="button";tab.textContent=label;tab.style.cssText="min-width:0;padding:9px 3px;border:1px solid rgba(145,119,205,.25);border-radius:9px;background:rgba(255,255,255,.035);color:#bcb0d7;font:800 8px Inter,sans-serif";
+              tab.addEventListener("click",()=>{tabs.querySelectorAll("button").forEach(x=>{x.style.background=x===tab?"linear-gradient(120deg,#7651b2,#4b3478)":"rgba(255,255,255,.035)";x.style.color=x===tab?"#fff":"#bcb0d7";});renderSeasonGroup(key);});
+              tabs.append(tab);if(index===0){tab.style.background="linear-gradient(120deg,#7651b2,#4b3478)";tab.style.color="#fff";}
             });
-            if(!(vortexArchiveCache.seasons||[]).length){const empty=document.createElement("p");empty.textContent="Сезонная история появится после первых матчей.";empty.style.color="#aaa2c0";target.append(empty);}
+            renderSeasonGroup("current");
+            if(!seasons.length){const empty=document.createElement("p");empty.textContent="Сезонная история появится после первых подтверждённых матчей.";empty.style.color="#aaa2c0";list.append(empty);}
           }
         } catch(error) {target.replaceChildren();const note=document.createElement("p");note.textContent=formatApiError(error);note.style.color="#ff9cae";target.append(note);}
       }
