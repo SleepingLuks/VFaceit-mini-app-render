@@ -3042,6 +3042,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
       function setAvatar(url, name, onError) {
         const box = $("avatar-inner");
+        if (!box) return;
         box.replaceChildren();
         const initial = (String(name || "V").trim()[0] || "V").toUpperCase();
         const fallback = () => { box.replaceChildren(); const s = document.createElement("span"); s.textContent = initial; box.append(s); };
@@ -3109,8 +3110,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       }
 
       function applyVortexProfile(p) {
+        p = p || {};
+        const setText = (id, value) => { const node = $(id); if (node) node.textContent = String(value); };
+        const setStyle = (node, key, value) => { if (node) node.style.setProperty(key, value); };
         const elo = Number(p.elo);
-        $("rating-text").textContent = (Number.isFinite(elo) ? elo.toLocaleString("ru-RU") : p.elo) + " elo";
+        setText("rating-text", (Number.isFinite(elo) ? elo.toLocaleString("ru-RU") : (p.elo ?? "—")) + " elo");
         const wins = Number(p.wins), rate = Number(p.win_rate);
         let matches = Number(p.matches ?? p.total_matches);
         let losses = Number(p.losses);
@@ -3119,27 +3123,29 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           else if (Number.isFinite(wins) && Number.isFinite(rate) && rate > 0) matches = Math.round(wins * 100 / rate);
         }
         if (!Number.isFinite(losses) && Number.isFinite(matches) && Number.isFinite(wins)) losses = Math.max(0, matches - wins);
-        $("matches").textContent = Number.isFinite(matches) ? matches : "—";
-        $("losses").textContent = Number.isFinite(losses) ? losses : "—";
+        setText("matches", Number.isFinite(matches) ? matches : "—");
+        setText("losses", Number.isFinite(losses) ? losses : "—");
 
         const { lvl, pct } = levelInfo(p);
         const rgb = LVL_RGB[lvl];
-        ringEl.style.setProperty("--lc", "rgb(" + rgb.join(",") + ")");
-        ringEl.style.setProperty("--lcr", rgb.join(","));
-        const card = document.querySelector(".profile");
-        card.style.setProperty("--lc", "rgb(" + rgb.join(",") + ")");
-        document.querySelector(".elo-pill").style.setProperty("--elo-level-color", "rgb(" + rgb.join(",") + ")");
-        $("prog-fill").style.setProperty("--lc", "rgb(" + rgb.join(",") + ")");
-        $("lvl-num").textContent = lvl;
-        $("lvl-label").textContent = "LEVEL " + lvl;
-        $("lvl-next").textContent = lvl >= 10 ? "NEXT: MAX LEVEL" : "NEXT: LEVEL " + (lvl + 1);
-        $("prog-label").textContent = pct + "% ДО СЛЕДУЮЩЕГО LVL";
+        const color = "rgb(" + rgb.join(",") + ")";
+        setStyle(ringEl, "--lc", color);
+        setStyle(ringEl, "--lcr", rgb.join(","));
+        setStyle(document.querySelector(".profile"), "--lc", color);
+        setStyle(document.querySelector(".elo-pill"), "--elo-level-color", color);
+        setStyle($("prog-fill"), "--lc", color);
+        setText("lvl-num", lvl);
+        setText("lvl-label", "LEVEL " + lvl);
+        setText("lvl-next", lvl >= 10 ? "NEXT: MAX LEVEL" : "NEXT: LEVEL " + (lvl + 1));
+        setText("prog-label", pct + "% ДО СЛЕДУЮЩЕГО LVL");
         setAvatar(p.avatar || p.avatar_url || tg?.initDataUnsafe?.user?.photo_url, p.nickname);
-        requestAnimationFrame(() => requestAnimationFrame(() => { $("prog-fill").style.width = pct + "%"; }));
-        animateArc(100);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const fill = $("prog-fill");
+          if (fill) fill.style.width = pct + "%";
+        }));
+        if (ringEl) animateArc(100);
         revealNumericStats();
       }
-
       let vortexArchiveCache = null;
       function vortexArchiveLine(label, value) {
         const row=document.createElement("div");
