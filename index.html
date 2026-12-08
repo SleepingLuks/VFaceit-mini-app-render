@@ -4691,9 +4691,12 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           });
           $("registration-view").hidden = true;
           $("site-lock").hidden = false;
-          if (error.message === "ACCOUNT_BANNED") {
-            $("site-lock").querySelector("h2").textContent = "ДОСТУП ЗАБЛОКИРОВАН";
-            $("site-lock").querySelector("p").textContent = "Этот аккаунт ограничен в VORTEX FACEIT. Обратись к администрации.";
+          const restriction = error.detail && typeof error.detail === "object" ? error.detail : null;
+          if (restriction?.code === "PLAYER_BANNED" || error.message === "PLAYER_BANNED" || error.message === "ACCOUNT_BANNED") {
+            $("site-lock").querySelector("h2").textContent = "ДОСТУП ОГРАНИЧЕН";
+            const reason = restriction?.reason ? "\\nПричина: " + restriction.reason : "";
+            const until = restriction?.expires_at ? "\\nСрок окончания: " + new Date(restriction.expires_at).toLocaleString("ru-RU") : "\\nСрок: бессрочно";
+            $("site-lock").querySelector("p").textContent = "Доступ к VORTEX FACEIT заблокирован администрацией." + reason + until + "\\nЕсли считаешь это ошибкой — обратись к администрации.";
           } else if (error.message === "OPEN_IN_TELEGRAM") {
             $("site-lock").querySelector("h2").textContent = "ОТКРОЙТЕ В TELEGRAM";
             $("site-lock").querySelector("p").textContent = "Для авторизации нужен Telegram WebApp. Открой VORTEX FACEIT через кнопку Mini App в боте, а не обычной ссылкой в браузере.";
