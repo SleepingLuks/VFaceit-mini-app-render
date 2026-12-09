@@ -85,6 +85,42 @@
        background:linear-gradient(90deg,#8f172b 0%,#d92e43 52%,#ff6575 100%)!important;
        box-shadow:0 0 9px rgba(255,75,95,.62)!important;
      }
+
+    /* Profile stats: compact equal tiles, tabular counters and animated win-rate ring. */
+    #view-profile .stats .stat{min-height:112px;height:112px;box-sizing:border-box;justify-content:flex-start;gap:7px;padding:11px 12px;overflow:hidden}
+    #view-profile .stats .stat-top{min-height:23px;gap:7px}
+    #view-profile .stats .stat svg{width:22px;height:22px}
+    #view-profile .stats .stat b{font-size:29px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.035em;line-height:1}
+    #view-profile #matches{color:#d9d2e8}
+    #view-profile #wins{color:#65dda4}
+    #view-profile #losses{color:#ff788e}
+    #view-profile .stat-context{display:block;margin-top:auto;color:#9389aa;font-size:8px;font-weight:650;letter-spacing:.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #view-profile .stat-winrate #winrate{display:grid;place-items:center;align-self:flex-start;width:52px;height:52px;border-radius:50%;font-size:0;background:conic-gradient(#8f6ad0 calc(var(--win-rate,0)*1%),rgba(145,125,180,.17) 0);position:relative;isolation:isolate}
+    #view-profile .stat-winrate #winrate:before{content:"";position:absolute;inset:4px;border-radius:50%;background:#211b32;z-index:0}
+    #view-profile .stat-winrate #winrate:after{content:attr(data-value);position:relative;z-index:1;font-size:14px;color:#e9dcff}
+    #view-profile .profile-rating-row{grid-template-columns:minmax(0,1fr) 88px!important;align-items:center!important;gap:10px!important}
+    #view-profile .profile-rating-heading{justify-content:center}
+    #view-profile .profile-rating-main{display:grid;gap:8px;margin-top:8px;text-align:center}
+    #view-profile .profile-rating-elo{display:flex!important;min-width:0!important;width:100%;box-sizing:border-box;align-items:center;justify-content:center;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:25px!important;line-height:1!important;font-weight:950!important;font-variant-numeric:tabular-nums;letter-spacing:-.04em;background-image:linear-gradient(100deg,#d9c0ff,#9b75e2 55%,#e6d6ff)!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+    #view-profile .profile-rating-elo small{display:none}
+    #view-profile .profile-rating-stats{margin-top:0;gap:5px}
+    #view-profile .profile-rating-stat{min-height:34px;box-sizing:border-box;align-items:center;justify-content:center;padding:5px 3px}
+    #view-profile .profile-rating-stat b{font-size:12px;font-variant-numeric:tabular-nums}
+    #view-profile .profile-rating-stat small{font-size:7px}
+    #view-profile .profile-rating-stat:nth-child(1) b{color:#65dda4}
+    #view-profile .profile-rating-stat:nth-child(2) b{color:#ff788e}
+    #view-profile .profile-rating-stat:nth-child(3) b{color:#d9d2e8}
+    #view-profile .profile-rating-side{display:grid;justify-items:center;gap:7px}
+    #view-profile .profile-mode-winring{--rate:0;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:conic-gradient(#9c79e2 calc(var(--rate)*1%),rgba(145,125,180,.16) 0);position:relative}
+    #view-profile .profile-mode-winring:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#211b32}
+    #view-profile .profile-mode-winring strong{position:relative;z-index:1;color:#e9dcff;font-size:12px;font-variant-numeric:tabular-nums}
+    #view-profile .profile-mode-winring small{position:absolute;top:calc(100% + 3px);font-size:6px;color:#9e91b9;letter-spacing:.07em;white-space:nowrap}
+    #view-profile .profile-rating-spark{width:78px;height:25px;overflow:visible;opacity:.85}
+    #view-profile .profile-rating-progress{margin-top:7px;text-align:center;color:#bca9df;font-size:8px}
+    #view-profile .profile-competitive-panel{margin-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+    #view-profile{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+    @media(max-width:360px){#view-profile .stats .stat{padding:9px;min-height:106px;height:106px}#view-profile .stats .stat b{font-size:25px}#view-profile .profile-rating-row{grid-template-columns:minmax(0,1fr) 72px!important}#view-profile .profile-mode-winring{width:54px;height:54px}#view-profile .profile-rating-spark{width:65px}}
+
     /* stats */
     .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
     .stat{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
@@ -2227,16 +2263,16 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       <div class="stats">
         <div class="stat"><div class="stat-top">
           <svg viewBox="0 0 32 32" fill="none" stroke="url(#ig)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b48cf7"/><stop offset="1" stop-color="#7a4fc0"/></linearGradient></defs><g transform="translate(4 4) scale(1)"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></g></svg>
-          <small>Матчей</small></div><b id="matches">—</b></div>
+          <small>Матчей</small></div><b id="matches">—</b><small class="stat-context" id="matches-context">За всё время</small></div>
         <div class="stat"><div class="stat-top">
           <svg viewBox="0 0 32 32" fill="url(#ig)"><path d="M3 10l6 5 7-9 7 9 6-5-3 15H6L3 10z"/><rect x="6" y="26" width="20" height="3" rx="1.2"/></svg>
-          <small>Побед</small></div><b id="wins">—</b></div>
+          <small>Побед</small></div><b id="wins">—</b><small class="stat-context" id="wins-context">За всё время</small></div>
         <div class="stat"><div class="stat-top">
           <svg viewBox="0 0 32 32"><path d="M16 3l11 4v9c0 6.5-4.6 10.8-11 13-6.4-2.2-11-6.5-11-13V7l11-4z" fill="url(#ig)"/><path d="M17.5 5l-4 7 4 3-4 8" stroke="#1d1a30" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
-          <small>Поражений</small></div><b id="losses">—</b></div>
+          <small>Поражений</small></div><b id="losses">—</b><small class="stat-context" id="losses-context">За всё время</small></div>
         <div class="stat"><div class="stat-top">
           <svg viewBox="0 0 32 32" fill="none" stroke="url(#ig)" stroke-width="3.2" stroke-linecap="round"><circle cx="9" cy="9" r="4"/><circle cx="23" cy="23" r="4"/><path d="M26 6L6 26"/></svg>
-          <small>Процент побед</small></div><b id="winrate">—</b></div>
+          <small>Процент побед</small></div><b id="winrate" data-value="—">—</b><small class="stat-context" id="winrate-context">Победы / матчи</small></div>
       </div>
       <div class="section-title profile-ratings-title"><h2>МОИ РЕЙТИНГИ</h2><span>5 MODES</span></div>
       <div id="profile-ratings-list" class="profile-ratings-list"><div class="empty">Загрузка рейтингов…</div></div>
@@ -3763,7 +3799,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             const last=points[points.length-1],dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",last.x);dot.setAttribute("cy",last.y);dot.setAttribute("r","4");dot.setAttribute("fill","#e8d9ff");chart.append(dot);
             const label=document.createElementNS(ns,"text");label.setAttribute("x","310");label.setAttribute("y",String(Math.max(12,last.y-9)));label.setAttribute("text-anchor","end");label.setAttribute("fill","#e7d8ff");label.setAttribute("font-size","9");label.setAttribute("font-weight","800");label.textContent=String(values[values.length-1])+" ELO";chart.append(label);
           }
-          const matches=archive.matches||[];let best=0,streak=0;matches.slice().reverse().forEach(item=>{if(item.result==="win"){streak++;best=Math.max(best,streak);}else streak=0;});
+          const matches=archive.matches||[];let best=0,streak=0;matches.slice().reverse().forEach(item=>{if(item.result==="win"){streak++;best=Math.max(best,streak);}else streak=0;});const weekAgo=Date.now()-7*86400000;const weekMatches=matches.filter(item=>{const date=Date.parse(String(item.date||""));return Number.isFinite(date)&&date>=weekAgo;}).length;const matchContext=$("matches-context"),winContext=$("wins-context");if(matchContext)matchContext.textContent="За 7 дней: "+weekMatches;if(winContext)winContext.textContent="Лучшая серия: "+best;
           const days=new Map();matches.forEach(item=>{if(item.result==="win"&&item.date){const day=new Date(item.date).toLocaleDateString("ru-RU");days.set(day,(days.get(day)||0)+1);}});
           const bestDay=[...days.entries()].sort((a,b)=>b[1]-a[1])[0];insights.replaceChildren();
           [["ЛУЧШАЯ СЕРИЯ",best+" ПОБЕДЫ"],["ЛУЧШИЙ ДЕНЬ",bestDay?bestDay[0]+" · "+bestDay[1]+" ПОБ.":"—"]].forEach(([caption,value])=>{const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=caption;strong.textContent=value;box.append(small,strong);insights.append(box);});
@@ -3786,7 +3822,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           left.append(rankName,rankCaption);
           const emblem=document.createElement("strong");emblem.textContent="✦";emblem.style.cssText="font-size:30px;color:"+(rank.color||"#b99cf5");
           rankBox.append(left,emblem);target.append(rankBox);
-          const profileRankLabel=$("lvl-label"),profileRankNum=$("lvl-num"),profileRankNext=$("lvl-next"),profileProgressLabel=$("prog-label");if(profileRankLabel)profileRankLabel.textContent=String(rank.name||"1");if(profileRankNum)profileRankNum.textContent=String(rank.name||"1");if(profileRankNext)profileRankNext.textContent=rank.next?"NEXT · "+rank.next.toUpperCase():"MAX RANK";if(profileProgressLabel)profileProgressLabel.textContent=rank.next?rank.remaining+" ELO ДО "+rank.next.toUpperCase():"МАКСИМАЛЬНЫЙ РАНГ";const rankProgress=Math.max(0,Math.min(100,Number(rank.progress||0)));const existingProgress=$("prog-fill");if(existingProgress)existingProgress.style.width=rankProgress+"%";const ring=$("ring");if(ring){const hex=String(rank.color||"#b99cf5").replace("#","");const rgb=[parseInt(hex.slice(0,2),16)||185,parseInt(hex.slice(2,4),16)||156,parseInt(hex.slice(4,6),16)||245];ring.style.setProperty("--lc",rank.color||"#b99cf5");ring.style.setProperty("--lcr",rgb.join(","));ring.style.setProperty("--s","58deg");ring.style.setProperty("--e","28deg");ring.style.setProperty("--a",(86+246*rankProgress/100)+"deg");}const progress=document.createElement("div");progress.className="competitive-progress";
+          const profileRankLabel=$("lvl-label"),profileRankNum=$("lvl-num"),profileRankNext=$("lvl-next"),profileProgressLabel=$("prog-label");const currentLevel=Number(rank.name)||1;const nextLevel=rank.next?Number(rank.next):null;if(profileRankLabel)profileRankLabel.textContent="УРОВЕНЬ "+currentLevel;if(profileRankNum)profileRankNum.textContent=String(currentLevel);if(profileRankNext)profileRankNext.textContent=nextLevel?"Уровень "+currentLevel+" → "+nextLevel:"Максимальный уровень";if(profileProgressLabel)profileProgressLabel.textContent=nextLevel?"До уровня "+nextLevel+": "+Number(rank.remaining||0)+" ELO":"Максимальный уровень";const rankProgress=Math.max(0,Math.min(100,Number(rank.progress||0)));const existingProgress=$("prog-fill");if(existingProgress)existingProgress.style.width=rankProgress+"%";const ring=$("ring");if(ring){const hex=String(rank.color||"#b99cf5").replace("#","");const rgb=[parseInt(hex.slice(0,2),16)||185,parseInt(hex.slice(2,4),16)||156,parseInt(hex.slice(4,6),16)||245];ring.style.setProperty("--lc",rank.color||"#b99cf5");ring.style.setProperty("--lcr",rgb.join(","));ring.style.setProperty("--s","58deg");ring.style.setProperty("--e","28deg");ring.style.setProperty("--a",(86+246*rankProgress/100)+"deg");}const progress=document.createElement("div");progress.className="competitive-progress";
           const fill=document.createElement("i");fill.style.width=Math.max(0,Math.min(100,Number(rank.progress||0)))+"%";progress.append(fill);target.append(progress);
           const prev=localStorage.getItem("vortex_rank_1v1");
           if(prev&&prev!==rank.name){const legacyRanks={Bronze:1,Silver:2,Gold:3,Platinum:4,Diamond:5,Master:6,Grandmaster:7,Champion:8,Vortex:9};const previousRank=Number(prev)||legacyRanks[prev]||0;if(Number(rank.name)>previousRank){rankBox.classList.add("rank-up-animation");const up=document.createElement("small");up.textContent="✦ РАНГ ПОВЫШЕН";up.style.cssText="display:block;margin-top:8px;color:#d8baff;font-size:10px;font-weight:900;letter-spacing:.12em";target.append(up);try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}}}
@@ -4010,49 +4046,39 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         "melee1v1":"РЕЗНЯ 1×1", "melee2v2":"РЕЗНЯ 2×2"
       };
       function createProfileRatingRow(label, rating) {
-        const row = document.createElement("div");
-        row.className = "profile-rating-row";
-        const info = document.createElement("div");
-        info.className = "profile-rating-name";
-        const heading = document.createElement("div");
-        heading.className = "profile-rating-heading";
-        const modeName = document.createElement("span");
-        modeName.textContent = label;
-        const brand = document.createElement("span");
-        brand.className = "profile-rating-brand";
-        brand.textContent = "VORTEX FACEIT";
-        heading.append(modeName, brand);
-        const games = Math.max(0, Number(rating.games ?? rating.matches ?? 0));
-        const wins = Math.max(0, Number(rating.wins || 0));
-        const losses = Math.max(0, Number(rating.losses || 0));
-        const stats = document.createElement("div");
-        stats.className = "profile-rating-stats";
-        [["ПОБЕДЫ", wins], ["ПОРАЖЕНИЯ", losses], ["МАТЧИ", games]].forEach(([caption, value]) => {
-          const item = document.createElement("div");
-          item.className = "profile-rating-stat";
-          const number = document.createElement("b");
-          number.textContent = Number(value).toLocaleString("ru-RU");
-          const title = document.createElement("small");
-          title.textContent = caption;
-          item.append(number, title);
-          stats.append(item);
+        const row=document.createElement("div");row.className="profile-rating-row";
+        const info=document.createElement("div");info.className="profile-rating-name";
+        const heading=document.createElement("div");heading.className="profile-rating-heading";
+        const modeName=document.createElement("span");modeName.textContent=label;
+        const brand=document.createElement("span");brand.className="profile-rating-brand";brand.textContent="VORTEX FACEIT";
+        heading.append(modeName,brand);
+        const games=Math.max(0,Number(rating.games??rating.matches??0)),wins=Math.max(0,Number(rating.wins||0)),losses=Math.max(0,Number(rating.losses||0));
+        const rate=games?Math.round(wins*100/games):0,eloNumber=Math.max(0,Number(rating.elo??0));
+        const main=document.createElement("div");main.className="profile-rating-main";
+        const elo=document.createElement("div");elo.className="profile-rating-elo";elo.textContent=eloNumber.toLocaleString("ru-RU")+" ELO";
+        const stats=document.createElement("div");stats.className="profile-rating-stats";
+        [["ПОБЕДЫ",wins],["ПОРАЖЕНИЯ",losses],["МАТЧИ",games]].forEach(([caption,value])=>{
+          const item=document.createElement("div");item.className="profile-rating-stat";
+          const number=document.createElement("b");number.textContent=Number(value).toLocaleString("ru-RU");
+          const title=document.createElement("small");title.textContent=caption;item.append(number,title);stats.append(item);
         });
-        info.append(heading, stats);
-        if (rating.rank && rating.rank.name) {
-          const rank = document.createElement("div");
-          rank.className = "profile-rating-progress";
-          rank.textContent = rating.rank.name;
-          info.append(rank);
+        main.append(elo,stats);info.append(heading,main);
+        if(rating.rank&&rating.rank.name){const rank=document.createElement("div");rank.className="profile-rating-progress";rank.textContent="УРОВЕНЬ "+rating.rank.name;info.append(rank);}
+        const side=document.createElement("div");side.className="profile-rating-side";
+        const ring=document.createElement("div");ring.className="profile-mode-winring";ring.style.setProperty("--rate",String(rate));
+        const ringValue=document.createElement("strong");ringValue.textContent=rate+"%";
+        const ringLabel=document.createElement("small");ringLabel.textContent="ПОБЕД";ring.append(ringValue,ringLabel);side.append(ring);
+        const history=Array.isArray(rating.elo_history)?rating.elo_history:(Array.isArray(rating.history)?rating.history:[]);
+        const values=history.map(item=>Number(item.new_elo??item.elo)).filter(Number.isFinite).slice(-8);
+        if(values.length>1){
+          const spark=document.createElementNS("http://www.w3.org/2000/svg","svg");spark.setAttribute("viewBox","0 0 78 25");spark.setAttribute("class","profile-rating-spark");
+          const min=Math.min(...values),max=Math.max(...values),span=Math.max(1,max-min);
+          const points=values.map((value,index)=>[2+index*74/(values.length-1),21-(value-min)/span*16]);
+          const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+          path.setAttribute("d",points.map((point,index)=>(index?"L":"M")+point[0].toFixed(1)+" "+point[1].toFixed(1)).join(" "));
+          path.setAttribute("fill","none");path.setAttribute("stroke","#b99cf5");path.setAttribute("stroke-width","2");path.setAttribute("stroke-linecap","round");spark.append(path);side.append(spark);
         }
-        const elo = document.createElement("div");
-        elo.className = "profile-rating-elo";
-        const eloValue = document.createElement("span");
-        eloValue.textContent = Math.max(0, Number(rating.elo ?? 0)).toLocaleString("ru-RU") + " ELO";
-        const eloLabel = document.createElement("small");
-        eloLabel.textContent = "РЕЙТИНГ";
-        elo.append(eloValue, eloLabel);
-        row.append(info, elo);
-        return row;
+        row.append(info,side);return row;
       }
       function renderProfileRatingSelector(target, ratings) {
         if (!target) return;
