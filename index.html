@@ -2679,8 +2679,27 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             <button type="button" data-admin-tool="reports">✉ ЖАЛОБЫ И ОБРАЩЕНИЯ</button>
             <button type="button" data-admin-tool="matches">📋 ОТЧЁТЫ МАТЧЕЙ</button>
             <button type="button" data-admin-tool="audit">🕘 ИСТОРИЯ ДЕЙСТВИЙ</button>
+            <button type="button" data-admin-tool="coins">◈ VORTEX COINS</button>
             <button type="button" data-admin-tool="reset">⚠ ОПАСНАЯ ЗОНА</button>
           </div>
+
+          <section class="admin-tool-view" id="admin-tool-coins" hidden>
+            <h3>VORTEX COINS · ЭКОНОМИКА</h3>
+            <div class="admin-add-row"><input id="admin-coins-query" type="search" maxlength="64" placeholder="Ник, BS ID или Telegram ID"><button id="admin-coins-search" type="button">НАЙТИ</button></div>
+            <div id="admin-coins-results" class="admin-list">Найди игрока для управления балансом и предметами.</div>
+            <div id="admin-coins-selected" class="admin-selected-player" hidden></div>
+            <div class="admin-add-row"><input id="admin-coins-amount" type="number" min="-1000000" max="1000000" placeholder="+/- монеты"><input id="admin-coins-reason" type="text" maxlength="300" placeholder="Причина операции"></div>
+            <button class="admin-toggle" id="admin-coins-adjust" type="button" disabled>ИЗМЕНИТЬ БАЛАНС</button>
+            <div class="admin-add-row" style="margin-top:12px"><select id="admin-coins-item"></select><button id="admin-coins-grant" type="button" disabled>ВЫДАТЬ ПРЕДМЕТ</button></div>
+            <button class="admin-toggle" id="admin-coins-revoke" type="button" disabled>ЗАБРАТЬ ПРЕДМЕТ</button>
+            <div class="admin-tool-note" id="admin-coins-note" role="status"></div>
+            <h3 style="margin-top:18px">НАСТРОЙКИ ЭКОНОМИКИ</h3>
+            <div class="admin-add-row"><input id="coins-config-win" type="number" min="0" max="10000" placeholder="Победа"><input id="coins-config-loss" type="number" min="0" max="10000" placeholder="Поражение"></div>
+            <div class="admin-add-row"><input id="coins-config-streak" type="number" min="0" max="10000" placeholder="Бонус серии"><input id="coins-config-first" type="number" min="0" max="10000" placeholder="Первая победа"></div>
+            <div class="admin-add-row"><input id="coins-config-limit" type="number" min="0" max="100" placeholder="Лимит соперников"><input id="coins-config-daily" type="text" maxlength="100" placeholder="20,25,30,35,40,45,60"></div>
+            <button class="admin-toggle" id="admin-coins-config-save" type="button">СОХРАНИТЬ НАСТРОЙКИ</button>
+            <div class="admin-tool-note" id="admin-coins-config-note" role="status"></div>
+          </section>
 
           <section class="admin-tool-view" id="admin-tool-elo" hidden>
             <h3>ВЫДАЧА ELO</h3>
