@@ -2314,6 +2314,30 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .match-search-player-name.name-gold{color:#edc76f!important;text-shadow:0 0 8px rgba(225,183,91,.2)}
     .match-search-player-name.name-neon{color:#9deaff!important;text-shadow:0 0 7px rgba(74,214,255,.35)}
     .match-search-player-name.name-gradient{background:linear-gradient(90deg,#c7a5ff,#f0c5ff,#9ecfff);background-clip:text;-webkit-background-clip:text;color:transparent!important}
+
+    .vortex-match-reward{position:fixed;inset:0;z-index:1800;display:grid;place-items:center;padding:20px;background:rgba(5,4,12,.78);backdrop-filter:blur(12px);animation:vortex-reward-fade .35s ease}
+    .vortex-match-reward-card{position:relative;width:min(100%,340px);overflow:hidden;padding:25px 20px 18px;border:1px solid rgba(169,135,224,.38);border-radius:23px;background:linear-gradient(145deg,#28213e,#151321 72%);box-shadow:0 22px 70px rgba(0,0,0,.55);text-align:center;animation:vortex-reward-rise .55s cubic-bezier(.2,.85,.25,1)}
+    .vortex-match-reward-card:before{content:"";position:absolute;inset:-55% -25%;pointer-events:none;background:radial-gradient(circle at 50% 40%,rgba(164,117,235,.22),transparent 48%)}
+    .vortex-match-reward-result{position:relative;color:#d4b8ff;font-size:9px;font-weight:900;letter-spacing:.2em}
+    .vortex-match-reward-card.is-win .vortex-match-reward-result{color:#8de4b4}.vortex-match-reward-card.is-loss .vortex-match-reward-result{color:#ff91a2}
+    .vortex-match-reward-card h2{position:relative;margin:9px 0 5px;color:#f5efff;font-size:25px;font-weight:1000;letter-spacing:.04em}
+    .vortex-match-reward-meta{position:relative;color:#a8a0bd;font-size:9px}
+    .vortex-match-reward-values{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:20px 0 12px}
+    .vortex-match-reward-value{padding:13px 8px;border:1px solid rgba(166,137,214,.22);border-radius:13px;background:rgba(255,255,255,.035)}
+    .vortex-match-reward-value small{display:block;color:#9d94b4;font-size:8px;font-weight:800;letter-spacing:.1em}
+    .vortex-match-reward-value strong{display:block;margin-top:6px;color:#e9c783;font-size:20px;font-weight:1000;font-variant-numeric:tabular-nums}
+    .vortex-match-reward-value.elo strong{color:#c9aaff}
+    .vortex-match-reward-breakdown{position:relative;display:grid;gap:6px;margin:12px 0 17px;text-align:left}
+    .vortex-match-reward-breakdown div{display:flex;justify-content:space-between;gap:10px;color:#aaa2bd;font-size:9px}
+    .vortex-match-reward-breakdown b{color:#e6dcf5;font-variant-numeric:tabular-nums}
+    .vortex-match-reward-close{position:relative;width:100%;min-height:43px;border:1px solid rgba(177,145,231,.4);border-radius:12px;background:rgba(124,86,183,.24);color:#f1e9ff;font:900 10px Inter,sans-serif;letter-spacing:.1em}
+    .vortex-reward-spark{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .vortex-reward-spark i{position:absolute;top:-12px;width:5px;height:10px;border-radius:2px;background:#d4b7ff;animation:vortex-reward-confetti 1.9s linear infinite}
+    .vortex-match-reward-card.effect-nova{animation:vortex-reward-rise .55s cubic-bezier(.2,.85,.25,1),vortex-reward-nova 1.1s ease}
+    @keyframes vortex-reward-fade{from{opacity:0}to{opacity:1}}
+    @keyframes vortex-reward-rise{from{transform:translateY(18px) scale(.96);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+    @keyframes vortex-reward-confetti{0%{transform:translateY(-5px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(340px) rotate(520deg);opacity:0}}
+    @keyframes vortex-reward-nova{0%,100%{box-shadow:0 22px 70px rgba(0,0,0,.55)}35%{box-shadow:0 0 50px rgba(195,153,255,.5),0 22px 70px rgba(0,0,0,.55)}}
 </style>
 </head>
 <body>
@@ -4381,6 +4405,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           $("player-name").textContent = p.nickname;
           const activeTitleNode=$("profile-active-title"); activeTitleNode.textContent=p.activeTitle; activeTitleNode.hidden=!p.activeTitle;
           const cosmetics=data.cosmetics||{};
+          activeVortexVictoryEffect=cosmetics.victory_effect?.item_id||null;
           const activeBadge=$("profile-active-badge");
           activeBadge.textContent=cosmetics.badge?.icon||"";
           activeBadge.hidden=!cosmetics.badge;
@@ -4882,6 +4907,39 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           matchQueueRetryInFlight = false;
         }
       }
+
+      let lastSeenFinishedMatchId=null;
+      let activeVortexVictoryEffect=null;
+      function showVortexMatchReward(item){
+        const overlay=document.createElement("div");overlay.className="vortex-match-reward";
+        const card=document.createElement("section");card.className="vortex-match-reward-card "+(item.result==="win"?"is-win":"is-loss");
+        if(item.result==="win"&&activeVortexVictoryEffect==="victory_nova")card.classList.add("effect-nova");
+        const spark=document.createElement("div");spark.className="vortex-reward-spark";
+        if(item.result==="win"&&activeVortexVictoryEffect==="victory_spark"){
+          for(let i=0;i<18;i++){const bit=document.createElement("i");bit.style.left=(Math.random()*100)+"%";bit.style.animationDelay=(Math.random()*.8)+"s";bit.style.opacity=String(.55+Math.random()*.45);spark.append(bit);}
+        }
+        const label=document.createElement("div");label.className="vortex-match-reward-result";label.textContent=item.result==="win"?"MATCH VICTORY":"MATCH DEFEAT";
+        const title=document.createElement("h2");title.textContent=item.result==="win"?"ПОБЕДА":"ПОРАЖЕНИЕ";
+        const meta=document.createElement("div");meta.className="vortex-match-reward-meta";meta.textContent="MATCH #"+item.match_id+" · "+(item.score||"СЧЁТ —");
+        const values=document.createElement("div");values.className="vortex-match-reward-values";
+        const coins=document.createElement("div");coins.className="vortex-match-reward-value";
+        const coinsLabel=document.createElement("small");coinsLabel.textContent="VORTEX COINS";
+        const coinsValue=document.createElement("strong");coinsValue.textContent=(Number(item.coins)>0?"+":"")+Number(item.coins||0);
+        coins.append(coinsLabel,coinsValue);
+        const elo=document.createElement("div");elo.className="vortex-match-reward-value elo";
+        const eloLabel=document.createElement("small");eloLabel.textContent="ELO";
+        const eloValue=document.createElement("strong");const delta=Number(item.elo_change);eloValue.textContent=Number.isFinite(delta)?(delta>0?"+":"")+delta:"—";
+        elo.append(eloLabel,eloValue);values.append(coins,elo);
+        const breakdown=document.createElement("div");breakdown.className="vortex-match-reward-breakdown";
+        const parts=String(item.coin_breakdown||"").split(";").reduce((acc,part)=>{const [key,value]=part.split("=");if(key)acc[key]=Number(value)||0;return acc;},{});
+        [["Базовая награда",parts.base],["Бонус серии",parts.streak],["Первая победа дня",parts.first_win]].forEach(([name,value])=>{
+          if(!value)return;const line=document.createElement("div"),left=document.createElement("span"),right=document.createElement("b");left.textContent=name;right.textContent="+"+value;line.append(left,right);breakdown.append(line);
+        });
+        if(Number(item.coins)===0){const line=document.createElement("div"),left=document.createElement("span"),right=document.createElement("b");left.textContent="Награда за этот матч";right.textContent="0";line.append(left,right);breakdown.append(line);}
+        const close=document.createElement("button");close.type="button";close.className="vortex-match-reward-close";close.textContent="ПРОДОЛЖИТЬ";
+        const dismiss=()=>overlay.remove();close.addEventListener("click",dismiss);overlay.addEventListener("click",event=>{if(event.target===overlay)dismiss();});
+        card.append(spark,label,title,meta,values,breakdown,close);overlay.append(card);document.body.append(overlay);
+      }
       let lastVortexWalletSync=0;
       async function syncVortexWallet(force=false){
         if(!force&&Date.now()-lastVortexWalletSync<30000)return;
@@ -4894,6 +4952,14 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         matchesLoading = true;
         try {
           const data = await api("/api/v1/matches");
+          const finishedRows=(data.history||[]).filter(item=>item.result==="win"||item.result==="loss");
+          const newestFinishedId=finishedRows.reduce((max,item)=>Math.max(max,Number(item.match_id)||0),0);
+          if(lastSeenFinishedMatchId===null){lastSeenFinishedMatchId=newestFinishedId;}
+          else if(newestFinishedId>lastSeenFinishedMatchId){
+            const newlyFinished=finishedRows.filter(item=>Number(item.match_id)>lastSeenFinishedMatchId).sort((a,b)=>Number(b.match_id)-Number(a.match_id))[0];
+            lastSeenFinishedMatchId=newestFinishedId;
+            if(newlyFinished)showVortexMatchReward(newlyFinished);
+          }
           renderLobbyCounts(data.lobbies);
           loadMatchOffer().catch(()=>{});
           renderActive($("matches-active"), data.active, data.queue);
