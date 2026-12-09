@@ -2218,6 +2218,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     @media(max-width:350px){.profile{grid-template-columns:52px minmax(0,1fr) 56px;gap:7px;padding:10px}.profile .avatar{width:50px;height:50px}.profile .ring{--rs:52px}}
     @media(prefers-reduced-motion:reduce){.avatar.frame-ice{animation:none}}
 
+    .players-preview-copy{display:grid;gap:3px;min-width:0}
+    .players-preview-title{color:#bba8df;font-size:8px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
@@ -6020,9 +6022,11 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             dot.className = "players-preview-dot" + (friend.online ? " online" : "");
             dot.title = friend.online ? "В сети" : "Не в сети";
             dot.setAttribute("aria-label", dot.title);
+            const friendInfo=document.createElement("div");friendInfo.className="players-preview-copy";
             const name = document.createElement("span");
             name.className = "players-preview-name";
             name.textContent = friend.nickname || "Игрок";
+            const friendTitle=document.createElement("small");friendTitle.className="players-preview-title";friendTitle.textContent=friend.active_title||"";friendTitle.hidden=!friend.active_title;
             const actions = document.createElement("span");
             actions.className = "players-preview-actions";
             const remove = document.createElement("button");
@@ -6036,7 +6040,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             if(friendFrame)friendAvatar.classList.add(friendFrame);
             if(friend.name_color_id){const friendNameClass=({"name_gold":"name-gold","name_neon":"name-neon","name_gradient":"name-gradient"})[friend.name_color_id];if(friendNameClass)name.classList.add(friendNameClass);}
             if(friend.badge_icon){const badge=document.createElement("span");badge.className="vortex-name-badge";badge.textContent=friend.badge_icon;name.prepend(badge);}
-            item.append(dot, friendAvatar, name, actions);
+            friendInfo.append(name,friendTitle);
+            item.append(dot, friendAvatar, friendInfo, actions);
             list.append(item);
           });
         } catch (error) {
@@ -6363,7 +6368,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             name.textContent = player.nickname || "Игрок";
             const meta = document.createElement("small");
             meta.textContent = (player.bs_id ? "BS ID: " + player.bs_id : "Игрок VORTEX") +
-              (player.leaderboard_place ? " · #" + player.leaderboard_place + " в топ-50" : "");
+              (player.leaderboard_place ? " · #" + player.leaderboard_place + " в топ-50" : "") +
+              (player.active_title ? " · " + player.active_title : "");
             details.append(name, meta);
             const searchAvatar=createPlayerAvatar(player.avatar_url || ("/api/v1/players/" + player.user_id + "/avatar"), player.nickname, 38);
             const searchFrame=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame-ice":"frame-ice"})[player.frame_id];
@@ -8014,7 +8020,14 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         try{const result=await api("/api/v1/coins/shop/buy",{method:"POST",body:{item_id:item.item_id}});
           updateVortexCoins(Number(result.balance||0));await loadVortexStore();
           $("vortex-store-note").textContent="Предмет добавлен в коллекцию.";
-        }catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;button.textContent="КУПИТЬ";}
+        }catch(error){
+          const message=String(error.message||"");
+          const friendly=message.includes("NOT_ENOUGH_COINS")?"Недостаточно Vortex Coins для покупки.":
+            message.includes("SHOP_ITEM_ALREADY_OWNED")?"Этот предмет уже находится в твоей коллекции.":
+            message.includes("SHOP_ITEM_NOT_FOUND")?"Предмет больше недоступен в магазине.":
+            formatApiError(error);
+          $("vortex-store-note").textContent=friendly;button.disabled=false;button.textContent="КУПИТЬ";
+        }
       }
 
       async function useVortexRenameToken(button){
