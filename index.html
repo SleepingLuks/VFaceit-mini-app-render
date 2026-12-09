@@ -3817,8 +3817,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         const panel=$("match-acceptance-panel");if(!panel)return;
         try{
           const data=await api("/api/v1/competitive/matches/offer"),offer=data.offer;
-          if(!offer){panel.hidden=true;panel.replaceChildren();return;}
-          panel.hidden=false;panel.replaceChildren();
+          if(!offer){panel.hidden=true;panel.replaceChildren();syncMatchSearchButton();return;}
+          panel.hidden=false;panel.replaceChildren();const searchButton=$("match-search-start");if(searchButton){searchButton.disabled=true;searchButton.textContent="ОЖИДАНИЕ ПОДТВЕРЖДЕНИЯ";}
           const head=document.createElement("div");head.className="match-acceptance-head";
           const title=document.createElement("strong");title.textContent="МАТЧ НАЙДЕН · ПОДТВЕРДИ УЧАСТИЕ";
           const clock=document.createElement("span");clock.className="match-acceptance-clock";
