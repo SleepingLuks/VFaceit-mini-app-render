@@ -2757,6 +2757,9 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             <button class="admin-toggle" id="admin-coins-adjust" type="button" disabled>ИЗМЕНИТЬ БАЛАНС</button>
             <div class="admin-add-row" style="margin-top:12px"><select id="admin-coins-item"></select><button id="admin-coins-grant" type="button" disabled>ВЫДАТЬ ПРЕДМЕТ</button></div>
             <button class="admin-toggle" id="admin-coins-revoke" type="button" disabled>ЗАБРАТЬ ПРЕДМЕТ</button>
+            <div class="admin-add-row" style="margin-top:12px"><input id="admin-coins-title-name" type="text" maxlength="32" placeholder="Эксклюзивный титул"><select id="admin-coins-title-rarity"><option value="rare">Редкий</option><option value="epic">Эпический</option><option value="legendary" selected>Легендарный</option></select></div>
+            <input id="admin-coins-title-description" type="text" maxlength="200" placeholder="Описание достижения / турнира">
+            <button class="admin-toggle" id="admin-coins-title-grant" type="button" disabled>ВЫДАТЬ ЭКСКЛЮЗИВНЫЙ ТИТУЛ</button>
             <div class="admin-tool-note" id="admin-coins-note" role="status"></div>
             <h3 style="margin-top:18px">НАСТРОЙКИ ЭКОНОМИКИ</h3>
             <div class="admin-add-row"><input id="coins-config-win" type="number" min="0" max="10000" placeholder="Победа"><input id="coins-config-loss" type="number" min="0" max="10000" placeholder="Поражение"></div>
