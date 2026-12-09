@@ -5206,8 +5206,8 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           activeVortexVictoryEffect=cosmetics.victory_effect?.item_id||null;
           const activeBadge=$("profile-active-badge");
           if(activeBadge){
-            activeBadge.textContent=cosmetics.badge?.icon||"";
-            activeBadge.title=cosmetics.badge?.name||"Значок профиля";
+            activeBadge.textContent=cosmetics.title?.icon||cosmetics.badge?.icon||"";
+            activeBadge.title=cosmetics.title?.name||cosmetics.badge?.name||"Значок профиля";
             activeBadge.classList.remove("badge-flame","badge-crown");
             const badgeClass=({"badge_flame":"badge-flame","badge_crown":"badge-crown"})[cosmetics.badge?.item_id];
             if(badgeClass)activeBadge.classList.add(badgeClass);
@@ -7213,13 +7213,13 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         }
         const activeTitle = field("profile-active-title");
         if (activeTitle) {
-          activeTitle.textContent = cosmetics.title?.name ? (String(cosmetics.title?.icon||"♕")+" "+cosmetics.title.name) : "";
+          activeTitle.textContent = cosmetics.title?.name ? String(cosmetics.title.name) : "";
           activeTitle.hidden = !cosmetics.title;
         }
         const activeBadge = field("profile-active-badge");
         if (activeBadge) {
-          activeBadge.textContent = cosmetics.badge?.icon || "";
-          activeBadge.title = cosmetics.badge?.name || "Значок профиля";
+          activeBadge.textContent = cosmetics.title?.icon || cosmetics.badge?.icon || "";
+          activeBadge.title = cosmetics.title?.name || cosmetics.badge?.name || "Значок профиля";
           activeBadge.hidden = !cosmetics.badge;
           activeBadge.classList.remove("badge-flame","badge-crown");
           const badgeClass = ({badge_flame:"badge-flame",badge_crown:"badge-crown"})[cosmetics.badge?.item_id];
