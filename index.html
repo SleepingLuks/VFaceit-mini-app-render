@@ -2776,6 +2776,18 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
   0%,100%{background-position:0% 40%,100% 80%,0 0,0 0,0 0}
   50%{background-position:100% 60%,0% 20%,0 0,0 0,0 0}
 }
+.profile{isolation:isolate;overflow:hidden}
+.profile>.vortex-profile-effects{position:absolute;z-index:0;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;contain:paint}
+.profile>.vortex-profile-effects~*{position:relative;z-index:1}
+.vortex-profile-particle{position:absolute;left:var(--particle-x);top:-18%;width:var(--particle-size);height:var(--particle-size);border-radius:50%;opacity:0;pointer-events:none}
+.vortex-profile-effects[data-effect="nebula"] .vortex-profile-particle{background:#f5eaff;box-shadow:0 0 5px 1px rgba(222,190,255,.9),0 0 13px 2px rgba(160,116,255,.55);animation:vortex-falling-star var(--particle-duration) linear var(--particle-delay) infinite}
+.vortex-profile-effects[data-effect="violet"] .vortex-profile-particle{background:#d9b7ff;box-shadow:0 0 7px 2px rgba(177,111,255,.8);animation:vortex-violet-drift var(--particle-duration) ease-in-out var(--particle-delay) infinite}
+.vortex-profile-effects[data-effect="abyss"] .vortex-profile-particle{background:#a9d5ff;box-shadow:0 0 8px 2px rgba(105,165,235,.8);animation:vortex-abyss-dust var(--particle-duration) ease-in-out var(--particle-delay) infinite}
+.vortex-profile-effects[data-effect="nebula"] .vortex-profile-particle:nth-child(4n){width:1px;height:28px;border-radius:99px;background:linear-gradient(180deg,transparent,#fff 45%,rgba(192,155,255,.65),transparent);box-shadow:0 0 8px rgba(190,150,255,.7)}
+@keyframes vortex-falling-star{0%{transform:translate3d(0,-10px,0) scale(.55);opacity:0}12%{opacity:.95}82%{opacity:.7}100%{transform:translate3d(var(--particle-drift),420px,0) scale(1.05);opacity:0}}
+@keyframes vortex-violet-drift{0%,100%{transform:translate3d(0,35px,0) scale(.65);opacity:0}30%{opacity:.8}65%{transform:translate3d(var(--particle-drift),-35px,0) scale(1.15);opacity:.65}85%{opacity:0}}
+@keyframes vortex-abyss-dust{0%,100%{transform:translate3d(0,18px,0) scale(.5);opacity:0}35%{opacity:.65}70%{transform:translate3d(var(--particle-drift),-28px,0) scale(1);opacity:.35}}
+@media(prefers-reduced-motion:reduce){.vortex-profile-particle{animation:none!important;display:none!important}}
 @media(prefers-reduced-motion:reduce){
   #view-profile .profile[class*="profile-bg-"],
   .player-profile-window .profile[class*="profile-bg-"]{animation:none!important}
@@ -4306,6 +4318,47 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         requestAnimationFrame(render);
       }
 
+      function applyVortexBackgroundEffect(profileCard, itemId) {
+        if (!profileCard) return;
+        const effectMap = {
+          background_abyss: "abyss",
+          background_violet: "violet",
+          background_nebula: "nebula"
+        };
+        const effect = effectMap[itemId] || "";
+        let layer = profileCard.querySelector(":scope > .vortex-profile-effects");
+        if (!effect) {
+          layer?.remove();
+          profileCard.removeAttribute("data-vortex-background");
+          return;
+        }
+        profileCard.dataset.vortexBackground = effect;
+        if (!layer) {
+          layer = document.createElement("div");
+          layer.className = "vortex-profile-effects";
+          layer.setAttribute("aria-hidden", "true");
+          profileCard.prepend(layer);
+        }
+        if (layer.dataset.effect === effect) return;
+        layer.dataset.effect = effect;
+        layer.replaceChildren();
+        const count = effect === "nebula" ? 18 : 14;
+        for (let i = 0; i < count; i++) {
+          const particle = document.createElement("i");
+          particle.className = "vortex-profile-particle";
+          const left = (i * 37 + 11) % 100;
+          const delay = -((i * 1.73) % 13);
+          const duration = effect === "nebula" ? 8 + (i % 7) * 1.35 : 10 + (i % 6) * 1.8;
+          const size = effect === "nebula" ? 2 + (i % 3) : 2 + (i % 2);
+          particle.style.setProperty("--particle-x", left + "%");
+          particle.style.setProperty("--particle-delay", delay + "s");
+          particle.style.setProperty("--particle-duration", duration + "s");
+          particle.style.setProperty("--particle-size", size + "px");
+          particle.style.setProperty("--particle-drift", ((i % 5) - 2) * 13 + "px");
+          layer.append(particle);
+        }
+      }
+
       function applyVortexProfile(p) {
         p = p || {};
         const setText = (id, value) => { const node = $(id); if (node) node.textContent = String(value); };
@@ -4967,6 +5020,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           profileCard?.classList.remove("profile-bg-abyss","profile-bg-violet","profile-bg-nebula");
           const profileBackgroundClass=({"background_abyss":"profile-bg-abyss","background_violet":"profile-bg-violet","background_nebula":"profile-bg-nebula"})[cosmetics.background?.item_id];
           if(profileBackgroundClass)profileCard?.classList.add(profileBackgroundClass);
+          applyVortexBackgroundEffect(profileCard, cosmetics.background?.item_id);
           activeVortexVictoryEffect=cosmetics.victory_effect?.item_id||null;
           const activeBadge=$("profile-active-badge");
           if(activeBadge){
@@ -6948,6 +7002,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           profileCard.classList.remove("profile-bg-abyss","profile-bg-violet","profile-bg-nebula");
           const profileBackgroundClass = ({background_abyss:"profile-bg-abyss",background_violet:"profile-bg-violet",background_nebula:"profile-bg-nebula"})[cosmetics.background?.item_id];
           if (profileBackgroundClass) profileCard.classList.add(profileBackgroundClass);
+          applyVortexBackgroundEffect(profileCard, cosmetics.background?.item_id);
         }
         const activeTitle = field("profile-active-title");
         if (activeTitle) {
