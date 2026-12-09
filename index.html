@@ -3823,7 +3823,9 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         const chart=$("profile-elo-chart"),insights=$("profile-elo-insights");if(!chart||!insights)return;
         try{
           const archive=await api("/api/v1/history/me");
-          const entries=(archive.elo_history||[]).filter(item=>item.mode==="1v1"&&Number.isFinite(Number(item.new_elo))).slice(-24);
+          vortexProfileEloHistory=Array.isArray(archive.elo_history)?archive.elo_history:[];
+          if(vortexCurrentRatings.length) renderProfileRatings(vortexCurrentRatings);
+          const entries=vortexProfileEloHistory.filter(item=>item.mode==="1v1"&&Number.isFinite(Number(item.new_elo))).slice(-24);
           chart.replaceChildren();const ns="http://www.w3.org/2000/svg";
           if(entries.length<2){const note=document.createElementNS(ns,"text");note.setAttribute("x","160");note.setAttribute("y","62");note.setAttribute("text-anchor","middle");note.setAttribute("fill","#9f96b5");note.setAttribute("font-size","10");note.textContent="Недостаточно матчей для графика";chart.append(note);}
           else{
@@ -4075,6 +4077,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       }
 
 
+      let vortexProfileEloHistory = [];
+      let vortexCurrentRatings = [];
       const PROFILE_MODE_LABELS = {
         "1v1":"1×1 DUEL", "4v4":"4×4 BOMB", "5v5":"5×5 BOMB",
         "melee1v1":"РЕЗНЯ 1×1", "melee2v2":"РЕЗНЯ 2×2"
@@ -4098,10 +4102,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         });
         main.append(elo,stats);info.append(heading,main);
         const side=document.createElement("div");side.className="profile-rating-side";
-        const ring=document.createElement("div");ring.className="profile-mode-winring";ring.style.setProperty("--rate",String(rate));
+        const ring=document.createElement("div");ring.className="profile-mode-winring";ring.style.setProperty("--rate","0");requestAnimationFrame(()=>ring.style.setProperty("--rate",String(rate)));
         const ringValue=document.createElement("strong");ringValue.textContent=rate+"%";
         const ringLabel=document.createElement("small");ringLabel.textContent="ПОБЕД";ring.append(ringValue,ringLabel);side.append(ring);
-        const history=Array.isArray(rating.elo_history)?rating.elo_history:(Array.isArray(rating.history)?rating.history:[]);
+        const history=Array.isArray(rating.elo_history)?rating.elo_history:(Array.isArray(rating.history)?rating.history:vortexProfileEloHistory.filter(item=>item.mode===rating.mode));
         const values=history.map(item=>Number(item.new_elo??item.elo)).filter(Number.isFinite).slice(-8);
         if(values.length>1){
           const spark=document.createElementNS("http://www.w3.org/2000/svg","svg");spark.setAttribute("viewBox","0 0 78 25");spark.setAttribute("class","profile-rating-spark");
@@ -4144,7 +4148,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         target.append(switcher, panel);
       }
       function renderProfileRatings(ratings) {
-        renderProfileRatingSelector($("profile-ratings-list"), ratings);
+        vortexCurrentRatings = Array.isArray(ratings) ? ratings : [];
+        renderProfileRatingSelector($("profile-ratings-list"), vortexCurrentRatings);
       }
 
 
