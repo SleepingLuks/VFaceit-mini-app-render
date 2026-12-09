@@ -3373,7 +3373,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         const detail = document.createElement("small");
         const modeName=({"1v1":"1×1 DUEL","4v4":"4×4 BOMB","5v5":"5×5 BOMB","melee1v1":"РЕЗНЯ 1×1","melee2v2":"РЕЗНЯ 2×2"})[item.mode]||item.mode||"RANKED";
         const playedAt=item.date?new Date(item.date).toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit",year:"2-digit"}):"Дата неизвестна";
-        detail.textContent=modeName+" · "+(item.map||"Карта не указана")+" · "+playedAt+" · "+(item.opponent||"Игрок")+" · "+(item.score||"Счёт —");
+        detail.textContent=modeName+" · "+(item.map||"Карта не указана")+" · "+playedAt+" · "+(item.opponent||"Игрок")+" · "+(item.score||"Счёт —")+(Number(item.coins)>0?" · +"+Number(item.coins)+" COINS":"");
         left.append(title, detail);
         const right = document.createElement("div");
         right.className = "rowvalue " + (item.elo_change > 0 ? "positive" : item.elo_change < 0 ? "negative" : "");
