@@ -3344,6 +3344,12 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         if (!modal || modal.hidden) return;
         modal.hidden = true;
         document.body.classList.remove("profile-modal-open");
+        // Mark this recap as viewed only after this Telegram account closes it.
+        // The API stores views per (user_id, match_id), so other participants
+        // keep their own unread recap until they view and close theirs.
+        if (Number.isFinite(Number(matchId)) && Number(matchId) > 0) {
+          api("/api/v1/history/me/recap/" + encodeURIComponent(Number(matchId)) + "/seen", {method:"POST"}).catch(() => {});
+        }
       }
 
       function showMatchRecap(recap) {
@@ -3440,7 +3446,6 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         // account only. The server stores views by (user_id, match_id), so
         // other players from the same match keep their own unread recap.
         showMatchRecap(response.recap);
-        await api("/api/v1/history/me/recap/" + encodeURIComponent(matchId) + "/seen", {method:"POST"});
       }
 
       async function loadProfile() {
