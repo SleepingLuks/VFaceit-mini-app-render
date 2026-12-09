@@ -4167,6 +4167,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           }
           input.value = "";
           note.textContent = "Скриншоты отправлены. Отчёт сохранён в истории матча.";
+          try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
           await loadMatchReportPanel({match_id:matchId});
         } catch (error) {
           note.textContent = formatApiError(error);
@@ -4193,6 +4194,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             matchQueueSnapshot = null;
             matchSearchStartedAt = 0;
             status.textContent = result.message || (result?.matched ? "Матч найден!" : "Поиск завершён.");
+            if(result?.matched){try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}}
             syncMatchSearchButton();
             await loadMatches();
           } else if (result?.queued === true && result?.players != null) {
@@ -4597,6 +4599,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         if(ownModeration?.kind==="mute" || ownModeration?.kind==="ban"){showPunishmentNotice(ownModeration);return;}
         const button=$("match-search-start");
         if(matchSearchInFlight)return;
+        try{tg?.HapticFeedback?.impactOccurred?.("medium");}catch(_){}
         if(!matchPartyLoaded){showApiError(new Error("Лобби ещё загружается. Подожди секунду и нажми снова."));return;}
         if(matchPartyState?.party && Number(matchPartyState.party.leader_id)!==Number(tg?.initDataUnsafe?.user?.id||0)){
           syncMatchSearchButton();showApiError(new Error("Начать поиск может только лидер лобби."));return;
@@ -4635,6 +4638,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             if(result.matched){
               matchQueueSnapshot=null;
               status.textContent=result.message||"Матч найден! Проверь сообщения от бота.";
+              try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
             }else{
               matchQueueSnapshot={
                 mode:result.mode||selectedMatchMode,
@@ -4707,7 +4711,14 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           card.append(left, elo);
           list.append(card);
         });
-        if (!filtered.length) {
+        if(leaderboardMyPlace!=null && !filtered.some(player=>Number(player.place)===Number(leaderboardMyPlace)) && !query){
+          const self=document.createElement("div");self.className="rowcard is-me leaderboard-self-place";
+          const label=document.createElement("strong");label.textContent="ТЫ НА "+Number(leaderboardMyPlace)+" МЕСТЕ";
+          const detail=document.createElement("small");detail.textContent="Твоя позиция в выбранном режиме";
+          const value=document.createElement("div");value.className="rowvalue";value.textContent="МЕСТО";
+          const copy=document.createElement("div");copy.append(label,detail);self.append(copy,value);list.append(self);
+        }
+        if (!filtered.length && !list.children.length) {
           if (leaderboardPlayers.length && query) showEmpty(list, "Ничего не найдено", "Попробуй изменить запрос.");
           else showEmpty(list, "Рейтинг пока пуст", "Игроки появятся после регистрации.");
         }
