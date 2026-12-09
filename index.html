@@ -2144,6 +2144,9 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 .active-match-actions button:first-child{background:linear-gradient(120deg,#8054c9,#5c3b9a);border-color:rgba(205,177,255,.55)}
 .active-match-timer{grid-column:1/-1;color:#d5c0f5;font-size:10px;font-weight:850;letter-spacing:.1em;font-variant-numeric:tabular-nums}
 #profile-elo-trend{margin:16px 0;padding:14px;border:1px solid rgba(151,119,211,.3);border-radius:17px;background:linear-gradient(145deg,rgba(40,34,63,.82),rgba(20,18,34,.88))}
+.profile-season-chip{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:5px 8px;border:1px solid rgba(157,122,220,.24);border-radius:999px;background:rgba(125,87,190,.09);color:#c9b3f0;font-size:8px;font-weight:900;letter-spacing:.08em}
+.profile-season-warning{margin-top:6px;padding:7px 9px;border:1px solid rgba(225,162,85,.3);border-radius:8px;background:rgba(145,91,35,.1);color:#e9bd85;font-size:9px;font-weight:800}
+.admin-reset-options[hidden]{display:none!important}
 .profile-elo-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .profile-elo-head strong{font-size:11px;letter-spacing:.09em}.profile-elo-head span{font-size:9px;color:#c8b2eb}
 #profile-elo-chart{width:100%;height:116px;display:block;overflow:visible}
@@ -2260,6 +2263,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           <div class="tag" id="faceit-id">PLAYER</div>
           <div class="player" id="player-name">Загрузка профиля</div>
           <div class="idline"><span class="hint" id="player-id">Подключаем Telegram…</span></div>
+          <div id="profile-season-chip" class="profile-season-chip">СЕЗОН ЗАГРУЖАЕТСЯ</div>
+          <div id="profile-season-warning" class="profile-season-warning" hidden></div>
           <span class="elo-pill"><span id="rating-text" class="elo-gradient-text" aria-label="elo">— ELO</span></span>
         </div>
         <div class="prog">
@@ -3534,16 +3539,30 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           else if (Number.isFinite(wins) && Number.isFinite(rate) && rate > 0) matches = Math.round(wins * 100 / rate);
         }
         if (!Number.isFinite(losses) && Number.isFinite(matches) && Number.isFinite(wins)) losses = Math.max(0, matches - wins);
-        animateProfileNumber("matches", matches);
-        animateProfileNumber("wins", wins);
-        animateProfileNumber("losses", losses);
+        const hasMatches = Number.isFinite(matches) && matches > 0;
         const winRateValue = Number.isFinite(rate) ? Math.max(0, Math.min(100, rate)) : 0;
         const winRateNode = $("winrate");
-        if (winRateNode) {
-          winRateNode.style.setProperty("--win-rate", "0");
-          winRateNode.dataset.value = "0%";
-          requestAnimationFrame(() => requestAnimationFrame(() => winRateNode.style.setProperty("--win-rate", String(winRateValue))));
-          animateProfileNumber("winrate", winRateValue, "%");
+        if (!hasMatches) {
+          setText("matches", "—"); setText("wins", "—"); setText("losses", "—");
+          setText("winrate", "—");
+          if (winRateNode) {
+            winRateNode.style.setProperty("--win-rate", "0");
+            winRateNode.dataset.value = "—";
+          }
+          setText("matches-context", "Сыграй первый матч");
+          setText("wins-context", "Первая победа впереди");
+          setText("losses-context", "Поражений пока нет");
+          setText("winrate-context", "Нет сыгранных матчей");
+        } else {
+          animateProfileNumber("matches", matches);
+          animateProfileNumber("wins", wins);
+          animateProfileNumber("losses", losses);
+          if (winRateNode) {
+            winRateNode.style.setProperty("--win-rate", "0");
+            winRateNode.dataset.value = "0%";
+            requestAnimationFrame(() => requestAnimationFrame(() => winRateNode.style.setProperty("--win-rate", String(winRateValue))));
+            animateProfileNumber("winrate", winRateValue, "%");
+          }
         }
 
         const { lvl, pct } = levelInfo(p);
@@ -4116,6 +4135,17 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           $("wins").textContent = p.wins;
           $("winrate").textContent = p.win_rate + "%";$("winrate").dataset.value=p.win_rate+"%";$("winrate").style.setProperty("--win-rate",String(Math.max(0,Math.min(100,Number(p.win_rate)||0))));
           applyVortexProfile(p);
+          const seasonChip=$("profile-season-chip"),seasonWarning=$("profile-season-warning");
+          if(data.season){
+            const end=Date.parse(data.season.end_at||"");
+            const days=Number.isFinite(end)?Math.max(0,Math.ceil((end-Date.now())/86400000)):null;
+            seasonChip.textContent=data.season.name+(days===null?"":" · осталось "+days+" дн.");
+            seasonWarning.hidden=days===null||days>3;
+            seasonWarning.textContent=days===0?"СЕЗОН ЗАВЕРШАЕТСЯ СЕГОДНЯ":("СЕЗОН ЗАКАНЧИВАЕТСЯ ЧЕРЕЗ "+days+" ДНЯ · УСПЕЙ ПОДНЯТЬ РАНГ");
+          }else{
+            seasonChip.textContent="СЕЗОН НЕ АКТИВЕН";
+            seasonWarning.hidden=true;
+          }
 
           status.textContent = "Данные синхронизированы с VORTEX FACEIT.";
           setConnectionState(true);
