@@ -2094,7 +2094,19 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 .profile-elo-insights strong{display:block;margin-top:5px;font-size:12px;color:#e8dcfb}
 @media(max-width:390px){.navitem{font-size:8px!important}.active-match-actions button{font-size:8px}.match-mode-menu button{min-height:52px!important;height:52px!important}}
 
-\n/* Full-screen match acceptance: safe-area aware, readable on compact phones. */\n.match-acceptance-panel[hidden]{display:none!important}\n.match-acceptance-panel:not([hidden]){position:fixed!important;inset:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px)!important;z-index:999!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:12px!important;overflow-y:auto!important;max-height:none!important;margin:0!important;padding:22px 16px!important;border:1px solid rgba(194,164,255,.48)!important;border-radius:22px!important;background:radial-gradient(ellipse at 50% 0,rgba(116,77,177,.34),transparent 58%),#171322!important;box-shadow:0 0 0 100vmax rgba(4,3,10,.9),0 18px 60px rgba(0,0,0,.5)!important}\n.match-acceptance-panel:not([hidden]) .match-acceptance-head{margin-bottom:4px}\n.match-acceptance-panel:not([hidden]) .match-acceptance-head strong{font-size:clamp(13px,3.5vw,17px);line-height:1.45}\n.match-acceptance-panel:not([hidden]) .match-acceptance-clock{font-size:clamp(32px,10vw,48px);white-space:nowrap}\n.match-acceptance-panel:not([hidden]) .match-acceptance-sub{font-size:11px;line-height:1.6}\n.match-acceptance-panel:not([hidden]) .match-acceptance-player{min-height:48px}\n.match-acceptance-panel:not([hidden]) .match-acceptance-actions{margin-top:14px}\n.match-acceptance-panel:not([hidden]) .match-acceptance-actions button{min-height:54px;font-size:11px}\n@media(max-height:650px){.match-acceptance-panel:not([hidden]){justify-content:flex-start!important;padding-top:18px!important}.match-acceptance-panel:not([hidden]) .match-acceptance-player{min-height:40px;padding:5px}}\n</style>
+
+/* Full-screen match acceptance: safe-area aware, readable on compact phones. */
+.match-acceptance-panel[hidden]{display:none!important}
+.match-acceptance-panel:not([hidden]){position:fixed!important;inset:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px)!important;z-index:999!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:12px!important;overflow-y:auto!important;max-height:none!important;margin:0!important;padding:22px 16px!important;border:1px solid rgba(194,164,255,.48)!important;border-radius:22px!important;background:radial-gradient(ellipse at 50% 0,rgba(116,77,177,.34),transparent 58%),#171322!important;box-shadow:0 0 0 100vmax rgba(4,3,10,.9),0 18px 60px rgba(0,0,0,.5)!important}
+.match-acceptance-panel:not([hidden]) .match-acceptance-head{margin-bottom:4px}
+.match-acceptance-panel:not([hidden]) .match-acceptance-head strong{font-size:clamp(13px,3.5vw,17px);line-height:1.45}
+.match-acceptance-panel:not([hidden]) .match-acceptance-clock{font-size:clamp(32px,10vw,48px);white-space:nowrap}
+.match-acceptance-panel:not([hidden]) .match-acceptance-sub{font-size:11px;line-height:1.6}
+.match-acceptance-panel:not([hidden]) .match-acceptance-player{min-height:48px}
+.match-acceptance-panel:not([hidden]) .match-acceptance-actions{margin-top:14px}
+.match-acceptance-panel:not([hidden]) .match-acceptance-actions button{min-height:54px;font-size:11px}
+@media(max-height:650px){.match-acceptance-panel:not([hidden]){justify-content:flex-start!important;padding-top:18px!important}.match-acceptance-panel:not([hidden]) .match-acceptance-player{min-height:40px;padding:5px}}
+</style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
 .match-acceptance-head,.competitive-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
