@@ -3361,10 +3361,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       }
 
       function levelInfo(p) {
-        const elo = Number(p.elo) || 0;
-        let lvl = Number(p.level) || 0;
-        if (!lvl) { lvl = 1; LVL_MIN.forEach((m, i) => { if (elo >= m) lvl = i + 1; }); }
-        lvl = clamp(Math.round(lvl), 1, 10);
+        const elo = Math.max(0, Number(p.elo) || 0);
+        // The ring always displays the numeric level (1–10), never the raw ELO value.
+        let lvl = 1;
+        LVL_MIN.forEach((minimum, index) => { if (elo >= minimum) lvl = index + 1; });
         let pct = 100;
         if (lvl < 10) pct = clamp(Math.round((elo - LVL_MIN[lvl - 1]) / (LVL_MIN[lvl] - LVL_MIN[lvl - 1]) * 100), 0, 100);
         return { lvl, pct };
