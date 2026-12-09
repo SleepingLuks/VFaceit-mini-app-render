@@ -3719,13 +3719,43 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
                 const value=document.createElement("strong");value.style.cssText="white-space:nowrap";value.textContent=season.elo.toLocaleString("ru-RU")+" ELO";button.append(name,value);
                 button.addEventListener("click",async()=>{
                   try{
-                    const card=await api("/api/v1/history/me/seasons/"+season.id),stats=card.stats;
+                    const [card,seasonInfo]=await Promise.all([
+                      api("/api/v1/history/me/seasons/"+season.id),
+                      api("/api/v1/seasons/"+season.id)
+                    ]);
+                    const stats=card.stats;
                     target.querySelectorAll(".vortex-season-detail").forEach(x=>x.remove());
                     const detail=document.createElement("div");detail.className="vortex-season-detail";detail.style.cssText="display:grid;gap:6px;margin-top:10px;padding:12px;border:1px solid rgba(145,119,205,.28);border-radius:12px;background:rgba(12,10,22,.45)";
                     const title=document.createElement("strong");title.textContent=(current?"ТЕКУЩИЙ СЕЗОН":previous?"ПРОШЛЫЙ СЕЗОН":"СЕЗОННЫЙ АРХИВ")+" · "+card.season.name;title.style.cssText="color:#d8c5ff;font-size:10px";detail.append(title);
                     const dates=document.createElement("small");dates.textContent=(card.season.start_at||"Дата начала неизвестна")+" — "+(card.season.end_at||"идёт сейчас");dates.style.cssText="color:#9289aa;font-size:9px";detail.append(dates);
                     if(stats){[["МЕСТО В СЕЗОНЕ",card.place?("#"+card.place):"—"],["ELO",stats.elo],["ПОБЕДЫ",stats.wins],["ПОРАЖЕНИЯ",stats.losses],["МАТЧИ",stats.matches],["УБИЙСТВА",stats.kills],["СМЕРТИ",stats.deaths],["K/D",stats.kd]].forEach(([a,b])=>detail.append(vortexArchiveLine(a,b)));}
-                    else {const empty=document.createElement("p");empty.textContent="В этом сезоне игрок не провёл подтверждённых матчей.";empty.style.cssText="color:#aaa2c0;font-size:10px";detail.append(empty);}
+                    else {const empty=document.createElement("p");empty.textContent="Сыграй первый матч — здесь появятся твои сезонные итоги.";empty.style.cssText="color:#aaa2c0;font-size:10px";detail.append(empty);}
+                    if((card.modes||[]).length){
+                      const modeTitle=document.createElement("strong");modeTitle.textContent="ИТОГИ ПО РЕЖИМАМ";modeTitle.style.cssText="margin-top:10px;color:#d8c5ff;font-size:9px;letter-spacing:.1em";detail.append(modeTitle);
+                      card.modes.forEach(m=>detail.append(vortexArchiveLine(m.mode+" · УРОВЕНЬ "+m.rank,m.elo+" ELO · "+m.wins+"W / "+m.losses+"L · "+m.matches+" матчей · #"+(m.place||"—"))));
+                    }
+                    const championModes=seasonInfo.champions||{};
+                    const podium=document.createElement("strong");podium.textContent="ПЬЕДЕСТАЛЬ ЧЕМПИОНОВ";podium.style.cssText="margin-top:10px;color:#d8c5ff;font-size:9px;letter-spacing:.1em";detail.append(podium);
+                    Object.entries(championModes).forEach(([mode,players])=>{
+                      if(!players?.length)return;
+                      const line=document.createElement("div");line.style.cssText="padding:7px 8px;border:1px solid rgba(145,119,205,.16);border-radius:8px;color:#cfc4e4;font-size:9px";
+                      line.textContent=mode+" · "+players.slice(0,3).map((p,i)=>(i+1)+". "+p.nickname+" ("+p.elo+" ELO)").join("  ·  ");detail.append(line);
+                    });
+                    if((card.rewards||[]).length){
+                      const rewardTitle=document.createElement("strong");rewardTitle.textContent="ТВОИ НАГРАДЫ";rewardTitle.style.cssText="margin-top:10px;color:#d8c5ff;font-size:9px;letter-spacing:.1em";detail.append(rewardTitle);
+                      card.rewards.forEach(r=>detail.append(vortexArchiveLine(r.title+" · "+r.mode,"#"+r.place+" · "+r.frame+" · "+r.coins+" монет")));
+                    }
+                    if((card.elo_history||[]).length){
+                      const historyTitle=document.createElement("strong");historyTitle.textContent="ДИНАМИКА ELO ЗА СЕЗОН";historyTitle.style.cssText="margin-top:10px;color:#d8c5ff;font-size:9px";detail.append(historyTitle);
+                      card.elo_history.slice(-8).forEach(h=>detail.append(vortexArchiveLine(h.mode+" · "+(h.date||""),(h.delta>0?"+":"")+h.delta+" ELO")));
+                    }
+                    const share=document.createElement("button");share.type="button";share.className="social-btn";share.textContent="ПОДЕЛИТЬСЯ ИТОГАМИ";
+                    share.addEventListener("click",()=>{
+                      const summary=card.season.name+" · VORTEX FACEIT\n"+(stats?("ELO "+stats.elo+" · "+stats.matches+" матчей · "+stats.wins+" побед · "+(card.place?"место #"+card.place:"")):"Первый сезонный матч впереди");
+                      const url="https://t.me/share/url?url="+encodeURIComponent("https://t.me/BS_FACEI_BOT")+"&text="+encodeURIComponent(summary);
+                      if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");
+                    });
+                    detail.append(share);
                     list.append(detail);
                   }catch(error){showApiError(error);}
                 });
