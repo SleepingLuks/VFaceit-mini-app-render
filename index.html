@@ -1940,6 +1940,10 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
     .vortex-recap-new{color:#f2eaff;font-size:clamp(30px,8vw,39px);font-weight:1000;letter-spacing:-.04em;text-shadow:0 0 22px rgba(172,130,255,.35);font-variant-numeric:tabular-nums}
     .vortex-recap-delta{display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:6px 11px;border-radius:20px;background:rgba(105,78,151,.2);font-size:12px;font-weight:1000;letter-spacing:.04em}
     .vortex-recap-delta.positive{color:#8be8b6}.vortex-recap-delta.negative{color:#ff9eae}
+    .vortex-recap-coins{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 13px;border:1px solid rgba(220,190,125,.24);border-radius:14px;background:linear-gradient(110deg,rgba(137,108,55,.13),rgba(45,37,52,.24))}
+    .vortex-recap-coins-label{display:block;color:#b9a77f;font-size:8px;font-weight:900;letter-spacing:.18em}
+    .vortex-recap-coins-total{display:block;margin-top:4px;color:#f0d79e;font-size:21px;font-weight:1000;font-variant-numeric:tabular-nums}
+    .vortex-recap-coins-breakdown{max-width:58%;color:#b9ad95;font-size:8px;line-height:1.55;text-align:right}
     .vortex-recap-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}
     .vortex-recap-stat{padding:12px 7px;border:1px solid rgba(157,132,202,.2);border-radius:13px;background:rgba(255,255,255,.025);text-align:center}
     .vortex-recap-stat b{display:block;color:#eee7fa;font-size:22px;font-weight:950;font-variant-numeric:tabular-nums}
@@ -4031,6 +4035,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
                 <div class="vortex-recap-stat"><b id="vortex-recap-deaths">0</b><small>СМЕРТИ</small></div>
                 <div class="vortex-recap-stat"><b id="vortex-recap-kd">0.00</b><small>K/D</small></div>
               </div>
+              <div class="vortex-recap-coins">
+                <div><small class="vortex-recap-coins-label">VORTEX COINS</small><strong class="vortex-recap-coins-total" id="vortex-recap-coins-total">+0 ◈</strong></div>
+                <span class="vortex-recap-coins-breakdown" id="vortex-recap-coins-breakdown">НАГРАДА ЗА МАТЧ</span>
+              </div>
               <div class="vortex-recap-meta">
                 <div><span>РЕЖИМ</span><strong id="vortex-recap-mode">—</strong></div>
                 <div style="text-align:right"><span>КАРТА · СЧЁТ</span><strong id="vortex-recap-map">—</strong></div>
@@ -4065,6 +4073,21 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         deltaNode.classList.toggle("negative", delta != null && delta < 0);
         deltaNode.textContent = delta == null ? "ИЗМЕНЕНИЕ ELO НЕ ЗАПИСАНО" :
           (delta > 0 ? "+" : "") + delta.toLocaleString("ru-RU") + " ELO";
+
+        const coinAmount = Math.max(0, Number(recap.coins_earned) || 0);
+        $("vortex-recap-coins-total").textContent = (coinAmount > 0 ? "+" : "") + coinAmount.toLocaleString("ru-RU") + " ◈";
+        const coinParts = [];
+        const coinBreakdown = recap.coin_breakdown || {};
+        if (Number(coinBreakdown.base) > 0) coinParts.push("База +" + Number(coinBreakdown.base));
+        if (Number(coinBreakdown.streak) > 0) coinParts.push("Серия +" + Number(coinBreakdown.streak));
+        if (Number(coinBreakdown.first_win) > 0) coinParts.push("Первая победа дня +" + Number(coinBreakdown.first_win));
+        if (Number(coinBreakdown.capped) === 1) coinParts.push("Лимит повторных матчей");
+        $("vortex-recap-coins-breakdown").textContent = coinParts.join(" · ") || (coinAmount ? "Награда за подтверждённый матч" : "Без начисления");
+        if (recap.coins_balance != null) {
+          updateVortexCoins(Number(recap.coins_balance));
+          const storeBalance = $("store-balance");
+          if (storeBalance) storeBalance.textContent = Number(recap.coins_balance).toLocaleString("ru-RU");
+        }
 
         animateRecapNumber($("vortex-recap-kills"), 0, Number(recap.kills || 0), 5000);
         animateRecapNumber($("vortex-recap-deaths"), 0, Number(recap.deaths || 0), 5000);
