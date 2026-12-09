@@ -6284,7 +6284,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         const avatarOuter = shell.querySelector(".avatar");
         avatarOuter?.classList.remove("frame-violet","frame-gold","frame-ice");
         const frameClass = ({frame_violet:"frame-violet",frame_gold:"frame-gold",frame_ice:"frame-ice"})[cosmetics.frame?.item_id];
+        avatarOuter?.classList.remove("victory-spark","victory-nova");
         if (frameClass) avatarOuter?.classList.add(frameClass);
+        const victoryClass = ({victory_spark:"victory-spark",victory_nova:"victory-nova"})[cosmetics.victory_effect?.item_id];
+        if (victoryClass) avatarOuter?.classList.add(victoryClass);
         const publicName = field("player-name");
         publicName?.classList.remove("name-gold","name-neon","name-gradient");
         const nameClass = ({name_gold:"name-gold",name_neon:"name-neon",name_gradient:"name-gradient"})[cosmetics.name_color?.item_id];
