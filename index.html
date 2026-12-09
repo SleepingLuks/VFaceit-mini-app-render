@@ -4478,9 +4478,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
       let vortexBackgroundObserver = null;
       async function loadVortexBackgroundConfig(){
         try{
-          const response=await fetch("./profile-backgrounds.json",{cache:"no-cache"});
-          if(!response.ok)throw new Error("BACKGROUND_CONFIG_UNAVAILABLE");
-          const data=await response.json();
+          const data=await api("/api/v1/coins/backgrounds/config");
           vortexBackgroundConfigs=Object.fromEntries((data.backgrounds||[]).map(item=>[item.id,item]));
         }catch(error){console.warn("VORTEX background config fallback",error);}
         if("IntersectionObserver" in window&&!vortexBackgroundObserver){
