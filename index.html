@@ -2222,6 +2222,110 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
     .players-preview-copy{display:grid;gap:3px;min-width:0}
     .players-preview-title{color:#bba8df;font-size:8px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    /* VORTEX profile header v11: compact three-row grid, no positioned layout. */
+    #view-profile .profile,.player-profile-window .profile{
+      display:grid!important;grid-template-columns:72px minmax(0,1fr) 64px;
+      grid-template-areas:"avatar info ring" "chips chips chips" "bar bar bar";
+      align-items:center;gap:9px 12px;padding:12px;min-height:0;height:auto;
+    }
+    #view-profile .profile>.avatar,.player-profile-window .profile>.avatar{
+      grid-area:avatar;width:72px;height:72px;min-width:72px;min-height:72px;
+      padding:4px;transform:none;align-self:center;overflow:visible;
+    }
+    #view-profile #avatar-inner,.player-profile-window [data-vortex-field="avatar-inner"]{
+      width:100%;height:100%;border-radius:50%;overflow:hidden;
+    }
+    #view-profile .profile>.info,.player-profile-window .profile>.info{
+      grid-area:info;display:flex;flex-direction:column;align-items:flex-start;
+      justify-content:center;gap:4px;min-width:0;width:100%;
+    }
+    #view-profile .profile-name-row,.player-profile-window .profile-name-row{
+      display:flex;flex-flow:row nowrap;align-items:center;gap:6px;width:100%;min-width:0;
+    }
+    #view-profile .profile-name-row .player,.player-profile-window .profile-name-row .player{
+      flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+      white-space:nowrap;overflow-wrap:normal;font-size:clamp(13px,4vw,19px);line-height:1.15;
+    }
+    #view-profile .profile-clan-badge,.player-profile-window .profile-clan-badge{
+      display:inline-flex;flex:0 0 auto;min-width:0;white-space:nowrap;
+    }
+    #view-profile .profile-clan-badge .social-btn,.player-profile-window .profile-clan-badge .social-btn{
+      padding:3px 6px;font-size:8px;line-height:1;white-space:nowrap;
+    }
+    #view-profile .profile-active-title,.player-profile-window .profile-active-title{
+      display:flex;align-items:center;gap:4px;max-width:100%;min-width:0;
+      margin:0;color:#d8c5ff;font-size:10px;font-weight:750;line-height:1.2;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    #view-profile .profile-active-title[hidden],.player-profile-window .profile-active-title[hidden]{display:none!important}
+    #view-profile .profile .idline,.player-profile-window .profile .idline{margin:0;min-width:0}
+    #view-profile .profile .hint,.player-profile-window .profile .hint{
+      color:#9690aa;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    #view-profile .profile>.ringwrap,.player-profile-window .profile>.ringwrap{
+      grid-area:ring;display:flex;align-self:center;justify-self:end;align-items:center;
+      justify-content:center;gap:3px;width:64px;min-width:64px;
+    }
+    #view-profile .profile .ring,.player-profile-window .profile .ring{--rs:64px;width:64px;height:64px}
+    #view-profile .profile .lvl,.player-profile-window .profile .lvl{
+      font-size:9px;line-height:1.1;letter-spacing:.04em;white-space:nowrap;
+    }
+    #view-profile .profile .next,.player-profile-window .profile .next{display:none!important}
+    #view-profile .profile>.profile-chip-row,.player-profile-window .profile>.profile-chip-row{
+      grid-area:chips;display:flex;flex-flow:row wrap;align-items:center;gap:8px;
+      min-width:0;width:100%;margin:0;padding:0;
+    }
+    #view-profile .profile-chip-row .profile-season-chip,
+    #view-profile .profile-chip-row .elo-pill,
+    .player-profile-window .profile-chip-row .profile-season-chip,
+    .player-profile-window .profile-chip-row .elo-pill{
+      display:inline-flex;align-items:center;flex:0 1 auto;width:auto;max-width:100%;
+      min-width:0;margin:0;padding:5px 9px;font-size:9px;line-height:1.15;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    #view-profile .profile>.prog,.player-profile-window .profile>.prog{
+      grid-area:bar;display:grid;gap:6px;width:100%;min-width:0;margin:0;
+    }
+    #view-profile .profile .prog-label,.player-profile-window .profile .prog-label{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      margin:0;color:#aaa3bd;font-size:9px;font-weight:650;letter-spacing:0;
+      line-height:1.2;text-transform:none;
+    }
+    #view-profile .profile .bar,.player-profile-window .profile .bar{
+      height:9px;padding:1px;border-width:1px;box-shadow:inset 0 0 4px rgba(0,0,0,.45);
+    }
+    #view-profile .profile .profile-season-warning,.player-profile-window .profile .profile-season-warning{
+      grid-column:1/-1;margin:0;font-size:8px;padding:5px 7px;
+    }
+    #view-profile .profile .profile-active-badge,.player-profile-window .profile .profile-active-badge{display:none!important}
+    #view-profile .profile .avatar.frame-ice,.player-profile-window .profile .avatar.frame-ice{
+      background:linear-gradient(135deg,#e5fbff 0%,#72d8ff 28%,#d5f8ff 52%,#398dc7 76%,#b9f2ff 100%);
+      box-shadow:0 0 0 2px #baf1ff,0 0 12px rgba(105,205,255,.58),0 0 24px rgba(105,205,255,.3);
+    }
+    #view-profile .profile .avatar.frame-violet,.player-profile-window .profile .avatar.frame-violet{
+      background:linear-gradient(135deg,#eadcff,#a779f0 48%,#51328d);box-shadow:0 0 0 2px #c4a1ff,0 0 15px rgba(146,95,228,.48);
+    }
+    #view-profile .profile .avatar.frame-gold,.player-profile-window .profile .avatar.frame-gold{
+      background:linear-gradient(135deg,#fff0b0,#dcb45f 48%,#76501d);box-shadow:0 0 0 2px #f5d78c,0 0 15px rgba(220,180,95,.45);
+    }
+    @media(max-width:400px){
+      #view-profile .profile,.player-profile-window .profile{
+        grid-template-columns:64px minmax(0,1fr) 58px;gap:8px 9px;padding:10px;
+      }
+      #view-profile .profile>.avatar,.player-profile-window .profile>.avatar{
+        width:64px;height:64px;min-width:64px;min-height:64px;
+      }
+      #view-profile .profile .ring,.player-profile-window .profile .ring{--rs:58px;width:58px;height:58px}
+      #view-profile .profile>.ringwrap,.player-profile-window .profile>.ringwrap{width:58px;min-width:58px}
+      #view-profile .profile-name-row .player,.player-profile-window .profile-name-row .player{font-size:clamp(12px,3.8vw,16px)}
+    }
+    @media(max-width:350px){
+      #view-profile .profile,.player-profile-window .profile{grid-template-columns:56px minmax(0,1fr) 52px;gap:7px;padding:9px}
+      #view-profile .profile>.avatar,.player-profile-window .profile>.avatar{width:56px;height:56px;min-width:56px;min-height:56px}
+      #view-profile .profile .ring,.player-profile-window .profile .ring{--rs:52px;width:52px;height:52px}
+      #view-profile .profile>.ringwrap,.player-profile-window .profile>.ringwrap{width:52px;min-width:52px}
+    }
 </style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
@@ -2457,24 +2561,27 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         <div class="avatar"><div id="avatar-inner"></div></div>
         <div class="info">
           <div class="tag" id="faceit-id">PLAYER</div>
-          <div class="profile-name-row"><div class="player" id="player-name">Загрузка профиля</div><div id="profile-clan-badge" class="profile-clan-badge" hidden></div><div class="profile-active-badge" id="profile-active-badge" hidden></div></div>
+          <div class="profile-name-row"><div class="player" id="player-name">Загрузка профиля</div><div id="profile-clan-badge" class="profile-clan-badge" hidden></div></div>
           <div class="profile-active-title" id="profile-active-title" hidden></div>
           <div class="idline"><span class="hint" id="player-id">Подключаем Telegram…</span></div>
-          <div class="profile-chip-row"><div id="profile-season-chip" class="profile-season-chip">СЕЗОН ЗАГРУЖАЕТСЯ</div><span class="elo-pill"><span id="rating-text" class="elo-gradient-text" aria-label="elo">— ELO</span></span></div>
-          <div id="profile-season-warning" class="profile-season-warning" hidden></div>
-        </div>
-        <div class="prog">
-          <div class="prog-label" id="prog-label">— ДО СЛЕДУЮЩЕГО LVL</div>
-          <div class="bar"><i id="prog-fill"></i></div>
         </div>
         <div class="ringwrap">
           <div class="ring" id="ring">
             <div class="disc"></div><div class="track"></div><div class="arcglow"></div><div class="arc"></div>
             <div class="num" id="lvl-num">—</div>
           </div>
-          <div class="lvl" id="lvl-label">LEVEL —</div>
-          <div class="next" id="lvl-next">&nbsp;</div>
+          <div class="lvl" id="lvl-label">УР. —</div>
+          <div class="next" id="lvl-next" hidden></div>
         </div>
+        <div class="profile-chip-row">
+          <div id="profile-season-chip" class="profile-season-chip">Сезон загружается</div>
+          <span class="elo-pill"><span id="rating-text" class="elo-gradient-text" aria-label="elo">— ELO</span></span>
+        </div>
+        <div class="prog">
+          <div class="prog-label"><span id="prog-label">До следующего уровня</span><span id="profile-level-step"></span></div>
+          <div class="bar"><i id="prog-fill"></i></div>
+        </div>
+        <div id="profile-season-warning" class="profile-season-warning" hidden></div>
       </section>
       <div class="stats">
         <div class="stat"><div class="stat-top">
@@ -3877,11 +3984,11 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         setStyle(document.querySelector(".elo-pill"), "--elo-level-color", color);
         setStyle($("prog-fill"), "--lc", color);
         setText("lvl-num", lvl);
-        setText("lvl-label", "LEVEL " + lvl);
+        setText("lvl-label", "УР. " + lvl);
         setText("lvl-next", lvl >= 10 ? "Максимальный уровень" : "Уровень " + lvl + " → " + (lvl + 1));
         const nextElo = Number(p.next_elo);
         const remainingElo = Number.isFinite(nextElo) ? Math.max(0, nextElo - Number(p.elo || 0)) : 0;
-        setText("prog-label", lvl >= 10 ? "Максимальный уровень" : "До уровня " + (lvl + 1) + ": " + remainingElo + " ELO");
+        setText("prog-label", lvl >= 10 ? "Максимальный уровень" : "До уровня " + (lvl + 1) + ": " + remainingElo + " ELO"); const step=$("profile-level-step"); if(step)step.textContent=lvl>=10?"MAX":(lvl+" → "+(lvl+1));
         setAvatar(p.avatar || p.avatar_url || tg?.initDataUnsafe?.user?.photo_url, p.nickname);
         requestAnimationFrame(() => requestAnimationFrame(() => {
           const fill = $("prog-fill");
@@ -4483,7 +4590,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
           updateVortexCoins(Number(player.coins || 0));
           $("player-name").textContent = p.nickname;
-          const activeTitleNode=$("profile-active-title"); activeTitleNode.textContent=p.activeTitle; activeTitleNode.hidden=!p.activeTitle;
+          const activeTitleNode=$("profile-active-title"); activeTitleNode.textContent=p.activeTitle?(String(cosmetics.title?.icon||"♕")+" "+p.activeTitle):""; activeTitleNode.hidden=!p.activeTitle;
           const profileCard=document.querySelector("#view-profile .profile");
           profileCard?.classList.remove("profile-bg-abyss","profile-bg-violet","profile-bg-nebula");
           const profileBackgroundClass=({"background_abyss":"profile-bg-abyss","background_violet":"profile-bg-violet","background_nebula":"profile-bg-nebula"})[cosmetics.background?.item_id];
@@ -4500,7 +4607,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const avatarNode=document.querySelector("#view-profile .avatar");
           avatarNode?.classList.remove("frame-violet","frame-gold","frame-ice","victory-spark","victory-nova");
           const frameClass=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame_ice":"frame-ice"})[cosmetics.frame?.item_id];
-          if(frameClass)avatarNode?.classList.add(frameClass);
+          if(avatarNode){avatarNode.classList.remove("frame-violet","frame-gold","frame-ice");if(frameClass)avatarNode.classList.add(frameClass);avatarNode.dataset.equippedFrame=cosmetics.frame?.item_id||"";}
           const victoryClass=({"victory_spark":"victory-spark","victory_nova":"victory-nova"})[cosmetics.victory_effect?.item_id];
           if(victoryClass)avatarNode?.classList.add(victoryClass);
           const playerNameNode=$("player-name");
