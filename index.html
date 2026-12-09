@@ -4288,7 +4288,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const repPanel=document.createElement("section");repPanel.className="vortex-reputation";
           const repHead=document.createElement("div");repHead.className="vortex-reputation-head";
           const repLabel=document.createElement("strong");repLabel.textContent="РЕПУТАЦИЯ";
-          const repValue=document.createElement("b");repValue.textContent=repScore+"/100";
+          const repValue=document.createElement("b");repValue.textContent=repScore+"/100";repValue.style.color=repScore>=80?"#8cdbac":repScore>=50?"#e5bf62":"#ff8293";
           repHead.append(repLabel,repValue);
           const repTrack=document.createElement("div");repTrack.className="vortex-reputation-track";
           const repFill=document.createElement("i");repFill.style.width=repScore+"%";repTrack.append(repFill);
