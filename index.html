@@ -2205,8 +2205,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .vortex-reputation-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .vortex-reputation-head strong{font-size:10px;letter-spacing:.1em;color:#eee7fa}
     .vortex-reputation-head b{font-size:22px;line-height:1;font-weight:950;font-variant-numeric:tabular-nums;color:#8cdbac}
-    .vortex-reputation-track{height:8px;border-radius:99px;overflow:hidden;background:linear-gradient(90deg,#df5b66 0%,#e5bf62 52%,#55c88e 100%);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
-    .vortex-reputation-track i{display:block;height:100%;border-radius:inherit;background:rgba(15,12,26,.82);border-right:2px solid rgba(255,255,255,.85);transition:width .55s ease}
+    .vortex-reputation-track{height:8px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+    .vortex-reputation-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#df5b66 0%,#e5bf62 52%,#55c88e 100%);border-right:2px solid rgba(255,255,255,.85);transition:width .55s ease}
     .vortex-reputation-caption{font-size:9px;color:#a99dbb}
     .vortex-reputation-stats{display:flex;flex-wrap:wrap;gap:6px}
     .vortex-reputation-stats span{cursor:help;padding:7px 8px;border:1px solid rgba(151,124,202,.18);border-radius:9px;background:rgba(255,255,255,.035);font-size:8px}
@@ -4277,7 +4277,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const profileRankLabel=$("lvl-label"),profileRankNum=$("lvl-num"),profileRankNext=$("lvl-next"),profileProgressLabel=$("prog-label");const currentLevel=Number(rank.name)||1;const nextLevel=rank.next?Number(rank.next):null;if(profileRankLabel)profileRankLabel.textContent="УРОВЕНЬ "+currentLevel;if(profileRankNum)profileRankNum.textContent=String(currentLevel);if(profileRankNext)profileRankNext.textContent=nextLevel?"Уровень "+currentLevel+" → "+nextLevel:"Максимальный уровень";if(profileProgressLabel)profileProgressLabel.textContent=nextLevel?"До уровня "+nextLevel+": "+Number(rank.remaining||0)+" ELO":"Максимальный уровень";const rankProgress=Math.max(0,Math.min(100,Number(rank.progress||0)));const existingProgress=$("prog-fill");if(existingProgress)existingProgress.style.width=rankProgress+"%";const ring=$("ring");if(ring){const hex=String(rank.color||"#b99cf5").replace("#","");const rgb=[parseInt(hex.slice(0,2),16)||185,parseInt(hex.slice(2,4),16)||156,parseInt(hex.slice(4,6),16)||245];ring.style.setProperty("--lc",rank.color||"#b99cf5");ring.style.setProperty("--lcr",rgb.join(","));ring.style.setProperty("--s","58deg");ring.style.setProperty("--e","28deg");ring.style.setProperty("--a",(86+246*rankProgress/100)+"deg");}const progress=document.createElement("div");progress.className="competitive-progress";
           const fill=document.createElement("i");fill.style.width=Math.max(0,Math.min(100,Number(rank.progress||0)))+"%";progress.append(fill);target.append(progress);
           const prev=localStorage.getItem("vortex_rank_1v1");
-          if(prev&&prev!==rank.name){const legacyRanks={Bronze:1,Silver:2,Gold:3,Platinum:4,Diamond:5,Master:6,Grandmaster:7,Champion:8,Vortex:9};const previousRank=Number(prev)||legacyRanks[prev]||0;if(Number(rank.name)>previousRank){rankBox.classList.add("rank-up-animation");const up=document.createElement("small");up.textContent="✦ РАНГ ПОВЫШЕН";up.style.cssText="display:block;margin-top:8px;color:#d8baff;font-size:10px;font-weight:900;letter-spacing:.12em";target.append(up);try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}}}
+          if(prev&&prev!==rank.name){const legacyRanks={Bronze:1,Silver:2,Gold:3,Platinum:4,Diamond:5,Master:6,Grandmaster:7,Champion:8,Vortex:9};const previousRank=Number(prev)||legacyRanks[prev]||0;if(Number(rank.name)>previousRank){rankBox.classList.add("rank-up-animation");const up=document.createElement("small");up.className="competitive-rank-up";up.textContent="✦ РАНГ ПОВЫШЕН";target.append(up);try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}}}
           localStorage.setItem("vortex_rank_1v1",String(rank.name||"1"));
           const repScore=Math.max(0,Math.min(100,Number(rep.score??100)));
           const repPanel=document.createElement("section");repPanel.className="vortex-reputation";
@@ -6363,7 +6363,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             const searchAvatar=createPlayerAvatar(player.avatar_url || ("/api/v1/players/" + player.user_id + "/avatar"), player.nickname, 38);
             const searchFrame=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame-ice":"frame-ice"})[player.frame_id];
             if(searchFrame)searchAvatar.classList.add(searchFrame);
-            const searchNameClass=({"name_gold":"name-gold","name-neon":"name-neon","name_gradient":"name-gradient"})[player.name_color_id];
+            const searchNameClass=({"name_gold":"name-gold","name_neon":"name-neon","name_gradient":"name-gradient"})[player.name_color_id];
             if(searchNameClass)name.classList.add(searchNameClass);
             if(player.badge_icon){const badge=document.createElement("span");badge.className="vortex-name-badge";badge.textContent=player.badge_icon;name.prepend(badge);}
             const actions = document.createElement("div");
