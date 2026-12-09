@@ -2289,6 +2289,30 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     }
     @media(prefers-reduced-motion:reduce){#view-profile .profile-mode-winring,#view-profile .stat-winrate #winrate{transition:none!important}}
 
+  
+    /* VORTEX legal information and direct administrator contacts */
+    .vortex-legal{display:grid;gap:12px;margin:18px 0 22px;padding:16px;border:1px solid rgba(177,145,245,.27);border-radius:18px;background:linear-gradient(145deg,rgba(43,34,67,.76),rgba(20,18,34,.9))}
+    .vortex-legal-head{display:grid;gap:5px;padding-bottom:12px;border-bottom:1px solid rgba(177,145,245,.16)}
+    .vortex-legal-kicker{color:#a98be8;font-size:9px;font-weight:900;letter-spacing:.16em}
+    .vortex-legal-head h2{margin:0;color:#f2edff;font-size:21px;font-weight:900;letter-spacing:-.035em}
+    .vortex-legal-head p{margin:0;color:#aaa2bd;font-size:10px;line-height:1.55}
+    .vortex-legal details{padding:12px 0;border-bottom:1px solid rgba(177,145,245,.13)}
+    .vortex-legal details:last-of-type{border-bottom:0}
+    .vortex-legal summary{cursor:pointer;list-style:none;color:#eee8fa;font-size:12px;font-weight:850}
+    .vortex-legal summary::-webkit-details-marker{display:none}
+    .vortex-legal summary:after{content:"＋";float:right;color:#b99cf5;font-size:14px}
+    .vortex-legal details[open] summary:after{content:"−"}
+    .vortex-legal-copy{padding:10px 0 0;color:#c2bbd0;font-size:10px;line-height:1.7}
+    .vortex-legal-copy p{margin:0 0 9px}
+    .vortex-legal-copy ul{margin:7px 0;padding-left:17px}
+    .vortex-legal-copy li{margin:5px 0}
+    .vortex-legal-team{display:grid;gap:9px;margin-top:9px}
+    .vortex-legal-person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid rgba(177,145,245,.19);border-radius:12px;background:rgba(255,255,255,.025)}
+    .vortex-legal-person strong{display:block;color:#f0eaff;font-size:11px}
+    .vortex-legal-person small{display:block;margin-top:3px;color:#9f96b7;font-size:9px}
+    .vortex-legal-contact{flex:none;padding:9px 11px;border:1px solid rgba(177,145,245,.38);border-radius:9px;background:rgba(125,88,190,.22);color:#e9dcff;text-decoration:none;font-size:9px;font-weight:900;letter-spacing:.04em}
+    .vortex-legal-foot{padding-top:9px;color:#827a96;text-align:center;font-size:8px;letter-spacing:.08em}
+
   </style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
@@ -3319,6 +3343,74 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             </div>
           </section>
         </div>
+      </section>
+      <section class="vortex-legal" id="vortex-legal-information" aria-labelledby="vortex-legal-title">
+        <div class="vortex-legal-head">
+          <span class="vortex-legal-kicker">VORTEX FACEIT · 2026</span>
+          <h2 id="vortex-legal-title">О ПРОЕКТЕ</h2>
+          <p>Правовая информация, условия участия и прямые контакты команды BS VORTEX.</p>
+        </div>
+        <details open>
+          <summary>01 / О проекте и правах на материалы</summary>
+          <div class="vortex-legal-copy">
+            <p><strong>BS VORTEX</strong> — независимый игровой соревновательный проект для организации матчей, развития сообщества и проведения рейтинговых соревнований.</p>
+            <p>Оригинальные тексты, графические материалы, фирменное оформление, элементы интерфейса и программный код, созданные командой BS VORTEX, принадлежат их законным правообладателям. Их копирование, распространение или использование в сторонних проектах допускается с предварительного разрешения соответствующего правообладателя.</p>
+            <p>Общие игровые идеи и принципы — рейтинги, уровни, матчмейкинг, турниры и игровые режимы — сами по себе не объявляются исключительной собственностью проекта. Названия, логотипы и обозначения сторонних игр и компаний принадлежат их владельцам. Упоминание таких названий не означает официального партнёрства или одобрения.</p>
+          </div>
+        </details>
+        <details>
+          <summary>02 / Команда проекта и администрация</summary>
+          <div class="vortex-legal-copy">
+            <p>За развитие, организацию и поддержку BS VORTEX отвечают представители команды проекта:</p>
+            <div class="vortex-legal-team">
+              <div class="vortex-legal-person">
+                <div><strong>@mrdarktopgg</strong><small>Администрация · управление проектом</small></div>
+                <a class="vortex-legal-contact" href="https://t.me/mrdarktopgg" target="_blank" rel="noopener noreferrer">НАПИСАТЬ ↗</a>
+              </div>
+              <div class="vortex-legal-person">
+                <div><strong>@SleepingLuks</strong><small>Администрация · техническое развитие</small></div>
+                <a class="vortex-legal-contact" href="https://t.me/SleepingLuks" target="_blank" rel="noopener noreferrer">НАПИСАТЬ ↗</a>
+              </div>
+            </div>
+            <p style="margin-top:10px">Нажатие на «НАПИСАТЬ» открывает личный чат с выбранным представителем в Telegram. Заявка через сайт для этого не требуется.</p>
+          </div>
+        </details>
+        <details>
+          <summary>03 / Условия участия</summary>
+          <div class="vortex-legal-copy">
+            <p>Используя BS VORTEX, участник обязуется соблюдать правила проекта и уважать других игроков.</p>
+            <ul>
+              <li>Указывать достоверные сведения при регистрации и заполнении профиля.</li>
+              <li>Играть честно и не использовать читы, запрещённые программы, уязвимости или другие способы получить нечестное преимущество.</li>
+              <li>Не накручивать ELO, статистику, результаты матчей и игровые показатели.</li>
+              <li>Не использовать дополнительные аккаунты для обхода ограничений и наказаний.</li>
+              <li>Соблюдать правила общения и поведения в матчах, очередях и сообществах проекта.</li>
+              <li>Не вмешиваться в работу платформы и не пытаться получить несанкционированный доступ.</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>04 / Рейтинги и виртуальные предметы</summary>
+          <div class="vortex-legal-copy">
+            <p>ELO, уровни, статистика, достижения, сезоны и внутренняя валюта используются в игровой системе BS VORTEX. Виртуальные монеты и предметы предназначены для использования внутри проекта, не являются денежными средствами и не дают права на денежную выплату.</p>
+            <p>Администрация может исправлять подтверждённые ошибки рейтинга, статистики и результатов некорректных матчей.</p>
+          </div>
+        </details>
+        <details>
+          <summary>05 / Ответственность и меры</summary>
+          <div class="vortex-legal-copy">
+            <p>Участник отвечает за действия, совершённые через его аккаунт. При нарушении правил могут применяться предупреждения, ограничения отдельных функций, исключение из очереди или временная либо постоянная блокировка доступа.</p>
+            <p>Решения принимаются с учётом обстоятельств и доступных доказательств. Если игрок считает решение ошибочным, он может обратиться к администрации через прямые контакты выше.</p>
+          </div>
+        </details>
+        <details>
+          <summary>06 / Принятие условий</summary>
+          <div class="vortex-legal-copy">
+            <p>Продолжая пользоваться BS VORTEX и участвовать в матчах, пользователь подтверждает, что ознакомился с настоящими условиями и обязуется их соблюдать. Если пользователь не согласен с условиями, ему следует прекратить использование проекта.</p>
+            <p>Этот раздел описывает правила и принципы работы проекта и не заменяет юридическую консультацию.</p>
+          </div>
+        </details>
+        <div class="vortex-legal-foot">BS VORTEX © 2026 · НЕЗАВИСИМЫЙ ИГРОВОЙ ПРОЕКТ</div>
       </section>
       <button class="admin-mode-toggle" id="admin-mode-toggle" type="button" aria-pressed="false" hidden><span class="admin-mode-icon">◈</span><span class="admin-mode-copy"><strong>РЕЖИМ АДМИНИСТРАТОРА</strong><small>Переключить интерфейс в красную тему VORTEX ADMIN</small></span><span class="admin-mode-switch"><i></i></span></button>
       <div class="site-confirm-backdrop" id="site-confirm-modal" hidden>
