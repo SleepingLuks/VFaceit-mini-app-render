@@ -45,6 +45,9 @@
     @media(prefers-reduced-motion:reduce){.status,.status i,.status-label{transition:none}}
     /* profile card */
     .profile{position:relative;display:grid;grid-template-columns:68px minmax(0,1fr) 84px;grid-template-areas:"avatar info ring" "clan info ring" "bar bar bar";gap:14px;align-items:center;padding:16px;border-radius:22px;background:linear-gradient(120deg,rgba(33,30,54,.84),rgba(24,22,42,.76));box-shadow:0 0 30px rgba(110,70,200,.15);margin-bottom:12px}
+    .profile.profile-bg-abyss{background:linear-gradient(125deg,rgba(10,17,32,.98),rgba(27,37,59,.92),rgba(16,18,34,.96))}
+    .profile.profile-bg-violet{background:linear-gradient(125deg,rgba(35,19,58,.98),rgba(67,36,98,.9),rgba(22,19,43,.96))}
+    .profile.profile-bg-nebula{background:radial-gradient(ellipse at 82% 15%,rgba(128,91,190,.45),transparent 42%),linear-gradient(125deg,rgba(20,15,43,.98),rgba(38,33,77,.94),rgba(14,19,39,.98))}
     .profile:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:linear-gradient(115deg,#34304f 0%,#6351a0 22%,var(--lc,#8f86b8) 48%,#4c8290 72%,#34304f 100%);background-size:300% 300%;animation:profile-gradient-flow 34s ease-in-out infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;opacity:.9}
      @keyframes profile-gradient-flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
      @media(prefers-reduced-motion:reduce){.profile:before{animation:none}}
@@ -2717,6 +2720,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           <button type="button" class="active" data-store-filter="all">ВСЁ</button>
           <button type="button" data-store-filter="title">ТИТУЛЫ</button>
           <button type="button" data-store-filter="frame">РАМКИ</button>
+          <button type="button" data-store-filter="background">ФОНЫ</button>
           <button type="button" data-store-filter="name_color">НИК</button>
           <button type="button" data-store-filter="badge">ЗНАЧКИ</button>
           <button type="button" data-store-filter="victory_effect">ЭФФЕКТЫ</button>
@@ -4405,6 +4409,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           $("player-name").textContent = p.nickname;
           const activeTitleNode=$("profile-active-title"); activeTitleNode.textContent=p.activeTitle; activeTitleNode.hidden=!p.activeTitle;
           const cosmetics=data.cosmetics||{};
+          const profileCard=document.querySelector("#view-profile .profile");
+          profileCard?.classList.remove("profile-bg-abyss","profile-bg-violet","profile-bg-nebula");
+          const profileBackgroundClass=({"background_abyss":"profile-bg-abyss","background_violet":"profile-bg-violet","background_nebula":"profile-bg-nebula"})[cosmetics.background?.item_id];
+          if(profileBackgroundClass)profileCard?.classList.add(profileBackgroundClass);
           activeVortexVictoryEffect=cosmetics.victory_effect?.item_id||null;
           const activeBadge=$("profile-active-badge");
           activeBadge.textContent=cosmetics.badge?.icon||"";
@@ -6353,7 +6361,12 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         Object.entries(values).forEach(([key,value]) => { if (field(key)) field(key).textContent = value; });
         if (field("prog-fill")) field("prog-fill").style.width = rank.pct + "%";
         const profileCard = shell.querySelector(".profile");
-        if (profileCard) profileCard.style.setProperty("--lc",color);
+        if (profileCard) {
+          profileCard.style.setProperty("--lc",color);
+          profileCard.classList.remove("profile-bg-abyss","profile-bg-violet","profile-bg-nebula");
+          const profileBackgroundClass = ({background_abyss:"profile-bg-abyss",background_violet:"profile-bg-violet",background_nebula:"profile-bg-nebula"})[cosmetics.background?.item_id];
+          if (profileBackgroundClass) profileCard.classList.add(profileBackgroundClass);
+        }
         const activeTitle = field("profile-active-title");
         if (activeTitle) {
           activeTitle.textContent = cosmetics.title?.name || "";
@@ -7768,7 +7781,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       let vortexStoreMode = "shop";
       let vortexStoreFilter = "all";
       const rarityNames = {common:"ОБЫЧНЫЙ",rare:"РЕДКИЙ",epic:"ЭПИЧЕСКИЙ",legendary:"ЛЕГЕНДАРНЫЙ"};
-      const categoryNames = {title:"ТИТУЛ",frame:"РАМКА",name_color:"ЦВЕТ НИКА",badge:"ЗНАЧОК",victory_effect:"ЭФФЕКТ ПОБЕДЫ",nickname_change:"СМЕНА НИКА",clan_tag_change:"СМЕНА ТЕГА"};
+      const categoryNames = {title:"ТИТУЛ",frame:"РАМКА",background:"ФОН ПРОФИЛЯ",name_color:"ЦВЕТ НИКА",badge:"ЗНАЧОК",victory_effect:"ЭФФЕКТ ПОБЕДЫ",nickname_change:"СМЕНА НИКА",clan_tag_change:"СМЕНА ТЕГА"};
       async function loadVortexStore() {
         const list=$("vortex-store-list"), note=$("vortex-store-note");
         if(!list)return;
