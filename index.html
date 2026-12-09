@@ -231,6 +231,13 @@
     .admin-reset-preview-button.full{border-color:rgba(255,65,75,.75);background:rgba(150,20,35,.34);color:#fff}
     .admin-reset-preview{margin-top:10px;padding:10px;border:1px solid rgba(160,130,225,.22);border-radius:10px;color:#d8d0e8;font-size:10px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
     .admin-reset-lock-note{margin-top:9px;color:#ff9aa6;font-size:9px;font-weight:800;line-height:1.5}
+    .admin-reset-options{display:grid;gap:8px;margin:12px 0;padding:11px;border:1px solid rgba(255,90,105,.25);border-radius:10px;background:rgba(20,12,25,.55)}
+    .admin-reset-options-title,.admin-reset-label{display:block;margin:9px 0 5px;color:#e4d9f4;font-size:9px;font-weight:900;letter-spacing:.08em}
+    .admin-reset-options label{display:flex;align-items:center;gap:8px;color:#d8d0e8;font-size:10px}
+    .admin-reset-options input{accent-color:#db5366}
+    .admin-reset-input{width:100%;min-height:40px;margin:4px 0;padding:10px 12px;border:1px solid rgba(165,135,210,.28);border-radius:9px;background:rgba(9,8,18,.82);color:#f4efff;font-size:12px;box-sizing:border-box}
+    .admin-reset-input:focus{outline:1px solid #9a75d4;border-color:#9a75d4}
+    .admin-reset-backups{margin-top:15px;padding-top:12px;border-top:1px solid rgba(165,135,210,.2)}
     .admin-tool-view h3{margin:0 0 12px;font-size:11px;letter-spacing:.12em;color:#e3d8fa}
     .admin-tool-view input,.admin-tool-view select{min-width:0;width:100%;padding:11px;border:1px solid rgba(160,130,225,.3);border-radius:10px;background:#171426;color:#f1eff9;font:600 12px Inter,sans-serif}
     .admin-tool-view .admin-add-row{display:flex;gap:7px;margin:9px 0}
@@ -2706,11 +2713,38 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
           <section class="admin-tool-view admin-danger-zone" id="admin-tool-reset" hidden>
             <h3>ОПАСНАЯ ЗОНА · СЕЗОНЫ И СБРОС</h3>
-            <p class="admin-moderation-hint">Сначала просмотри объём данных. Эти кнопки только показывают предпросмотр и ничего не удаляют.</p>
+            <p class="admin-moderation-hint">Сначала предпросмотр. Обычный конец сезона подтверждается словом «СБРОС». Полный сброс требует слова «УДАЛИТЬ» и подтверждения второго администратора.</p>
             <button class="admin-reset-preview-button" id="admin-season-reset-preview" type="button">ПРЕДПРОСМОТР · ЗАВЕРШИТЬ СЕЗОН</button>
             <button class="admin-reset-preview-button full" id="admin-full-reset-preview" type="button">ПРЕДПРОСМОТР · ПОЛНЫЙ СБРОС ВСЕГО</button>
+            <div class="admin-reset-options" id="admin-full-reset-options" hidden>
+              <div class="admin-reset-options-title">ЧТО ЕЩЁ УДАЛИТЬ (ПО УМОЛЧАНИЮ СОХРАНЯЕТСЯ)</div>
+              <label><input type="checkbox" id="reset-delete-test-players"> Удалить тестовых игроков developer</label>
+              <label><input type="checkbox" id="reset-delete-accounts"> Удалить все аккаунты и ники</label>
+              <label><input type="checkbox" id="reset-delete-friends"> Также удалить друзей</label>
+              <label><input type="checkbox" id="reset-delete-clans"> Также удалить кланы</label>
+              <label><input type="checkbox" id="reset-coins"> Также сбросить монеты</label>
+              <label><input type="checkbox" id="reset-delete-items"> Также удалить купленные предметы</label>
+              <label><input type="checkbox" id="reset-delete-complaints"> Также удалить жалобы</label>
+              <label><input type="checkbox" id="reset-settings"> Также сбросить настройки</label>
+            </div>
+            <label class="admin-reset-label" for="admin-reset-confirm-word">СЛОВО ПОДТВЕРЖДЕНИЯ</label>
+            <input class="admin-reset-input" id="admin-reset-confirm-word" autocomplete="off" placeholder="СБРОС или УДАЛИТЬ">
+            <button class="admin-reset-preview-button" id="admin-reset-prepare" type="button">СОЗДАТЬ ЗАПРОС НА СБРОС</button>
+            <label class="admin-reset-label" for="admin-reset-operation-id">ID ОПЕРАЦИИ · ДЛЯ ВТОРОГО АДМИНА ПРИ ПОЛНОМ СБРОСЕ</label>
+            <input class="admin-reset-input" id="admin-reset-operation-id" autocomplete="off" placeholder="Вставь ID запроса">
+            <button class="admin-reset-preview-button full" id="admin-reset-confirm" type="button">ПОДТВЕРДИТЬ И ВЫПОЛНИТЬ</button>
             <div class="admin-reset-preview" id="admin-reset-preview-result" role="status">Предпросмотр ещё не запрашивался.</div>
-            <div class="admin-reset-lock-note">ЗАПУСК ЗАБЛОКИРОВАН: сначала требуется независимая резервная копия базы и проверка восстановления.</div>
+            <div class="admin-reset-lock-note">Перед операцией автоматически создаётся копия данных. Она хранится 14 дней; резервные копии PostgreSQL Aiven настроены на 7 дней.</div>
+            <div class="admin-reset-backups">
+              <button class="admin-toggle" id="admin-reset-backups-refresh" type="button">ПОКАЗАТЬ РЕЗЕРВНЫЕ КОПИИ</button>
+              <div id="admin-reset-backups-list" class="admin-list">Список копий не загружен.</div>
+              <label class="admin-reset-label" for="admin-reset-restore-backup-id">ID КОПИИ ДЛЯ ВОССТАНОВЛЕНИЯ</label>
+              <input class="admin-reset-input" id="admin-reset-restore-backup-id" inputmode="numeric" placeholder="ID резервной копии">
+              <input class="admin-reset-input" id="admin-reset-restore-word" autocomplete="off" placeholder="Введи ВОССТАНОВИТЬ">
+              <button class="admin-reset-preview-button" id="admin-reset-restore-prepare" type="button">СОЗДАТЬ ЗАПРОС НА ВОССТАНОВЛЕНИЕ</button>
+              <input class="admin-reset-input" id="admin-reset-restore-operation-id" autocomplete="off" placeholder="ID восстановления для второго админа">
+              <button class="admin-reset-preview-button full" id="admin-reset-restore-confirm" type="button">ПОДТВЕРДИТЬ ВОССТАНОВЛЕНИЕ</button>
+            </div>
           </section>
         </div>
       </section>
@@ -6277,26 +6311,31 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         });
       });
 
+      let adminResetSelectedMode = "season";
       async function loadAdminResetPreview(mode) {
+        adminResetSelectedMode=mode;
         const output=$("admin-reset-preview-result");
         const buttons=[$("admin-season-reset-preview"),$("admin-full-reset-preview")];
         buttons.forEach(button=>{if(button)button.disabled=true;});
+        $("admin-full-reset-options").hidden=mode!=="full";
         output.textContent="СЧИТАЕМ ЗАПИСИ…";
         try{
           const data=await api("/api/v1/admin/reset/preview?mode="+encodeURIComponent(mode));
           const c=data.counts||{};
           const lines=[
-            mode==="full"?"ПОЛНЫЙ СБРОС":"ЗАВЕРШЕНИЕ СЕЗОНА",
+            mode==="full"?"ПОЛНЫЙ СБРОС ВСЕГО":"ЗАВЕРШЕНИЕ ТЕКУЩЕГО СЕЗОНА",
             "Игроков: "+(c.players??0),
-            "Матчей: "+(c.matches??0),
+            "Матчей всего: "+(c.matches??0),
             "Активных матчей: "+(c.active_matches??0),
             "Сезонов: "+(c.seasons??0),
+            "Скриншот-отчётов: "+(c.reports??0),
             "Игроков в очереди: "+(c.queue_entries??0),
             "Ready check: "+(c.ready_checks??0),
             "Активный сезон: "+(data.active_season?.name||"не найден"),
             "Тестовые игроки: "+((data.test_players||[]).map(p=>(p.labels||[]).join(" / ")+" · ID "+p.user_id).join("; ")||"не найдены"),
             "",
-            "Ничего не удалено. "+(data.execution_note||"")
+            mode==="full"?"Будут очищены матчи, результаты, ELO, сезонные архивы и прогресс. Аккаунты и социальные данные сохраняются, если не выбраны дополнительные пункты.":"Матчи останутся в архиве; текущие ELO и статистика будут сброшены.",
+            "Удаление ещё не началось."
           ];
           output.textContent=lines.join("\n");
         }catch(error){
@@ -6307,6 +6346,91 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       }
       $("admin-season-reset-preview")?.addEventListener("click",()=>loadAdminResetPreview("season"));
       $("admin-full-reset-preview")?.addEventListener("click",()=>loadAdminResetPreview("full"));
+
+      $("admin-reset-prepare")?.addEventListener("click",async()=>{
+        const word=$("admin-reset-confirm-word").value.trim();
+        const expected=adminResetSelectedMode==="full"?"УДАЛИТЬ":"СБРОС";
+        if(word!==expected){$("admin-reset-preview-result").textContent="Неверное слово. Введи "+expected+".";return;}
+        const options={
+          delete_test_players:$("reset-delete-test-players").checked,
+          delete_accounts:$("reset-delete-accounts").checked,
+          delete_friends:$("reset-delete-friends").checked,
+          delete_clans:$("reset-delete-clans").checked,
+          reset_coins:$("reset-coins").checked,
+          delete_purchased_items:$("reset-delete-items").checked,
+          delete_complaints:$("reset-delete-complaints").checked,
+          reset_settings:$("reset-settings").checked
+        };
+        if(adminResetSelectedMode==="full"&&options.delete_accounts&&(!options.delete_friends||!options.delete_clans)){
+          $("admin-reset-preview-result").textContent="При удалении аккаунтов отметь также удаление друзей и кланов, чтобы не оставить пустые связи.";
+          return;
+        }
+        const button=$("admin-reset-prepare");button.disabled=true;
+        try{
+          const data=await api("/api/v1/admin/reset/prepare",{method:"POST",body:{
+            mode:adminResetSelectedMode,confirmation_word:word,options
+          }});
+          $("admin-reset-operation-id").value=data.operation_id;
+          $("admin-reset-preview-result").textContent="ЗАПРОС СОЗДАН\nID: "+data.operation_id+"\nСрок действия: 10 минут\n"+
+            (data.requires_second_admin?"Нужен второй администратор. Он должен вставить этот ID и нажать подтверждение со своего Telegram-аккаунта.":"Нажми подтверждение ещё раз для запуска.");
+        }catch(error){$("admin-reset-preview-result").textContent="Ошибка: "+formatApiError(error);}
+        finally{button.disabled=false;}
+      });
+
+      $("admin-reset-confirm")?.addEventListener("click",async()=>{
+        const operationId=$("admin-reset-operation-id").value.trim();
+        if(!operationId){$("admin-reset-preview-result").textContent="Вставь ID операции.";return;}
+        if(!confirm("Подтвердить операцию? Полный сброс необратимо очистит соревновательные данные."))return;
+        const button=$("admin-reset-confirm");button.disabled=true;
+        try{
+          const data=await api("/api/v1/admin/reset/confirm",{method:"POST",body:{operation_id:operationId}});
+          $("admin-reset-preview-result").textContent="ОПЕРАЦИЯ ВЫПОЛНЕНА\n"+
+            "Новый сезон: "+data.new_season_name+" · ID "+data.new_season_id+"\n"+
+            "Резервная копия: #"+data.backup_id+"\n"+
+            "Удалено тестовых аккаунтов: "+(data.deleted_test_players||0)+"\n"+
+            "Удалено аккаунтов: "+(data.deleted_accounts||0);
+          $("admin-reset-operation-id").value="";
+          await loadAdminResetBackups();
+        }catch(error){$("admin-reset-preview-result").textContent="Операция не выполнена: "+formatApiError(error);}
+        finally{button.disabled=false;}
+      });
+
+      async function loadAdminResetBackups(){
+        const list=$("admin-reset-backups-list");list.textContent="ЗАГРУЗКА…";
+        try{
+          const data=await api("/api/v1/admin/reset/backups");
+          list.replaceChildren();
+          if(!data.backups?.length){list.textContent="Резервных копий пока нет.";return;}
+          data.backups.forEach(item=>{
+            const row=document.createElement("div");row.className="admin-list-item";
+            row.textContent="#"+item.id+" · "+item.mode+" · "+item.created_at+" · до "+item.expires_at;
+            row.addEventListener("click",()=>{$("admin-reset-restore-backup-id").value=String(item.id);});
+            list.append(row);
+          });
+        }catch(error){list.textContent="Ошибка: "+formatApiError(error);}
+      }
+      $("admin-reset-backups-refresh")?.addEventListener("click",loadAdminResetBackups);
+
+      $("admin-reset-restore-prepare")?.addEventListener("click",async()=>{
+        const backupId=Number($("admin-reset-restore-backup-id").value);
+        const word=$("admin-reset-restore-word").value.trim();
+        if(!backupId||word!=="ВОССТАНОВИТЬ"){$("admin-reset-preview-result").textContent="Укажи ID копии и введи ВОССТАНОВИТЬ.";return;}
+        try{
+          const data=await api("/api/v1/admin/reset/restore/prepare",{method:"POST",body:{backup_id:backupId,confirmation_word:word}});
+          $("admin-reset-restore-operation-id").value=data.operation_id;
+          $("admin-reset-preview-result").textContent="ЗАПРОС ВОССТАНОВЛЕНИЯ СОЗДАН\nID: "+data.operation_id+"\nНужен второй администратор для подтверждения.";
+        }catch(error){$("admin-reset-preview-result").textContent="Ошибка: "+formatApiError(error);}
+      });
+      $("admin-reset-restore-confirm")?.addEventListener("click",async()=>{
+        const operationId=$("admin-reset-restore-operation-id").value.trim();
+        if(!operationId)return;
+        if(!confirm("Восстановить данные из резервной копии? Текущая база будет дополнительно сохранена."))return;
+        try{
+          const data=await api("/api/v1/admin/reset/restore/confirm",{method:"POST",body:{operation_id:operationId}});
+          $("admin-reset-preview-result").textContent="ВОССТАНОВЛЕНИЕ ВЫПОЛНЕНО\nКопия: #"+data.backup_id+"\nСтраховочная копия: #"+data.safety_backup_id+"\nТаблиц: "+data.restored_tables;
+          await loadAdminResetBackups();
+        }catch(error){$("admin-reset-preview-result").textContent="Ошибка восстановления: "+formatApiError(error);}
+      });
 
       async function searchAdminPlayers() {
         const query = $("admin-player-query").value.trim();
