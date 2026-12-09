@@ -2346,6 +2346,15 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     @keyframes vortex-reward-rise{from{transform:translateY(18px) scale(.96);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
     @keyframes vortex-reward-confetti{0%{transform:translateY(-5px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(340px) rotate(520deg);opacity:0}}
     @keyframes vortex-reward-nova{0%,100%{box-shadow:0 22px 70px rgba(0,0,0,.55)}35%{box-shadow:0 0 50px rgba(195,153,255,.5),0 22px 70px rgba(0,0,0,.55)}}
+
+    .vortex-name-badge{display:inline-block;margin-right:3px;vertical-align:baseline;transform-origin:center}
+    .vortex-name-badge.badge-flame{animation:vortex-badge-flame 1.25s ease-in-out infinite}
+    .vortex-name-badge.badge-crown{animation:vortex-badge-crown 2s ease-in-out infinite}
+    #profile-active-badge.badge-flame{animation:vortex-badge-flame 1.25s ease-in-out infinite}
+    #profile-active-badge.badge-crown{animation:vortex-badge-crown 2s ease-in-out infinite}
+    @keyframes vortex-badge-flame{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 1px rgba(255,130,80,.2))}50%{transform:translateY(-2px) scale(1.14);filter:drop-shadow(0 0 5px rgba(255,130,80,.75))}}
+    @keyframes vortex-badge-crown{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg);filter:drop-shadow(0 0 5px rgba(255,210,105,.7))}}
+
 </style>
 </head>
 <body>
@@ -4434,6 +4443,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           activeVortexVictoryEffect=cosmetics.victory_effect?.item_id||null;
           const activeBadge=$("profile-active-badge");
           activeBadge.textContent=cosmetics.badge?.icon||"";
+          activeBadge.classList.remove("badge-flame","badge-crown");
+          if(cosmetics.badge)activeBadge.classList.add(cosmetics.badge.item_id==="badge_flame"?"badge-flame":"badge-crown");
           activeBadge.hidden=!cosmetics.badge;
           activeBadge.classList.remove("badge-flame","badge-crown");
           const badgeClass=({"badge_flame":"badge-flame","badge_crown":"badge-crown"})[cosmetics.badge?.item_id];
@@ -5078,7 +5089,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             const avatar=createPlayerAvatar("/api/v1/players/"+encodeURIComponent(player.user_id)+"/avatar",player.nickname,25);
             avatar.classList.add("match-search-player-avatar");
             const frameClass=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame_ice":"frame-ice"})[player.frame_id];if(frameClass)avatar.classList.add(frameClass);
-            const name=document.createElement("span");name.className="match-search-player-name";name.textContent=(player.badge_icon?player.badge_icon+" ":"")+(player.nickname||"Игрок");
+            const name=document.createElement("span");name.className="match-search-player-name";name.textContent=player.nickname||"Игрок";
+            if(player.badge_icon){const badge=document.createElement("span");badge.className="vortex-name-badge "+(player.badge_id==="badge_flame"?"badge-flame":"badge-crown");badge.textContent=player.badge_icon;name.prepend(badge);}
             const nameClass=({"name_gold":"name-gold","name_neon":"name-neon","name_gradient":"name-gradient"})[player.name_color_id];if(nameClass)name.classList.add(nameClass);
             item.append(avatar,name);
             if(player.active_title){const title=document.createElement("small");title.className="match-search-player-title";title.textContent=player.active_title;item.append(title);}
@@ -5191,7 +5203,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             if(Number(member.user_id)===leaderId){avatar.classList.add("is-leader");const crown=document.createElement("span");crown.className="match-leader-crown";crown.title="Лидер лобби";avatar.append(crown);}
             const frameClass=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame_ice":"frame-ice"})[member.frame_id];if(frameClass)avatar.classList.add(frameClass);
             slot.append(avatar);
-            const label=document.createElement("small");label.textContent=(member.badge_icon?member.badge_icon+" ":"")+(member.nickname||"Игрок");label.style.cssText="display:block;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+            const label=document.createElement("small");label.textContent=member.nickname||"Игрок";label.style.cssText="display:block;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+            if(member.badge_icon){const badge=document.createElement("span");badge.className="vortex-name-badge "+(member.badge_id==="badge_flame"?"badge-flame":"badge-crown");badge.textContent=member.badge_icon;label.prepend(badge);}
             const nameClass=({"name_gold":"name-gold","name_neon":"name-neon","name_gradient":"name-gradient"})[member.name_color_id];if(nameClass)label.classList.add(nameClass);slot.append(label);
             if(member.active_title){const title=document.createElement("small");title.textContent=member.active_title;title.style.cssText="display:block;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c5a6f2;font-size:7px;font-weight:800";slot.append(title);}
             const elo=document.createElement("small");elo.textContent=Math.max(0,Number(member.elo||0)).toLocaleString("ru-RU")+" ELO";elo.style.cssText="display:block;margin-top:-3px;color:#bca6e8;font-size:8px;font-weight:800";slot.append(elo);
@@ -5481,7 +5494,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           if (player.user_id != null) card.dataset.playerId = String(player.user_id);
           const left = document.createElement("div");
           const name = document.createElement("strong");
-          name.textContent = (player.badge_icon ? player.badge_icon + " " : "") + "#" + player.place + " · " + player.nickname;
+          name.textContent = "#" + player.place + " · " + player.nickname;
+          if(player.badge_icon){const badge=document.createElement("span");badge.className="vortex-name-badge "+(player.badge_id==="badge_flame"?"badge-flame":"badge-crown");badge.textContent=player.badge_icon;name.prepend(badge);}
           const nameClass=({"name_gold":"name-gold","name_neon":"name-neon","name_gradient":"name-gradient"})[player.name_color_id];
           if(nameClass)name.classList.add(nameClass);
           if (isMe) {
