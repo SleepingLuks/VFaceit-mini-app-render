@@ -7583,7 +7583,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           loadFriendsPreview();
           loadClansPreview();
           if(navButtons[activeNavIndex]?.dataset.tab==="settings") {
-            loadVortexStore(); loadDailyCoinTasks();
+            loadVortexStore();
           }
           // Лидерборд загружается по кнопке внутри раздела «Игроки».
         } catch (error) {
@@ -7759,7 +7759,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           if (button.dataset.tab === "matches") loadMatches();
           if (button.dataset.tab === "rating") { playersHub.hidden = false; playersSubpage.hidden = true; }
           if (button.dataset.tab === "support") loadMySupportReports();
-          if (button.dataset.tab === "settings") { loadVortexStore(); loadDailyCoinTasks(); }
+          if (button.dataset.tab === "settings") { loadVortexStore(); }
           syncNavIndicator(index);
         });
       });
