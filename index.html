@@ -2696,24 +2696,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           <div id="vortex-daily-tasks-list"><div class="empty">Загружаем задания…</div></div>
         </section>
         <div class="vortex-store-note" id="vortex-store-note" role="status"></div>
-        <section class="admin-tool-view" id="vortex-economy-admin" hidden>
-          <h3>УПРАВЛЕНИЕ ЭКОНОМИКОЙ</h3>
-          <p class="admin-moderation-hint">Серверные награды и лимиты. Изменения применяются к следующим матчам и входам.</p>
-          <label class="admin-mod-label" for="coin-admin-win">ПОБЕДА · COINS</label>
-          <input id="coin-admin-win" type="number" min="0" max="10000">
-          <label class="admin-mod-label" for="coin-admin-loss">ПОРАЖЕНИЕ · COINS</label>
-          <input id="coin-admin-loss" type="number" min="0" max="10000">
-          <label class="admin-mod-label" for="coin-admin-streak">БОНУС ЗА КАЖДУЮ ПОСЛЕДУЮЩУЮ ПОБЕДУ</label>
-          <input id="coin-admin-streak" type="number" min="0" max="10000">
-          <label class="admin-mod-label" for="coin-admin-first">ПЕРВАЯ ПОБЕДА ЗА ДЕНЬ</label>
-          <input id="coin-admin-first" type="number" min="0" max="10000">
-          <label class="admin-mod-label" for="coin-admin-limit">ЛИМИТ МАТЧЕЙ С ОДНИМ СОПЕРНИКОМ ЗА ДЕНЬ</label>
-          <input id="coin-admin-limit" type="number" min="0" max="100">
-          <label class="admin-mod-label" for="coin-admin-login">НАГРАДЫ ЗА 7 ДНЕЙ ВХОДА (ЧЕРЕЗ ЗАПЯТУЮ)</label>
-          <input id="coin-admin-login" type="text" maxlength="100" placeholder="20,25,30,35,40,45,60">
-          <button class="admin-mod-submit" type="button" id="coin-admin-save">СОХРАНИТЬ НАСТРОЙКИ</button>
-          <p class="admin-profile-note" id="coin-admin-note" role="status"></p>
-        </section>
       </section>
       <section class="vortex-admin-economy" id="vortex-admin-economy" hidden>
         <h3>VORTEX ADMIN · ЭКОНОМИКА</h3>
@@ -7705,7 +7687,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           vortexStoreItems=data.items||[];
           renderVortexStore();
           loadVortexDailyTasks();
-          loadVortexEconomyAdmin();
           if(note)note.textContent=vortexStoreMode==="shop"?"Покупки навсегда остаются в коллекции аккаунта.":"Серым отмечены предметы, которые ещё можно открыть.";
         } catch(error) {list.textContent="Не удалось загрузить раздел: "+formatApiError(error);}
       }
@@ -7741,45 +7722,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           if(!data.tasks?.length)list.textContent="Заданий пока нет.";
         }catch(error){list.textContent="Не удалось загрузить задания: "+formatApiError(error);}
       }
-
-      async function loadVortexEconomyAdmin(){
-        const panel=$("vortex-economy-admin");
-        if(!panel)return;
-        panel.hidden=!isAdminUser;
-        if(!isAdminUser)return;
-        const note=$("coin-admin-note");
-        try{
-          const data=await api("/api/v1/coins/admin/config");
-          const config=data.config||{};
-          $("coin-admin-win").value=config.match_win??50;
-          $("coin-admin-loss").value=config.match_loss??20;
-          $("coin-admin-streak").value=config.win_streak_step??10;
-          $("coin-admin-first").value=config.first_win_daily??30;
-          $("coin-admin-limit").value=config.same_opponent_daily_limit??2;
-          $("coin-admin-login").value=config.daily_login_rewards??"20,25,30,35,40,45,60";
-        }catch(error){if(note)note.textContent="Не удалось загрузить настройки: "+formatApiError(error);}
-      }
-      $("coin-admin-save")?.addEventListener("click",async()=>{
-        const button=$("coin-admin-save"),note=$("coin-admin-note");
-        const number=id=>Number($(id).value);
-        const payload={
-          match_win:number("coin-admin-win"),
-          match_loss:number("coin-admin-loss"),
-          win_streak_step:number("coin-admin-streak"),
-          first_win_daily:number("coin-admin-first"),
-          same_opponent_daily_limit:number("coin-admin-limit"),
-          daily_login_rewards:$("coin-admin-login").value.trim()
-        };
-        if(Object.entries(payload).some(([key,value])=>key!=="daily_login_rewards"&&(!Number.isInteger(value)||value<0))){
-          note.textContent="Числовые значения должны быть целыми числами не меньше нуля.";return;
-        }
-        button.disabled=true;button.textContent="СОХРАНЕНИЕ…";
-        try{
-          await api("/api/v1/coins/admin/config",{method:"PUT",body:payload});
-          note.textContent="Настройки экономики сохранены.";
-        }catch(error){note.textContent="Ошибка сохранения: "+formatApiError(error);}
-        finally{button.disabled=false;button.textContent="СОХРАНИТЬ НАСТРОЙКИ";}
-      });
 
       function renderVortexStore() {
         const list=$("vortex-store-list");if(!list)return;
