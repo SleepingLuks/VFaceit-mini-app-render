@@ -3283,6 +3283,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             <p class="admin-moderation-hint">Сначала предпросмотр. Обычный конец сезона подтверждается словом «СБРОС». Полный сброс требует слова «УДАЛИТЬ» и подтверждения второго администратора.</p>
             <button class="admin-reset-preview-button" id="admin-season-reset-preview" type="button">ПРЕДПРОСМОТР · ЗАВЕРШИТЬ СЕЗОН С АРХИВОМ</button>
             <button class="admin-reset-preview-button full" id="admin-test-reset-preview" type="button">ПРЕДПРОСМОТР · ТЕСТОВЫЙ СБРОС ELO, СТАТИСТИКИ, МАТЧЕЙ И СЕЗОНА</button>
+            <div class="admin-reset-options" id="admin-test-reset-options" hidden>
+              <div class="admin-reset-options-title">РЕЖИМ ХРАНЕНИЯ</div>
+              <label><input type="checkbox" id="reset-skip-backup"> Не создавать резервную копию (экономия места; отменить сброс восстановлением из этой копии будет нельзя)</label>
+            </div>
             <button class="admin-reset-preview-button full" id="admin-full-reset-preview" type="button">ПРЕДПРОСМОТР · ПОЛНЫЙ СБРОС ВСЕГО</button>
             <div class="admin-reset-options" id="admin-full-reset-options" hidden>
               <div class="admin-reset-options-title">ЧТО ЕЩЁ УДАЛИТЬ (ПО УМОЛЧАНИЮ СОХРАНЯЕТСЯ)</div>
@@ -7291,6 +7295,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         const buttons=[$("admin-season-reset-preview"),$("admin-test-reset-preview"),$("admin-full-reset-preview")];
         buttons.forEach(button=>{if(button)button.disabled=true;});
         $("admin-full-reset-options").hidden=mode!=="full";
+        $("admin-test-reset-options").hidden=mode!=="test";
         output.textContent="СЧИТАЕМ ЗАПИСИ…";
         try{
           const data=await api("/api/v1/admin/reset/preview?mode="+encodeURIComponent(mode));
@@ -7337,6 +7342,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         const expected=adminResetSelectedMode==="full"?"УДАЛИТЬ":adminResetSelectedMode==="test"?"ТЕСТ":"СБРОС";
         if(word!==expected){$("admin-reset-preview-result").textContent="Неверное слово. Введи "+expected+".";return;}
         const options={
+          skip_backup:adminResetSelectedMode==="test"&&$("reset-skip-backup").checked,
           delete_test_players:$("reset-delete-test-players").checked,
           delete_accounts:$("reset-delete-accounts").checked,
           delete_friends:$("reset-delete-friends").checked,
@@ -7368,14 +7374,15 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           $("admin-reset-preview-result").textContent="Неверный ID операции. Сначала нажми «СОЗДАТЬ ЗАПРОС НА СБРОС» и используй выданный сервером UUID (36 символов). Значение вроде 123 не подходит.";
           return;
         }
-        if(!confirm("Подтвердить операцию? Тестовый/полный сброс удалит соревновательную историю и матчи. Аккаунты и покупки при тестовом сбросе сохраняются. Перед запуском будет создана резервная копия."))return;
+        const noBackup=adminResetSelectedMode==="test"&&$("reset-skip-backup").checked;
+        if(!confirm("Подтвердить операцию? Тестовый/полный сброс удалит соревновательную историю и матчи. Аккаунты и покупки при тестовом сбросе сохраняются."+(noBackup?"\n\nВНИМАНИЕ: резервная копия НЕ будет создана. Восстановить данные этой операцией будет нельзя.":" Перед запуском будет создана резервная копия.")))return;
         const button=$("admin-reset-confirm");button.disabled=true;
         try{
           const data=await api("/api/v1/admin/reset/confirm",{method:"POST",body:{operation_id:operationId}});
           const removed=Object.entries(data.removed_by_table||{}).map(([name,count])=>name+": "+count).join("\n");
           $("admin-reset-preview-result").textContent="ОПЕРАЦИЯ ВЫПОЛНЕНА\n"+
             "Новый сезон: "+data.new_season_name+" · ID "+data.new_season_id+"\n"+
-            "Резервная копия: #"+data.backup_id+"\n"+
+            "Резервная копия: "+(data.backup_id?"#"+data.backup_id:"НЕ СОЗДАВАЛАСЬ · СБРОС НЕВОЗВРАТЕН ИЗ ЭТОЙ ОПЕРАЦИИ")+"\n"+
             "Затронуто игроков: "+(data.affected_players||0)+"\n"+
             "Матчей до операции: "+(data.affected_matches||0)+"\n"+
             "Записей очищено/сброшено: "+(data.records_removed||0)+"\n"+
