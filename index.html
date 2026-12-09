@@ -5149,7 +5149,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         }
         if (!filtered.length && !list.children.length) {
           if (leaderboardPlayers.length && query) showEmpty(list, "Ничего не найдено", "Попробуй изменить запрос.");
-          else showEmpty(list, "Рейтинг пока пуст", "Игроки появятся после регистрации.");
+          else showEmpty(list, "Сыграй первый матч", "Лидерборд заполнится после первого подтверждённого матча.");
         }
       }
       async function loadRating(force = false) {
@@ -5199,16 +5199,32 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         try{
           const data=await api("/api/v1/seasons/"+encodeURIComponent(seasonId));
           seasonBoards=data.leaderboards||{};seasonLoadedId=Number(seasonId);
-          $("season-card-title").textContent=data.name||"ИТОГИ СЕЗОНА";
+          $("season-card-title").textContent=(data.name||"ИТОГИ СЕЗОНА")+(data.status==="active"&&data.days_left!=null?" · "+data.days_left+" ДН. ДО КОНЦА":"");
           const champ=data.champion;const box=$("season-champion");box.replaceChildren();
           if(champ){
             const crown=document.createElement("div");crown.className="crown";crown.textContent="♛";
-            const label=document.createElement("span");label.className="champion-label";label.textContent="ЧЕМПИОН СЕЗОНА";
+            const label=document.createElement("span");label.className="champion-label";label.textContent="ЛИДЕР СЕЗОНА · 1×1";
             const name=document.createElement("strong");name.textContent=champ.nickname;
             const stats=document.createElement("small");stats.textContent=champ.kills+" KILLS · "+champ.kd+" K/D · "+champ.wins+" WINS";
             const elo=document.createElement("div");elo.className="champion-elo";elo.textContent=champ.elo+" ELO";
             box.append(crown,label,name,stats,elo);
           }else{box.textContent="Чемпион определится после первых матчей.";}
+          const podiumTitle=document.createElement("strong");podiumTitle.textContent="ПЬЕДЕСТАЛЬ · ТОП-3 ПО РЕЖИМАМ";podiumTitle.style.cssText="display:block;margin:12px 0 7px;color:#d8c5ff;font-size:9px;letter-spacing:.1em";box.append(podiumTitle);
+          Object.entries(data.champions||{}).forEach(([mode,players])=>{
+            if(!players?.length)return;
+            const line=document.createElement("div");line.style.cssText="padding:8px;margin:5px 0;border:1px solid rgba(145,119,205,.2);border-radius:9px;background:rgba(12,10,22,.35);font-size:9px;color:#d9d0e9";
+            line.textContent=mode+" · "+players.slice(0,3).map((p,i)=>(["🥇","🥈","🥉"][i]||("#"+(i+1)))+" "+p.nickname+" · "+p.elo+" ELO").join("  /  ");
+            box.append(line);
+          });
+          if(data.status==="active"&&data.days_left!=null&&data.days_left<=3){
+            const warning=document.createElement("small");warning.textContent="СЕЗОН ЗАКАНЧИВАЕТСЯ · УСПЕЙ ПОДНЯТЬ РАНГ";warning.style.cssText="display:block;margin-top:9px;color:#e9bd85;font-size:9px;font-weight:800";box.append(warning);
+          }
+          const share=document.createElement("button");share.type="button";share.className="social-btn";share.textContent="ПОДЕЛИТЬСЯ ИТОГАМИ";
+          share.addEventListener("click",()=>{
+            const summary=(data.name||"Сезон")+" · VORTEX FACEIT\\n"+(champ?("Чемпион: "+champ.nickname+" · "+champ.elo+" ELO"):"Сыграй первый матч");
+            const url="https://t.me/share/url?url="+encodeURIComponent("https://t.me/BS_FACEI_BOT")+"&text="+encodeURIComponent(summary);
+            if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");
+          });box.append(share);
           renderSeasonBoard();
         }catch(error){showApiError(error);showEmpty($("season-leaderboard"),"Не удалось загрузить сезон","Попробуй открыть итоги ещё раз.");}
         finally{seasonLoading=false;}
