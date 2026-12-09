@@ -3298,7 +3298,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             <input class="admin-reset-input" id="admin-reset-confirm-word" autocomplete="off" placeholder="СБРОС или УДАЛИТЬ">
             <button class="admin-reset-preview-button" id="admin-reset-prepare" type="button" disabled>СОЗДАТЬ ЗАПРОС НА СБРОС</button>
             <label class="admin-reset-label" for="admin-reset-operation-id">ID ОПЕРАЦИИ · ДЛЯ ВТОРОГО АДМИНА ПРИ ПОЛНОМ СБРОСЕ</label>
-            <input class="admin-reset-input" id="admin-reset-operation-id" autocomplete="off" placeholder="Вставь ID запроса">
+            <input class="admin-reset-input" id="admin-reset-operation-id" autocomplete="off" minlength="36" maxlength="36" inputmode="text" placeholder="UUID из созданного запроса">
             <button class="admin-reset-preview-button full" id="admin-reset-confirm" type="button" disabled>ПОДТВЕРДИТЬ И ВЫПОЛНИТЬ</button>
             <div class="admin-reset-preview" id="admin-reset-preview-result" role="status">Предпросмотр ещё не запрашивался.</div>
             <div class="admin-reset-lock-note">Перед операцией автоматически создаётся копия данных. Она хранится 14 дней; резервные копии PostgreSQL Aiven настроены на 7 дней.</div>
@@ -3309,7 +3309,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
               <input class="admin-reset-input" id="admin-reset-restore-backup-id" inputmode="numeric" placeholder="ID резервной копии">
               <input class="admin-reset-input" id="admin-reset-restore-word" autocomplete="off" placeholder="Введи ВОССТАНОВИТЬ">
               <button class="admin-reset-preview-button" id="admin-reset-restore-prepare" type="button" disabled>СОЗДАТЬ ЗАПРОС НА ВОССТАНОВЛЕНИЕ</button>
-              <input class="admin-reset-input" id="admin-reset-restore-operation-id" autocomplete="off" placeholder="ID восстановления для второго админа">
+              <input class="admin-reset-input" id="admin-reset-restore-operation-id" autocomplete="off" minlength="36" maxlength="36" inputmode="text" placeholder="UUID из созданного запроса">
               <button class="admin-reset-preview-button full" id="admin-reset-restore-confirm" type="button" disabled>ПОДТВЕРДИТЬ ВОССТАНОВЛЕНИЕ</button>
             </div>
           </section>
@@ -7362,7 +7362,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
       $("admin-reset-confirm")?.addEventListener("click",async()=>{
         const operationId=$("admin-reset-operation-id").value.trim();
-        if(!operationId){$("admin-reset-preview-result").textContent="Вставь ID операции.";return;}
+        if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(operationId)){
+          $("admin-reset-preview-result").textContent="Неверный ID операции. Сначала нажми «СОЗДАТЬ ЗАПРОС НА СБРОС» и используй выданный сервером UUID (36 символов). Значение вроде 123 не подходит.";
+          return;
+        }
         if(!confirm("Подтвердить операцию? Полный сброс необратимо очистит соревновательные данные."))return;
         const button=$("admin-reset-confirm");button.disabled=true;
         try{
@@ -7411,7 +7414,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       });
       $("admin-reset-restore-confirm")?.addEventListener("click",async()=>{
         const operationId=$("admin-reset-restore-operation-id").value.trim();
-        if(!operationId)return;
+        if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(operationId)){
+          $("admin-reset-preview-result").textContent="Неверный ID восстановления. Создай запрос заново и вставь полный UUID, выданный сервером.";
+          return;
+        }
         if(!confirm("Восстановить данные из резервной копии? Текущая база будет дополнительно сохранена."))return;
         try{
           const data=await api("/api/v1/admin/reset/restore/confirm",{method:"POST",body:{operation_id:operationId}});
