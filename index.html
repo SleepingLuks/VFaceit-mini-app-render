@@ -3682,12 +3682,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           stats.append(item);
         });
         info.append(heading, stats);
-        if (games < 3) {
-          const progress = document.createElement("div");
-          progress.className = "profile-rating-progress";
-          progress.textContent = "НАЧАЛЬНЫЙ РЕЙТИНГ · " + games + "/3 МАТЧА";
-          info.append(progress);
-        } else if (rating.rank && rating.rank.name) {
+        if (rating.rank && rating.rank.name) {
           const rank = document.createElement("div");
           rank.className = "profile-rating-progress";
           rank.textContent = rating.rank.name;
