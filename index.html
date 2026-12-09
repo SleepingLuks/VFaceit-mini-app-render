@@ -2650,11 +2650,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         <div class="vortex-store-list" id="vortex-store-list"><div class="empty">Загружаем витрину…</div></div>
         <div class="vortex-store-note" id="vortex-store-note" role="status"></div>
       </section>
-      <section class="vortex-tasks-panel" id="vortex-tasks-panel">
-        <div class="vortex-tasks-head"><strong>ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</strong><small>ОБНОВЛЯЮТСЯ КАЖДЫЙ ДЕНЬ</small></div>
-        <div id="vortex-tasks-list"><div class="empty">Загружаем задания…</div></div>
-        <div class="vortex-tasks-note" id="vortex-tasks-note" role="status"></div>
-      </section>
       <div class="language-card">
         <div class="language-card-copy"><strong>ЯЗЫК ИНТЕРФЕЙСА</strong><small>Выбери язык VORTEX FACEIT</small></div>
         <select id="vortex-language" aria-label="Язык интерфейса">
@@ -7626,53 +7621,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         try{await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});await loadVortexStore();$("vortex-store-note").textContent="Предмет применён.";}
         catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;}
       }
-      async function loadDailyCoinTasks() {
-        const list=$("vortex-tasks-list"), note=$("vortex-tasks-note");
-        if(!list)return;
-        list.textContent="Загружаем задания…";
-        try {
-          const data=await api("/api/v1/coins/tasks");
-          list.replaceChildren();
-          (data.tasks||[]).forEach(task=>{
-            const goal=Math.max(1,Number(task.goal)||1);
-            const progress=Math.min(goal,Math.max(0,Number(task.progress)||0));
-            const complete=progress>=goal;
-            const claimed=!!task.claimed;
-            const row=document.createElement("article");row.className="vortex-task-row";
-            const top=document.createElement("div");top.className="vortex-task-top";
-            const title=document.createElement("strong");title.textContent=task.title||"Ежедневное задание";
-            const reward=document.createElement("span");reward.className="vortex-task-reward";reward.textContent="+"+Number(task.reward||0)+" ◈";
-            top.append(title,reward);
-            const meta=document.createElement("div");meta.className="vortex-task-meta";
-            const count=document.createElement("span");count.textContent=progress+" / "+goal;
-            const state=document.createElement("span");state.textContent=claimed?"НАГРАДА ПОЛУЧЕНА":complete?"ГОТОВО К ПОЛУЧЕНИЮ":"ВЫПОЛНЯЕТСЯ";
-            meta.append(count,state);
-            const track=document.createElement("div");track.className="vortex-task-track";
-            const fill=document.createElement("i");fill.style.width=(progress/goal*100)+"%";track.append(fill);
-            const action=document.createElement("button");action.type="button";action.className="vortex-task-claim";
-            action.textContent=claimed?"ПОЛУЧЕНО":complete?"ЗАБРАТЬ НАГРАДУ":"В ПРОЦЕССЕ";
-            action.disabled=claimed||!complete;
-            if(claimed)action.classList.add("claimed");
-            if(complete&&!claimed)action.addEventListener("click",()=>claimDailyCoinTask(task.key,action));
-            row.append(top,meta,track,action);list.append(row);
-          });
-          if(!(data.tasks||[]).length)list.textContent="На сегодня заданий нет.";
-          if(note)note.textContent="Прогресс начисляется автоматически после подтверждения результата матча.";
-        } catch(error) {list.textContent="Не удалось загрузить задания: "+formatApiError(error);}
-      }
-      async function claimDailyCoinTask(taskKey,button) {
-        button.disabled=true;button.textContent="ПОЛУЧЕНИЕ…";
-        try {
-          const result=await api("/api/v1/coins/tasks/"+encodeURIComponent(taskKey)+"/claim",{method:"POST"});
-          updateVortexCoins(Number(result.balance||0));
-          $("store-balance").textContent=Number(result.balance||0).toLocaleString("ru-RU");
-          $("vortex-tasks-note").textContent="Начислено +"+Number(result.reward||0)+" Vortex Coins.";
-          await loadDailyCoinTasks();
-        } catch(error) {
-          $("vortex-tasks-note").textContent=formatApiError(error);
-          await loadDailyCoinTasks();
-        }
-      }
       document.querySelectorAll("[data-store-mode]").forEach(button=>button.addEventListener("click",()=>{
         vortexStoreMode=button.dataset.storeMode;
         document.querySelectorAll("[data-store-mode]").forEach(x=>x.classList.toggle("active",x===button));
@@ -7694,7 +7642,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           if (button.dataset.tab === "matches") loadMatches();
           if (button.dataset.tab === "rating") { playersHub.hidden = false; playersSubpage.hidden = true; }
           if (button.dataset.tab === "support") loadMySupportReports();
-          if (button.dataset.tab === "settings") { loadVortexStore(); loadDailyCoinTasks(); }
+          if (button.dataset.tab === "settings") { loadVortexStore(); }
           syncNavIndicator(index);
         });
       });
