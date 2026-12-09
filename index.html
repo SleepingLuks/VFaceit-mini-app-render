@@ -6026,7 +6026,12 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             remove.textContent = "УДАЛИТЬ";
             remove.addEventListener("click", () => runSocialAction("/friends/" + friend.user_id, undefined, "DELETE"));
             actions.append(remove);
-            item.append(dot, createPlayerAvatar(friend.avatar_url || ("/api/v1/players/" + friend.user_id + "/avatar"), friend.nickname, 32), name, actions);
+            const friendAvatar=createPlayerAvatar(friend.avatar_url || ("/api/v1/players/" + friend.user_id + "/avatar"), friend.nickname, 32);
+            const friendFrame=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame_ice":"frame-ice"})[friend.frame_id];
+            if(friendFrame)friendAvatar.classList.add(friendFrame);
+            if(friend.name_color_id){const friendNameClass=({"name_gold":"name-gold","name_neon":"name-neon","name_gradient":"name-gradient"})[friend.name_color_id];if(friendNameClass)name.classList.add(friendNameClass);}
+            if(friend.badge_icon){const badge=document.createElement("span");badge.className="vortex-name-badge";badge.textContent=friend.badge_icon;name.prepend(badge);}
+            item.append(dot, friendAvatar, name, actions);
             list.append(item);
           });
         } catch (error) {
