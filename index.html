@@ -2736,10 +2736,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             </div>
             <label class="admin-reset-label" for="admin-reset-confirm-word">СЛОВО ПОДТВЕРЖДЕНИЯ</label>
             <input class="admin-reset-input" id="admin-reset-confirm-word" autocomplete="off" placeholder="СБРОС или УДАЛИТЬ">
-            <button class="admin-reset-preview-button" id="admin-reset-prepare" type="button">СОЗДАТЬ ЗАПРОС НА СБРОС</button>
+            <button class="admin-reset-preview-button" id="admin-reset-prepare" type="button" disabled>СОЗДАТЬ ЗАПРОС НА СБРОС</button>
             <label class="admin-reset-label" for="admin-reset-operation-id">ID ОПЕРАЦИИ · ДЛЯ ВТОРОГО АДМИНА ПРИ ПОЛНОМ СБРОСЕ</label>
             <input class="admin-reset-input" id="admin-reset-operation-id" autocomplete="off" placeholder="Вставь ID запроса">
-            <button class="admin-reset-preview-button full" id="admin-reset-confirm" type="button">ПОДТВЕРДИТЬ И ВЫПОЛНИТЬ</button>
+            <button class="admin-reset-preview-button full" id="admin-reset-confirm" type="button" disabled>ПОДТВЕРДИТЬ И ВЫПОЛНИТЬ</button>
             <div class="admin-reset-preview" id="admin-reset-preview-result" role="status">Предпросмотр ещё не запрашивался.</div>
             <div class="admin-reset-lock-note">Перед операцией автоматически создаётся копия данных. Она хранится 14 дней; резервные копии PostgreSQL Aiven настроены на 7 дней.</div>
             <div class="admin-reset-backups">
@@ -2748,9 +2748,9 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
               <label class="admin-reset-label" for="admin-reset-restore-backup-id">ID КОПИИ ДЛЯ ВОССТАНОВЛЕНИЯ</label>
               <input class="admin-reset-input" id="admin-reset-restore-backup-id" inputmode="numeric" placeholder="ID резервной копии">
               <input class="admin-reset-input" id="admin-reset-restore-word" autocomplete="off" placeholder="Введи ВОССТАНОВИТЬ">
-              <button class="admin-reset-preview-button" id="admin-reset-restore-prepare" type="button">СОЗДАТЬ ЗАПРОС НА ВОССТАНОВЛЕНИЕ</button>
+              <button class="admin-reset-preview-button" id="admin-reset-restore-prepare" type="button" disabled>СОЗДАТЬ ЗАПРОС НА ВОССТАНОВЛЕНИЕ</button>
               <input class="admin-reset-input" id="admin-reset-restore-operation-id" autocomplete="off" placeholder="ID восстановления для второго админа">
-              <button class="admin-reset-preview-button full" id="admin-reset-restore-confirm" type="button">ПОДТВЕРДИТЬ ВОССТАНОВЛЕНИЕ</button>
+              <button class="admin-reset-preview-button full" id="admin-reset-restore-confirm" type="button" disabled>ПОДТВЕРДИТЬ ВОССТАНОВЛЕНИЕ</button>
             </div>
           </section>
         </div>
@@ -6422,6 +6422,12 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             mode==="full"?"Будут очищены матчи, результаты, ELO, сезонные архивы и прогресс. Аккаунты и социальные данные сохраняются, если не выбраны дополнительные пункты.":"Матчи останутся в архиве; текущие ELO и статистика будут сброшены.",
             "Удаление ещё не началось."
           ];
+          const durable=!!data.execution_enabled;
+          $("admin-reset-prepare").disabled=!durable;
+          $("admin-reset-confirm").disabled=!durable;
+          $("admin-reset-restore-prepare").disabled=!durable;
+          $("admin-reset-restore-confirm").disabled=!durable;
+          lines.push("",data.execution_note||"");
           output.textContent=lines.join("\n");
         }catch(error){
           output.textContent="Не удалось получить предпросмотр: "+formatApiError(error);
