@@ -2622,81 +2622,46 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     }
 </style>
 
-<style id="vortex-profile-elo-circle-fix">
-/* Profile mode card: three compact result pills on the left, a true ELO circle on the right. */
-#view-profile .profile-rating-row,.player-profile-window .profile-rating-row{
-  display:grid!important;grid-template-columns:minmax(0,1fr) 100px!important;align-items:center!important;
-  gap:10px!important;min-height:120px;padding:12px!important;border:1px solid rgba(160,125,225,.24)!important;
-  border-radius:15px!important;background:linear-gradient(125deg,rgba(42,32,68,.82),rgba(19,16,34,.94))!important;
+<style id="vortex-profile-level-ring-restore">
+/* Restore the player's level ring in the profile header. */
+#view-profile .profile,.player-profile-window .profile{
+ display:grid!important;grid-template-columns:64px minmax(0,1fr) 64px!important;
+ grid-template-areas:"avatar info ring" "chips chips chips" "bar bar bar"!important;
+ align-items:center!important;column-gap:10px!important;row-gap:8px!important;
 }
-#view-profile .profile-rating-heading,.player-profile-window .profile-rating-heading{
-  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;
-  color:#d9c8f7;font-size:10px;font-weight:900;letter-spacing:.08em;
+#view-profile .profile>.avatar,.player-profile-window .profile>.avatar{grid-area:avatar!important}
+#view-profile .profile>.info,.player-profile-window .profile>.info{grid-area:info!important;min-width:0!important}
+#view-profile .profile>.ringwrap,.player-profile-window .profile>.ringwrap{
+ grid-area:ring!important;display:flex!important;visibility:visible!important;
+ width:64px!important;min-width:64px!important;justify-self:end!important;align-self:center!important;
+ align-items:center!important;justify-content:center!important;gap:3px!important;
 }
-#view-profile .profile-rating-brand,.player-profile-window .profile-rating-brand{display:none!important}
-#view-profile .profile-rating-main,.player-profile-window .profile-rating-main{
-  display:block!important;min-width:0!important;margin-top:12px!important;text-align:left!important;
+#view-profile .profile .ring,.player-profile-window .profile .ring{
+ display:grid!important;visibility:visible!important;--rs:62px!important;width:62px!important;height:62px!important;
 }
-#view-profile .profile-rating-stats,.player-profile-window .profile-rating-stats{
-  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:0!important;
+#view-profile .profile .lvl,.player-profile-window .profile .lvl{display:block!important;visibility:visible!important}
+#view-profile .profile>.prog,.player-profile-window .profile>.prog{grid-area:bar!important;display:block!important;visibility:visible!important}
+#view-profile .profile>.profile-chip-row,.player-profile-window .profile>.profile-chip-row{grid-area:chips!important}
+#view-profile .profile-name-row,.player-profile-window .profile-name-row{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:5px!important;
+ min-width:0!important;overflow:hidden!important;
 }
-#view-profile .profile-rating-stat,.player-profile-window .profile-rating-stat{
-  display:flex!important;min-width:0!important;min-height:47px!important;flex-direction:column!important;
-  justify-content:center!important;align-items:center!important;gap:4px!important;padding:5px 2px!important;
-  border:1px solid rgba(174,143,235,.18)!important;border-radius:9px!important;background:rgba(12,9,24,.55)!important;
+#view-profile .profile-name-row .player,.player-profile-window .profile-name-row .player{
+ flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
 }
-#view-profile .profile-rating-stat b,.player-profile-window .profile-rating-stat b{
-  font-size:14px!important;line-height:1!important;font-weight:900!important;font-variant-numeric:tabular-nums!important;
+#view-profile .profile-name-row .profile-clan-badge,.player-profile-window .profile-name-row .profile-clan-badge,
+#view-profile .profile-name-row .profile-name-store-badge,.player-profile-window .profile-name-row .profile-name-store-badge{
+ flex:0 0 auto!important;margin:0!important;
 }
-#view-profile .profile-rating-stat small,.player-profile-window .profile-rating-stat small{
-  font-size:6px!important;line-height:1.1!important;letter-spacing:.035em!important;white-space:normal!important;text-align:center!important;
-}
-#view-profile .profile-rating-stat:nth-child(1) b,.player-profile-window .profile-rating-stat:nth-child(1) b{color:#65dda4!important}
-#view-profile .profile-rating-stat:nth-child(2) b,.player-profile-window .profile-rating-stat:nth-child(2) b{color:#ff788e!important}
-#view-profile .profile-rating-stat:nth-child(3) b,.player-profile-window .profile-rating-stat:nth-child(3) b{color:#e5dcf5!important}
-#view-profile .profile-rating-side,.player-profile-window .profile-rating-side{
-  display:grid!important;width:100px!important;justify-items:center!important;align-content:center!important;gap:7px!important;
-}
-#view-profile .profile-mode-elo-ring,.player-profile-window .profile-mode-elo-ring{
-  position:relative!important;display:flex!important;width:94px!important;height:94px!important;flex:none!important;
-  flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;
-  border-radius:50%!important;isolation:isolate!important;
-  background:radial-gradient(circle at 50% 42%,rgba(142,103,210,.22),rgba(30,21,49,.98) 69%)!important;
-  border:3px solid rgba(169,133,237,.88)!important;
-  box-shadow:0 0 0 4px rgba(141,100,210,.12),0 0 23px rgba(135,91,211,.32),inset 0 0 18px rgba(155,115,225,.2)!important;
-}
-#view-profile .profile-mode-elo-ring:before,.player-profile-window .profile-mode-elo-ring:before{
-  content:""!important;position:absolute!important;inset:5px!important;border:1px solid rgba(205,177,255,.28)!important;border-radius:50%!important;pointer-events:none!important;
-}
-#view-profile .profile-mode-elo-ring strong,.player-profile-window .profile-mode-elo-ring strong{
-  position:relative!important;z-index:1!important;color:#eadcff!important;font-size:23px!important;line-height:1!important;
-  font-weight:950!important;letter-spacing:-.045em!important;font-variant-numeric:tabular-nums!important;
-  text-shadow:0 0 13px rgba(184,145,255,.42)!important;
-}
-#view-profile .profile-mode-elo-ring small,.player-profile-window .profile-mode-elo-ring small{
-  position:relative!important;z-index:1!important;top:auto!important;color:#bda5e9!important;
-  font-size:8px!important;font-weight:900!important;letter-spacing:.2em!important;
-}
-#view-profile .profile-mode-elo-caption,.player-profile-window .profile-mode-elo-caption{
-  color:#9f91bd!important;font-size:6px!important;font-weight:800!important;letter-spacing:.11em!important;white-space:nowrap!important;
-}
-#view-profile .profile-name-row,.player-profile-window .profile-name-row{gap:4px!important}
-#view-profile .profile-name-row .profile-clan-badge,.player-profile-window .profile-name-row .profile-clan-badge{margin-left:0!important}
-#view-profile .profile-name-store-badge,.player-profile-window .profile-name-store-badge{
-  display:inline-grid!important;place-items:center!important;flex:0 0 auto!important;width:21px!important;height:21px!important;
-  border:1px solid rgba(191,157,255,.38)!important;border-radius:7px!important;background:rgba(125,82,190,.2)!important;
-  color:#e5d2ff!important;font-size:12px!important;line-height:1!important;
-  box-shadow:0 0 10px rgba(145,96,220,.2)!important;
-}
-#view-profile .profile-name-store-badge[hidden],.player-profile-window .profile-name-store-badge[hidden]{display:none!important}
 @media(max-width:360px){
-  #view-profile .profile-rating-row,.player-profile-window .profile-rating-row{grid-template-columns:minmax(0,1fr) 86px!important;gap:6px!important;padding:9px!important}
-  #view-profile .profile-rating-side,.player-profile-window .profile-rating-side{width:86px!important}
-  #view-profile .profile-mode-elo-ring,.player-profile-window .profile-mode-elo-ring{width:82px!important;height:82px!important}
-  #view-profile .profile-mode-elo-ring strong,.player-profile-window .profile-mode-elo-ring strong{font-size:20px!important}
-  #view-profile .profile-rating-stat b,.player-profile-window .profile-rating-stat b{font-size:12px!important}
+ #view-profile .profile,.player-profile-window .profile{grid-template-columns:54px minmax(0,1fr) 54px!important;column-gap:7px!important}
+ #view-profile .profile>.avatar,.player-profile-window .profile>.avatar{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}
+ #view-profile .profile>.ringwrap,.player-profile-window .profile>.ringwrap{width:54px!important;min-width:54px!important}
+ #view-profile .profile .ring,.player-profile-window .profile .ring{--rs:52px!important;width:52px!important;height:52px!important}
 }
 </style>
+
 </head>
 <body>
   <div class="bg bg-tr" aria-hidden="true"><svg viewBox="0 0 720 420" preserveAspectRatio="xMaxYMin slice" stroke-width=".7" stroke-linejoin="round"><polygon points="0,0 77,0 100,46" fill="rgb(22,15,50)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="0,0 100,46 0,78" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="77,0 164,0 100,46" fill="rgb(24,16,54)" fill-opacity="0.20" stroke="rgba(178,132,255,0.07)"/><polygon points="164,0 147,46 100,46" fill="rgb(31,19,68)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="164,0 269,0 261,81" fill="rgb(29,18,63)" fill-opacity="0.36" stroke="rgba(178,132,255,0.11)"/><polygon points="164,0 261,81 147,46" fill="rgb(28,17,62)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="269,0 318,0 289,98" fill="rgb(36,21,77)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="269,0 289,98 261,81" fill="rgb(31,19,68)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="318,0 401,0 289,98" fill="rgb(36,21,77)" fill-opacity="0.50" stroke="rgba(178,132,255,0.16)"/><polygon points="401,0 431,79 289,98" fill="rgb(25,16,55)" fill-opacity="0.55" stroke="rgba(178,132,255,0.17)"/><polygon points="401,0 486,0 488,50" fill="rgb(38,22,81)" fill-opacity="0.68" stroke="rgba(178,132,255,0.20)"/><polygon points="401,0 488,50 431,79" fill="rgb(36,21,77)" fill-opacity="0.65" stroke="rgba(178,132,255,0.20)"/><polygon points="486,0 539,0 488,50" fill="rgb(60,31,125)" fill-opacity="0.75" stroke="rgba(178,132,255,0.22)"/><polygon points="539,0 527,72 488,50" fill="rgb(31,19,67)" fill-opacity="0.76" stroke="rgba(178,132,255,0.23)"/><polygon points="539,0 641,0 527,72" fill="rgb(99,51,185)" fill-opacity="0.84" stroke="rgba(178,132,255,0.25)"/><polygon points="641,0 610,52 527,72" fill="rgb(70,35,141)" fill-opacity="0.87" stroke="rgba(178,132,255,0.26)"/><polygon points="641,0 720,0 720,55" fill="rgb(49,26,102)" fill-opacity="0.95" stroke="rgba(178,132,255,0.30)"/><polygon points="641,0 720,55 610,52" fill="rgb(83,42,161)" fill-opacity="0.95" stroke="rgba(178,132,255,0.28)"/><polygon points="0,78 100,46 0,112" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,46 78,137 0,112" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,46 147,46 183,141" fill="rgb(30,18,65)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="100,46 183,141 78,137" fill="rgb(26,17,58)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="147,46 261,81 183,141" fill="rgb(26,17,58)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="261,81 249,140 183,141" fill="rgb(38,22,82)" fill-opacity="0.34" stroke="rgba(178,132,255,0.11)"/><polygon points="261,81 289,98 249,140" fill="rgb(37,21,79)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="289,98 331,137 249,140" fill="rgb(32,19,69)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="289,98 431,79 331,137" fill="rgb(29,18,63)" fill-opacity="0.51" stroke="rgba(178,132,255,0.16)"/><polygon points="431,79 385,169 331,137" fill="rgb(43,24,91)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="431,79 488,50 513,160" fill="rgb(32,19,69)" fill-opacity="0.68" stroke="rgba(178,132,255,0.20)"/><polygon points="431,79 513,160 385,169" fill="rgb(27,17,60)" fill-opacity="0.61" stroke="rgba(178,132,255,0.19)"/><polygon points="488,50 527,72 513,160" fill="rgb(50,26,105)" fill-opacity="0.73" stroke="rgba(178,132,255,0.22)"/><polygon points="527,72 574,129 513,160" fill="rgb(36,20,76)" fill-opacity="0.75" stroke="rgba(178,132,255,0.22)"/><polygon points="527,72 610,52 574,129" fill="rgb(81,41,158)" fill-opacity="0.82" stroke="rgba(178,132,255,0.24)"/><polygon points="610,52 622,128 574,129" fill="rgb(64,32,132)" fill-opacity="0.84" stroke="rgba(178,132,255,0.25)"/><polygon points="610,52 720,55 720,115" fill="rgb(89,45,169)" fill-opacity="0.95" stroke="rgba(178,132,255,0.28)"/><polygon points="610,52 720,115 622,128" fill="rgb(44,24,93)" fill-opacity="0.89" stroke="rgba(178,132,255,0.26)"/><polygon points="0,112 78,137 73,230" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,112 73,230 0,226" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="78,137 183,141 73,230" fill="rgb(27,17,60)" fill-opacity="0.16" stroke="rgba(178,132,255,0.06)"/><polygon points="183,141 152,237 73,230" fill="rgb(24,16,53)" fill-opacity="0.18" stroke="rgba(178,132,255,0.07)"/><polygon points="183,141 249,140 152,237" fill="rgb(30,18,66)" fill-opacity="0.27" stroke="rgba(178,132,255,0.09)"/><polygon points="249,140 263,181 152,237" fill="rgb(23,15,52)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="249,140 331,137 300,234" fill="rgb(29,18,64)" fill-opacity="0.40" stroke="rgba(178,132,255,0.13)"/><polygon points="249,140 300,234 263,181" fill="rgb(27,17,59)" fill-opacity="0.36" stroke="rgba(178,132,255,0.12)"/><polygon points="331,137 385,169 300,234" fill="rgb(42,23,89)" fill-opacity="0.45" stroke="rgba(178,132,255,0.14)"/><polygon points="385,169 398,238 300,234" fill="rgb(29,18,64)" fill-opacity="0.46" stroke="rgba(178,132,255,0.14)"/><polygon points="385,169 513,160 473,185" fill="rgb(31,18,67)" fill-opacity="0.61" stroke="rgba(178,132,255,0.18)"/><polygon points="385,169 473,185 398,238" fill="rgb(26,17,58)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="513,160 574,129 473,185" fill="rgb(52,27,108)" fill-opacity="0.69" stroke="rgba(178,132,255,0.21)"/><polygon points="574,129 569,226 473,185" fill="rgb(47,25,98)" fill-opacity="0.69" stroke="rgba(178,132,255,0.21)"/><polygon points="574,129 622,128 625,186" fill="rgb(80,41,157)" fill-opacity="0.79" stroke="rgba(178,132,255,0.23)"/><polygon points="574,129 625,186 569,226" fill="rgb(51,27,107)" fill-opacity="0.74" stroke="rgba(178,132,255,0.22)"/><polygon points="622,128 720,115 720,200" fill="rgb(64,32,132)" fill-opacity="0.85" stroke="rgba(178,132,255,0.25)"/><polygon points="622,128 720,200 625,186" fill="rgb(82,41,158)" fill-opacity="0.80" stroke="rgba(178,132,255,0.24)"/><polygon points="0,226 73,230 97,258" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,226 97,258 0,307" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="73,230 152,237 97,258" fill="rgb(23,15,52)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="152,237 143,257 97,258" fill="rgb(23,16,52)" fill-opacity="0.15" stroke="rgba(178,132,255,0.06)"/><polygon points="152,237 263,181 210,297" fill="rgb(25,16,56)" fill-opacity="0.25" stroke="rgba(178,132,255,0.09)"/><polygon points="152,237 210,297 143,257" fill="rgb(29,18,64)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="263,181 300,234 210,297" fill="rgb(26,17,58)" fill-opacity="0.31" stroke="rgba(178,132,255,0.10)"/><polygon points="300,234 298,283 210,297" fill="rgb(29,18,64)" fill-opacity="0.31" stroke="rgba(178,132,255,0.10)"/><polygon points="300,234 398,238 396,262" fill="rgb(38,22,82)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="300,234 396,262 298,283" fill="rgb(39,22,83)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="398,238 473,185 396,262" fill="rgb(25,16,56)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="473,185 496,258 396,262" fill="rgb(38,21,80)" fill-opacity="0.55" stroke="rgba(178,132,255,0.17)"/><polygon points="473,185 569,226 496,258" fill="rgb(59,30,122)" fill-opacity="0.62" stroke="rgba(178,132,255,0.19)"/><polygon points="569,226 570,257 496,258" fill="rgb(43,24,92)" fill-opacity="0.62" stroke="rgba(178,132,255,0.19)"/><polygon points="569,226 625,186 635,263" fill="rgb(68,34,137)" fill-opacity="0.70" stroke="rgba(178,132,255,0.21)"/><polygon points="569,226 635,263 570,257" fill="rgb(32,19,70)" fill-opacity="0.66" stroke="rgba(178,132,255,0.20)"/><polygon points="625,186 720,200 635,263" fill="rgb(34,20,74)" fill-opacity="0.74" stroke="rgba(178,132,255,0.22)"/><polygon points="720,200 720,266 635,263" fill="rgb(52,27,109)" fill-opacity="0.71" stroke="rgba(178,132,255,0.21)"/><polygon points="0,307 97,258 0,378" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="97,258 100,338 0,378" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="97,258 143,257 100,338" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="143,257 186,333 100,338" fill="rgb(23,15,51)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="143,257 210,297 233,371" fill="rgb(23,15,52)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="143,257 233,371 186,333" fill="rgb(24,16,53)" fill-opacity="0.18" stroke="rgba(178,132,255,0.07)"/><polygon points="210,297 298,283 330,326" fill="rgb(24,16,54)" fill-opacity="0.29" stroke="rgba(178,132,255,0.10)"/><polygon points="210,297 330,326 233,371" fill="rgb(27,17,60)" fill-opacity="0.25" stroke="rgba(178,132,255,0.08)"/><polygon points="298,283 396,262 433,333" fill="rgb(29,18,63)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="298,283 433,333 330,326" fill="rgb(25,16,56)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="396,262 496,258 464,366" fill="rgb(37,21,80)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/><polygon points="396,262 464,366 433,333" fill="rgb(25,16,56)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="496,258 570,257 464,366" fill="rgb(44,24,93)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="570,257 549,338 464,366" fill="rgb(32,19,70)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="570,257 635,263 549,338" fill="rgb(59,30,123)" fill-opacity="0.60" stroke="rgba(178,132,255,0.18)"/><polygon points="635,263 611,326 549,338" fill="rgb(35,20,75)" fill-opacity="0.58" stroke="rgba(178,132,255,0.18)"/><polygon points="635,263 720,266 611,326" fill="rgb(27,17,59)" fill-opacity="0.64" stroke="rgba(178,132,255,0.19)"/><polygon points="720,266 720,355 611,326" fill="rgb(28,17,61)" fill-opacity="0.60" stroke="rgba(178,132,255,0.18)"/><polygon points="0,378 100,338 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,378 63,420 0,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,338 186,333 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="186,333 167,420 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="186,333 233,371 167,420" fill="rgb(22,15,51)" fill-opacity="0.15" stroke="rgba(178,132,255,0.06)"/><polygon points="233,371 231,420 167,420" fill="rgb(22,15,51)" fill-opacity="0.14" stroke="rgba(178,132,255,0.06)"/><polygon points="233,371 330,326 231,420" fill="rgb(23,15,52)" fill-opacity="0.22" stroke="rgba(178,132,255,0.08)"/><polygon points="330,326 317,420 231,420" fill="rgb(30,18,66)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="330,326 433,333 431,420" fill="rgb(27,17,60)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="330,326 431,420 317,420" fill="rgb(34,20,74)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="433,333 464,366 431,420" fill="rgb(41,23,86)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="464,366 479,420 431,420" fill="rgb(38,21,81)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="464,366 549,338 565,420" fill="rgb(44,24,93)" fill-opacity="0.45" stroke="rgba(178,132,255,0.14)"/><polygon points="464,366 565,420 479,420" fill="rgb(34,20,73)" fill-opacity="0.40" stroke="rgba(178,132,255,0.13)"/><polygon points="549,338 611,326 565,420" fill="rgb(49,26,102)" fill-opacity="0.50" stroke="rgba(178,132,255,0.15)"/><polygon points="611,326 665,420 565,420" fill="rgb(43,24,91)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/><polygon points="611,326 720,355 665,420" fill="rgb(56,29,115)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="720,355 720,420 665,420" fill="rgb(50,27,106)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/></svg></div>
@@ -4857,22 +4822,30 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         const brand=document.createElement("span");brand.className="profile-rating-brand";brand.textContent="VORTEX FACEIT";
         heading.append(modeName,brand);
         const games=Math.max(0,Number(rating.games??rating.matches??0)),wins=Math.max(0,Number(rating.wins||0)),losses=Math.max(0,Number(rating.losses||0));
-        const eloNumber=Math.max(0,Number(rating.elo??0));
+        const rate=games?Math.round(wins*100/games):0,eloNumber=Math.max(0,Number(rating.elo??0));
         const main=document.createElement("div");main.className="profile-rating-main";
+        const elo=document.createElement("div");elo.className="profile-rating-elo";elo.textContent=eloNumber.toLocaleString("ru-RU")+" ELO";
         const stats=document.createElement("div");stats.className="profile-rating-stats";
-        [["ПОБЕД",wins],["ПОРАЖЕНИЙ",losses],["МАТЧЕЙ",games]].forEach(([caption,value])=>{
+        [["ПОБЕДЫ",wins],["ПОРАЖЕНИЯ",losses],["МАТЧИ",games]].forEach(([caption,value])=>{
           const item=document.createElement("div");item.className="profile-rating-stat";
           const number=document.createElement("b");number.textContent=Number(value).toLocaleString("ru-RU");
           const title=document.createElement("small");title.textContent=caption;item.append(number,title);stats.append(item);
         });
-        main.append(stats);info.append(heading,main);
+        main.append(elo,stats);info.append(heading,main);
         const side=document.createElement("div");side.className="profile-rating-side";
-        const ring=document.createElement("div");ring.className="profile-mode-elo-ring";
-        const ringValue=document.createElement("strong");ringValue.textContent=eloNumber.toLocaleString("ru-RU");
-        const ringUnit=document.createElement("small");ringUnit.textContent="ELO";
-        ring.append(ringValue,ringUnit);
-        const ringCaption=document.createElement("span");ringCaption.className="profile-mode-elo-caption";ringCaption.textContent="ТЕКУЩИЙ РЕЙТИНГ";
-        side.append(ring,ringCaption);
+        const ring=document.createElement("div");ring.className="profile-mode-winring";ring.style.setProperty("--rate","0");requestAnimationFrame(()=>ring.style.setProperty("--rate",String(rate)));
+        const ringValue=document.createElement("strong");ringValue.textContent=rate+"%";
+        const ringLabel=document.createElement("small");ringLabel.textContent="ПОБЕД";ring.append(ringValue,ringLabel);side.append(ring);
+        const history=Array.isArray(rating.elo_history)?rating.elo_history:(Array.isArray(rating.history)?rating.history:vortexProfileEloHistory.filter(item=>item.mode===rating.mode));
+        const values=history.map(item=>Number(item.new_elo??item.elo)).filter(Number.isFinite).slice(-8);
+        if(values.length>1){
+          const spark=document.createElementNS("http://www.w3.org/2000/svg","svg");spark.setAttribute("viewBox","0 0 78 25");spark.setAttribute("class","profile-rating-spark");
+          const min=Math.min(...values),max=Math.max(...values),span=Math.max(1,max-min);
+          const points=values.map((value,index)=>[2+index*74/(values.length-1),21-(value-min)/span*16]);
+          const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+          path.setAttribute("d",points.map((point,index)=>(index?"L":"M")+point[0].toFixed(1)+" "+point[1].toFixed(1)).join(" "));
+          path.setAttribute("fill","none");path.setAttribute("stroke","#b99cf5");path.setAttribute("stroke-width","2");path.setAttribute("stroke-linecap","round");spark.append(path);side.append(spark);
+        }
         row.append(info,side);return row;
       }
       function renderProfileRatingSelector(target, ratings) {
