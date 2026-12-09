@@ -2577,8 +2577,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           <div class="next" id="lvl-next" hidden></div>
         </div>
         <div class="profile-chip-row">
-          <div id="profile-season-chip" class="profile-season-chip">Сезон загружается</div>
           <span class="elo-pill"><span id="rating-text" class="elo-gradient-text" aria-label="elo">— ELO</span></span>
+          <div id="profile-season-chip" class="profile-season-chip">Сезон загружается</div>
         </div>
         <div class="prog">
           <div class="prog-label"><span id="prog-label">До следующего уровня</span><span id="profile-level-step"></span></div>
@@ -4635,7 +4635,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           if(data.season){
             const end=Date.parse(data.season.end_at||"");
             const days=Number.isFinite(end)?Math.max(0,Math.ceil((end-Date.now())/86400000)):null;
-            seasonChip.textContent=data.season.name+(days===null?"":" · осталось "+days+" дн.");
+            seasonChip.textContent=data.season.name+(days===null?"":" · "+days+" дн.");
             seasonWarning.hidden=days===null||days>3;
             seasonWarning.textContent=days===0?"СЕЗОН ЗАВЕРШАЕТСЯ СЕГОДНЯ":("СЕЗОН ЗАКАНЧИВАЕТСЯ ЧЕРЕЗ "+days+" ДНЯ · УСПЕЙ ПОДНЯТЬ РАНГ");
           }else{
