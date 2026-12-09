@@ -2262,17 +2262,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .avatar.frame-ice{box-shadow:0 0 0 2px #8edcff,0 0 22px rgba(105,205,255,.34)}
 
 
-    .vortex-daily-tasks{margin-top:17px;padding-top:13px;border-top:1px solid rgba(151,124,202,.18)}
-    .vortex-daily-tasks-head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:9px}
-    .vortex-daily-tasks-head strong{font-size:9px;letter-spacing:.1em;color:#e7dafa}.vortex-daily-tasks-head small{font-size:7px;color:#9288aa}
-    .vortex-daily-task{padding:10px 11px;margin-top:7px;border:1px solid rgba(145,119,205,.18);border-radius:12px;background:rgba(12,10,24,.26)}
-    .vortex-daily-task-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .vortex-daily-task-top strong{font-size:10px;color:#e8e1f4}.vortex-daily-task-top small{font-size:8px;color:#e8c783;font-weight:900}
-    .vortex-daily-task-track{height:5px;margin:9px 0 8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
-    .vortex-daily-task-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8060bd,#c6a1ff)}
-    .vortex-daily-task-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9991ad;font-size:8px}
-    .vortex-daily-task-bottom button{padding:6px 9px;border:1px solid rgba(102,204,151,.28);border-radius:8px;background:rgba(54,147,102,.12);color:#8cdbac;font-size:8px;font-weight:900}
-    .vortex-daily-task-bottom button:disabled{opacity:.5}
+
 
 </style>
 </head>
@@ -2658,10 +2648,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           <button type="button" data-store-filter="victory_effect">ЭФФЕКТЫ</button>
         </div>
         <div class="vortex-store-list" id="vortex-store-list"><div class="empty">Загружаем витрину…</div></div>
-        <section class="vortex-daily-tasks">
-          <div class="vortex-daily-tasks-head"><strong>ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</strong><small>ОБНОВЛЯЮТСЯ КАЖДЫЙ ДЕНЬ</small></div>
-          <div id="vortex-daily-tasks-list"><div class="empty">Загружаем задания…</div></div>
-        </section>
         <div class="vortex-store-note" id="vortex-store-note" role="status"></div>
       </section>
       <section class="vortex-tasks-panel" id="vortex-tasks-panel">
@@ -7576,37 +7562,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           $("store-balance").textContent=Number(data.balance ?? vortexCoinBalance ?? 0).toLocaleString("ru-RU");
           vortexStoreItems=data.items||[];
           renderVortexStore();
-          loadVortexDailyTasks();
           if(note)note.textContent=vortexStoreMode==="shop"?"Покупки навсегда остаются в коллекции аккаунта.":"Серым отмечены предметы, которые ещё можно открыть.";
         } catch(error) {list.textContent="Не удалось загрузить раздел: "+formatApiError(error);}
-      }
-
-      async function loadVortexDailyTasks(){
-        const list=$("vortex-daily-tasks-list");if(!list)return;
-        try{
-          const data=await api("/api/v1/coins/tasks");list.replaceChildren();
-          (data.tasks||[]).forEach(task=>{
-            const card=document.createElement("div");card.className="vortex-daily-task";
-            const top=document.createElement("div");top.className="vortex-daily-task-top";
-            const title=document.createElement("strong");title.textContent=task.title;
-            const reward=document.createElement("small");reward.textContent="+"+task.reward+" ◈";top.append(title,reward);
-            const track=document.createElement("div");track.className="vortex-daily-task-track";
-            const fill=document.createElement("i");fill.style.width=Math.min(100,task.progress/task.goal*100)+"%";track.append(fill);
-            const bottom=document.createElement("div");bottom.className="vortex-daily-task-bottom";
-            const progress=document.createElement("span");progress.textContent=task.progress+"/"+task.goal;
-            const claim=document.createElement("button");claim.type="button";
-            claim.textContent=task.claimed?"ПОЛУЧЕНО":task.completed?"ЗАБРАТЬ":"В ПРОЦЕССЕ";
-            claim.disabled=!task.completed||task.claimed;
-            if(task.completed&&!task.claimed)claim.addEventListener("click",async()=>{
-              claim.disabled=true;claim.textContent="…";
-              try{const result=await api("/api/v1/coins/tasks/"+encodeURIComponent(task.key)+"/claim",{method:"POST"});
-                updateVortexCoins(Number(result.balance||0));$("store-balance").textContent=Number(result.balance||0).toLocaleString("ru-RU");await loadVortexDailyTasks();
-              }catch(error){claim.disabled=false;claim.textContent="ЗАБРАТЬ";$("vortex-store-note").textContent=formatApiError(error);}
-            });
-            bottom.append(progress,claim);card.append(top,track,bottom);list.append(card);
-          });
-          if(!data.tasks?.length)list.textContent="Заданий пока нет.";
-        }catch(error){list.textContent="Не удалось загрузить задания: "+formatApiError(error);}
       }
 
       function renderVortexStore() {
