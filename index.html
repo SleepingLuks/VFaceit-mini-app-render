@@ -2851,8 +2851,12 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
 .profile>.vortex-profile-effects:before{opacity:.48}
 .profile>.vortex-profile-effects:after{opacity:.5}
 .profile>.vortex-profile-effects.is-paused,.profile>.vortex-profile-effects.is-paused:before,.profile>.vortex-profile-effects.is-paused:after{animation-play-state:paused!important}
+.vortex-bg-animations-off .profile>.vortex-profile-effects,.vortex-bg-animations-off .profile>.vortex-profile-effects:before,.vortex-bg-animations-off .profile>.vortex-profile-effects:after,.vortex-bg-animations-off .profile>.vortex-profile-effects .vortex-profile-particle{animation:none!important}
+.vortex-profile-logo{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;font-weight:1000;letter-spacing:-.12em;color:rgba(220,255,230,.22);text-shadow:0 0 18px rgba(90,255,150,.4);pointer-events:none;animation:vortex-bg-pulse 6s ease-in-out infinite}
 .profile>.vortex-profile-effects.is-paused .vortex-profile-particle{animation-play-state:paused!important}
 .profile>.vortex-profile-effects .vortex-profile-particle{will-change:transform,opacity}
+ .profile>.vortex-profile-effects[data-effect="grid"] .vortex-profile-particle{width:1px;height:30px;background:linear-gradient(transparent,#ff9fcf,transparent);box-shadow:0 0 6px rgba(255,125,190,.8);animation:vortex-bg-fall var(--particle-duration) linear var(--particle-delay) infinite}
+.profile[data-vortex-background-id="background_synthwave"]>.vortex-profile-effects:before{inset:42% -10% -48%;border-radius:0;background:repeating-linear-gradient(90deg,rgba(255,145,210,.35) 0 1px,transparent 1px 22px),repeating-linear-gradient(0deg,rgba(255,145,210,.3) 0 1px,transparent 1px 20px);filter:none;transform:perspective(110px) rotateX(42deg);transform-origin:top;animation:vortex-bg-pulse 5s ease-in-out infinite}
 .profile>.vortex-profile-effects[data-effect="rain"] .vortex-profile-particle{width:1px;height:17px;border-radius:2px;background:linear-gradient(transparent,#82caff,transparent);box-shadow:0 0 5px #64b8ff;animation:vortex-bg-fall var(--particle-duration) linear var(--particle-delay) infinite}
 .profile>.vortex-profile-effects[data-effect="fireflies"] .vortex-profile-particle{background:#9cffc2;box-shadow:0 0 8px 2px rgba(93,255,170,.8);animation:vortex-bg-float var(--particle-duration) ease-in-out var(--particle-delay) infinite}
 .profile>.vortex-profile-effects[data-effect="snow"] .vortex-profile-particle{background:#e8faff;box-shadow:0 0 7px rgba(170,230,255,.9);animation:vortex-bg-fall var(--particle-duration) linear var(--particle-delay) infinite}
@@ -2888,6 +2892,11 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
 .vortex-background-preview-panel>small{display:block;color:#aaa0c1;font-size:9px;line-height:1.5}
 .vortex-background-preview-controls{margin:12px 0 0}
 @media(prefers-reduced-motion:reduce){.vortex-background-preview *{animation:none!important;transition:none!important}}
+</style>
+<style id="vortex-background-tap-wave">
+.profile{overflow:hidden}
+.vortex-profile-tap-wave{position:absolute;z-index:2;width:12px;height:12px;border:1px solid rgba(226,205,255,.85);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(1);animation:vortex-profile-wave .7s ease-out forwards;box-shadow:0 0 18px rgba(172,132,255,.65)}
+@keyframes vortex-profile-wave{to{transform:translate(-50%,-50%) scale(19);opacity:0}}
 </style>
 </head>
 <body>
@@ -4501,6 +4510,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         if(layer.dataset.effect===effect&&layer.dataset.itemId===itemId)return;
         layer.dataset.effect=effect;layer.dataset.itemId=itemId;layer.replaceChildren();
         const count=Math.min(30,Math.max(8,Number(config.particles)||20));
+        if(config.logo){const logo=document.createElement("span");logo.className="vortex-profile-logo";logo.textContent=String(config.logo);layer.append(logo);}
         for(let i=0;i<count;i++){
           const particle=document.createElement("i");particle.className="vortex-profile-particle";
           particle.style.setProperty("--particle-x",((i*37+11)%100)+"%");
@@ -4511,7 +4521,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           layer.append(particle);
         }
         if(vortexBackgroundObserver)vortexBackgroundObserver.observe(profileCard);
-        if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||document.hidden)layer.classList.add("is-paused");
+        if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||document.hidden||document.documentElement.classList.contains("vortex-bg-animations-off"))layer.classList.add("is-paused");
       }
       function previewVortexBackground(itemId){
         const source=document.querySelector("#view-profile .profile");
@@ -8841,6 +8851,31 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
       window.addEventListener("orientationchange", () => setTimeout(() => syncNavIndicator(), 120));
       setAvatar(tg?.initDataUnsafe?.user?.photo_url, $("player-name").textContent);
       // Сначала проверяем права и режим доступа, затем загружаем данные.
+      const backgroundMotionToggle=document.createElement("div");
+      backgroundMotionToggle.className="language-card vortex-background-motion-setting";
+      backgroundMotionToggle.innerHTML='<div class="language-card-copy"><strong>АНИМАЦИЯ ФОНОВ</strong><small>Отключи эффекты для экономии заряда</small></div><label class="vortex-sound-toggle"><input id="vortex-background-motion" type="checkbox" checked><span>ВКЛ</span></label>';
+      const soundCard=$("vortex-sound-enabled")?.closest(".language-card");
+      if(soundCard)soundCard.insertAdjacentElement("afterend",backgroundMotionToggle);
+      const motionInput=$("vortex-background-motion");
+      let backgroundMotionEnabled=true;
+      try{backgroundMotionEnabled=localStorage.getItem("vortex-background-motion")!=="off";}catch(_){}
+      if(motionInput)motionInput.checked=backgroundMotionEnabled;
+      function setVortexBackgroundMotion(enabled){
+        backgroundMotionEnabled=!!enabled;
+        document.documentElement.classList.toggle("vortex-bg-animations-off",!backgroundMotionEnabled);
+        try{localStorage.setItem("vortex-background-motion",backgroundMotionEnabled?"on":"off");}catch(_){}
+        document.querySelectorAll(".profile>.vortex-profile-effects").forEach(layer=>layer.classList.toggle("is-paused",!backgroundMotionEnabled||document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches));
+      }
+      setVortexBackgroundMotion(backgroundMotionEnabled);
+      motionInput?.addEventListener("change",()=>setVortexBackgroundMotion(motionInput.checked));
+      document.addEventListener("pointerdown",event=>{
+        const card=event.target.closest?.(".profile[data-vortex-background]");
+        if(!card||event.target.closest("button,a"))return;
+        if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||!backgroundMotionEnabled)return;
+        const wave=document.createElement("i");wave.className="vortex-profile-tap-wave";
+        const rect=card.getBoundingClientRect();wave.style.left=(event.clientX-rect.left)+"px";wave.style.top=(event.clientY-rect.top)+"px";card.append(wave);
+        setTimeout(()=>wave.remove(),750);
+      },{passive:true});
       loadVortexBackgroundConfig().finally(()=>bootstrap());
     })();
   </script>
