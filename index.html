@@ -2223,7 +2223,73 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .players-preview-copy{display:grid;gap:3px;min-width:0}
     .players-preview-title{color:#bba8df;font-size:8px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-</style>
+
+    /* VORTEX profile alignment pass */
+    #view-profile .profile{
+      grid-template-columns:64px minmax(0,1fr) 76px!important;
+      grid-template-areas:"avatar info ring" "chips chips ring" "bar bar bar"!important;
+      align-items:center!important;column-gap:12px!important;row-gap:10px!important;
+      padding:15px!important;
+    }
+    #view-profile .avatar{width:64px;height:64px;transform:none!important;align-self:center}
+    #view-profile .info{min-width:0;align-self:center}
+    #view-profile .profile-name-row{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px 7px!important;min-width:0}
+    #view-profile .player{min-width:0;font-size:clamp(16px,4.6vw,21px)!important;line-height:1.12!important;overflow-wrap:anywhere}
+    #view-profile .profile-clan-badge{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;margin:0!important;white-space:nowrap!important;line-height:1!important}
+    #view-profile .idline{display:flex!important;align-items:center!important;gap:5px!important;margin:5px 0 0!important;min-width:0}
+    #view-profile #faceit-id{margin:0!important}
+    #view-profile .profile-chip-row{grid-area:chips!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:wrap!important;gap:7px!important;min-width:0;margin:0!important}
+    #view-profile .profile-chip-row .elo-pill{margin:0!important;min-height:29px;padding:6px 10px!important;font-size:12px!important}
+    #view-profile .profile-season-chip{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:29px;padding:5px 9px!important;margin:0!important;white-space:nowrap!important;font-size:9px!important;line-height:1!important}
+    #view-profile .ringwrap{grid-area:ring!important;align-self:center!important;justify-self:center!important;gap:4px!important}
+    #view-profile .ring{--rs:68px!important;--rt:6px!important}
+    #view-profile .ring .num{font-size:24px!important}
+    #view-profile .prog{grid-area:bar!important;min-width:0}
+    #view-profile .prog-label{display:flex;justify-content:space-between;gap:8px;font-size:9px!important}
+    #view-profile .profile-ratings-title{margin-top:17px!important;margin-bottom:8px!important}
+    #view-profile .profile-rating-switcher{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;width:100%!important;min-width:0!important}
+    #view-profile .profile-rating-tab{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:35px!important;padding:5px 2px!important;font-size:clamp(7px,2.1vw,9px)!important;line-height:1.1!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important}
+    #view-profile .profile-rating-panel{min-width:0!important}
+    #view-profile .profile-rating-row{grid-template-columns:minmax(0,1fr) 68px!important;align-items:center!important;gap:8px!important;min-width:0!important;padding:12px!important}
+    #view-profile .profile-rating-heading{justify-content:flex-start!important;gap:5px!important;flex-wrap:wrap!important}
+    #view-profile .profile-rating-brand{display:none!important}
+    #view-profile .profile-rating-main{min-width:0!important;text-align:left!important}
+    #view-profile .profile-rating-elo{justify-content:flex-start!important;text-align:left!important;font-size:clamp(21px,6vw,27px)!important}
+    #view-profile .profile-rating-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+    #view-profile .profile-rating-stat{min-width:0!important;min-height:36px!important;padding:5px 3px!important;text-align:center!important}
+    #view-profile .profile-rating-stat b{font-size:11px!important}
+    #view-profile .profile-rating-stat small{font-size:clamp(6px,1.8vw,7px)!important;white-space:normal!important}
+    #view-profile .profile-rating-side{width:68px!important;justify-items:center!important}
+    #view-profile .profile-mode-winring{width:62px!important;height:62px!important}
+    #view-profile .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+    #view-profile .stats .stat{height:108px!important;min-height:108px!important;padding:10px!important;border-radius:14px!important}
+    #view-profile .stats .stat-top{min-width:0!important;gap:6px!important}
+    #view-profile .stats .stat-top small{font-size:9px!important;line-height:1.15!important}
+    #view-profile .stats .stat b{font-size:clamp(23px,7vw,29px)!important}
+    #view-profile .stats .stat-context{font-size:7px!important}
+    body.admin-theme #view-profile .profile,
+    body.admin-theme #view-profile .stat,
+    body.admin-theme #view-profile .profile-rating-row{
+      background:linear-gradient(135deg,rgba(39,30,65,.96),rgba(22,18,39,.98))!important;
+      border-color:rgba(153,116,220,.34)!important;
+      box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 22px rgba(0,0,0,.16)!important;
+    }
+    body.admin-theme #view-profile .profile-rating-elo,
+    body.admin-theme #view-profile .stat b{color:#e3d0ff!important}
+    body.admin-theme #view-profile .profile-rating-meta,
+    body.admin-theme #view-profile .stat small{color:#a99ac8!important}
+    @media(max-width:360px){
+      #view-profile .profile{grid-template-columns:56px minmax(0,1fr) 62px!important;column-gap:8px!important;padding:12px!important}
+      #view-profile .avatar{width:56px;height:56px}
+      #view-profile .ring{--rs:58px!important}
+      #view-profile .profile-rating-row{grid-template-columns:minmax(0,1fr) 58px!important;gap:5px!important;padding:9px!important}
+      #view-profile .profile-mode-winring{width:54px!important;height:54px!important}
+      #view-profile .profile-rating-side{width:58px!important}
+      #view-profile .stats .stat{height:102px!important;min-height:102px!important;padding:8px!important}
+    }
+    @media(prefers-reduced-motion:reduce){#view-profile .profile-mode-winring,#view-profile .stat-winrate #winrate{transition:none!important}}
+
+  </style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
 .match-acceptance-head,.competitive-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
