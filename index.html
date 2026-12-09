@@ -2262,6 +2262,15 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .vortex-task-claim{width:100%;margin-top:8px;min-height:31px;border:1px solid rgba(168,132,224,.28);border-radius:9px;background:rgba(117,81,180,.17);color:#e5d7fa;font:900 8px Inter,sans-serif}
     .vortex-task-claim:disabled{opacity:.48}.vortex-task-claim.claimed{border-color:rgba(89,206,148,.25);background:rgba(54,147,102,.1);color:#81d7a8}
     .vortex-tasks-note{min-height:13px;margin-top:7px;color:#a99cbd;font-size:8px;line-height:1.4}
+    .vortex-admin-economy{margin:14px 0 22px;padding:14px;border:1px solid rgba(188,112,126,.26);border-radius:18px;background:linear-gradient(145deg,rgba(49,29,43,.88),rgba(22,18,32,.96))}
+    .vortex-admin-economy h3{margin:0 0 11px;color:#f0c5ce;font-size:11px;letter-spacing:.08em}
+    .vortex-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .vortex-admin-grid label{display:flex;flex-direction:column;gap:5px;color:#a99eb4;font-size:8px;font-weight:800}
+    .vortex-admin-grid input,.vortex-admin-grid select{width:100%;min-width:0;min-height:36px;padding:8px;border:1px solid rgba(165,133,177,.25);border-radius:9px;background:#171321;color:#eee8f5;font:700 10px Inter,sans-serif}
+    .vortex-admin-grid .wide{grid-column:1/-1}
+    .vortex-admin-action{width:100%;min-height:36px;border:1px solid rgba(190,115,132,.32);border-radius:10px;background:rgba(148,65,88,.17);color:#f1d6dc;font:900 8px Inter,sans-serif}
+    .vortex-admin-note{min-height:14px;margin-top:8px;color:#c6aeb9;font-size:8px;line-height:1.4}
+    @media(max-width:350px){.vortex-admin-grid{grid-template-columns:1fr}}
 .profile-active-title{display:inline-flex;align-items:center;margin-top:5px;padding:4px 8px;border:1px solid rgba(171,135,224,.28);border-radius:7px;background:rgba(119,81,175,.12);color:#cbb1f2;font-size:8px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;width:max-content;max-width:100%}
 
     .profile-active-badge{display:inline-flex;align-items:center;margin:5px 0 0 5px;padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.055);color:#c9b9e8;font-size:10px}
@@ -2699,6 +2708,37 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           <button class="admin-mod-submit" type="button" id="coin-admin-save">СОХРАНИТЬ НАСТРОЙКИ</button>
           <p class="admin-profile-note" id="coin-admin-note" role="status"></p>
         </section>
+      </section>
+      <section class="vortex-admin-economy" id="vortex-admin-economy" hidden>
+        <h3>VORTEX ADMIN · ЭКОНОМИКА</h3>
+        <div class="vortex-admin-grid">
+          <label>TELEGRAM ID ИГРОКА<input id="admin-coins-player" type="number" min="1" step="1" placeholder="ID игрока"></label>
+          <label>ИЗМЕНЕНИЕ COINS (+ / −)<input id="admin-coins-amount" type="number" min="-1000000" max="1000000" step="1" placeholder="Например: 250"></label>
+          <label class="wide">ПРИЧИНА<input id="admin-coins-reason" maxlength="300" placeholder="Причина изменения баланса"></label>
+          <button class="vortex-admin-action wide" id="admin-coins-adjust" type="button">ИЗМЕНИТЬ БАЛАНС</button>
+        </div>
+        <div class="vortex-admin-note" id="admin-coins-adjust-note" role="status"></div>
+        <h3 style="margin-top:16px">НАСТРОЙКА НАГРАД</h3>
+        <div class="vortex-admin-grid">
+          <label>ПОБЕДА<input id="admin-economy-win" type="number" min="0" max="10000"></label>
+          <label>ПОРАЖЕНИЕ<input id="admin-economy-loss" type="number" min="0" max="10000"></label>
+          <label>БОНУС ЗА СЕРИЮ<input id="admin-economy-streak" type="number" min="0" max="10000"></label>
+          <label>ПЕРВАЯ ПОБЕДА / ДЕНЬ<input id="admin-economy-first" type="number" min="0" max="10000"></label>
+          <label>ЛИМИТ ПРОТИВНИКА / ДЕНЬ<input id="admin-economy-cap" type="number" min="0" max="100"></label>
+          <label class="wide">БОНУСЫ ВХОДА ЗА 7 ДНЕЙ<input id="admin-economy-login" maxlength="100" placeholder="20,25,30,35,40,45,60"></label>
+          <button class="vortex-admin-action wide" id="admin-economy-save" type="button">СОХРАНИТЬ НАСТРОЙКИ</button>
+        </div>
+        <div class="vortex-admin-note" id="admin-economy-note" role="status"></div>
+        <h3 style="margin-top:16px">ПРЕДМЕТЫ И ЦЕНЫ</h3>
+        <div class="vortex-admin-grid">
+          <label class="wide">ПРЕДМЕТ МАГАЗИНА<select id="admin-shop-item"></select></label>
+          <label>НОВАЯ ЦЕНА<input id="admin-shop-price" type="number" min="0" max="1000000" step="1"></label>
+          <button class="vortex-admin-action" id="admin-shop-price-save" type="button">ИЗМЕНИТЬ ЦЕНУ</button>
+          <label class="wide">ПРИЧИНА ВЫДАЧИ / СНЯТИЯ<input id="admin-item-reason" maxlength="300" placeholder="Причина действия администратора"></label>
+          <button class="vortex-admin-action" id="admin-item-grant" type="button">ВЫДАТЬ ПРЕДМЕТ</button>
+          <button class="vortex-admin-action" id="admin-item-revoke" type="button">СНЯТЬ ПРЕДМЕТ</button>
+        </div>
+        <div class="vortex-admin-note" id="admin-item-note" role="status"></div>
       </section>
       <div class="language-card">
         <div class="language-card-copy"><strong>ЯЗЫК ИНТЕРФЕЙСА</strong><small>Выбери язык VORTEX FACEIT</small></div>
@@ -7575,6 +7615,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           loadRating();
           loadFriendsPreview();
           loadClansPreview();
+          if(navButtons[activeNavIndex]?.dataset.tab==="settings") {
+            loadVortexStore(); loadDailyCoinTasks();
+            if(isAdminUser)loadAdminEconomyPanel();
+          }
           // Лидерборд загружается по кнопке внутри раздела «Игроки».
         } catch (error) {
           document.querySelectorAll(".view, nav").forEach(element => {
@@ -7768,6 +7812,59 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         try{await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});await loadVortexStore();$("vortex-store-note").textContent="Предмет применён.";}
         catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;}
       }
+      async function loadAdminEconomyPanel() {
+        const panel=$("vortex-admin-economy");
+        if(!panel||!isAdminUser)return;
+        panel.hidden=false;
+        try {
+          const [config,shop]=await Promise.all([api("/api/v1/coins/admin/config"),api("/api/v1/coins/shop")]);
+          const values=config.config||{};
+          $("admin-economy-win").value=values.match_win??50;
+          $("admin-economy-loss").value=values.match_loss??20;
+          $("admin-economy-streak").value=values.win_streak_step??10;
+          $("admin-economy-first").value=values.first_win_daily??30;
+          $("admin-economy-cap").value=values.same_opponent_daily_limit??2;
+          $("admin-economy-login").value=values.daily_login_rewards??"20,25,30,35,40,45,60";
+          const select=$("admin-shop-item"),items=shop.items||[];select.replaceChildren();
+          items.forEach(item=>{const option=document.createElement("option");option.value=item.item_id;option.textContent=item.name+" · "+item.price+" ◈";option.dataset.price=String(item.price);select.append(option);});
+          if(select.options.length)$("admin-shop-price").value=select.selectedOptions[0].dataset.price||0;
+        } catch(error) {$("admin-economy-note").textContent=formatApiError(error);}
+      }
+      $("admin-coins-adjust")?.addEventListener("click",async()=>{
+        const player=$("admin-coins-player").value.trim(),amount=Number($("admin-coins-amount").value),reason=$("admin-coins-reason").value.trim(),note=$("admin-coins-adjust-note");
+        if(!/^\\d+$/.test(player)||!Number.isSafeInteger(amount)||amount===0||!reason){note.textContent="Укажи ID, ненулевую сумму и причину.";return;}
+        if(!confirm("Изменить баланс игрока на "+(amount>0?"+":"")+amount+" Vortex Coins?"))return;
+        const button=$("admin-coins-adjust");button.disabled=true;note.textContent="ВЫПОЛНЯЕТСЯ…";
+        try{const result=await api("/api/v1/coins/admin/"+encodeURIComponent(player)+"/adjust",{method:"POST",body:{amount,reason}});note.textContent="Баланс игрока: "+Number(result.balance).toLocaleString("ru-RU")+" ◈";}
+        catch(error){note.textContent=formatApiError(error);}finally{button.disabled=false;}
+      });
+      $("admin-economy-save")?.addEventListener("click",async()=>{
+        const note=$("admin-economy-note"),payload={
+          match_win:Number($("admin-economy-win").value),match_loss:Number($("admin-economy-loss").value),
+          win_streak_step:Number($("admin-economy-streak").value),first_win_daily:Number($("admin-economy-first").value),
+          same_opponent_daily_limit:Number($("admin-economy-cap").value),daily_login_rewards:$("admin-economy-login").value.trim()
+        };
+        if(Object.entries(payload).some(([key,value])=>key==="daily_login_rewards"?!/^\\d+(,\\d+){6}$/.test(value):!Number.isInteger(value)||value<0)){note.textContent="Проверь числа и укажи ровно 7 бонусов через запятую.";return;}
+        const button=$("admin-economy-save");button.disabled=true;
+        try{await api("/api/v1/coins/admin/config",{method:"PUT",body:payload});note.textContent="Настройки экономики сохранены.";}
+        catch(error){note.textContent=formatApiError(error);}finally{button.disabled=false;}
+      });
+      $("admin-shop-item")?.addEventListener("change",event=>{$("admin-shop-price").value=event.target.selectedOptions[0]?.dataset.price||0;});
+      $("admin-shop-price-save")?.addEventListener("click",async()=>{
+        const item=$("admin-shop-item").value,price=Number($("admin-shop-price").value),note=$("admin-item-note");
+        if(!item||!Number.isInteger(price)||price<0){note.textContent="Укажи предмет и корректную цену.";return;}
+        try{await api("/api/v1/coins/admin/shop/"+encodeURIComponent(item)+"/price",{method:"PUT",body:{price}});note.textContent="Цена обновлена.";await loadAdminEconomyPanel();}
+        catch(error){note.textContent=formatApiError(error);}
+      });
+      async function adminChangeItem(action) {
+        const player=$("admin-coins-player").value.trim(),item=$("admin-shop-item").value,reason=$("admin-item-reason").value.trim(),note=$("admin-item-note");
+        if(!/^\\d+$/.test(player)||!item||!reason){note.textContent="Укажи ID игрока, предмет и причину.";return;}
+        if(!confirm((action==="grant"?"Выдать":"Снять")+" предмет у игрока?"))return;
+        try{await api("/api/v1/coins/admin/"+encodeURIComponent(player)+"/items/"+encodeURIComponent(item),{method:action==="grant"?"POST":"DELETE",body:{reason}});note.textContent=action==="grant"?"Предмет выдан.":"Предмет снят.";}
+        catch(error){note.textContent=formatApiError(error);}
+      }
+      $("admin-item-grant")?.addEventListener("click",()=>adminChangeItem("grant"));
+      $("admin-item-revoke")?.addEventListener("click",()=>adminChangeItem("revoke"));
       document.querySelectorAll("[data-store-mode]").forEach(button=>button.addEventListener("click",()=>{
         vortexStoreMode=button.dataset.storeMode;
         document.querySelectorAll("[data-store-mode]").forEach(x=>x.classList.toggle("active",x===button));
@@ -7789,7 +7886,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           if (button.dataset.tab === "matches") loadMatches();
           if (button.dataset.tab === "rating") { playersHub.hidden = false; playersSubpage.hidden = true; }
           if (button.dataset.tab === "support") loadMySupportReports();
-          if (button.dataset.tab === "settings") { loadVortexStore(); }
+          if (button.dataset.tab === "settings") { loadVortexStore(); loadDailyCoinTasks(); if(isAdminUser)loadAdminEconomyPanel(); }
           syncNavIndicator(index);
         });
       });
