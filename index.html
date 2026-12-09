@@ -8963,7 +8963,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
       }
       if(parallaxInput&&!parallaxInput.checked)parallaxEnabled=false;
       parallaxInput?.addEventListener("change",()=>setVortexParallax(parallaxInput.checked));
-      if(parallaxEnabled&&typeof DeviceOrientationEvent.requestPermission!=="function")setVortexParallax(true);
+      if(parallaxEnabled&&typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission!=="function")setVortexParallax(true);
       else if(parallaxEnabled){parallaxEnabled=false;if(parallaxInput)parallaxInput.checked=false;}
       document.addEventListener("pointerdown",event=>{
         const card=event.target.closest?.(".profile[data-vortex-background]");
