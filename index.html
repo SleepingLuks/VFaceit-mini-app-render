@@ -31,7 +31,7 @@
     .brand-text b{display:block;font-size:26px;font-weight:800;letter-spacing:.01em;color:#aaa6c7}
     .brand-text span{display:block;font-size:19px;font-weight:800;color:#6f4fa8;margin-top:2px}
     .tagline{display:none;align-self:stretch;align-items:center;border-left:1px solid rgba(140,125,200,.3);padding-left:22px;margin-left:8px;color:#5f6b98;font-weight:700;letter-spacing:.07em;font-size:14px}
-    .vortex-coins{display:flex;align-items:center;gap:5px;flex:none;padding:8px 10px;border:1px solid rgba(220,178,90,.28);border-radius:13px;background:rgba(145,105,35,.10);color:#e8c27f;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}.vortex-coins>span{font-size:15px;color:#f1cb78}.vortex-coins small{font-size:7px;letter-spacing:.08em;color:#b99a67}.vortex-coins-value-bump{animation:coins-bump .65s ease}@keyframes coins-bump{0%{transform:translateY(0);opacity:.55}45%{transform:translateY(-3px);opacity:1}100%{transform:translateY(0)}}
+    .vortex-coins{display:flex;align-items:center;gap:5px;flex:none;cursor:pointer;font-family:inherit;padding:8px 10px;border:1px solid rgba(220,178,90,.28);border-radius:13px;background:rgba(145,105,35,.10);color:#e8c27f;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}.vortex-coins>span{font-size:15px;color:#f1cb78}.vortex-coins small{font-size:7px;letter-spacing:.08em;color:#b99a67}.vortex-coins-value-bump{animation:coins-bump .65s ease}@keyframes coins-bump{0%{transform:translateY(0);opacity:.55}45%{transform:translateY(-3px);opacity:1}100%{transform:translateY(0)}}
     .status{margin-left:auto;position:relative;isolation:isolate;display:flex;cursor:pointer;align-items:center;gap:9px;padding:9px 14px;border-radius:16px;background:rgba(48,31,51,.58);border:1px solid rgba(255,103,126,.3);color:#ff7890;font-weight:800;letter-spacing:.12em;font-size:12px;white-space:nowrap;overflow:hidden;transition:color .55s ease,background .55s ease,border-color .55s ease,box-shadow .55s ease;box-shadow:inset 0 0 14px rgba(255,80,110,.06)}
     .status i{position:relative;z-index:2;width:9px;height:9px;flex:none;border-radius:50%;background:#ff607b;box-shadow:0 0 9px #ff607b;transition:background .4s ease,box-shadow .4s ease,transform .4s ease}
     .status-label{position:relative;z-index:2;display:inline-block;width:58px;text-align:center;line-height:1.15em;opacity:1}
@@ -2228,7 +2228,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         <div class="brand-text"><b>VORTEX</b><span>FACEIT</span></div>
       </div>
       <div class="tagline">COMPETITIVE GAMING</div>
-      <div class="vortex-coins" id="vortex-coins" aria-label="Баланс Vortex Coins"><span aria-hidden="true">◈</span><b id="vortex-coins-value">0</b><small>COINS</small></div>
+      <button type="button" class="vortex-coins" id="vortex-coins" aria-label="Баланс Vortex Coins. Нажми для ежедневного бонуса" title="Нажми, чтобы получить ежедневный бонус"><span aria-hidden="true">◈</span><b id="vortex-coins-value">0</b><small>COINS</small></button>
       <div class="status" id="connection-status" role="status" aria-live="polite" tabindex="0" title="Обновить страницу" aria-label="Статус подключения. Нажмите, чтобы обновить страницу"><i></i><span class="status-label">OFFLINE</span></div>
     </header>
 
@@ -3382,6 +3382,25 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         }
         return data;
       }
+
+      $("vortex-coins")?.addEventListener("click", async () => {
+        const button = $("vortex-coins");
+        if (!button || button.disabled) return;
+        button.disabled = true;
+        try {
+          const result = await api("/api/v1/coins/daily", {method:"POST"});
+          updateVortexCoins(Number(result.balance || 0));
+          if (result.claimed) {
+            alert("Ежедневный бонус: +" + result.amount + " Vortex Coins. День серии: " + result.streak_days + "/7.");
+          } else {
+            alert("Ежедневный бонус уже получен сегодня. Заходи завтра!");
+          }
+        } catch (error) {
+          alert(formatApiError(error));
+        } finally {
+          button.disabled = false;
+        }
+      });
 
       function formatApiError(error) {
         if (error.message === "API_NOT_CONFIGURED") return "API_NOT_CONFIGURED · Не указан адрес API.";
