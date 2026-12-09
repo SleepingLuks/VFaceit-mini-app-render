@@ -5060,7 +5060,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           loadCompetitiveOverview().catch(()=>{});
           renderVortexDNA(data.stats || {}, data.primary_rating || {});
           renderProfileExtras(player, data.stats || {}, data.ratings || [], data.recent_matches || []);
-          renderProfileQuickStats(data.season || null, data.recent_matches || []);
+          renderProfileQuickStats(data.season || null, data.recent_matches || [], player.bs_id);
           const stats = data.stats || {};
           const rank = rating.rank || {};
 
@@ -5249,12 +5249,22 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
       }
 
 
-      function renderProfileQuickStats(season, recentMatches) {
+      function renderProfileQuickStats(season, recentMatches, bsId) {
         const matches=Array.isArray(recentMatches)?recentMatches.slice():[];
         const place=$("profile-season-place"),streakNode=$("profile-win-streak"),dots=$("profile-match-form");
         const rawPlace=season?.position??season?.place??season?.rank_position??season?.leaderboard_position;
         const numericPlace=Number(rawPlace);
         if(place)place.textContent=matches.length&&Number.isFinite(numericPlace)&&numericPlace>0?"#"+numericPlace:"—";
+        if(place&&matches.length&&!(Number.isFinite(numericPlace)&&numericPlace>0)){
+          const seasonId=season?.id??season?.season_id;
+          if(seasonId&&bsId){
+            api("/api/v1/seasons/"+encodeURIComponent(seasonId)).then(board=>{
+              const rows=Array.isArray(board?.leaderboards?.elo)?board.leaderboards.elo:[];
+              const own=rows.find(row=>String(row.bs_id)===String(bsId));
+              if(own?.place&&place.isConnected)place.textContent="#"+own.place;
+            }).catch(()=>{});
+          }
+        }
         const ordered=matches.slice();
         ordered.sort((a,b)=>{const da=Date.parse(String(a.played_at||a.date||a.created_at||"")),db=Date.parse(String(b.played_at||b.date||b.created_at||""));return Number.isFinite(db)&&Number.isFinite(da)?db-da:0;});
         const resultOf=item=>{const value=String(item?.result??item?.status??item?.outcome??"").toLowerCase();if(["win","won","victory"].includes(value)||item?.is_win===true||item?.won===true)return "win";if(["loss","lose","lost","defeat"].includes(value)||item?.is_win===false||item?.won===false)return "loss";return "";};
