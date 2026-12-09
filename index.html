@@ -3542,14 +3542,24 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         const value = Math.max(0, Math.floor(Number(balance) || 0));
         const node = $("vortex-coins-value");
         if (!node) return;
-        const changed = vortexCoinBalance !== null && vortexCoinBalance !== value;
+        const previous = vortexCoinBalance;
+        const changed = previous !== null && previous !== value;
         vortexCoinBalance = value;
-        node.textContent = value.toLocaleString("ru-RU");
-        if (changed) {
-          node.classList.remove("vortex-coins-value-bump");
-          void node.offsetWidth;
-          node.classList.add("vortex-coins-value-bump");
+        if (!changed) {
+          node.textContent = value.toLocaleString("ru-RU");
+          return;
         }
+        node.classList.remove("vortex-coins-value-bump");
+        void node.offsetWidth;
+        node.classList.add("vortex-coins-value-bump");
+        const started = performance.now(), duration = 720;
+        const animate = now => {
+          const progress = Math.min(1, (now - started) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          node.textContent = Math.round(previous + (value - previous) * eased).toLocaleString("ru-RU");
+          if (progress < 1) requestAnimationFrame(animate);
+        };
+        requestAnimationFrame(animate);
       }
 
       async function api(path, options = {}) {
