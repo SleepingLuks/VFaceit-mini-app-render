@@ -3558,6 +3558,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           updateVortexCoins(Number(result.balance || 0));
           const storeBalance = $("store-balance");
           if (storeBalance) storeBalance.textContent = Number(result.balance || 0).toLocaleString("ru-RU");
+          loadVortexCoinHistory();
           if (result.claimed) {
             alert("Ежедневный бонус: +" + result.amount + " Vortex Coins. День серии: " + result.streak_days + "/7.");
           } else {
@@ -7776,6 +7777,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
                 updateVortexCoins(Number(result.balance||0));
                 $("store-balance").textContent=Number(result.balance||0).toLocaleString("ru-RU");
                 await loadVortexDailyTasks();
+                await loadVortexCoinHistory();
               }catch(error){claim.disabled=false;claim.textContent="ЗАБРАТЬ";$("vortex-store-note").textContent=formatApiError(error);}
             });
             bottom.append(progress,claim);card.append(top,track,bottom);list.append(card);
