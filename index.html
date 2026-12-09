@@ -2301,6 +2301,12 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     #leaderboard-list .name-gold{color:#edc76f!important;text-shadow:0 0 8px rgba(225,183,91,.2)}
     #leaderboard-list .name-neon{color:#9deaff!important;text-shadow:0 0 7px rgba(74,214,255,.35)}
     #leaderboard-list .name-gradient{background:linear-gradient(90deg,#c7a5ff,#f0c5ff,#9ecfff);background-clip:text;-webkit-background-clip:text;color:transparent!important}
+
+    .match-search-player-title{display:block;margin:3px 0 0 31px;color:#c5a6f2;font-size:7px;font-weight:800;line-height:1.2}
+    .match-search-player-avatar.frame-violet{box-shadow:0 0 0 2px rgba(174,130,255,.9),0 0 10px rgba(146,95,228,.35)}
+    .match-search-player-avatar.frame-gold{box-shadow:0 0 0 2px #dcb45f,0 0 10px rgba(220,180,95,.4)}
+    .match-search-player-avatar.frame-ice{box-shadow:0 0 0 2px #8edcff,0 0 10px rgba(105,205,255,.35)}
+
 </style>
 </head>
 <body>
@@ -4970,7 +4976,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         if(searchState) searchState.textContent=found>=required?"VORTEX MATCHMAKING · СОСТАВ СОБРАН · ФОРМИРУЕМ МАТЧ":"VORTEX MATCHMAKING · ПОИСК АКТИВЕН";
         $("match-search-progress-fill").style.width=Math.min(100,found/required*100)+"%";
         const roster=Array.isArray(queue.found_players)?queue.found_players:[];
-        const rosterSignature=JSON.stringify(roster.map(player=>[player.user_id,player.nickname]));
+        const rosterSignature=JSON.stringify(roster.map(player=>[player.user_id,player.nickname,player.active_title,player.frame_id,player.name_color_id,player.badge_icon]));
         if(rosterSignature!==matchSearchRosterSignature){
           matchSearchRosterSignature=rosterSignature;
           const rosterTarget=$("match-search-found");
@@ -4979,8 +4985,12 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             const item=document.createElement("div");item.className="match-search-player";
             const avatar=createPlayerAvatar("/api/v1/players/"+encodeURIComponent(player.user_id)+"/avatar",player.nickname,25);
             avatar.classList.add("match-search-player-avatar");
-            const name=document.createElement("span");name.className="match-search-player-name";name.textContent=player.nickname||"Игрок";
-            item.append(avatar,name);rosterTarget.append(item);
+            const frameClass=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame_ice":"frame-ice"})[player.frame_id];if(frameClass)avatar.classList.add(frameClass);
+            const name=document.createElement("span");name.className="match-search-player-name";name.textContent=(player.badge_icon?player.badge_icon+" ":"")+(player.nickname||"Игрок");
+            const nameClass=({"name_gold":"name-gold","name_neon":"name-neon","name_gradient":"name-gradient"})[player.name_color_id];if(nameClass)name.classList.add(nameClass);
+            item.append(avatar,name);
+            if(player.active_title){const title=document.createElement("small");title.className="match-search-player-title";title.textContent=player.active_title;item.append(title);}
+            rosterTarget.append(item);
           });
         }
       }
