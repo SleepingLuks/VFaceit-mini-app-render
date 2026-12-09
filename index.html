@@ -86,7 +86,9 @@
        box-shadow:0 0 9px rgba(255,75,95,.62)!important;
      }
 
-    /* Profile stats: compact equal tiles, tabular counters and animated win-rate ring. */
+    /* Animated profile statistics and win-rate rings. */
+    @property --win-rate{syntax:"<number>";inherits:false;initial-value:0}
+    @property --rate{syntax:"<number>";inherits:false;initial-value:0}
     #view-profile .stats .stat{min-height:112px;height:112px;box-sizing:border-box;justify-content:flex-start;gap:7px;padding:11px 12px;overflow:hidden}
     #view-profile .stats .stat-top{min-height:23px;gap:7px}
     #view-profile .stats .stat svg{width:22px;height:22px}
@@ -95,7 +97,7 @@
     #view-profile #wins{color:#65dda4}
     #view-profile #losses{color:#ff788e}
     #view-profile .stat-context{display:block;margin-top:auto;color:#9389aa;font-size:8px;font-weight:650;letter-spacing:.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #view-profile .stat-winrate #winrate{display:grid;place-items:center;align-self:flex-start;width:52px;height:52px;border-radius:50%;font-size:0;background:conic-gradient(#8f6ad0 calc(var(--win-rate,0)*1%),rgba(145,125,180,.17) 0);position:relative;isolation:isolate}
+    #view-profile .stat-winrate #winrate{display:grid;place-items:center;align-self:flex-start;width:52px;height:52px;border-radius:50%;font-size:0;background:conic-gradient(#8f6ad0 calc(var(--win-rate,0)*1%),rgba(145,125,180,.17) 0);position:relative;isolation:isolate;transition:--win-rate 1.45s cubic-bezier(.2,.8,.2,1)}
     #view-profile .stat-winrate #winrate:before{content:"";position:absolute;inset:4px;border-radius:50%;background:#211b32;z-index:0}
     #view-profile .stat-winrate #winrate:after{content:attr(data-value);position:relative;z-index:1;font-size:14px;color:#e9dcff}
     #view-profile .profile-rating-row{grid-template-columns:minmax(0,1fr) 88px!important;align-items:center!important;gap:10px!important}
@@ -111,14 +113,14 @@
     #view-profile .profile-rating-stat:nth-child(2) b{color:#ff788e}
     #view-profile .profile-rating-stat:nth-child(3) b{color:#d9d2e8}
     #view-profile .profile-rating-side{display:grid;justify-items:center;gap:7px}
-    #view-profile .profile-mode-winring{--rate:0;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:conic-gradient(#9c79e2 calc(var(--rate)*1%),rgba(145,125,180,.16) 0);position:relative}
+    #view-profile .profile-mode-winring{--rate:0;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:conic-gradient(#9c79e2 calc(var(--rate)*1%),rgba(145,125,180,.16) 0);position:relative;transition:--rate 1.45s cubic-bezier(.2,.8,.2,1)}
     #view-profile .profile-mode-winring:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#211b32}
     #view-profile .profile-mode-winring strong{position:relative;z-index:1;color:#e9dcff;font-size:12px;font-variant-numeric:tabular-nums}
     #view-profile .profile-mode-winring small{position:absolute;top:calc(100% + 3px);font-size:6px;color:#9e91b9;letter-spacing:.07em;white-space:nowrap}
     #view-profile .profile-rating-spark{width:78px;height:25px;overflow:visible;opacity:.85}
     #view-profile .profile-rating-progress{margin-top:7px;text-align:center;color:#bca9df;font-size:8px}
-    #view-profile .profile-competitive-panel{margin-bottom:calc(28px + env(safe-area-inset-bottom))!important}
-    #view-profile{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+    #view-profile .profile-competitive-panel{margin-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+    #view-profile{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     @media(max-width:360px){#view-profile .stats .stat{padding:9px;min-height:106px;height:106px}#view-profile .stats .stat b{font-size:25px}#view-profile .profile-rating-row{grid-template-columns:minmax(0,1fr) 72px!important}#view-profile .profile-mode-winring{width:54px;height:54px}#view-profile .profile-rating-spark{width:65px}}
 
     /* stats */
@@ -3447,12 +3449,33 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         });
       }
 
+      function animateProfileNumber(id, target, suffix = "") {
+        const node = $(id);
+        if (!node || !Number.isFinite(Number(target))) {
+          if (node) node.textContent = "—";
+          return;
+        }
+        const value = Math.max(0, Number(target));
+        const started = performance.now();
+        const duration = 1350;
+        const render = (now) => {
+          const t = Math.min(1, (now - started) / duration);
+          const eased = 1 - Math.pow(1 - t, 4);
+          const current = Math.round(value * eased);
+          node.textContent = current.toLocaleString("ru-RU") + suffix;
+          if (id === "winrate") node.dataset.value = current + "%";
+          if (t < 1) requestAnimationFrame(render);
+        };
+        requestAnimationFrame(render);
+      }
+
       function applyVortexProfile(p) {
         p = p || {};
         const setText = (id, value) => { const node = $(id); if (node) node.textContent = String(value); };
         const setStyle = (node, key, value) => { if (node) node.style.setProperty(key, value); };
         const elo = Number(p.elo);
-        setText("rating-text", (Number.isFinite(elo) ? elo.toLocaleString("ru-RU") : (p.elo ?? "—")) + " elo");
+        if (Number.isFinite(elo)) animateProfileNumber("rating-text", elo, " ELO");
+        else setText("rating-text", (p.elo ?? "—") + " ELO");
         const wins = Number(p.wins), rate = Number(p.win_rate);
         let matches = Number(p.matches ?? p.total_matches);
         let losses = Number(p.losses);
@@ -3461,8 +3484,17 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           else if (Number.isFinite(wins) && Number.isFinite(rate) && rate > 0) matches = Math.round(wins * 100 / rate);
         }
         if (!Number.isFinite(losses) && Number.isFinite(matches) && Number.isFinite(wins)) losses = Math.max(0, matches - wins);
-        setText("matches", Number.isFinite(matches) ? matches : "—");
-        setText("losses", Number.isFinite(losses) ? losses : "—");
+        animateProfileNumber("matches", matches);
+        animateProfileNumber("wins", wins);
+        animateProfileNumber("losses", losses);
+        const winRateValue = Number.isFinite(rate) ? Math.max(0, Math.min(100, rate)) : 0;
+        const winRateNode = $("winrate");
+        if (winRateNode) {
+          winRateNode.style.setProperty("--win-rate", "0");
+          winRateNode.dataset.value = "0%";
+          requestAnimationFrame(() => requestAnimationFrame(() => winRateNode.style.setProperty("--win-rate", String(winRateValue))));
+          animateProfileNumber("winrate", winRateValue, "%");
+        }
 
         const { lvl, pct } = levelInfo(p);
         const rgb = LVL_RGB[lvl];
@@ -3474,8 +3506,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         setStyle($("prog-fill"), "--lc", color);
         setText("lvl-num", lvl);
         setText("lvl-label", "LEVEL " + lvl);
-        setText("lvl-next", lvl >= 10 ? "NEXT: MAX LEVEL" : "NEXT: LEVEL " + (lvl + 1));
-        setText("prog-label", pct + "% ДО СЛЕДУЮЩЕГО LVL");
+        setText("lvl-next", lvl >= 10 ? "Максимальный уровень" : "Уровень " + lvl + " → " + (lvl + 1));
+        const nextElo = Number(p.next_elo);
+        const remainingElo = Number.isFinite(nextElo) ? Math.max(0, nextElo - Number(p.elo || 0)) : 0;
+        setText("prog-label", lvl >= 10 ? "Максимальный уровень" : "До уровня " + (lvl + 1) + ": " + remainingElo + " ELO");
         setAvatar(p.avatar || p.avatar_url || tg?.initDataUnsafe?.user?.photo_url, p.nickname);
         requestAnimationFrame(() => requestAnimationFrame(() => {
           const fill = $("prog-fill");
@@ -4063,7 +4097,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const title=document.createElement("small");title.textContent=caption;item.append(number,title);stats.append(item);
         });
         main.append(elo,stats);info.append(heading,main);
-        if(rating.rank&&rating.rank.name){const rank=document.createElement("div");rank.className="profile-rating-progress";rank.textContent="УРОВЕНЬ "+rating.rank.name;info.append(rank);}
         const side=document.createElement("div");side.className="profile-rating-side";
         const ring=document.createElement("div");ring.className="profile-mode-winring";ring.style.setProperty("--rate",String(rate));
         const ringValue=document.createElement("strong");ringValue.textContent=rate+"%";
