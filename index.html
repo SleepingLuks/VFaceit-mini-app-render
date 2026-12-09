@@ -3435,8 +3435,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         // unread result on a later Mini App launch.
         if (!Number.isFinite(playedAt) || playedAt > Date.now() + 5 * 60 * 1000 ||
             Date.now() - playedAt > 12 * 60 * 60 * 1000) return;
-        await api("/api/v1/history/me/recap/" + encodeURIComponent(matchId) + "/seen", {method:"POST"});
+        // Show the recap first, then mark it as viewed for THIS Telegram
+        // account only. The server stores views by (user_id, match_id), so
+        // other players from the same match keep their own unread recap.
         showMatchRecap(response.recap);
+        await api("/api/v1/history/me/recap/" + encodeURIComponent(matchId) + "/seen", {method:"POST"});
       }
 
       async function loadProfile() {
