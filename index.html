@@ -3208,7 +3208,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           catch(_){copyAll.textContent="НЕ УДАЛОСЬ";}setTimeout(()=>{if(copyAll.isConnected)copyAll.textContent="КОПИРОВАТЬ ВСЁ";},1500);
         });
         const reportAction=document.createElement("button");reportAction.type="button";reportAction.textContent="ОТЧЁТ / СКРИНШОТ";reportAction.addEventListener("click",()=>reportButton.click());
-        const leaveMatch=document.createElement("button");leaveMatch.type="button";leaveMatch.textContent="ПОКИНУТЬ МАТЧ · −10 REP";leaveMatch.className="social-btn";leaveMatch.addEventListener("click",async()=>{if(!confirm("Покинуть матч? Репутация уменьшится на 10."))return;leaveMatch.disabled=true;try{await api("/api/v1/competitive/matches/"+match.match_id+"/leave",{method:"POST"});leaveMatch.textContent="ШТРАФ ЗАФИКСИРОВАН";}catch(e){leaveMatch.disabled=false;status.textContent=e.message;}});actions.append(copyAll,reportAction,leaveMatch);target.append(actions);
+        const leaveMatch=document.createElement("button");leaveMatch.type="button";leaveMatch.textContent="ПОКИНУТЬ МАТЧ · −10 REP";leaveMatch.className="social-btn";leaveMatch.addEventListener("click",async()=>{if(!confirm("Покинуть матч? Репутация уменьшится на 10."))return;leaveMatch.disabled=true;try{await api("/api/v1/competitive/matches/"+match.match_id+"/leave",{method:"POST"});leaveMatch.textContent="ШТРАФ ЗАФИКСИРОВАН";}catch(e){leaveMatch.disabled=false;status.textContent=e.message;}});actions.append(copyAll,reportAction);if(match.status==="active")actions.append(leaveMatch);target.append(actions);
       }
 
       async function api(path, options = {}) {
