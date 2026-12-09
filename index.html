@@ -2177,6 +2177,44 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 .match-acceptance-panel:not([hidden]) .match-acceptance-actions{margin-top:14px}
 .match-acceptance-panel:not([hidden]) .match-acceptance-actions button{min-height:54px;font-size:11px}
 @media(max-height:650px){.match-acceptance-panel:not([hidden]){justify-content:flex-start!important;padding-top:18px!important}.match-acceptance-panel:not([hidden]) .match-acceptance-player{min-height:40px;padding:5px}}
+
+    /* Section 10: responsive, flow-based profile header and cosmetic fallbacks. */
+    .profile{grid-template-columns:68px minmax(0,1fr) 76px;grid-template-areas:"avatar info ring" "bar bar bar";gap:10px 12px;align-items:start}
+    .profile .avatar{transform:none;align-self:start}
+    .profile .info{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+    .profile-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;min-width:0}
+    .profile-name-row .player{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+    .profile-clan-badge{display:inline-flex;flex:none;min-width:0}
+    .profile-clan-badge .social-btn{padding:3px 7px;font-size:8px;line-height:1.2}
+    .profile-active-title{margin:0;max-width:100%;white-space:normal}
+    .profile-active-badge{margin:0}
+    #faceit-id{margin:0!important}
+    .idline{margin:0}
+    .profile-season-chip,.elo-pill{margin:2px 0 0;max-width:100%;white-space:normal}
+    .profile .info>.elo-pill{align-self:flex-start}
+    .profile .ringwrap{align-self:center}
+    .profile .ring{--rs:68px}
+    .profile .prog{min-width:0}
+    .profile-coins-chip{display:none!important}
+    .vortex-store-price.vortex-store-owned{color:#9fe0ba}
+    .vortex-store-price.vortex-store-owned>span{font-size:9px;letter-spacing:.08em}
+    .avatar.frame-ice{background:linear-gradient(135deg,#e5fbff 0%,#72d8ff 28%,#d5f8ff 52%,#398dc7 76%,#b9f2ff 100%);box-shadow:0 0 0 2px #baf1ff,0 0 12px rgba(105,205,255,.5),0 0 26px rgba(105,205,255,.28);animation:vortex-ice-frame 3.2s ease-in-out infinite}
+    .match-team-avatar.frame-ice,.match-search-player-avatar.frame-ice{border:2px solid #9de7ff;box-shadow:0 0 0 1px rgba(225,250,255,.75),0 0 14px rgba(105,205,255,.55)}
+    @keyframes vortex-ice-frame{0%,100%{filter:drop-shadow(0 0 4px rgba(105,205,255,.38))}50%{filter:drop-shadow(0 0 10px rgba(150,230,255,.8))}}
+    .vortex-reputation{display:grid;gap:8px;margin-top:12px;padding:13px;border:1px solid rgba(151,124,202,.2);border-radius:14px;background:rgba(10,9,20,.28)}
+    .vortex-reputation-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .vortex-reputation-head strong{font-size:10px;letter-spacing:.1em;color:#eee7fa}
+    .vortex-reputation-head b{font-size:22px;line-height:1;font-weight:950;font-variant-numeric:tabular-nums;color:#8cdbac}
+    .vortex-reputation-track{height:8px;border-radius:99px;overflow:hidden;background:linear-gradient(90deg,#df5b66 0%,#e5bf62 52%,#55c88e 100%);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+    .vortex-reputation-track i{display:block;height:100%;border-radius:inherit;background:rgba(15,12,26,.82);border-right:2px solid rgba(255,255,255,.85);transition:width .55s ease}
+    .vortex-reputation-caption{font-size:9px;color:#a99dbb}
+    .vortex-reputation-stats{display:flex;flex-wrap:wrap;gap:6px}
+    .vortex-reputation-stats span{cursor:help;padding:7px 8px;border:1px solid rgba(151,124,202,.18);border-radius:9px;background:rgba(255,255,255,.035);font-size:8px}
+    .competitive-rank-up{display:block;margin:12px 0 4px;padding:8px 10px;border:1px solid rgba(177,145,231,.25);border-radius:9px;background:rgba(133,98,194,.1);color:#d8baff;font-size:10px;font-weight:900;letter-spacing:.12em;line-height:1.4;text-align:center;white-space:normal}
+    @media(max-width:400px){.profile{grid-template-columns:58px minmax(0,1fr) 62px;gap:9px;padding:12px}.profile .avatar{width:56px;height:56px}.profile .ring{--rs:58px}.profile .ringwrap{gap:3px}.profile .lvl{font-size:10px}.profile .player{font-size:clamp(15px,4.8vw,19px)}.profile .elo-pill{font-size:13px}.profile .profile-season-chip{font-size:8px}}
+    @media(max-width:350px){.profile{grid-template-columns:52px minmax(0,1fr) 56px;gap:7px;padding:10px}.profile .avatar{width:50px;height:50px}.profile .ring{--rs:52px}}
+    @media(prefers-reduced-motion:reduce){.avatar.frame-ice{animation:none}}
+
 </style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
@@ -2410,15 +2448,13 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       <div class="eyebrow">PLAYER OVERVIEW · VORTEX ESPORTS</div>
       <section class="profile">
         <div class="avatar"><div id="avatar-inner"></div></div>
-        <div id="profile-clan-badge" class="profile-clan-badge" hidden></div>
         <div class="info">
           <div class="tag" id="faceit-id">PLAYER</div>
-          <div class="player" id="player-name">Загрузка профиля</div>
+          <div class="profile-name-row"><div class="player" id="player-name">Загрузка профиля</div><div id="profile-clan-badge" class="profile-clan-badge" hidden></div></div>
           <div class="profile-active-title" id="profile-active-title" hidden></div>
           <div class="profile-active-badge" id="profile-active-badge" hidden></div>
           <div class="idline"><span class="hint" id="player-id">Подключаем Telegram…</span></div>
           <div id="profile-season-chip" class="profile-season-chip">СЕЗОН ЗАГРУЖАЕТСЯ</div>
-          <div id="profile-coins-chip" class="profile-coins-chip">0 COINS</div>
           <div id="profile-season-warning" class="profile-season-warning" hidden></div>
           <span class="elo-pill"><span id="rating-text" class="elo-gradient-text" aria-label="elo">— ELO</span></span>
         </div>
@@ -4243,12 +4279,19 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const prev=localStorage.getItem("vortex_rank_1v1");
           if(prev&&prev!==rank.name){const legacyRanks={Bronze:1,Silver:2,Gold:3,Platinum:4,Diamond:5,Master:6,Grandmaster:7,Champion:8,Vortex:9};const previousRank=Number(prev)||legacyRanks[prev]||0;if(Number(rank.name)>previousRank){rankBox.classList.add("rank-up-animation");const up=document.createElement("small");up.textContent="✦ РАНГ ПОВЫШЕН";up.style.cssText="display:block;margin-top:8px;color:#d8baff;font-size:10px;font-weight:900;letter-spacing:.12em";target.append(up);try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}}}
           localStorage.setItem("vortex_rank_1v1",String(rank.name||"1"));
-          const repTitle=document.createElement("div");repTitle.className="competitive-head";repTitle.style.marginTop="12px";
+          const repScore=Math.max(0,Math.min(100,Number(rep.score??100)));
+          const repPanel=document.createElement("section");repPanel.className="vortex-reputation";
+          const repHead=document.createElement("div");repHead.className="vortex-reputation-head";
           const repLabel=document.createElement("strong");repLabel.textContent="РЕПУТАЦИЯ";
-          const repValue=document.createElement("span");repValue.className="competitive-muted";repValue.textContent=Math.max(0,Math.min(100,Number(rep.score??100)))+"/100";
-          repTitle.append(repLabel,repValue);target.append(repTitle);
-          const repStats=document.createElement("div");repStats.className="competitive-stats";
-          [["AFK",rep.afk||0],["ЛИВЫ",rep.leaves||0],["НЕ ПРИНЯТО",rep.no_shows||0]].forEach(([label,value])=>{const chip=document.createElement("span");chip.textContent=label+" · "+value;repStats.append(chip);});target.append(repStats);
+          const repValue=document.createElement("b");repValue.textContent=repScore+"/100";
+          repHead.append(repLabel,repValue);
+          const repTrack=document.createElement("div");repTrack.className="vortex-reputation-track";
+          const repFill=document.createElement("i");repFill.style.width=repScore+"%";repTrack.append(repFill);
+          const repCaption=document.createElement("div");repCaption.className="vortex-reputation-caption";
+          repCaption.textContent=repScore>=80?"Отличная репутация":repScore>=50?"Репутация требует внимания":"Низкая репутация";
+          const repStats=document.createElement("div");repStats.className="competitive-stats vortex-reputation-stats";
+          [["◷","AFK",rep.afk||0,"AFK: сколько раз система зафиксировала отсутствие активности."],["↗","ЛИВЫ",rep.leaves||0,"Ливы: сколько раз вы покинули уже начатый матч."],["✓","НЕ ПРИНЯТО",rep.no_shows||0,"Не принято: сколько раз вы не приняли найденный матч до окончания таймера."]].forEach(([icon,label,value,tip])=>{const chip=document.createElement("span");chip.title=tip;chip.setAttribute("aria-label",tip);chip.textContent=icon+" "+label+" · "+value;repStats.append(chip);});
+          repPanel.append(repHead,repTrack,repCaption,repStats);target.append(repPanel);
           (data.season_rewards||[]).forEach(reward=>{
             const row=document.createElement("div");row.className="competitive-task";
             const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
@@ -4419,9 +4462,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const stats = data.stats || {};
           const rank = rating.rank || {};
 
+          const cosmetics=data.equipped||data.cosmetics||{};
           const p = {
             nickname: player.bs_nickname || "Игрок",
-            activeTitle: data.cosmetics?.title?.name || "",
+            activeTitle: cosmetics.title?.name || "",
             faceit_id: player.bs_id,
             elo: rating.elo ?? 1000,
             wins: stats.wins ?? 0,
@@ -4435,7 +4479,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           updateVortexCoins(Number(player.coins || 0));
           $("player-name").textContent = p.nickname;
           const activeTitleNode=$("profile-active-title"); activeTitleNode.textContent=p.activeTitle; activeTitleNode.hidden=!p.activeTitle;
-          const cosmetics=data.cosmetics||{};
           const profileCard=document.querySelector("#view-profile .profile");
           profileCard?.classList.remove("profile-bg-abyss","profile-bg-violet","profile-bg-nebula");
           const profileBackgroundClass=({"background_abyss":"profile-bg-abyss","background_violet":"profile-bg-violet","background_nebula":"profile-bg-nebula"})[cosmetics.background?.item_id];
@@ -4473,8 +4516,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           $("wins").textContent = p.wins;
           $("winrate").textContent = p.win_rate + "%";$("winrate").dataset.value=p.win_rate+"%";$("winrate").style.setProperty("--win-rate",String(Math.max(0,Math.min(100,Number(p.win_rate)||0))));
           applyVortexProfile(p);
-          const coinsChip=$("profile-coins-chip");
-          if(coinsChip)coinsChip.textContent=(Number(data.player?.coins)||0).toLocaleString("ru-RU")+" COINS";
           const seasonChip=$("profile-season-chip"),seasonWarning=$("profile-season-warning");
           if(data.season){
             const end=Date.parse(data.season.end_at||"");
@@ -6352,7 +6393,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         content.append(shell);
         const field = key => shell.querySelector('[data-vortex-field="' + key + '"]');
         const p = data.player || {}, stats = data.stats || {};
-        const cosmetics = data.cosmetics || {};
+        const cosmetics = data.equipped || data.cosmetics || {};
         const ownClanBadge = field("profile-clan-badge");
         if (ownClanBadge) {
           ownClanBadge.replaceChildren();ownClanBadge.hidden=!p.clan;
@@ -7933,7 +7974,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const price=document.createElement("div");price.className="vortex-store-price";
           const priceValue=document.createElement("span");priceValue.textContent=Number(item.price)===0?"БЕСПЛАТНО":Number(item.price).toLocaleString("ru-RU")+" ◈";
           const status=document.createElement("small");
-          if(owned)status.textContent="В КОЛЛЕКЦИИ";
+          if(owned){priceValue.textContent=equipped?"НАДЕТО":"КУПЛЕНО";status.textContent="";price.classList.add("vortex-store-owned");}
           else if(vortexStoreMode==="collection")status.textContent="ЗАКРЫТО";
           else if(item.featured_until){const days=Math.max(0,Math.ceil((Date.parse(item.featured_until+"T00:00:00")-Date.now())/86400000));status.textContent="ЕЩЁ "+days+" ДН.";}
           else status.textContent="VORTEX COINS";
@@ -7941,7 +7982,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const action=document.createElement("button");action.type="button";action.className="vortex-store-action";
           if(owned && item.category==="nickname_change"){action.textContent="ИЗМЕНИТЬ НИК";action.addEventListener("click",()=>useVortexRenameToken(action));}
           else if(owned && item.category==="clan_tag_change"){action.textContent="ИЗМЕНИТЬ ТЕГ";action.addEventListener("click",()=>useVortexClanTagToken(action));}
-          else if(owned){action.textContent=equipped?"ПРИМЕНЕНО":"ПРИМЕНИТЬ";action.classList.toggle("equipped",equipped);action.disabled=equipped;action.addEventListener("click",()=>equipVortexItem(item.item_id,action));}
+          else if(owned){action.textContent=equipped?"СНЯТЬ":"НАДЕТЬ";action.classList.toggle("equipped",equipped);action.addEventListener("click",()=>equipped?unequipVortexItem(item.item_id,action):equipVortexItem(item.item_id,action));}
           else if(vortexStoreMode==="collection"){action.textContent="ЗАКРЫТО";action.disabled=true;}
           else {const balance=Number(vortexCoinBalance||0);const deficit=Math.max(0,Number(item.price)-balance);action.textContent=deficit?"НЕ ХВАТАЕТ "+deficit.toLocaleString("ru-RU"):"КУПИТЬ";action.disabled=deficit>0;action.addEventListener("click",()=>buyVortexItem(item,action));}
           card.append(top,name,desc,price,action);list.append(card);
@@ -7977,7 +8018,12 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
       async function equipVortexItem(itemId,button) {
         button.disabled=true;
-        try{await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});await loadProfile();await loadVortexStore();$("vortex-store-note").textContent="Предмет применён.";}
+        try{await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});await loadProfile();await loadVortexStore();$("vortex-store-note").textContent="Предмет надет и сохранён в профиле.";}
+        catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;}
+      }
+      async function unequipVortexItem(itemId,button) {
+        button.disabled=true;
+        try{await api("/api/v1/coins/unequip",{method:"POST",body:{item_id:itemId}});await loadProfile();await loadVortexStore();$("vortex-store-note").textContent="Предмет снят.";}
         catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;}
       }
       document.querySelectorAll("[data-store-mode]").forEach(button=>button.addEventListener("click",()=>{
