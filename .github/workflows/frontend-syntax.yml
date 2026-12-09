@@ -1,0 +1,56 @@
+name: Mini App syntax checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Extract inline Mini App scripts
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(
+              r"<script\b([^>]*)>(.*?)</script\s*>",
+              html,
+              flags=re.IGNORECASE | re.DOTALL,
+          )
+          extracted = []
+          for attributes, source in scripts:
+              if re.search(r"\bsrc\s*=", attributes, flags=re.IGNORECASE):
+                  continue
+              script_type = re.search(r"""\btype\s*=\s*["']([^"']+)["']""", attributes, flags=re.IGNORECASE)
+              if script_type and script_type.group(1).lower() not in (
+                  "text/javascript", "application/javascript", "module"
+              ):
+                  continue
+              extracted.append(source)
+          if not extracted:
+              raise SystemExit("No inline JavaScript scripts found.")
+          for index, source in enumerate(extracted):
+              Path(f"/tmp/vortex-inline-{index}.js").write_text(source, encoding="utf-8")
+          print(f"Extracted {len(extracted)} inline JavaScript scripts.")
+          PY
+      - name: Check JavaScript syntax
+        run: |
+          for file in /tmp/vortex-inline-*.js; do
+            node --check "$file"
+          done
