@@ -2776,10 +2776,12 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
   0%,100%{background-position:0% 40%,100% 80%,0 0,0 0,0 0}
   50%{background-position:100% 60%,0% 20%,0 0,0 0,0 0}
 }
-.profile{isolation:isolate}
-.profile>.vortex-profile-effects{position:absolute;z-index:0;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;contain:paint}
-.profile>.vortex-profile-effects~*{position:relative;z-index:1}
-.vortex-profile-particle{position:absolute;left:var(--particle-x);top:-18%;width:var(--particle-size);height:var(--particle-size);border-radius:50%;opacity:0;pointer-events:none}
+.profile{position:relative;isolation:isolate}
+.profile>.vortex-profile-effects{position:absolute;z-index:2;inset:0;display:block;overflow:hidden;border-radius:inherit;pointer-events:none;contain:layout paint;opacity:1!important;visibility:visible!important}
+.profile>.vortex-profile-effects~*{position:relative;z-index:3}
+.profile>.vortex-profile-effects:before{content:"";position:absolute;inset:-35%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 24%,rgba(190,135,255,.0) 29%,rgba(190,135,255,.42) 34%,rgba(225,202,255,.12) 38%,transparent 44% 68%,rgba(128,174,255,.25) 74%,transparent 80%);filter:blur(15px);opacity:.8;animation:vortex-energy-orbit 16s linear infinite}
+.profile>.vortex-profile-effects:after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 18%,rgba(220,190,255,.0) 39%,rgba(220,190,255,.16) 49%,rgba(220,190,255,.0) 57%,transparent 78%);background-size:220% 100%;animation:vortex-light-stream 8s ease-in-out infinite;mix-blend-mode:screen}
+.vortex-profile-particle{position:absolute;z-index:1;left:var(--particle-x);top:-18%;width:var(--particle-size);height:var(--particle-size);border-radius:50%;opacity:0;pointer-events:none;will-change:transform,opacity}
 .vortex-profile-effects[data-effect="nebula"] .vortex-profile-particle{background:#f5eaff;box-shadow:0 0 5px 1px rgba(222,190,255,.9),0 0 13px 2px rgba(160,116,255,.55);animation:vortex-falling-star var(--particle-duration) linear var(--particle-delay) infinite}
 .vortex-profile-effects[data-effect="violet"] .vortex-profile-particle{background:#d9b7ff;box-shadow:0 0 7px 2px rgba(177,111,255,.8);animation:vortex-violet-drift var(--particle-duration) ease-in-out var(--particle-delay) infinite}
 .vortex-profile-effects[data-effect="abyss"] .vortex-profile-particle{background:#a9d5ff;box-shadow:0 0 8px 2px rgba(105,165,235,.8);animation:vortex-abyss-dust var(--particle-duration) ease-in-out var(--particle-delay) infinite}
@@ -2787,7 +2789,14 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
 @keyframes vortex-falling-star{0%{transform:translate3d(0,-10px,0) scale(.55);opacity:0}12%{opacity:.95}82%{opacity:.7}100%{transform:translate3d(var(--particle-drift),420px,0) scale(1.05);opacity:0}}
 @keyframes vortex-violet-drift{0%,100%{transform:translate3d(0,35px,0) scale(.65);opacity:0}30%{opacity:.8}65%{transform:translate3d(var(--particle-drift),-35px,0) scale(1.15);opacity:.65}85%{opacity:0}}
 @keyframes vortex-abyss-dust{0%,100%{transform:translate3d(0,18px,0) scale(.5);opacity:0}35%{opacity:.65}70%{transform:translate3d(var(--particle-drift),-28px,0) scale(1);opacity:.35}}
-@media(prefers-reduced-motion:reduce){.vortex-profile-particle{animation:none!important;display:none!important}}
+@keyframes vortex-energy-orbit{0%{transform:rotate(0deg) scale(.92)}50%{transform:rotate(180deg) scale(1.08)}100%{transform:rotate(360deg) scale(.92)}}
+@keyframes vortex-light-stream{0%,100%{background-position:130% 0;opacity:.25}50%{background-position:-30% 0;opacity:.9}}
+@media(prefers-reduced-motion:reduce){
+ .vortex-profile-particle{animation:none!important;display:block!important;opacity:.58!important;top:var(--particle-y,38%)!important}
+ .profile>.vortex-profile-effects:before,.profile>.vortex-profile-effects:after{animation:none!important}
+ .profile>.vortex-profile-effects:before{opacity:.45}
+ .profile>.vortex-profile-effects:after{opacity:.3}
+}
 @media(prefers-reduced-motion:reduce){
   #view-profile .profile[class*="profile-bg-"],
   .player-profile-window .profile[class*="profile-bg-"]{animation:none!important}
