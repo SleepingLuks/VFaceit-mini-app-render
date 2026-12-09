@@ -7925,7 +7925,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
       async function equipVortexItem(itemId,button) {
         button.disabled=true;
-        try{await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});await loadVortexStore();$("vortex-store-note").textContent="Предмет применён.";}
+        try{await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});await loadProfile();await loadVortexStore();$("vortex-store-note").textContent="Предмет применён.";}
         catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;}
       }
       document.querySelectorAll("[data-store-mode]").forEach(button=>button.addEventListener("click",()=>{
