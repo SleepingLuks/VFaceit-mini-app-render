@@ -6142,6 +6142,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         content.append(shell);
         const field = key => shell.querySelector('[data-vortex-field="' + key + '"]');
         const p = data.player || {}, stats = data.stats || {};
+        const cosmetics = data.cosmetics || {};
         const ownClanBadge = field("profile-clan-badge");
         if (ownClanBadge) {
           ownClanBadge.replaceChildren();ownClanBadge.hidden=!p.clan;
@@ -6186,6 +6187,24 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         if (field("prog-fill")) field("prog-fill").style.width = rank.pct + "%";
         const profileCard = shell.querySelector(".profile");
         if (profileCard) profileCard.style.setProperty("--lc",color);
+        const activeTitle = field("profile-active-title");
+        if (activeTitle) {
+          activeTitle.textContent = cosmetics.title?.name || "";
+          activeTitle.hidden = !cosmetics.title;
+        }
+        const activeBadge = field("profile-active-badge");
+        if (activeBadge) {
+          activeBadge.textContent = cosmetics.badge?.icon || "";
+          activeBadge.hidden = !cosmetics.badge;
+        }
+        const avatarOuter = shell.querySelector(".avatar");
+        avatarOuter?.classList.remove("frame-violet","frame-gold","frame-ice");
+        const frameClass = ({frame_violet:"frame-violet",frame_gold:"frame-gold",frame_ice:"frame-ice"})[cosmetics.frame?.item_id];
+        if (frameClass) avatarOuter?.classList.add(frameClass);
+        const publicName = field("player-name");
+        publicName?.classList.remove("name-gold","name-neon","name-gradient");
+        const nameClass = ({name_gold:"name-gold",name_neon:"name-neon",name_gradient:"name-gradient"})[cosmetics.name_color?.item_id];
+        if (nameClass) publicName?.classList.add(nameClass);
         const ring = shell.querySelector(".ring");
         if (ring) {
           ring.style.setProperty("--lc",color); ring.style.setProperty("--lcr",rgb.join(","));
