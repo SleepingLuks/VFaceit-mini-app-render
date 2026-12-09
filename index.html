@@ -2507,6 +2507,53 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       #view-profile .profile>.ringwrap,.player-profile-window .profile>.ringwrap{width:52px;min-width:52px}
     }
 
+
+    /* VORTEX profile header: stable identity layout; remove ring and redundant level progress. */
+    #view-profile .profile,.player-profile-window .profile{
+      display:grid!important;grid-template-columns:64px minmax(0,1fr)!important;
+      grid-template-areas:"avatar info" "chips chips"!important;
+      align-items:center!important;column-gap:12px!important;row-gap:10px!important;padding:14px!important;
+    }
+    #view-profile .profile>.avatar,.player-profile-window .profile>.avatar{
+      grid-area:avatar!important;width:60px!important;height:60px!important;
+      align-self:center!important;justify-self:start!important;transform:none!important;
+    }
+    #view-profile .profile>.info,.player-profile-window .profile>.info{
+      grid-area:info!important;display:flex!important;flex-direction:column!important;
+      align-items:flex-start!important;justify-content:center!important;gap:5px!important;
+      min-width:0!important;width:100%!important;
+    }
+    #view-profile .profile-name-row,.player-profile-window .profile-name-row{
+      display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+      justify-content:flex-start!important;gap:6px!important;width:100%!important;
+      min-width:0!important;overflow:hidden!important;
+    }
+    #view-profile .profile-name-row .player,.player-profile-window .profile-name-row .player{
+      display:block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+      overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+      overflow-wrap:normal!important;font-size:clamp(16px,4.8vw,21px)!important;line-height:1.15!important;
+    }
+    #view-profile .profile-name-row .profile-clan-badge,.player-profile-window .profile-name-row .profile-clan-badge{
+      display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+      max-width:42%!important;white-space:nowrap!important;overflow:hidden!important;
+    }
+    #view-profile .profile-name-row .profile-clan-badge[hidden],.player-profile-window .profile-name-row .profile-clan-badge[hidden]{display:none!important}
+    #view-profile .profile>.ringwrap,.player-profile-window .profile>.ringwrap,
+    #view-profile .profile>.prog,.player-profile-window .profile>.prog{display:none!important}
+    #view-profile .profile>.profile-chip-row,.player-profile-window .profile>.profile-chip-row{
+      grid-area:chips!important;display:flex!important;flex-flow:row wrap!important;
+      align-items:center!important;justify-content:flex-start!important;gap:7px!important;
+      width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+    }
+    #view-profile .profile-chip-row .elo-pill,#view-profile .profile-chip-row .profile-season-chip,
+    .player-profile-window .profile-chip-row .elo-pill,.player-profile-window .profile-chip-row .profile-season-chip{
+      flex:0 1 auto!important;width:auto!important;max-width:100%!important;margin:0!important;white-space:nowrap!important;
+    }
+    @media(min-width:640px){
+      #view-profile .profile,.player-profile-window .profile{grid-template-columns:84px minmax(0,1fr)!important;padding:18px 20px!important}
+      #view-profile .profile>.avatar,.player-profile-window .profile>.avatar{width:76px!important;height:76px!important}
+      #view-profile .profile-name-row .player,.player-profile-window .profile-name-row .player{font-size:25px!important}
+    }
 </style>
 </head>
 <body>
