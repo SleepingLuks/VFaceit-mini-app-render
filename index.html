@@ -4495,7 +4495,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         }
       }
       setInterval(()=>{if(!document.hidden&&!$("view-matches").hidden)loadMatchOffer();},1000);
-      setInterval(()=>{const match=matchActiveSnapshot;if(match?.match_id&&!document.hidden)api("/api/v1/competitive/matches/"+match.match_id+"/heartbeat",{method:"POST"}).catch(()=>{});},30000);
       let lastMatchesPollAt=0;
       // Match history/queue data is heavier and does not need to block party synchronization.
       setInterval(()=>{
