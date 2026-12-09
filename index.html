@@ -2237,6 +2237,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .vortex-store-locked{filter:grayscale(1);opacity:.58}
     .vortex-store-note{min-height:14px;margin-top:9px;color:#a99cbd;font-size:9px;line-height:1.45}
     @media(max-width:350px){.vortex-store-list{grid-template-columns:1fr}.vortex-store-item p{min-height:0}}
+.profile-active-title{display:inline-flex;align-items:center;margin-top:5px;padding:4px 8px;border:1px solid rgba(171,135,224,.28);border-radius:7px;background:rgba(119,81,175,.12);color:#cbb1f2;font-size:8px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;width:max-content;max-width:100%}
 </style>
 </head>
 <body>
@@ -2296,6 +2297,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         <div class="info">
           <div class="tag" id="faceit-id">PLAYER</div>
           <div class="player" id="player-name">Загрузка профиля</div>
+          <div class="profile-active-title" id="profile-active-title" hidden></div>
           <div class="idline"><span class="hint" id="player-id">Подключаем Telegram…</span></div>
           <div id="profile-season-chip" class="profile-season-chip">СЕЗОН ЗАГРУЖАЕТСЯ</div>
           <div id="profile-coins-chip" class="profile-coins-chip">0 COINS</div>
@@ -4229,6 +4231,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
           const p = {
             nickname: player.bs_nickname || "Игрок",
+            activeTitle: data.cosmetics?.title?.name || "",
             faceit_id: player.bs_id,
             elo: rating.elo ?? 1000,
             wins: stats.wins ?? 0,
@@ -4241,6 +4244,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
           updateVortexCoins(Number(player.coins || 0));
           $("player-name").textContent = p.nickname;
+          const activeTitleNode=$("profile-active-title"); activeTitleNode.textContent=p.activeTitle; activeTitleNode.hidden=!p.activeTitle;
           $("player-id").textContent = p.faceit_id ? "BS ID: " + p.faceit_id : "Профиль Block Strike не привязан";
           const clanBadge=$("profile-clan-badge");
           clanBadge.replaceChildren();
