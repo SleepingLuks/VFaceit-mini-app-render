@@ -3430,6 +3430,11 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         const response = await api("/api/v1/history/me/recap");
         if (!response?.available || !response.recap?.match_id) return;
         const matchId = Number(response.recap.match_id);
+        const playedAt = Date.parse(String(response.recap.played_at || ""));
+        // A recap is a short post-match card. Never resurrect yesterday's
+        // unread result on a later Mini App launch.
+        if (!Number.isFinite(playedAt) || playedAt > Date.now() + 5 * 60 * 1000 ||
+            Date.now() - playedAt > 12 * 60 * 60 * 1000) return;
         await api("/api/v1/history/me/recap/" + encodeURIComponent(matchId) + "/seen", {method:"POST"});
         showMatchRecap(response.recap);
       }
