@@ -6662,7 +6662,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
               selectedCoinPlayer=Number(player.user_id);
               $("admin-coins-selected").hidden=false;
               $("admin-coins-selected").textContent="ВЫБРАН: "+player.nickname+" · "+player.user_id;
-              $("admin-coins-adjust").disabled=false;$("admin-coins-grant").disabled=false;$("admin-coins-revoke").disabled=false;
+              $("admin-coins-adjust").disabled=false;$("admin-coins-grant").disabled=false;$("admin-coins-revoke").disabled=false;$("admin-coins-title-grant").disabled=false;
             });
             list.append(button);
           });
@@ -6684,6 +6684,16 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         if(reason.length<3){$("admin-coins-note").textContent="Укажи причину выдачи предмета.";return;}
         try{const data=await api("/api/v1/coins/admin/"+selectedCoinPlayer+"/items/"+encodeURIComponent(itemId),{method:"POST",body:{reason}});
           $("admin-coins-note").textContent=data.granted?"Предмет выдан.":"У игрока уже есть этот предмет.";
+        }catch(error){$("admin-coins-note").textContent=formatApiError(error);}
+      });
+
+      $("admin-coins-title-grant").addEventListener("click",async()=>{
+        if(!selectedCoinPlayer)return;
+        const name=$("admin-coins-title-name").value.trim(),description=$("admin-coins-title-description").value.trim();
+        const reason=$("admin-coins-reason").value.trim(),rarity=$("admin-coins-title-rarity").value;
+        if(name.length<2||description.length<3||reason.length<3){$("admin-coins-note").textContent="Заполни название, описание и причину выдачи.";return;}
+        try{const result=await api("/api/v1/coins/admin/"+selectedCoinPlayer+"/titles",{method:"POST",body:{name,description,rarity,reason}});
+          $("admin-coins-note").textContent="Эксклюзивный титул «"+result.title+"» выдан."; $("admin-coins-title-name").value="";$("admin-coins-title-description").value="";
         }catch(error){$("admin-coins-note").textContent=formatApiError(error);}
       });
       $("admin-coins-revoke").addEventListener("click",async()=>{
