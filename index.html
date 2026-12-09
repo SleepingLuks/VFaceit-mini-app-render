@@ -7418,7 +7418,12 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const desc=document.createElement("p");desc.textContent=(categoryNames[item.category]||"ПРЕДМЕТ")+" · "+(item.description||"Косметический предмет.");
           const price=document.createElement("div");price.className="vortex-store-price";
           const priceValue=document.createElement("span");priceValue.textContent=Number(item.price)===0?"БЕСПЛАТНО":Number(item.price).toLocaleString("ru-RU")+" ◈";
-          const status=document.createElement("small");status.textContent=owned?"В КОЛЛЕКЦИИ":(vortexStoreMode==="collection"?"ЗАКРЫТО":"VORTEX COINS");price.append(priceValue,status);
+          const status=document.createElement("small");
+          if(owned)status.textContent="В КОЛЛЕКЦИИ";
+          else if(vortexStoreMode==="collection")status.textContent="ЗАКРЫТО";
+          else if(item.featured_until){const days=Math.max(0,Math.ceil((Date.parse(item.featured_until+"T00:00:00")-Date.now())/86400000));status.textContent="ЕЩЁ "+days+" ДН.";}
+          else status.textContent="VORTEX COINS";
+          price.append(priceValue,status);
           const action=document.createElement("button");action.type="button";action.className="vortex-store-action";
           if(owned){action.textContent=equipped?"ПРИМЕНЕНО":"ПРИМЕНИТЬ";action.classList.toggle("equipped",equipped);action.disabled=equipped;action.addEventListener("click",()=>equipVortexItem(item.item_id,action));}
           else if(vortexStoreMode==="collection"){action.textContent="ЗАКРЫТО";action.disabled=true;}
