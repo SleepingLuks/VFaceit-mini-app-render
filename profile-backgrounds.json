@@ -223,7 +223,8 @@
           "label": "Токсичный",
           "background": "radial-gradient(ellipse at 50% 45%,rgba(160,255,45,.22),transparent 48%),linear-gradient(125deg,#111907,#263511 55%,#080f0b)"
         }
-      ]
+      ],
+      "logo": "V"
     },
     {
       "id": "background_thunderstorm",
@@ -271,7 +272,8 @@
           "label": "Глубокий космос",
           "background": "radial-gradient(ellipse at 50% 50%,rgba(70,160,255,.42),transparent 35%),linear-gradient(125deg,#06152b,#142f63 55%,#070d20)"
         }
-      ]
+      ],
+      "logo": "V"
     },
     {
       "id": "background_golden_champion",
