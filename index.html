@@ -6492,14 +6492,97 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       document.querySelectorAll("[data-admin-tool]").forEach(button => {
         button.addEventListener("click", () => {
           const key = button.dataset.adminTool;
-          ["elo", "matches", "audit", "moderation", "reports", "reset"].forEach(name => {
+          ["elo", "matches", "audit", "moderation", "reports", "reset", "coins"].forEach(name => {
             $("admin-tool-" + name).hidden = name !== key;
           });
           if (key === "matches") loadAdminMatches().catch(showApiError);
           if (key === "audit") loadAdminAudit().catch(showApiError);
           if (key === "moderation") loadAdminModeration().catch(showApiError);
           if (key === "reports") loadAdminReports().catch(showApiError);
+          if (key === "coins") loadAdminCoinsPanel().catch(showApiError);
         });
+      });
+
+
+      let selectedCoinPlayer = null;
+      const adminCoinItems = [
+        ["title_sniper","Снайпер"],["title_king_1v1","Король 1×1"],["title_cold_blooded","Хладнокровный"],["title_unbreakable","Несокрушимый"],
+        ["frame_violet","Аметистовая рамка"],["frame_gold","Золотая рамка"],["frame_ice","Ледяная рамка"],
+        ["name_gold","Золотой ник"],["name_neon","Неоновый ник"],["name_gradient","Градиентный ник"],
+        ["badge_flame","Пылающий значок"],["badge_crown","Королевский значок"],
+        ["victory_spark","Искры победы"],["victory_nova","Вспышка Nova"]
+      ];
+      function fillAdminCoinItems(){
+        const select=$("admin-coins-item");if(!select||select.options.length)return;
+        adminCoinItems.forEach(([id,name])=>{const option=document.createElement("option");option.value=id;option.textContent=name;select.append(option);});
+      }
+      async function loadAdminCoinsPanel(){
+        fillAdminCoinItems();
+        const result=await api("/api/v1/coins/admin/config");
+        const c=result.config||{};
+        $("coins-config-win").value=c.match_win??50;
+        $("coins-config-loss").value=c.match_loss??20;
+        $("coins-config-streak").value=c.win_streak_step??10;
+        $("coins-config-first").value=c.first_win_daily??30;
+        $("coins-config-limit").value=c.same_opponent_daily_limit??2;
+        $("coins-config-daily").value=c.daily_login_rewards??"20,25,30,35,40,45,60";
+      }
+      async function searchAdminCoinPlayer(){
+        const query=$("admin-coins-query").value.trim(),list=$("admin-coins-results");
+        if(query.length<2){list.textContent="Введи минимум 2 символа.";return;}
+        list.textContent="Поиск игрока…";
+        try{
+          const data=await api("/api/v1/admin/players?q="+encodeURIComponent(query));
+          list.replaceChildren();
+          if(!data.players?.length){list.textContent="Игрок не найден.";return;}
+          data.players.forEach(player=>{
+            const button=document.createElement("button");button.type="button";button.className="admin-list-item";
+            button.textContent=player.nickname+" · ID "+player.user_id;
+            button.addEventListener("click",()=>{
+              selectedCoinPlayer=Number(player.user_id);
+              $("admin-coins-selected").hidden=false;
+              $("admin-coins-selected").textContent="ВЫБРАН: "+player.nickname+" · "+player.user_id;
+              $("admin-coins-adjust").disabled=false;$("admin-coins-grant").disabled=false;$("admin-coins-revoke").disabled=false;
+            });
+            list.append(button);
+          });
+        }catch(error){list.textContent=formatApiError(error);}
+      }
+      $("admin-coins-search").addEventListener("click",searchAdminCoinPlayer);
+      $("admin-coins-query").addEventListener("keydown",e=>{if(e.key==="Enter")searchAdminCoinPlayer();});
+      $("admin-coins-adjust").addEventListener("click",async()=>{
+        if(!selectedCoinPlayer)return;
+        const amount=Number($("admin-coins-amount").value),reason=$("admin-coins-reason").value.trim();
+        if(!Number.isInteger(amount)||!amount||reason.length<3){$("admin-coins-note").textContent="Укажи целое ненулевое количество и причину.";return;}
+        try{const data=await api("/api/v1/coins/admin/"+selectedCoinPlayer+"/adjust",{method:"POST",body:{amount,reason}});
+          $("admin-coins-note").textContent="Баланс обновлён: "+data.balance+" Vortex Coins."; $("admin-coins-amount").value="";
+        }catch(error){$("admin-coins-note").textContent=formatApiError(error);}
+      });
+      $("admin-coins-grant").addEventListener("click",async()=>{
+        if(!selectedCoinPlayer)return;
+        const itemId=$("admin-coins-item").value,reason=$("admin-coins-reason").value.trim();
+        if(reason.length<3){$("admin-coins-note").textContent="Укажи причину выдачи предмета.";return;}
+        try{const data=await api("/api/v1/coins/admin/"+selectedCoinPlayer+"/items/"+encodeURIComponent(itemId),{method:"POST",body:{reason}});
+          $("admin-coins-note").textContent=data.granted?"Предмет выдан.":"У игрока уже есть этот предмет.";
+        }catch(error){$("admin-coins-note").textContent=formatApiError(error);}
+      });
+      $("admin-coins-revoke").addEventListener("click",async()=>{
+        if(!selectedCoinPlayer)return;
+        const itemId=$("admin-coins-item").value;
+        if(!confirm("Забрать выбранный предмет у игрока?"))return;
+        try{const data=await api("/api/v1/coins/admin/"+selectedCoinPlayer+"/items/"+encodeURIComponent(itemId),{method:"DELETE"});
+          $("admin-coins-note").textContent=data.revoked?"Предмет изъят.":"У игрока нет этого предмета.";
+        }catch(error){$("admin-coins-note").textContent=formatApiError(error);}
+      });
+      $("admin-coins-config-save").addEventListener("click",async()=>{
+        const payload={
+          match_win:Number($("coins-config-win").value),match_loss:Number($("coins-config-loss").value),
+          win_streak_step:Number($("coins-config-streak").value),first_win_daily:Number($("coins-config-first").value),
+          same_opponent_daily_limit:Number($("coins-config-limit").value),
+          daily_login_rewards:$("coins-config-daily").value.trim()
+        };
+        try{await api("/api/v1/coins/admin/config",{method:"PUT",body:payload});$("admin-coins-config-note").textContent="Настройки экономики сохранены.";}
+        catch(error){$("admin-coins-config-note").textContent=formatApiError(error);}
       });
 
       let adminResetSelectedMode = "season";
