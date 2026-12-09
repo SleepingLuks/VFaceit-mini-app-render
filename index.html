@@ -2184,6 +2184,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .profile .info{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
     .profile-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;min-width:0}
     .profile-name-row .player{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+    .profile-chip-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
+    .profile-chip-row>.profile-season-chip,.profile-chip-row>.elo-pill{margin:0;min-width:0}
     .profile-clan-badge{display:inline-flex;flex:none;min-width:0}
     .profile-clan-badge .social-btn{padding:3px 7px;font-size:8px;line-height:1.2}
     .profile-active-title{margin:0;max-width:100%;white-space:normal}
@@ -2455,13 +2457,11 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         <div class="avatar"><div id="avatar-inner"></div></div>
         <div class="info">
           <div class="tag" id="faceit-id">PLAYER</div>
-          <div class="profile-name-row"><div class="player" id="player-name">Загрузка профиля</div><div id="profile-clan-badge" class="profile-clan-badge" hidden></div></div>
+          <div class="profile-name-row"><div class="player" id="player-name">Загрузка профиля</div><div id="profile-clan-badge" class="profile-clan-badge" hidden></div><div class="profile-active-badge" id="profile-active-badge" hidden></div></div>
           <div class="profile-active-title" id="profile-active-title" hidden></div>
-          <div class="profile-active-badge" id="profile-active-badge" hidden></div>
           <div class="idline"><span class="hint" id="player-id">Подключаем Telegram…</span></div>
-          <div id="profile-season-chip" class="profile-season-chip">СЕЗОН ЗАГРУЖАЕТСЯ</div>
+          <div class="profile-chip-row"><div id="profile-season-chip" class="profile-season-chip">СЕЗОН ЗАГРУЖАЕТСЯ</div><span class="elo-pill"><span id="rating-text" class="elo-gradient-text" aria-label="elo">— ELO</span></span></div>
           <div id="profile-season-warning" class="profile-season-warning" hidden></div>
-          <span class="elo-pill"><span id="rating-text" class="elo-gradient-text" aria-label="elo">— ELO</span></span>
         </div>
         <div class="prog">
           <div class="prog-label" id="prog-label">— ДО СЛЕДУЮЩЕГО LVL</div>
