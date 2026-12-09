@@ -5534,6 +5534,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           card.className = "rowcard" + (isMe ? " is-me" : "");
           if (player.user_id != null) card.dataset.playerId = String(player.user_id);
           const left = document.createElement("div");
+          const avatar=createPlayerAvatar("/api/v1/players/"+encodeURIComponent(player.user_id)+"/avatar",player.nickname,34);
+          avatar.classList.add("leaderboard-avatar");
+          const leaderboardFrame=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame_ice":"frame-ice"})[player.frame_id];
+          if(leaderboardFrame)avatar.classList.add(leaderboardFrame);
           const name = document.createElement("strong");
           name.textContent = "#" + player.place + " · " + player.nickname;
           if(player.badge_icon){const badge=document.createElement("span");badge.className="vortex-name-badge "+(player.badge_id==="badge_flame"?"badge-flame":"badge-crown");badge.textContent=player.badge_icon;name.prepend(badge);}
@@ -5551,7 +5555,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const elo = document.createElement("div");
           elo.className = "rowvalue";
           elo.textContent = player.elo + " elo";
-          card.append(left, elo);
+          card.append(avatar,left,elo);
           list.append(card);
         });
         if(leaderboardMyPlace!=null && !filtered.some(player=>Number(player.place)===Number(leaderboardMyPlace)) && !query){
