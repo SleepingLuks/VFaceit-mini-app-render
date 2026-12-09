@@ -4865,6 +4865,13 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           matchQueueRetryInFlight = false;
         }
       }
+      let lastVortexWalletSync=0;
+      async function syncVortexWallet(force=false){
+        if(!force&&Date.now()-lastVortexWalletSync<30000)return;
+        lastVortexWalletSync=Date.now();
+        try{const data=await api("/api/v1/coins/me");updateVortexCoins(Number(data.balance||0));}
+        catch(_){}
+      }
       async function loadMatches() {
         if (matchesLoading) return;
         matchesLoading = true;
@@ -4890,6 +4897,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           matchesLoaded = true;
           await renderMatchTeam();
           await loadMatchInvites();
+          syncVortexWallet();
         } catch (error) {
           showApiError(error);
         } finally {
