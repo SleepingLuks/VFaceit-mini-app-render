@@ -6360,10 +6360,16 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             meta.textContent = (player.bs_id ? "BS ID: " + player.bs_id : "Игрок VORTEX") +
               (player.leaderboard_place ? " · #" + player.leaderboard_place + " в топ-50" : "");
             details.append(name, meta);
+            const searchAvatar=createPlayerAvatar(player.avatar_url || ("/api/v1/players/" + player.user_id + "/avatar"), player.nickname, 38);
+            const searchFrame=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame-ice":"frame-ice"})[player.frame_id];
+            if(searchFrame)searchAvatar.classList.add(searchFrame);
+            const searchNameClass=({"name_gold":"name-gold","name-neon":"name-neon","name_gradient":"name-gradient"})[player.name_color_id];
+            if(searchNameClass)name.classList.add(searchNameClass);
+            if(player.badge_icon){const badge=document.createElement("span");badge.className="vortex-name-badge";badge.textContent=player.badge_icon;name.prepend(badge);}
             const actions = document.createElement("div");
             actions.className = "player-search-actions";
             actions.append(socialButton("ДЕЙСТВИЯ", "player-actions", player.user_id));
-            card.append(createPlayerAvatar(player.avatar_url || ("/api/v1/players/" + player.user_id + "/avatar"), player.nickname, 38), details, actions);
+            card.append(searchAvatar, details, actions);
             list.append(card);
           });
           if (!list.children.length) showEmpty(list, "Игроки не найдены", "Проверь написание ника или Block Strike ID.");
