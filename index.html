@@ -3967,6 +3967,17 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           renderActive($("matches-active"), data.active, data.queue);
           renderHistory($("matches-history"), data.history);
           renderHistory($("matches-history-preview"), data.history, 5);
+          if (data.active?.match_id) {
+            const activeMatchId = Number(data.active.match_id);
+            if (activeMatchId !== lastMatchNotificationRetryId || Date.now() - lastMatchNotificationRetryAt >= 30000) {
+              lastMatchNotificationRetryId = activeMatchId;
+              lastMatchNotificationRetryAt = Date.now();
+              api("/api/v1/matches/" + encodeURIComponent(activeMatchId) + "/notifications/retry", {method:"POST"}).catch(() => {});
+            }
+          } else {
+            lastMatchNotificationRetryId = 0;
+            lastMatchNotificationRetryAt = 0;
+          }
           if (data.queue && Number(data.queue.players || 0) >= Number(data.queue.required || 2)) retryFullMatchQueue().catch(() => {});
           // Не перезаписываем оптимистичное состояние, пока запрос поиска/отмены выполняется.
           if(!matchSearchInFlight){
@@ -3989,6 +4000,8 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         }
       }
       let lastMatchesPollAt=0;
+      let lastMatchNotificationRetryAt=0;
+      let lastMatchNotificationRetryId=0;
       // Match history/queue data is heavier and does not need to block party synchronization.
       setInterval(()=>{
         if(document.hidden || $("view-matches").hidden || matchesLoading)return;
