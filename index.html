@@ -7057,8 +7057,23 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
                 stats:statInputs.map(x=>({user_id:x.user_id,kills:Number(x.kills.value),deaths:Number(x.deaths.value)}))
               }
             });
-            note.textContent = "МАТЧ ЗАВЕРШЁН · ПОБЕДИТЕЛЬ: " + (result.winner === 1 ? "CT" : "T") + " · СЧЁТ " + result.score + ". ELO и статистика обновлены.";
+            const playerNames=new Map((match.players||[]).map(player=>[Number(player.user_id),player.nickname||("ID "+player.user_id)]));
+            const coinLines=(result.coin_awards||[]).map(award=>{
+              const parts=[];
+              if(Number(award.base)>0)parts.push("база +"+Number(award.base));
+              if(Number(award.streak_bonus)>0)parts.push("серия +"+Number(award.streak_bonus));
+              if(Number(award.first_win_bonus)>0)parts.push("первая победа дня +"+Number(award.first_win_bonus));
+              if(award.capped)parts.push("лимит повторных матчей");
+              return (playerNames.get(Number(award.user_id))||("ID "+award.user_id))+": +"+Number(award.amount||0)+" ◈"+(parts.length?" ("+parts.join(", ")+")":"");
+            });
+            note.textContent = "МАТЧ ЗАВЕРШЁН · ПОБЕДИТЕЛЬ: " + (result.winner === 1 ? "CT" : "T") + " · СЧЁТ " + result.score + ". ELO и статистика обновлены." +
+              (coinLines.length?"\n\nVORTEX COINS:\n"+coinLines.join("\n"):"");
             submit.textContent = "РЕЗУЛЬТАТ СОХРАНЁН";
+            try {
+              const wallet=await api("/api/v1/coins/me");
+              updateVortexCoins(Number(wallet.balance||0));
+              const storeBalance=$("store-balance");if(storeBalance)storeBalance.textContent=Number(wallet.balance||0).toLocaleString("ru-RU");
+            } catch (_) {}
             await loadAdminMatches();
             loadAdminAudit().catch(()=>{});
           } catch (error) {
