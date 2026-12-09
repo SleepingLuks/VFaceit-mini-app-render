@@ -24,13 +24,10 @@ jobs:
           from pathlib import Path
 
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b([^>]*)>(.*?)</script\\s*>", html, flags=re.I | re.S)
+          scripts = re.findall(r"<script([^>]*)>(.*?)</script>", html, flags=re.I | re.S)
           count = 0
-          for index, (attributes, source) in enumerate(scripts):
-              if re.search(r"\\bsrc\\s*=", attributes, flags=re.I):
-                  continue
-              script_type = re.search(r"""\\btype\\s*=\\s*["']([^"']+)["']""", attributes, flags=re.I)
-              if script_type and script_type.group(1).lower() not in ("text/javascript", "application/javascript", "module"):
+          for attributes, source in scripts:
+              if "src=" in attributes.lower():
                   continue
               Path(f"/tmp/vortex-inline-{count}.js").write_text(source, encoding="utf-8")
               count += 1
