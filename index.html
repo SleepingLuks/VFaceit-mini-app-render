@@ -2684,6 +2684,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           <button type="button" data-store-filter="name_color">НИК</button>
           <button type="button" data-store-filter="badge">ЗНАЧКИ</button>
           <button type="button" data-store-filter="victory_effect">ЭФФЕКТЫ</button>
+          <button type="button" data-store-filter="nickname_change">НИК</button>
+          <button type="button" data-store-filter="clan_tag_change">ТЕГ КЛАНА</button>
         </div>
         <div class="vortex-store-list" id="vortex-store-list"><div class="empty">Загружаем витрину…</div></div>
         <section class="vortex-daily-tasks">
@@ -7672,7 +7674,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       let vortexStoreMode = "shop";
       let vortexStoreFilter = "all";
       const rarityNames = {common:"ОБЫЧНЫЙ",rare:"РЕДКИЙ",epic:"ЭПИЧЕСКИЙ",legendary:"ЛЕГЕНДАРНЫЙ"};
-      const categoryNames = {title:"ТИТУЛ",frame:"РАМКА",name_color:"ЦВЕТ НИКА",badge:"ЗНАЧОК",victory_effect:"ЭФФЕКТ ПОБЕДЫ"};
+      const categoryNames = {title:"ТИТУЛ",frame:"РАМКА",name_color:"ЦВЕТ НИКА",badge:"ЗНАЧОК",victory_effect:"ЭФФЕКТ ПОБЕДЫ",nickname_change:"СМЕНА НИКА",clan_tag_change:"СМЕНА ТЕГА"};
       async function loadVortexStore() {
         const list=$("vortex-store-list"), note=$("vortex-store-note");
         if(!list)return;
@@ -7742,7 +7744,9 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           else status.textContent="VORTEX COINS";
           price.append(priceValue,status);
           const action=document.createElement("button");action.type="button";action.className="vortex-store-action";
-          if(owned){action.textContent=equipped?"ПРИМЕНЕНО":"ПРИМЕНИТЬ";action.classList.toggle("equipped",equipped);action.disabled=equipped;action.addEventListener("click",()=>equipVortexItem(item.item_id,action));}
+          if(owned && item.category==="nickname_change"){action.textContent="ИЗМЕНИТЬ НИК";action.addEventListener("click",()=>useVortexRenameToken(action));}
+          else if(owned && item.category==="clan_tag_change"){action.textContent="ИЗМЕНИТЬ ТЕГ";action.addEventListener("click",()=>useVortexClanTagToken(action));}
+          else if(owned){action.textContent=equipped?"ПРИМЕНЕНО":"ПРИМЕНИТЬ";action.classList.toggle("equipped",equipped);action.disabled=equipped;action.addEventListener("click",()=>equipVortexItem(item.item_id,action));}
           else if(vortexStoreMode==="collection"){action.textContent="ЗАКРЫТО";action.disabled=true;}
           else {const balance=Number(vortexCoinBalance||0);const deficit=Math.max(0,Number(item.price)-balance);action.textContent=deficit?"НЕ ХВАТАЕТ "+deficit.toLocaleString("ru-RU"):"КУПИТЬ";action.disabled=deficit>0;action.addEventListener("click",()=>buyVortexItem(item,action));}
           card.append(top,name,desc,price,action);list.append(card);
@@ -7756,6 +7760,26 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           $("vortex-store-note").textContent="Предмет добавлен в коллекцию.";
         }catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;button.textContent="КУПИТЬ";}
       }
+
+      async function useVortexRenameToken(button){
+        const nickname=prompt("Введи новый игровой ник (2–12 символов, латиница и цифры):");
+        if(nickname===null)return;
+        button.disabled=true;
+        try{const result=await api("/api/v1/coins/use/nickname",{method:"POST",body:{nickname}});
+          $("vortex-store-note").textContent="Игровой ник изменён: "+result.nickname;
+          await loadProfile();await loadVortexStore();
+        }catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;}
+      }
+      async function useVortexClanTagToken(button){
+        const tag=prompt("Введи новый клановый тег (2–6 латинских букв или цифр):");
+        if(tag===null)return;
+        button.disabled=true;
+        try{const result=await api("/api/v1/coins/use/clan-tag",{method:"POST",body:{tag}});
+          $("vortex-store-note").textContent="Клановый тег изменён: ["+result.tag+"]";
+          await loadProfile();await loadVortexStore();
+        }catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;}
+      }
+
       async function equipVortexItem(itemId,button) {
         button.disabled=true;
         try{await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});await loadVortexStore();$("vortex-store-note").textContent="Предмет применён.";}
