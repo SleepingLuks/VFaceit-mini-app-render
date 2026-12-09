@@ -2198,6 +2198,9 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .profile-coins-chip{display:none!important}
     .vortex-store-price.vortex-store-owned{color:#9fe0ba}
     .vortex-store-price.vortex-store-owned>span{font-size:9px;letter-spacing:.08em}
+    .player-list-avatar.frame-violet{box-shadow:0 0 0 2px rgba(174,130,255,.9),0 0 12px rgba(146,95,228,.35)}
+    .player-list-avatar.frame-gold{box-shadow:0 0 0 2px #dcb45f,0 0 12px rgba(220,180,95,.4)}
+    .player-list-avatar.frame-ice{border:2px solid #9de7ff;box-shadow:0 0 0 1px rgba(225,250,255,.75),0 0 14px rgba(105,205,255,.55)}
     .avatar.frame-ice{background:linear-gradient(135deg,#e5fbff 0%,#72d8ff 28%,#d5f8ff 52%,#398dc7 76%,#b9f2ff 100%);box-shadow:0 0 0 2px #baf1ff,0 0 12px rgba(105,205,255,.5),0 0 26px rgba(105,205,255,.28);animation:vortex-ice-frame 3.2s ease-in-out infinite}
     .match-team-avatar.frame-ice,.match-search-player-avatar.frame-ice{border:2px solid #9de7ff;box-shadow:0 0 0 1px rgba(225,250,255,.75),0 0 14px rgba(105,205,255,.55)}
     @keyframes vortex-ice-frame{0%,100%{filter:drop-shadow(0 0 4px rgba(105,205,255,.38))}50%{filter:drop-shadow(0 0 10px rgba(150,230,255,.8))}}
@@ -5532,6 +5535,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const isMe = Number(player.place) === Number(leaderboardMyPlace);
           const card = document.createElement("div");
           card.className = "rowcard" + (isMe ? " is-me" : "");
+          card.style.gridTemplateColumns="36px minmax(0,1fr) auto";
+          card.style.alignItems="center";
           if (player.user_id != null) card.dataset.playerId = String(player.user_id);
           const left = document.createElement("div");
           const avatar=createPlayerAvatar("/api/v1/players/"+encodeURIComponent(player.user_id)+"/avatar",player.nickname,34);
