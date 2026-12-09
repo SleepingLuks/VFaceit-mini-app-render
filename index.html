@@ -5211,7 +5211,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
             activeBadge.classList.remove("badge-flame","badge-crown");
             const badgeClass=({"badge_flame":"badge-flame","badge_crown":"badge-crown"})[cosmetics.badge?.item_id];
             if(badgeClass)activeBadge.classList.add(badgeClass);
-            activeBadge.hidden=!cosmetics.badge;
+            activeBadge.hidden=!cosmetics.title&&!cosmetics.badge;
           }
           const avatarNode=document.querySelector("#view-profile .avatar");
           avatarNode?.classList.remove("frame-violet","frame-gold","frame-ice","victory-spark","victory-nova");
@@ -7220,7 +7220,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         if (activeBadge) {
           activeBadge.textContent = cosmetics.title?.icon || cosmetics.badge?.icon || "";
           activeBadge.title = cosmetics.title?.name || cosmetics.badge?.name || "Значок профиля";
-          activeBadge.hidden = !cosmetics.badge;
+          activeBadge.hidden = !cosmetics.title && !cosmetics.badge;
           activeBadge.classList.remove("badge-flame","badge-crown");
           const badgeClass = ({badge_flame:"badge-flame",badge_crown:"badge-crown"})[cosmetics.badge?.item_id];
           if (badgeClass) activeBadge.classList.add(badgeClass);
