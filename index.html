@@ -2206,6 +2206,37 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 @keyframes vortex-rank-rise{0%{transform:translateY(10px) scale(.94);opacity:.25;filter:brightness(.7)}55%{transform:translateY(-3px) scale(1.025);opacity:1;filter:brightness(1.6)}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
 .rank-up-animation{animation:vortex-rank-rise 1.15s cubic-bezier(.2,.8,.2,1)}
 @media(max-width:360px){.match-acceptance-roster{grid-template-columns:1fr}}
+
+    .vortex-store-panel{margin:14px 0 22px;padding:14px;border:1px solid rgba(151,124,202,.22);border-radius:20px;background:linear-gradient(145deg,rgba(34,29,53,.96),rgba(20,18,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.16)}
+    .vortex-store-hero{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 14px}
+    .vortex-store-hero>div:first-child{min-width:0}.vortex-store-hero span{display:block;color:#a993d6;font-size:8px;font-weight:900;letter-spacing:.16em}
+    .vortex-store-hero strong{display:block;margin-top:5px;color:#f0eafa;font-size:15px;font-weight:900;letter-spacing:.015em}
+    .vortex-store-hero small{display:block;margin-top:5px;color:#938ba9;font-size:9px;line-height:1.4}
+    .vortex-store-wallet{flex:none;min-width:76px;padding:9px 11px;border:1px solid rgba(218,179,104,.28);border-radius:13px;background:rgba(154,111,40,.10);text-align:center;color:#e9c783}
+    .vortex-store-wallet b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.vortex-store-wallet small{margin-top:2px;color:#b59b6d;font-size:7px;letter-spacing:.12em}
+    .vortex-store-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid rgba(145,119,205,.2);border-radius:13px;background:rgba(9,8,18,.32)}
+    .vortex-store-tabs button,.vortex-store-filter button{border:0;border-radius:9px;background:transparent;color:#938ca9;font:800 9px Inter,sans-serif;padding:10px 7px}
+    .vortex-store-tabs button.active{background:rgba(133,98,194,.25);color:#e5d5ff;box-shadow:inset 0 0 0 1px rgba(177,145,231,.25)}
+    .vortex-store-filter{display:flex;gap:5px;overflow-x:auto;padding:11px 0 8px;scrollbar-width:none}.vortex-store-filter::-webkit-scrollbar{display:none}
+    .vortex-store-filter button{flex:none;padding:7px 9px;border:1px solid rgba(145,119,205,.16);font-size:8px}
+    .vortex-store-filter button.active{border-color:rgba(177,145,231,.55);background:rgba(133,98,194,.17);color:#e6d8ff}
+    .vortex-store-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-top:5px}
+    .vortex-store-item{position:relative;min-width:0;overflow:hidden;padding:12px 10px 10px;border:1px solid rgba(145,145,160,.24);border-radius:15px;background:linear-gradient(150deg,rgba(48,45,59,.62),rgba(24,22,37,.95))}
+    .vortex-store-item.rarity-rare{border-color:rgba(82,150,238,.43);background:linear-gradient(150deg,rgba(40,85,133,.2),rgba(24,22,37,.96))}
+    .vortex-store-item.rarity-epic{border-color:rgba(157,102,224,.48);background:linear-gradient(150deg,rgba(101,57,145,.23),rgba(24,22,37,.96))}
+    .vortex-store-item.rarity-legendary{border-color:rgba(218,174,82,.52);background:linear-gradient(150deg,rgba(143,103,34,.23),rgba(24,22,37,.96))}
+    .vortex-store-item-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+    .vortex-store-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.055);font-size:20px}
+    .vortex-store-rarity{font-size:7px;font-weight:900;letter-spacing:.06em;color:#a9a4b5}.rarity-rare .vortex-store-rarity{color:#77b5ff}.rarity-epic .vortex-store-rarity{color:#c59aff}.rarity-legendary .vortex-store-rarity{color:#edc76f}
+    .vortex-store-item strong{display:block;margin-top:10px;color:#eeeafa;font-size:11px;line-height:1.25;min-height:27px}
+    .vortex-store-item p{margin:5px 0 10px;color:#918ba5;font-size:8px;line-height:1.4;min-height:23px}
+    .vortex-store-price{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:8px;color:#e8c783;font-size:10px;font-weight:900}
+    .vortex-store-price small{color:#a29ab5;font-size:7px;font-weight:700}
+    .vortex-store-action{width:100%;min-height:34px;border:1px solid rgba(168,132,224,.34);border-radius:10px;background:rgba(117,81,180,.22);color:#e8dcff;font:900 8px Inter,sans-serif;letter-spacing:.035em}
+    .vortex-store-action:disabled{opacity:.58}.vortex-store-action.equipped{border-color:rgba(89,206,148,.28);background:rgba(54,147,102,.12);color:#81d7a8}
+    .vortex-store-locked{filter:grayscale(1);opacity:.58}
+    .vortex-store-note{min-height:14px;margin-top:9px;color:#a99cbd;font-size:9px;line-height:1.45}
+    @media(max-width:350px){.vortex-store-list{grid-template-columns:1fr}.vortex-store-item p{min-height:0}}
 </style>
 </head>
 <body>
@@ -2570,6 +2601,26 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     <section id="view-settings" class="view" hidden>
       <div class="eyebrow">VORTEX ACCOUNT</div>
       <div class="section-title"><h2>НАСТРОЙКИ</h2><span>PROFILE & ACCESS</span></div>
+      <section class="vortex-store-panel" id="vortex-store-panel">
+        <div class="vortex-store-hero">
+          <div><span>VORTEX ECONOMY</span><strong>МАГАЗИН И КОЛЛЕКЦИЯ</strong><small>Косметика и статус. Никаких преимуществ в матчах.</small></div>
+          <div class="vortex-store-wallet"><b id="store-balance">0</b><small>COINS</small></div>
+        </div>
+        <div class="vortex-store-tabs" role="tablist" aria-label="Раздел магазина">
+          <button type="button" class="active" data-store-mode="shop">МАГАЗИН</button>
+          <button type="button" data-store-mode="collection">КОЛЛЕКЦИЯ</button>
+        </div>
+        <div class="vortex-store-filter" id="store-filters">
+          <button type="button" class="active" data-store-filter="all">ВСЁ</button>
+          <button type="button" data-store-filter="title">ТИТУЛЫ</button>
+          <button type="button" data-store-filter="frame">РАМКИ</button>
+          <button type="button" data-store-filter="name_color">НИК</button>
+          <button type="button" data-store-filter="badge">ЗНАЧКИ</button>
+          <button type="button" data-store-filter="victory_effect">ЭФФЕКТЫ</button>
+        </div>
+        <div class="vortex-store-list" id="vortex-store-list"><div class="empty">Загружаем витрину…</div></div>
+        <div class="vortex-store-note" id="vortex-store-note" role="status"></div>
+      </section>
       <div class="language-card">
         <div class="language-card-copy"><strong>ЯЗЫК ИНТЕРФЕЙСА</strong><small>Выбери язык VORTEX FACEIT</small></div>
         <select id="vortex-language" aria-label="Язык интерфейса">
@@ -7329,6 +7380,73 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         nav.style.setProperty("--indicator-offset", offset + "px");
         nav.style.setProperty("--indicator-width", buttonRect.width + "px");
       }
+
+      let vortexStoreItems = [];
+      let vortexStoreMode = "shop";
+      let vortexStoreFilter = "all";
+      const rarityNames = {common:"ОБЫЧНЫЙ",rare:"РЕДКИЙ",epic:"ЭПИЧЕСКИЙ",legendary:"ЛЕГЕНДАРНЫЙ"};
+      const categoryNames = {title:"ТИТУЛ",frame:"РАМКА",name_color:"ЦВЕТ НИКА",badge:"ЗНАЧОК",victory_effect:"ЭФФЕКТ ПОБЕДЫ"};
+      async function loadVortexStore() {
+        const list=$("vortex-store-list"), note=$("vortex-store-note");
+        if(!list)return;
+        list.textContent="Загружаем витрину…";
+        try {
+          const data=await api(vortexStoreMode==="shop"?"/api/v1/coins/shop":"/api/v1/coins/collection");
+          if(data.balance!==undefined)updateVortexCoins(Number(data.balance));
+          $("store-balance").textContent=Number(data.balance ?? vortexCoinBalance ?? 0).toLocaleString("ru-RU");
+          vortexStoreItems=data.items||[];
+          renderVortexStore();
+          if(note)note.textContent=vortexStoreMode==="shop"?"Покупки навсегда остаются в коллекции аккаунта.":"Серым отмечены предметы, которые ещё можно открыть.";
+        } catch(error) {list.textContent="Не удалось загрузить раздел: "+formatApiError(error);}
+      }
+      function renderVortexStore() {
+        const list=$("vortex-store-list");if(!list)return;
+        list.replaceChildren();
+        const visible=vortexStoreItems.filter(item=>vortexStoreFilter==="all"||item.category===vortexStoreFilter);
+        if(!visible.length){list.textContent="В этой категории пока нет предметов.";return;}
+        visible.forEach(item=>{
+          const owned=!!Number(item.owned),equipped=!!Number(item.equipped);
+          const card=document.createElement("article");card.className="vortex-store-item rarity-"+item.rarity+(vortexStoreMode==="collection"&&!owned?" vortex-store-locked":"");
+          const top=document.createElement("div");top.className="vortex-store-item-top";
+          const icon=document.createElement("span");icon.className="vortex-store-icon";icon.textContent=item.icon||"✦";
+          const rarity=document.createElement("small");rarity.className="vortex-store-rarity";rarity.textContent=rarityNames[item.rarity]||"ОБЫЧНЫЙ";top.append(icon,rarity);
+          const name=document.createElement("strong");name.textContent=item.name;
+          const desc=document.createElement("p");desc.textContent=(categoryNames[item.category]||"ПРЕДМЕТ")+" · "+(item.description||"Косметический предмет.");
+          const price=document.createElement("div");price.className="vortex-store-price";
+          const priceValue=document.createElement("span");priceValue.textContent=Number(item.price)===0?"БЕСПЛАТНО":Number(item.price).toLocaleString("ru-RU")+" ◈";
+          const status=document.createElement("small");status.textContent=owned?"В КОЛЛЕКЦИИ":(vortexStoreMode==="collection"?"ЗАКРЫТО":"VORTEX COINS");price.append(priceValue,status);
+          const action=document.createElement("button");action.type="button";action.className="vortex-store-action";
+          if(owned){action.textContent=equipped?"ПРИМЕНЕНО":"ПРИМЕНИТЬ";action.classList.toggle("equipped",equipped);action.disabled=equipped;action.addEventListener("click",()=>equipVortexItem(item.item_id,action));}
+          else if(vortexStoreMode==="collection"){action.textContent="ЗАКРЫТО";action.disabled=true;}
+          else {const balance=Number(vortexCoinBalance||0);const deficit=Math.max(0,Number(item.price)-balance);action.textContent=deficit?"НЕ ХВАТАЕТ "+deficit.toLocaleString("ru-RU"):"КУПИТЬ";action.disabled=deficit>0;action.addEventListener("click",()=>buyVortexItem(item,action));}
+          card.append(top,name,desc,price,action);list.append(card);
+        });
+      }
+      async function buyVortexItem(item,button) {
+        if(!confirm("Купить «"+item.name+"» за "+Number(item.price).toLocaleString("ru-RU")+" Vortex Coins?"))return;
+        button.disabled=true;button.textContent="ПОКУПКА…";
+        try{const result=await api("/api/v1/coins/shop/buy",{method:"POST",body:{item_id:item.item_id}});
+          updateVortexCoins(Number(result.balance||0));await loadVortexStore();
+          $("vortex-store-note").textContent="Предмет добавлен в коллекцию.";
+        }catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;button.textContent="КУПИТЬ";}
+      }
+      async function equipVortexItem(itemId,button) {
+        button.disabled=true;
+        try{await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});await loadVortexStore();$("vortex-store-note").textContent="Предмет применён.";}
+        catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;}
+      }
+      document.querySelectorAll("[data-store-mode]").forEach(button=>button.addEventListener("click",()=>{
+        vortexStoreMode=button.dataset.storeMode;
+        document.querySelectorAll("[data-store-mode]").forEach(x=>x.classList.toggle("active",x===button));
+        $("store-filters").hidden=vortexStoreMode==="collection";
+        loadVortexStore();
+      }));
+      document.querySelectorAll("[data-store-filter]").forEach(button=>button.addEventListener("click",()=>{
+        vortexStoreFilter=button.dataset.storeFilter;
+        document.querySelectorAll("[data-store-filter]").forEach(x=>x.classList.toggle("active",x===button));
+        renderVortexStore();
+      }));
+
       navButtons.forEach((button, index) => {
         button.addEventListener("click", () => {
           // Переключаем содержимое синхронно по нажатию; анимация индикатора идёт отдельно.
@@ -7338,6 +7456,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           if (button.dataset.tab === "matches") loadMatches();
           if (button.dataset.tab === "rating") { playersHub.hidden = false; playersSubpage.hidden = true; }
           if (button.dataset.tab === "support") loadMySupportReports();
+          if (button.dataset.tab === "settings") loadVortexStore();
           syncNavIndicator(index);
         });
       });
