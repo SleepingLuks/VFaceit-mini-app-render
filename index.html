@@ -3756,7 +3756,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           left.append(rankName,rankCaption);
           const emblem=document.createElement("strong");emblem.textContent="✦";emblem.style.cssText="font-size:30px;color:"+(rank.color||"#b99cf5");
           rankBox.append(left,emblem);target.append(rankBox);
-          const progress=document.createElement("div");progress.className="competitive-progress";
+          const profileRankLabel=$("lvl-label"),profileRankNum=$("lvl-num"),profileRankNext=$("lvl-next"),profileProgressLabel=$("prog-label");if(profileRankLabel)profileRankLabel.textContent=String(rank.name||"Bronze").toUpperCase();if(profileRankNum)profileRankNum.textContent=String(rank.elo||0);if(profileRankNext)profileRankNext.textContent=rank.next?"NEXT · "+rank.next.toUpperCase():"MAX RANK";if(profileProgressLabel)profileProgressLabel.textContent=rank.next?rank.remaining+" ELO ДО "+rank.next.toUpperCase():"МАКСИМАЛЬНЫЙ РАНГ";const progress=document.createElement("div");progress.className="competitive-progress";
           const fill=document.createElement("i");fill.style.width=Math.max(0,Math.min(100,Number(rank.progress||0)))+"%";progress.append(fill);target.append(progress);
           const prev=localStorage.getItem("vortex_rank_1v1");
           if(prev&&prev!==rank.name){const oldOrder=["Bronze","Silver","Gold","Platinum","Diamond","Master","Grandmaster","Champion","Vortex"];if(oldOrder.indexOf(rank.name)>oldOrder.indexOf(prev)){rankBox.classList.add("rank-up-animation");const up=document.createElement("small");up.textContent="✦ РАНГ ПОВЫШЕН";up.style.cssText="display:block;margin-top:8px;color:#d8baff;font-size:10px;font-weight:900;letter-spacing:.12em";target.append(up);try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}}}
@@ -4545,7 +4545,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           if(refresh && sharedMode && matchModeLabels[sharedMode]) selectedMatchMode=sharedMode;
           syncMatchModeTiles();
           const size=matchTeamSize();
-          const signature=JSON.stringify({partyId:party?.id||0,leaderId,mode:sharedMode,members:members.map(m=>[m.user_id,m.nickname,m.leader]),size});
+          const signature=JSON.stringify({partyId:party?.id||0,leaderId,mode:sharedMode,members:members.map(m=>[m.user_id,m.nickname,m.elo,m.leader]),size});
           $("match-team-count").textContent=members.length+" / "+size;
           syncMatchModeTiles();
           syncMatchSearchButton();
@@ -4556,7 +4556,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             const slot=document.createElement("div");slot.className="match-team-slot";slot.dataset.playerId=String(member.user_id);
             const avatar=makeMatchAvatar(member.user_id,member.nickname,Number(member.user_id)===myId);
             if(Number(member.user_id)===leaderId){avatar.classList.add("is-leader");const crown=document.createElement("span");crown.className="match-leader-crown";crown.title="Лидер лобби";avatar.append(crown);}
-            slot.append(avatar);const label=document.createElement("small");label.textContent=member.nickname||"Игрок";slot.append(label);
+            slot.append(avatar);const label=document.createElement("small");label.textContent=member.nickname||"Игрок";label.style.cssText="display:block;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";slot.append(label);const elo=document.createElement("small");elo.textContent=Math.max(0,Number(member.elo||0)).toLocaleString("ru-RU")+" ELO";elo.style.cssText="display:block;margin-top:-3px;color:#bca6e8;font-size:8px;font-weight:800";slot.append(elo);
             slot.addEventListener("click",event=>{event.stopPropagation();if(Number(member.user_id)===myId)document.querySelector('[data-tab="profile"]')?.click();else openPlayerActions(member.user_id,member.nickname,slot,{x:event.clientX,y:event.clientY});});target.append(slot);
           });
           for(let n=members.length;n<size;n++){
@@ -4880,6 +4880,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           leaderboardMyPlace = data.my_place ?? null;
           leaderboardPlayers = Array.isArray(data.players) ? data.players : [];
           renderLeaderboard();
+          loadClanRating().catch(()=>{});
           ratingLoaded = true;
         } catch (error) {
           showApiError(error);
