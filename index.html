@@ -3832,7 +3832,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const roster=document.createElement("div");roster.className="match-acceptance-roster";
           (offer.players||[]).forEach(player=>{
             const item=document.createElement("div");item.className="match-acceptance-player";
-            const avatar=document.createElement("img");avatar.alt="";avatar.loading="lazy";avatar.src=apiBase+(player.avatar_url||"");
+            const avatar=document.createElement("img");avatar.alt="";avatar.loading="lazy";loadProtectedPlayerImage(avatar,player.avatar_url||"",()=>{avatar.removeAttribute("src");});
             const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
             name.textContent=player.nickname||("Игрок #"+player.user_id);
             meta.className=player.status==="accepted"?"ready":player.status==="declined"?"declined":"waiting";
