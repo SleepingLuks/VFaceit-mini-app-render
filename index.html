@@ -2692,6 +2692,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           <div class="vortex-daily-tasks-head"><strong>ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</strong><small>ОБНОВЛЯЮТСЯ КАЖДЫЙ ДЕНЬ</small></div>
           <div id="vortex-daily-tasks-list"><div class="empty">Загружаем задания…</div></div>
         </section>
+        <section class="vortex-coin-history">
+          <div class="vortex-daily-tasks-head"><strong>ИСТОРИЯ ОПЕРАЦИЙ</strong><small>ПОСЛЕДНИЕ 20</small></div>
+          <div id="vortex-coin-history-list"><div class="empty">Загружаем историю…</div></div>
+        </section>
         <div class="vortex-store-note" id="vortex-store-note" role="status"></div>
       </section>
       <div class="language-card">
@@ -7697,8 +7701,39 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           vortexStoreItems=data.items||[];
           renderVortexStore();
           loadVortexDailyTasks();
+          loadVortexCoinHistory();
           if(note)note.textContent=vortexStoreMode==="shop"?"Покупки навсегда остаются в коллекции аккаунта.":"Серым отмечены предметы, которые ещё можно открыть.";
         } catch(error) {list.textContent="Не удалось загрузить раздел: "+formatApiError(error);}
+      }
+
+      async function loadVortexCoinHistory(){
+        const list=$("vortex-coin-history-list");if(!list)return;
+        const labels={
+          match_win:"Победа в матче",match_loss:"Участие в матче",
+          daily_login:"Ежедневный вход",daily_task:"Ежедневное задание",
+          shop_purchase:"Покупка в магазине",season_reward:"Сезонная награда",
+          admin_adjust:"Корректировка администратора"
+        };
+        try{
+          const data=await api("/api/v1/coins/me");
+          if(data.balance!==undefined){
+            updateVortexCoins(Number(data.balance));
+            $("store-balance").textContent=Number(data.balance).toLocaleString("ru-RU");
+          }
+          list.replaceChildren();
+          (data.transactions||[]).forEach(tx=>{
+            const row=document.createElement("div");row.className="vortex-coin-history-row";
+            const copy=document.createElement("div");copy.className="vortex-coin-history-copy";
+            const title=document.createElement("strong");title.textContent=labels[tx.reason]||String(tx.reason||"Операция").replaceAll("_"," ");
+            const meta=document.createElement("small");meta.textContent=String(tx.created_at||"").slice(0,16)+(tx.balance_after!==undefined?" · баланс "+Number(tx.balance_after).toLocaleString("ru-RU"):"");
+            copy.append(title,meta);
+            const amount=document.createElement("b");const value=Number(tx.amount||0);
+            amount.className=value<0?"debit":"credit";
+            amount.textContent=(value>0?"+":"")+value.toLocaleString("ru-RU")+" ◈";
+            row.append(copy,amount);list.append(row);
+          });
+          if(!data.transactions?.length)list.textContent="Операций пока нет.";
+        }catch(error){list.textContent="Не удалось загрузить историю: "+formatApiError(error);}
       }
 
       async function loadVortexDailyTasks(){
