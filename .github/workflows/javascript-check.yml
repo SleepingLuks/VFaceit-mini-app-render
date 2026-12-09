@@ -25,11 +25,11 @@ jobs:
           import re
 
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
+          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
           inline = [script for script in scripts if script.strip()]
           if not inline:
               raise SystemExit("No inline JavaScript found in index.html")
-          Path("/tmp/vortex-miniapp.js").write_text("\\n".join(inline), encoding="utf-8")
+          Path("/tmp/vortex-miniapp.js").write_text("\n".join(inline), encoding="utf-8")
           print(f"Extracted {len(inline)} inline script(s)")
           PY
       - name: Validate JavaScript syntax
