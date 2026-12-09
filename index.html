@@ -6803,6 +6803,12 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         $("coins-config-first").value=c.first_win_daily??30;
         $("coins-config-limit").value=c.same_opponent_daily_limit??2;
         $("coins-config-daily").value=c.daily_login_rewards??"20,25,30,35,40,45,60";
+        $("coins-task-match-goal").value=c.task_play_match_goal??1;
+        $("coins-task-match-reward").value=c.task_play_match_reward??25;
+        $("coins-task-wins-goal").value=c.task_win_two_goal??2;
+        $("coins-task-wins-reward").value=c.task_win_two_reward??40;
+        $("coins-task-kills-goal").value=c.task_ten_kills_goal??10;
+        $("coins-task-kills-reward").value=c.task_ten_kills_reward??30;
       }
       async function searchAdminCoinPlayer(){
         const query=$("admin-coins-query").value.trim(),list=$("admin-coins-results");
@@ -6876,7 +6882,13 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           match_win:Number($("coins-config-win").value),match_loss:Number($("coins-config-loss").value),
           win_streak_step:Number($("coins-config-streak").value),first_win_daily:Number($("coins-config-first").value),
           same_opponent_daily_limit:Number($("coins-config-limit").value),
-          daily_login_rewards:$("coins-config-daily").value.trim()
+          daily_login_rewards:$("coins-config-daily").value.trim(),
+          task_play_match_goal:Number($("coins-task-match-goal").value),
+          task_play_match_reward:Number($("coins-task-match-reward").value),
+          task_win_two_goal:Number($("coins-task-wins-goal").value),
+          task_win_two_reward:Number($("coins-task-wins-reward").value),
+          task_ten_kills_goal:Number($("coins-task-kills-goal").value),
+          task_ten_kills_reward:Number($("coins-task-kills-reward").value)
         };
         try{await api("/api/v1/coins/admin/config",{method:"PUT",body:payload});$("admin-coins-config-note").textContent="Настройки экономики сохранены.";}
         catch(error){$("admin-coins-config-note").textContent=formatApiError(error);}
