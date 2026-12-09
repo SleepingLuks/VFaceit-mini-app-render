@@ -3919,10 +3919,26 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         matchQueueRetryInFlight = true;
         try {
           const result = await api("/api/v1/matches/queue/attempt", {method:"POST"});
-          if (result?.matched) {
+          // The server removes every selected player from queue atomically.
+          // A non-leader may therefore receive queued:false, matched:false
+          // after another player's request has already created the match.
+          // Treat that response as a terminal queue state instead of leaving
+          // the local timer and "searching" panel running indefinitely.
+          if (result?.matched || result?.queued === false) {
             matchQueueSnapshot = null;
-            status.textContent = result.message || "Матч найден!";
+            matchSearchStartedAt = 0;
+            status.textContent = result.message || (result?.matched ? "Матч найден!" : "Поиск завершён.");
+            syncMatchSearchButton();
             await loadMatches();
+          } else if (result?.queued === true && result?.players != null) {
+            if (matchQueueSnapshot) {
+              matchQueueSnapshot = {
+                ...matchQueueSnapshot,
+                players: Number(result.players),
+                required: Number(result.required || matchQueueSnapshot.required || 2)
+              };
+              updateMatchSearchStatus();
+            }
           }
         } finally {
           matchQueueRetryInFlight = false;
