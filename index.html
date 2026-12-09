@@ -7271,6 +7271,8 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           const profileBackgroundClass = ({background_abyss:"profile-bg-abyss",background_violet:"profile-bg-violet",background_nebula:"profile-bg-nebula",background_rift:"profile-bg-rift",background_aurora:"profile-bg-aurora",background_storm:"profile-bg-storm",background_cyber:"profile-bg-cyber",background_singularity:"profile-bg-singularity"})[cosmetics.background?.item_id];
           if (profileBackgroundClass) profileCard.classList.add(profileBackgroundClass);
           applyVortexBackgroundEffect(profileCard, cosmetics.background?.item_id);
+          profileCard.classList.toggle("vortex-hot-streak",Number(stats.current_win_streak||0)>=5);
+          profileCard.dataset.winStreak=String(Number(stats.current_win_streak||0));
         }
         const activeTitle = field("profile-active-title");
         if (activeTitle) {
