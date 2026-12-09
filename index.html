@@ -2288,6 +2288,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .match-team-slot .name-neon{color:#9deaff!important;text-shadow:0 0 7px rgba(74,214,255,.35)}
     .match-team-slot .name-gradient{background:linear-gradient(90deg,#c7a5ff,#f0c5ff,#9ecfff);background-clip:text;-webkit-background-clip:text;color:transparent!important}
 
+
+    #leaderboard-list .name-gold{color:#edc76f!important;text-shadow:0 0 8px rgba(225,183,91,.2)}
+    #leaderboard-list .name-neon{color:#9deaff!important;text-shadow:0 0 7px rgba(74,214,255,.35)}
+    #leaderboard-list .name-gradient{background:linear-gradient(90deg,#c7a5ff,#f0c5ff,#9ecfff);background-clip:text;-webkit-background-clip:text;color:transparent!important}
 </style>
 </head>
 <body>
@@ -5335,7 +5339,9 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           if (player.user_id != null) card.dataset.playerId = String(player.user_id);
           const left = document.createElement("div");
           const name = document.createElement("strong");
-          name.textContent = "#" + player.place + " · " + player.nickname;
+          name.textContent = (player.badge_icon ? player.badge_icon + " " : "") + "#" + player.place + " · " + player.nickname;
+          const nameClass=({"name_gold":"name-gold","name_neon":"name-neon","name_gradient":"name-gradient"})[player.name_color_id];
+          if(nameClass)name.classList.add(nameClass);
           if (isMe) {
             const tag = document.createElement("span");
             tag.className = "you-tag";
@@ -5343,7 +5349,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             name.append(tag);
           }
           const detail = document.createElement("small");
-          detail.textContent = player.wins + " побед · " + player.matches + " матчей";
+          detail.textContent = player.wins + " побед · " + player.matches + " матчей" + (player.active_title ? " · "+player.active_title : "");
           left.append(name, detail);
           const elo = document.createElement("div");
           elo.className = "rowvalue";
