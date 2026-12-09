@@ -7842,7 +7842,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       }
       $("admin-coins-adjust")?.addEventListener("click",async()=>{
         const player=$("admin-coins-player").value.trim(),amount=Number($("admin-coins-amount").value),reason=$("admin-coins-reason").value.trim(),note=$("admin-coins-adjust-note");
-        if(!/^\\d+$/.test(player)||!Number.isSafeInteger(amount)||amount===0||!reason){note.textContent="Укажи ID, ненулевую сумму и причину.";return;}
+        if(!/^\d+$/.test(player)||!Number.isSafeInteger(amount)||amount===0||!reason){note.textContent="Укажи ID, ненулевую сумму и причину.";return;}
         if(!confirm("Изменить баланс игрока на "+(amount>0?"+":"")+amount+" Vortex Coins?"))return;
         const button=$("admin-coins-adjust");button.disabled=true;note.textContent="ВЫПОЛНЯЕТСЯ…";
         try{const result=await api("/api/v1/coins/admin/"+encodeURIComponent(player)+"/adjust",{method:"POST",body:{amount,reason}});note.textContent="Баланс игрока: "+Number(result.balance).toLocaleString("ru-RU")+" ◈";}
@@ -7854,7 +7854,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           win_streak_step:Number($("admin-economy-streak").value),first_win_daily:Number($("admin-economy-first").value),
           same_opponent_daily_limit:Number($("admin-economy-cap").value),daily_login_rewards:$("admin-economy-login").value.trim()
         };
-        if(Object.entries(payload).some(([key,value])=>key==="daily_login_rewards"?!/^\\d+(,\\d+){6}$/.test(value):!Number.isInteger(value)||value<0)){note.textContent="Проверь числа и укажи ровно 7 бонусов через запятую.";return;}
+        if(Object.entries(payload).some(([key,value])=>key==="daily_login_rewards"?!/^\d+(,\d+){6}$/.test(value):!Number.isInteger(value)||value<0)){note.textContent="Проверь числа и укажи ровно 7 бонусов через запятую.";return;}
         const button=$("admin-economy-save");button.disabled=true;
         try{await api("/api/v1/coins/admin/config",{method:"PUT",body:payload});note.textContent="Настройки экономики сохранены.";}
         catch(error){note.textContent=formatApiError(error);}finally{button.disabled=false;}
@@ -7868,7 +7868,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       });
       async function adminChangeItem(action) {
         const player=$("admin-coins-player").value.trim(),item=$("admin-shop-item").value,reason=$("admin-item-reason").value.trim(),note=$("admin-item-note");
-        if(!/^\\d+$/.test(player)||!item||!reason){note.textContent="Укажи ID игрока, предмет и причину.";return;}
+        if(!/^\d+$/.test(player)||!item||!reason){note.textContent="Укажи ID игрока, предмет и причину.";return;}
         if(!confirm((action==="grant"?"Выдать":"Снять")+" предмет у игрока?"))return;
         try{await api("/api/v1/coins/admin/"+encodeURIComponent(player)+"/items/"+encodeURIComponent(item),{method:action==="grant"?"POST":"DELETE",body:{reason}});note.textContent=action==="grant"?"Предмет выдан.":"Предмет снят.";}
         catch(error){note.textContent=formatApiError(error);}
