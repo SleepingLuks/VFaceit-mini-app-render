@@ -160,12 +160,12 @@
     .rowcard strong{display:block;font-size:12px}.rowcard small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
     .rowvalue{text-align:right;font-size:12px;font-weight:800;white-space:nowrap}.positive{color:#5fe0a0}.negative{color:#ff6e86}
 
-    .active-match-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
-    .active-match-room{grid-column:1/-1;margin-top:8px;padding:12px;border:1px solid rgba(177,145,245,.24);border-radius:12px;background:rgba(90,65,135,.10)}
+    .active-match-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:12px 0 16px;padding:16px;border:1px solid rgba(190,155,255,.55);border-radius:18px;background:linear-gradient(135deg,rgba(111,76,170,.30),rgba(28,24,46,.98));box-shadow:0 0 24px rgba(133,91,210,.16),inset 0 1px rgba(255,255,255,.06)}
+    .active-match-room{grid-column:1/-1;margin-top:4px;padding:14px;border:1px solid rgba(190,155,255,.38);border-radius:14px;background:rgba(12,10,24,.48)}
     .active-match-room>strong{display:block;margin-bottom:9px;font-size:10px;letter-spacing:.12em;color:#d8c7f6}
     .active-match-room-row{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(177,145,245,.12)}
     .active-match-room-row span{font-size:9px;color:var(--muted)}
-    .active-match-room-row strong{font-size:12px;overflow-wrap:anywhere}
+    .active-match-room-row strong{font-size:16px;letter-spacing:.04em;overflow-wrap:anywhere;color:#f0e7ff}
     .active-match-room-row button{padding:7px 9px;border:1px solid rgba(177,145,245,.35);border-radius:8px;background:rgba(112,78,170,.2);color:var(--white);font-size:8px;font-weight:800}
     body.admin-theme .active-match-room{border-color:rgba(255,76,88,.3)}
     body.admin-theme .active-match-room-row button{border-color:rgba(255,76,88,.4);background:rgba(110,25,38,.25)}
@@ -2022,6 +2022,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       <div id="matches-home">
         <div class="eyebrow">MATCH CENTER</div>
         <div class="section-title"><h2>ПОИСК МАТЧА</h2><span>RANKED QUEUE</span></div>
+        
         <div class="match-search-toolbar">
           <div class="match-mode-wrap" id="match-mode-wrap">
             <div class="match-mode-heading">ВЫБЕРИ РЕЖИМ</div>
