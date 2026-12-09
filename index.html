@@ -2095,6 +2095,42 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 @media(max-width:390px){.navitem{font-size:8px!important}.active-match-actions button{font-size:8px}.match-mode-menu button{min-height:52px!important;height:52px!important}}
 
 </style>
+<style id="vortex-competitive-ui">
+.match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
+.match-acceptance-head,.competitive-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.match-acceptance-head strong,.competitive-head strong{font-size:11px;letter-spacing:.12em;color:#eee5ff}
+.match-acceptance-clock{font-size:25px;font-weight:900;color:#d6baff;font-variant-numeric:tabular-nums}
+.match-acceptance-sub{margin:5px 0 10px;color:#a99cbe;font-size:10px;line-height:1.5}
+.match-acceptance-roster{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.match-acceptance-player{display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border:1px solid rgba(175,145,235,.16);border-radius:11px;background:rgba(8,7,17,.36)}
+.match-acceptance-player img{width:30px;height:30px;flex:none;border-radius:50%;object-fit:cover;background:#282139}
+.match-acceptance-player div{min-width:0;display:grid;gap:3px}
+.match-acceptance-player strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eee7fa;font-size:10px}
+.match-acceptance-player small{color:#a99dbb;font-size:9px}
+.match-acceptance-player .ready{color:#78e1b2}.match-acceptance-player .waiting{color:#e9c77b}.match-acceptance-player .declined{color:#ff8195}
+.match-acceptance-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.match-acceptance-actions button{min-height:44px;border-radius:11px;font-size:10px;font-weight:900}
+.match-accept-btn{border:1px solid rgba(188,158,255,.65);background:linear-gradient(120deg,#8054c9,#5c3b9a);color:white}
+.match-decline-btn{border:1px solid rgba(255,120,145,.3);background:rgba(100,34,52,.25);color:#ffb1c0}
+.match-acceptance-actions button:disabled{opacity:.5}
+.profile-competitive-rank{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+.profile-competitive-rank strong{display:block;font-size:21px;letter-spacing:.04em}
+.profile-competitive-rank small,.competitive-muted{color:#a99dbb;font-size:9px;letter-spacing:.08em}
+.competitive-progress{height:7px;margin:10px 0 12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08)}
+.competitive-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7550b8,#d5b8ff);transition:width .8s ease}
+.competitive-stats{display:flex;flex-wrap:wrap;gap:7px}
+.competitive-stats span{padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.045);color:#d9d0e8;font-size:9px}
+.competitive-task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid rgba(180,145,245,.13)}
+.competitive-task strong{display:block;font-size:10px;color:#eee7fa}
+.competitive-task small{display:block;margin-top:4px;color:#a99dbb;font-size:9px}
+.competitive-task button{padding:8px 10px;border:1px solid rgba(180,145,245,.32);border-radius:9px;background:rgba(110,78,165,.2);color:#eee7fa;font-size:9px;font-weight:800}
+.clan-rating-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid rgba(180,145,245,.12)}
+.clan-rating-row b{color:#c9b1f7;font-size:11px}.clan-rating-row strong{display:block;font-size:10px;color:#eee7fa}.clan-rating-row small{color:#a99dbb;font-size:9px}
+.clan-rating-row em{font-style:normal;color:#d8c6fa;font-size:10px;font-weight:900}
+@keyframes vortex-rank-rise{0%{transform:translateY(10px) scale(.94);opacity:.25;filter:brightness(.7)}55%{transform:translateY(-3px) scale(1.025);opacity:1;filter:brightness(1.6)}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
+.rank-up-animation{animation:vortex-rank-rise 1.15s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:360px){.match-acceptance-roster{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
   <div class="bg bg-tr" aria-hidden="true"><svg viewBox="0 0 720 420" preserveAspectRatio="xMaxYMin slice" stroke-width=".7" stroke-linejoin="round"><polygon points="0,0 77,0 100,46" fill="rgb(22,15,50)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="0,0 100,46 0,78" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="77,0 164,0 100,46" fill="rgb(24,16,54)" fill-opacity="0.20" stroke="rgba(178,132,255,0.07)"/><polygon points="164,0 147,46 100,46" fill="rgb(31,19,68)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="164,0 269,0 261,81" fill="rgb(29,18,63)" fill-opacity="0.36" stroke="rgba(178,132,255,0.11)"/><polygon points="164,0 261,81 147,46" fill="rgb(28,17,62)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="269,0 318,0 289,98" fill="rgb(36,21,77)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="269,0 289,98 261,81" fill="rgb(31,19,68)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="318,0 401,0 289,98" fill="rgb(36,21,77)" fill-opacity="0.50" stroke="rgba(178,132,255,0.16)"/><polygon points="401,0 431,79 289,98" fill="rgb(25,16,55)" fill-opacity="0.55" stroke="rgba(178,132,255,0.17)"/><polygon points="401,0 486,0 488,50" fill="rgb(38,22,81)" fill-opacity="0.68" stroke="rgba(178,132,255,0.20)"/><polygon points="401,0 488,50 431,79" fill="rgb(36,21,77)" fill-opacity="0.65" stroke="rgba(178,132,255,0.20)"/><polygon points="486,0 539,0 488,50" fill="rgb(60,31,125)" fill-opacity="0.75" stroke="rgba(178,132,255,0.22)"/><polygon points="539,0 527,72 488,50" fill="rgb(31,19,67)" fill-opacity="0.76" stroke="rgba(178,132,255,0.23)"/><polygon points="539,0 641,0 527,72" fill="rgb(99,51,185)" fill-opacity="0.84" stroke="rgba(178,132,255,0.25)"/><polygon points="641,0 610,52 527,72" fill="rgb(70,35,141)" fill-opacity="0.87" stroke="rgba(178,132,255,0.26)"/><polygon points="641,0 720,0 720,55" fill="rgb(49,26,102)" fill-opacity="0.95" stroke="rgba(178,132,255,0.30)"/><polygon points="641,0 720,55 610,52" fill="rgb(83,42,161)" fill-opacity="0.95" stroke="rgba(178,132,255,0.28)"/><polygon points="0,78 100,46 0,112" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,46 78,137 0,112" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,46 147,46 183,141" fill="rgb(30,18,65)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="100,46 183,141 78,137" fill="rgb(26,17,58)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="147,46 261,81 183,141" fill="rgb(26,17,58)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="261,81 249,140 183,141" fill="rgb(38,22,82)" fill-opacity="0.34" stroke="rgba(178,132,255,0.11)"/><polygon points="261,81 289,98 249,140" fill="rgb(37,21,79)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="289,98 331,137 249,140" fill="rgb(32,19,69)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="289,98 431,79 331,137" fill="rgb(29,18,63)" fill-opacity="0.51" stroke="rgba(178,132,255,0.16)"/><polygon points="431,79 385,169 331,137" fill="rgb(43,24,91)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="431,79 488,50 513,160" fill="rgb(32,19,69)" fill-opacity="0.68" stroke="rgba(178,132,255,0.20)"/><polygon points="431,79 513,160 385,169" fill="rgb(27,17,60)" fill-opacity="0.61" stroke="rgba(178,132,255,0.19)"/><polygon points="488,50 527,72 513,160" fill="rgb(50,26,105)" fill-opacity="0.73" stroke="rgba(178,132,255,0.22)"/><polygon points="527,72 574,129 513,160" fill="rgb(36,20,76)" fill-opacity="0.75" stroke="rgba(178,132,255,0.22)"/><polygon points="527,72 610,52 574,129" fill="rgb(81,41,158)" fill-opacity="0.82" stroke="rgba(178,132,255,0.24)"/><polygon points="610,52 622,128 574,129" fill="rgb(64,32,132)" fill-opacity="0.84" stroke="rgba(178,132,255,0.25)"/><polygon points="610,52 720,55 720,115" fill="rgb(89,45,169)" fill-opacity="0.95" stroke="rgba(178,132,255,0.28)"/><polygon points="610,52 720,115 622,128" fill="rgb(44,24,93)" fill-opacity="0.89" stroke="rgba(178,132,255,0.26)"/><polygon points="0,112 78,137 73,230" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,112 73,230 0,226" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="78,137 183,141 73,230" fill="rgb(27,17,60)" fill-opacity="0.16" stroke="rgba(178,132,255,0.06)"/><polygon points="183,141 152,237 73,230" fill="rgb(24,16,53)" fill-opacity="0.18" stroke="rgba(178,132,255,0.07)"/><polygon points="183,141 249,140 152,237" fill="rgb(30,18,66)" fill-opacity="0.27" stroke="rgba(178,132,255,0.09)"/><polygon points="249,140 263,181 152,237" fill="rgb(23,15,52)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="249,140 331,137 300,234" fill="rgb(29,18,64)" fill-opacity="0.40" stroke="rgba(178,132,255,0.13)"/><polygon points="249,140 300,234 263,181" fill="rgb(27,17,59)" fill-opacity="0.36" stroke="rgba(178,132,255,0.12)"/><polygon points="331,137 385,169 300,234" fill="rgb(42,23,89)" fill-opacity="0.45" stroke="rgba(178,132,255,0.14)"/><polygon points="385,169 398,238 300,234" fill="rgb(29,18,64)" fill-opacity="0.46" stroke="rgba(178,132,255,0.14)"/><polygon points="385,169 513,160 473,185" fill="rgb(31,18,67)" fill-opacity="0.61" stroke="rgba(178,132,255,0.18)"/><polygon points="385,169 473,185 398,238" fill="rgb(26,17,58)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="513,160 574,129 473,185" fill="rgb(52,27,108)" fill-opacity="0.69" stroke="rgba(178,132,255,0.21)"/><polygon points="574,129 569,226 473,185" fill="rgb(47,25,98)" fill-opacity="0.69" stroke="rgba(178,132,255,0.21)"/><polygon points="574,129 622,128 625,186" fill="rgb(80,41,157)" fill-opacity="0.79" stroke="rgba(178,132,255,0.23)"/><polygon points="574,129 625,186 569,226" fill="rgb(51,27,107)" fill-opacity="0.74" stroke="rgba(178,132,255,0.22)"/><polygon points="622,128 720,115 720,200" fill="rgb(64,32,132)" fill-opacity="0.85" stroke="rgba(178,132,255,0.25)"/><polygon points="622,128 720,200 625,186" fill="rgb(82,41,158)" fill-opacity="0.80" stroke="rgba(178,132,255,0.24)"/><polygon points="0,226 73,230 97,258" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,226 97,258 0,307" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="73,230 152,237 97,258" fill="rgb(23,15,52)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="152,237 143,257 97,258" fill="rgb(23,16,52)" fill-opacity="0.15" stroke="rgba(178,132,255,0.06)"/><polygon points="152,237 263,181 210,297" fill="rgb(25,16,56)" fill-opacity="0.25" stroke="rgba(178,132,255,0.09)"/><polygon points="152,237 210,297 143,257" fill="rgb(29,18,64)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="263,181 300,234 210,297" fill="rgb(26,17,58)" fill-opacity="0.31" stroke="rgba(178,132,255,0.10)"/><polygon points="300,234 298,283 210,297" fill="rgb(29,18,64)" fill-opacity="0.31" stroke="rgba(178,132,255,0.10)"/><polygon points="300,234 398,238 396,262" fill="rgb(38,22,82)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="300,234 396,262 298,283" fill="rgb(39,22,83)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="398,238 473,185 396,262" fill="rgb(25,16,56)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="473,185 496,258 396,262" fill="rgb(38,21,80)" fill-opacity="0.55" stroke="rgba(178,132,255,0.17)"/><polygon points="473,185 569,226 496,258" fill="rgb(59,30,122)" fill-opacity="0.62" stroke="rgba(178,132,255,0.19)"/><polygon points="569,226 570,257 496,258" fill="rgb(43,24,92)" fill-opacity="0.62" stroke="rgba(178,132,255,0.19)"/><polygon points="569,226 625,186 635,263" fill="rgb(68,34,137)" fill-opacity="0.70" stroke="rgba(178,132,255,0.21)"/><polygon points="569,226 635,263 570,257" fill="rgb(32,19,70)" fill-opacity="0.66" stroke="rgba(178,132,255,0.20)"/><polygon points="625,186 720,200 635,263" fill="rgb(34,20,74)" fill-opacity="0.74" stroke="rgba(178,132,255,0.22)"/><polygon points="720,200 720,266 635,263" fill="rgb(52,27,109)" fill-opacity="0.71" stroke="rgba(178,132,255,0.21)"/><polygon points="0,307 97,258 0,378" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="97,258 100,338 0,378" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="97,258 143,257 100,338" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="143,257 186,333 100,338" fill="rgb(23,15,51)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="143,257 210,297 233,371" fill="rgb(23,15,52)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="143,257 233,371 186,333" fill="rgb(24,16,53)" fill-opacity="0.18" stroke="rgba(178,132,255,0.07)"/><polygon points="210,297 298,283 330,326" fill="rgb(24,16,54)" fill-opacity="0.29" stroke="rgba(178,132,255,0.10)"/><polygon points="210,297 330,326 233,371" fill="rgb(27,17,60)" fill-opacity="0.25" stroke="rgba(178,132,255,0.08)"/><polygon points="298,283 396,262 433,333" fill="rgb(29,18,63)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="298,283 433,333 330,326" fill="rgb(25,16,56)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="396,262 496,258 464,366" fill="rgb(37,21,80)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/><polygon points="396,262 464,366 433,333" fill="rgb(25,16,56)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="496,258 570,257 464,366" fill="rgb(44,24,93)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="570,257 549,338 464,366" fill="rgb(32,19,70)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="570,257 635,263 549,338" fill="rgb(59,30,123)" fill-opacity="0.60" stroke="rgba(178,132,255,0.18)"/><polygon points="635,263 611,326 549,338" fill="rgb(35,20,75)" fill-opacity="0.58" stroke="rgba(178,132,255,0.18)"/><polygon points="635,263 720,266 611,326" fill="rgb(27,17,59)" fill-opacity="0.64" stroke="rgba(178,132,255,0.19)"/><polygon points="720,266 720,355 611,326" fill="rgb(28,17,61)" fill-opacity="0.60" stroke="rgba(178,132,255,0.18)"/><polygon points="0,378 100,338 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,378 63,420 0,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,338 186,333 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="186,333 167,420 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="186,333 233,371 167,420" fill="rgb(22,15,51)" fill-opacity="0.15" stroke="rgba(178,132,255,0.06)"/><polygon points="233,371 231,420 167,420" fill="rgb(22,15,51)" fill-opacity="0.14" stroke="rgba(178,132,255,0.06)"/><polygon points="233,371 330,326 231,420" fill="rgb(23,15,52)" fill-opacity="0.22" stroke="rgba(178,132,255,0.08)"/><polygon points="330,326 317,420 231,420" fill="rgb(30,18,66)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="330,326 433,333 431,420" fill="rgb(27,17,60)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="330,326 431,420 317,420" fill="rgb(34,20,74)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="433,333 464,366 431,420" fill="rgb(41,23,86)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="464,366 479,420 431,420" fill="rgb(38,21,81)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="464,366 549,338 565,420" fill="rgb(44,24,93)" fill-opacity="0.45" stroke="rgba(178,132,255,0.14)"/><polygon points="464,366 565,420 479,420" fill="rgb(34,20,73)" fill-opacity="0.40" stroke="rgba(178,132,255,0.13)"/><polygon points="549,338 611,326 565,420" fill="rgb(49,26,102)" fill-opacity="0.50" stroke="rgba(178,132,255,0.15)"/><polygon points="611,326 665,420 565,420" fill="rgb(43,24,91)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/><polygon points="611,326 720,355 665,420" fill="rgb(56,29,115)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="720,355 720,420 665,420" fill="rgb(50,27,106)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/></svg></div>
@@ -2184,6 +2220,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       </div>
       <div class="section-title profile-ratings-title"><h2>МОИ РЕЙТИНГИ</h2><span>5 MODES</span></div>
       <div id="profile-ratings-list" class="profile-ratings-list"><div class="empty">Загрузка рейтингов…</div></div>
+      <section id="profile-competitive-overview" class="profile-competitive-panel" hidden></section>
       <section id="profile-elo-trend">
         <div class="profile-elo-head"><strong>ДИНАМИКА ELO</strong><span>ПО МАТЧАМ · 1×1</span></div>
         <svg id="profile-elo-chart" viewBox="0 0 320 116" role="img" aria-label="График изменения ELO"></svg>
@@ -2250,6 +2287,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           <div class="match-search-found" id="match-search-found" aria-live="polite"></div>
         </div>
         <button class="match-search-start" id="match-search-start" type="button" disabled hidden>НАЧАТЬ ПОИСК</button>
+        <section class="match-acceptance-panel" id="match-acceptance-panel" hidden aria-live="polite"></section>
         <div class="empty" id="matches-active" hidden><strong>Загрузка…</strong></div>
         <div class="section-title"><h2>ТВОЯ КОМАНДА</h2><span id="match-team-count">1 / 1</span></div>
         <div class="party-sync-indicator" id="party-sync-indicator">СИНХРОНИЗАЦИЯ…</div>
@@ -2320,6 +2358,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           </div>
           <div class="list" id="leaderboard-list" aria-live="polite"></div>
         </div>
+        <section id="clan-rating-panel" class="clan-rating-panel" hidden></section>
         <section class="season-entry">
           <div class="season-entry-copy"><span>VORTEX CHAMPIONSHIP</span><strong>ИТОГИ СЕЗОНА</strong><small>Чемпионы, ELO, убийства и победы</small></div>
           <button id="season-results-open" type="button">ОТКРЫТЬ <span>↗</span></button>
@@ -3701,6 +3740,110 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         }catch(error){const note=document.createElementNS("http://www.w3.org/2000/svg","text");note.setAttribute("x","160");note.setAttribute("y","62");note.setAttribute("text-anchor","middle");note.setAttribute("fill","#9f96b5");note.setAttribute("font-size","10");note.textContent="История ELO пока недоступна";chart.replaceChildren(note);}
       }
 
+      async function loadCompetitiveOverview(){
+        const target=$("profile-competitive-overview");if(!target)return;
+        try{
+          const data=await api("/api/v1/competitive/me"),rank=data.rank||{},rep=data.reputation||{},season=data.season;
+          target.hidden=false;target.replaceChildren();
+          const head=document.createElement("div");head.className="competitive-head";
+          const heading=document.createElement("strong");heading.textContent="VORTEX RANK";
+          const points=document.createElement("span");points.className="competitive-muted";points.textContent=(data.reward_points||0)+" REWARD PTS";
+          head.append(heading,points);target.append(head);
+          const rankBox=document.createElement("div");rankBox.className="profile-competitive-rank";
+          const left=document.createElement("div"),rankName=document.createElement("strong"),rankCaption=document.createElement("small");
+          rankName.textContent=rank.name||"Bronze";rankName.style.color=rank.color||"#b99cf5";
+          rankCaption.textContent="ТЕКУЩИЙ РАНГ · "+Number(rank.elo||0).toLocaleString("ru-RU")+" ELO";
+          left.append(rankName,rankCaption);
+          const emblem=document.createElement("strong");emblem.textContent="✦";emblem.style.cssText="font-size:30px;color:"+(rank.color||"#b99cf5");
+          rankBox.append(left,emblem);target.append(rankBox);
+          const progress=document.createElement("div");progress.className="competitive-progress";
+          const fill=document.createElement("i");fill.style.width=Math.max(0,Math.min(100,Number(rank.progress||0)))+"%";progress.append(fill);target.append(progress);
+          const prev=localStorage.getItem("vortex_rank_1v1");
+          if(prev&&prev!==rank.name){const oldOrder=["Bronze","Silver","Gold","Platinum","Diamond","Master","Grandmaster","Champion","Vortex"];if(oldOrder.indexOf(rank.name)>oldOrder.indexOf(prev)){rankBox.classList.add("rank-up-animation");const up=document.createElement("small");up.textContent="✦ РАНГ ПОВЫШЕН";up.style.cssText="display:block;margin-top:8px;color:#d8baff;font-size:10px;font-weight:900;letter-spacing:.12em";target.append(up);try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}}}
+          localStorage.setItem("vortex_rank_1v1",rank.name||"Bronze");
+          const repTitle=document.createElement("div");repTitle.className="competitive-head";repTitle.style.marginTop="12px";
+          const repLabel=document.createElement("strong");repLabel.textContent="РЕПУТАЦИЯ";
+          const repValue=document.createElement("span");repValue.className="competitive-muted";repValue.textContent=Math.max(0,Math.min(100,Number(rep.score??100)))+"/100";
+          repTitle.append(repLabel,repValue);target.append(repTitle);
+          const repStats=document.createElement("div");repStats.className="competitive-stats";
+          [["AFK",rep.afk||0],["ЛИВЫ",rep.leaves||0],["НЕ ПРИНЯТО",rep.no_shows||0]].forEach(([label,value])=>{const chip=document.createElement("span");chip.textContent=label+" · "+value;repStats.append(chip);});target.append(repStats);
+          if(season){
+            const seasonHead=document.createElement("div");seasonHead.className="competitive-head";seasonHead.style.marginTop="14px";
+            const seasonTitle=document.createElement("strong");seasonTitle.textContent=season.name||"АКТИВНЫЙ СЕЗОН";
+            const seasonLabel=document.createElement("span");seasonLabel.className="competitive-muted";seasonLabel.textContent="ЗАДАНИЯ";
+            seasonHead.append(seasonTitle,seasonLabel);target.append(seasonHead);
+            (season.tasks||[]).forEach(task=>{
+              const row=document.createElement("div");row.className="competitive-task";
+              const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
+              name.textContent=task.title;meta.textContent=task.progress+"/"+task.goal+" · Награда "+task.reward_points+" очков";
+              info.append(name,meta);const action=document.createElement("button");action.type="button";
+              action.textContent=task.claimed?"ПОЛУЧЕНО":task.completed?"ЗАБРАТЬ":"В ПРОЦЕССЕ";action.disabled=!task.completed||task.claimed;
+              action.addEventListener("click",async()=>{action.disabled=true;try{await api("/api/v1/competitive/seasons/"+season.id+"/tasks/"+task.key+"/claim",{method:"POST"});await loadCompetitiveOverview();}catch(e){action.disabled=false;status.textContent=e.message;}});
+              row.append(info,action);target.append(row);
+            });
+          }
+        }catch(error){target.hidden=false;target.textContent="Рейтинговые данные временно недоступны.";}
+      }
+
+      async function loadClanRating(){
+        const target=$("clan-rating-panel");if(!target)return;
+        try{
+          const data=await api("/api/v1/competitive/clans");target.hidden=false;target.replaceChildren();
+          const head=document.createElement("div");head.className="competitive-head";
+          const title=document.createElement("strong");title.textContent="КЛАНОВЫЙ РЕЙТИНГ";
+          const sub=document.createElement("span");sub.className="competitive-muted";sub.textContent="СРЕДНИЙ ELO СОСТАВА";
+          head.append(title,sub);target.append(head);
+          if(!data.clans?.length){const empty=document.createElement("p");empty.className="competitive-muted";empty.textContent="Кланы пока не участвуют в рейтинге.";target.append(empty);return;}
+          data.clans.slice(0,5).forEach(clan=>{const row=document.createElement("div");row.className="clan-rating-row";
+            const place=document.createElement("b");place.textContent="#"+clan.place;
+            const name=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
+            strong.textContent="["+clan.tag+"] "+clan.name;small.textContent=clan.members+" игроков · "+clan.wins+" побед";
+            name.append(strong,small);const elo=document.createElement("em");elo.textContent=clan.average_elo+" ELO";
+            row.append(place,name,elo);target.append(row);
+          });
+        }catch(error){target.hidden=true;}
+      }
+
+      async function loadMatchOffer(){
+        const panel=$("match-acceptance-panel");if(!panel)return;
+        try{
+          const data=await api("/api/v1/competitive/matches/offer"),offer=data.offer;
+          if(!offer){panel.hidden=true;panel.replaceChildren();return;}
+          panel.hidden=false;panel.replaceChildren();
+          const head=document.createElement("div");head.className="match-acceptance-head";
+          const title=document.createElement("strong");title.textContent="МАТЧ НАЙДЕН · ПОДТВЕРДИ УЧАСТИЕ";
+          const clock=document.createElement("span");clock.className="match-acceptance-clock";
+          const raw=String(offer.deadline_at||"");const iso=raw&&!/(Z|[+-]\\d{2}:?\\d{2})$/i.test(raw)?raw.replace(" ","T")+"Z":raw;
+          const remaining=Math.max(0,Math.ceil((Date.parse(iso)-Date.now())/1000));clock.textContent="00:"+String(remaining).padStart(2,"0");
+          head.append(title,clock);panel.append(head);
+          const sub=document.createElement("p");sub.className="match-acceptance-sub";
+          const accepted=(offer.players||[]).filter(p=>p.status==="accepted").length;
+          sub.textContent=(offer.mode||"RANKED")+" · ПОДТВЕРДИЛИ "+accepted+"/"+(offer.players||[]).length+" · ВСЕ ДОЛЖНЫ ПРИНЯТЬ ЗА 30 СЕКУНД";
+          panel.append(sub);
+          const roster=document.createElement("div");roster.className="match-acceptance-roster";
+          (offer.players||[]).forEach(player=>{
+            const item=document.createElement("div");item.className="match-acceptance-player";
+            const avatar=document.createElement("img");avatar.alt="";avatar.loading="lazy";avatar.src=apiBase+(player.avatar_url||"");
+            const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
+            name.textContent=player.nickname||("Игрок #"+player.user_id);
+            meta.className=player.status==="accepted"?"ready":player.status==="declined"?"declined":"waiting";
+            meta.textContent=(player.status==="accepted"?"✓ ГОТОВ":player.status==="declined"?"✕ ОТКАЗ":"ОЖИДАНИЕ")+" · "+Number(player.elo||0)+" ELO";
+            info.append(name,meta);item.append(avatar,info);roster.append(item);
+          });panel.append(roster);
+          const actions=document.createElement("div");actions.className="match-acceptance-actions";
+          const accept=document.createElement("button");accept.type="button";accept.className="match-accept-btn";
+          const decline=document.createElement("button");decline.type="button";decline.className="match-decline-btn";
+          accept.textContent=offer.my_status==="accepted"?"ТЫ ГОТОВ":"ПРИНЯТЬ МАТЧ";
+          decline.textContent="ОТКАЗАТЬСЯ";
+          const locked=offer.my_status!=="waiting"||remaining<=0;accept.disabled=locked;decline.disabled=locked;
+          accept.addEventListener("click",async()=>{accept.disabled=true;decline.disabled=true;try{const result=await api("/api/v1/competitive/matches/"+offer.match_id+"/accept",{method:"POST"});try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}status.textContent=result.all_accepted?"Все участники готовы. Создаём комнату…":"Готовность подтверждена. Ждём остальных.";await loadMatchOffer();await loadMatches();}catch(e){status.textContent=e.message;await loadMatchOffer();}});
+          decline.addEventListener("click",async()=>{accept.disabled=true;decline.disabled=true;try{await api("/api/v1/competitive/matches/"+offer.match_id+"/decline",{method:"POST"});status.textContent="Ты отказался от матча. Остальные участники возвращены в подбор.";try{tg?.HapticFeedback?.notificationOccurred?.("warning");}catch(_){}await loadMatchOffer();await loadMatches();}catch(e){status.textContent=e.message;await loadMatchOffer();}});
+          if(offer.my_status==="accepted"){accept.textContent="ОЖИДАНИЕ УЧАСТНИКОВ";accept.disabled=true;}
+          if(remaining<=0){accept.textContent="ВРЕМЯ ИСТЕКЛО";accept.disabled=true;decline.disabled=true;}
+          actions.append(accept,decline);panel.append(actions);
+        }catch(error){/* transient network failures are retried by the next poll */}
+      }
+
       async function loadProfile() {
         try {
           const data = await api("/api/v1/me");
@@ -3710,6 +3853,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const statsNode=document.querySelector("#view-profile .stats"),ratingsTitle=document.querySelector("#view-profile .profile-ratings-title"),ratingsNode=$("profile-ratings-list");
           if(statsNode&&ratingsTitle&&ratingsNode){statsNode.parentNode.insertBefore(ratingsTitle,statsNode);statsNode.parentNode.insertBefore(ratingsNode,statsNode);}
           loadProfileEloTrend().catch(()=>{});
+          loadCompetitiveOverview().catch(()=>{});
           renderVortexDNA(data.stats || {}, data.primary_rating || {});
           renderProfileExtras(player, data.stats || {}, data.ratings || [], data.recent_matches || []);
           const stats = data.stats || {};
@@ -4217,6 +4361,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         try {
           const data = await api("/api/v1/matches");
           renderLobbyCounts(data.lobbies);
+          loadMatchOffer().catch(()=>{});
           renderActive($("matches-active"), data.active, data.queue);
           renderHistory($("matches-history"), data.history);
           renderHistory($("matches-history-preview"), data.history, 5);
@@ -4241,6 +4386,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           matchesLoading = false;
         }
       }
+      setInterval(()=>{if(!document.hidden&&!$("view-matches").hidden)loadMatchOffer();},1000);
+      setInterval(()=>{const match=matchActiveSnapshot;if(match?.match_id&&!document.hidden)api("/api/v1/competitive/matches/"+match.match_id+"/heartbeat",{method:"POST"}).catch(()=>{});},30000);
       let lastMatchesPollAt=0;
       // Match history/queue data is heavier and does not need to block party synchronization.
       setInterval(()=>{
