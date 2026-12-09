@@ -2280,6 +2280,11 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 .profile-active-title{display:inline-flex;align-items:center;margin-top:5px;padding:4px 8px;border:1px solid rgba(171,135,224,.28);border-radius:7px;background:rgba(119,81,175,.12);color:#cbb1f2;font-size:8px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;width:max-content;max-width:100%}
 
     .profile-active-badge{display:inline-flex;align-items:center;margin:5px 0 0 5px;padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.055);color:#c9b9e8;font-size:10px}
+    .profile-active-badge.badge-flame{animation:vortexBadgeFlame 1.8s ease-in-out infinite}
+    .profile-active-badge.badge-crown{animation:vortexBadgeCrown 2.8s ease-in-out infinite}
+    @keyframes vortexBadgeFlame{0%,100%{filter:drop-shadow(0 0 1px rgba(255,150,90,.2));transform:translateY(0)}50%{filter:drop-shadow(0 0 7px rgba(255,150,90,.8));transform:translateY(-1px)}}
+    @keyframes vortexBadgeCrown{0%,100%{filter:drop-shadow(0 0 1px rgba(245,210,130,.18))}50%{filter:drop-shadow(0 0 8px rgba(245,210,130,.75))}}
+    @media(prefers-reduced-motion:reduce){.profile-active-badge.badge-flame,.profile-active-badge.badge-crown{animation:none}}
     #player-name.name-gold{color:#edc76f!important;text-shadow:0 0 13px rgba(225,183,91,.22)}
     #player-name.name-neon{color:#9deaff!important;text-shadow:0 0 9px rgba(74,214,255,.48)}
     #player-name.name-gradient{background:linear-gradient(90deg,#c7a5ff,#f0c5ff,#9ecfff);background-clip:text;-webkit-background-clip:text;color:transparent!important}
@@ -4417,6 +4422,9 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           const activeBadge=$("profile-active-badge");
           activeBadge.textContent=cosmetics.badge?.icon||"";
           activeBadge.hidden=!cosmetics.badge;
+          activeBadge.classList.remove("badge-flame","badge-crown");
+          const badgeClass=({"badge_flame":"badge-flame","badge_crown":"badge-crown"})[cosmetics.badge?.item_id];
+          if(badgeClass)activeBadge.classList.add(badgeClass);
           const avatarNode=document.querySelector("#view-profile .avatar");
           avatarNode?.classList.remove("frame-violet","frame-gold","frame-ice","victory-spark","victory-nova");
           const frameClass=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame_ice":"frame-ice"})[cosmetics.frame?.item_id];
@@ -6376,6 +6384,9 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         if (activeBadge) {
           activeBadge.textContent = cosmetics.badge?.icon || "";
           activeBadge.hidden = !cosmetics.badge;
+          activeBadge.classList.remove("badge-flame","badge-crown");
+          const badgeClass = ({badge_flame:"badge-flame",badge_crown:"badge-crown"})[cosmetics.badge?.item_id];
+          if (badgeClass) activeBadge.classList.add(badgeClass);
         }
         const avatarOuter = shell.querySelector(".avatar");
         avatarOuter?.classList.remove("frame-violet","frame-gold","frame-ice");
