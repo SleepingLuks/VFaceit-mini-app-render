@@ -4028,7 +4028,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           }
           $("faceit-id").textContent = isAdminUser ? "ADMIN" : "PLAYER";
           $("wins").textContent = p.wins;
-          $("winrate").textContent = p.win_rate + "%";
+          $("winrate").textContent = p.win_rate + "%";$("winrate").dataset.value=p.win_rate+"%";$("winrate").style.setProperty("--win-rate",String(Math.max(0,Math.min(100,Number(p.win_rate)||0))));
           applyVortexProfile(p);
 
           status.textContent = "Данные синхронизированы с VORTEX FACEIT.";
