@@ -6397,14 +6397,19 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         output.textContent="СЧИТАЕМ ЗАПИСИ…";
         try{
           const data=await api("/api/v1/admin/reset/preview?mode="+encodeURIComponent(mode));
-          const c=data.counts||{};
+          const c=data.counts||{},t=data.table_counts||{};
           const lines=[
             mode==="full"?"ПОЛНЫЙ СБРОС ВСЕГО":"ЗАВЕРШЕНИЕ ТЕКУЩЕГО СЕЗОНА",
             "Игроков: "+(c.players??0),
             "Матчей всего: "+(c.matches??0),
             "Активных матчей: "+(c.active_matches??0),
             "Сезонов: "+(c.seasons??0),
+            "Результатов: "+(t.match_results??0),
+            "Записей K/D: "+(t.match_player_stats??0),
             "Скриншот-отчётов: "+(c.reports??0),
+            "Архивных сезонных строк: "+(t.season_player_archive??0),
+            "Записей ELO: "+(t.player_elo_history??0),
+            "Сезонных наград: "+(t.season_champion_rewards??0),
             "Игроков в очереди: "+(c.queue_entries??0),
             "Ready check: "+(c.ready_checks??0),
             "Активный сезон: "+(data.active_season?.name||"не найден"),
@@ -6460,11 +6465,16 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         const button=$("admin-reset-confirm");button.disabled=true;
         try{
           const data=await api("/api/v1/admin/reset/confirm",{method:"POST",body:{operation_id:operationId}});
+          const removed=Object.entries(data.removed_by_table||{}).map(([name,count])=>name+": "+count).join("\n");
           $("admin-reset-preview-result").textContent="ОПЕРАЦИЯ ВЫПОЛНЕНА\n"+
             "Новый сезон: "+data.new_season_name+" · ID "+data.new_season_id+"\n"+
             "Резервная копия: #"+data.backup_id+"\n"+
+            "Затронуто игроков: "+(data.affected_players||0)+"\n"+
+            "Матчей до операции: "+(data.affected_matches||0)+"\n"+
+            "Записей очищено/сброшено: "+(data.records_removed||0)+"\n"+
             "Удалено тестовых аккаунтов: "+(data.deleted_test_players||0)+"\n"+
-            "Удалено аккаунтов: "+(data.deleted_accounts||0);
+            "Удалено аккаунтов: "+(data.deleted_accounts||0)+"\n"+
+            (removed?"\nПо таблицам:\n"+removed:"");
           $("admin-reset-operation-id").value="";
           await loadAdminResetBackups();
         }catch(error){$("admin-reset-preview-result").textContent="Операция не выполнена: "+formatApiError(error);}
