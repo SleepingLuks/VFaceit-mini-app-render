@@ -3280,7 +3280,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
           <section class="admin-tool-view admin-danger-zone" id="admin-tool-reset" hidden>
             <h3>ОПАСНАЯ ЗОНА · СЕЗОНЫ И СБРОС</h3>
-            <p class="admin-moderation-hint">Сначала предпросмотр. Обычный конец сезона подтверждается словом «СБРОС». Полный сброс требует слова «УДАЛИТЬ» и подтверждения второго администратора.</p>
+            <p class="admin-moderation-hint">Сначала предпросмотр. Обычный конец сезона подтверждается словом «СБРОС». Тестовый и полный сброс требуют подтверждения второго администратора.</p>
             <button class="admin-reset-preview-button" id="admin-season-reset-preview" type="button">ПРЕДПРОСМОТР · ЗАВЕРШИТЬ СЕЗОН С АРХИВОМ</button>
             <button class="admin-reset-preview-button full" id="admin-test-reset-preview" type="button">ПРЕДПРОСМОТР · ТЕСТОВЫЙ СБРОС ELO, СТАТИСТИКИ, МАТЧЕЙ И СЕЗОНА</button>
             <div class="admin-reset-options" id="admin-test-reset-options" hidden>
@@ -3302,7 +3302,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             <label class="admin-reset-label" for="admin-reset-confirm-word">СЛОВО ПОДТВЕРЖДЕНИЯ</label>
             <input class="admin-reset-input" id="admin-reset-confirm-word" autocomplete="off" placeholder="СБРОС или УДАЛИТЬ">
             <button class="admin-reset-preview-button" id="admin-reset-prepare" type="button" disabled>СОЗДАТЬ ЗАПРОС НА СБРОС</button>
-            <label class="admin-reset-label" for="admin-reset-operation-id">ID ОПЕРАЦИИ · ДЛЯ ВТОРОГО АДМИНА ПРИ ПОЛНОМ СБРОСЕ</label>
+            <label class="admin-reset-label" for="admin-reset-operation-id">ID ОПЕРАЦИИ · ДЛЯ ПОДТВЕРЖДЕНИЯ ВТОРЫМ АДМИНОМ</label>
             <input class="admin-reset-input" id="admin-reset-operation-id" autocomplete="off" minlength="36" maxlength="36" inputmode="text" placeholder="UUID из созданного запроса">
             <button class="admin-reset-preview-button full" id="admin-reset-confirm" type="button" disabled>ПОДТВЕРДИТЬ И ВЫПОЛНИТЬ</button>
             <div class="admin-reset-preview" id="admin-reset-preview-result" role="status">Предпросмотр ещё не запрашивался.</div>
@@ -7375,7 +7375,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           return;
         }
         const noBackup=adminResetSelectedMode==="test"&&$("reset-skip-backup").checked;
-        if(!confirm("Подтвердить операцию? Тестовый/полный сброс удалит соревновательную историю и матчи. Аккаунты и покупки при тестовом сбросе сохраняются."+(noBackup?"\n\nВНИМАНИЕ: резервная копия НЕ будет создана. Восстановить данные этой операцией будет нельзя.":" Перед запуском будет создана резервная копия.")))return;
+        if(!confirm("Подтвердить подготовленный запрос? Режим и настройки, включая резервное копирование, зафиксированы при создании запроса. Тестовый/полный сброс удаляет соревновательную историю и матчи."))return;
         const button=$("admin-reset-confirm");button.disabled=true;
         try{
           const data=await api("/api/v1/admin/reset/confirm",{method:"POST",body:{operation_id:operationId}});
