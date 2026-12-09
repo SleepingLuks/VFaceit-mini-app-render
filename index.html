@@ -7721,7 +7721,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       async function loadVortexCoinHistory(){
         const list=$("vortex-coin-history-list");if(!list)return;
         const labels={
-          match_win:"Победа в матче",match_loss:"Участие в матче",
+          match_win:"Победа в матче",match_loss:"Поражение в матче",
           daily_login:"Ежедневный вход",daily_task:"Ежедневное задание",
           shop_purchase:"Покупка в магазине",season_reward:"Сезонная награда",
           admin_adjust:"Корректировка администратора"
@@ -7736,7 +7736,11 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           (data.transactions||[]).forEach(tx=>{
             const row=document.createElement("div");row.className="vortex-coin-history-row";
             const copy=document.createElement("div");copy.className="vortex-coin-history-copy";
-            const title=document.createElement("strong");title.textContent=labels[tx.reason]||String(tx.reason||"Операция").replaceAll("_"," ");
+            const title=document.createElement("strong");
+            const reason=String(tx.reason||"");
+            title.textContent=reason.startsWith("admin_adjustment:")?"Администратор: "+reason.slice("admin_adjustment:".length).trim():
+              reason.startsWith("daily_task:")?"Задание: "+reason.slice("daily_task:".length).replaceAll("_"," "):
+              labels[reason]||reason.replaceAll("_"," ")||"Операция";
             const meta=document.createElement("small");meta.textContent=String(tx.created_at||"").slice(0,16)+(tx.balance_after!==undefined?" · баланс "+Number(tx.balance_after).toLocaleString("ru-RU"):"");
             copy.append(title,meta);
             const amount=document.createElement("b");const value=Number(tx.amount||0);
