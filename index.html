@@ -2610,6 +2610,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             <button type="button" data-admin-tool="reports">✉ ЖАЛОБЫ И ОБРАЩЕНИЯ</button>
             <button type="button" data-admin-tool="matches">📋 ОТЧЁТЫ МАТЧЕЙ</button>
             <button type="button" data-admin-tool="audit">🕘 ИСТОРИЯ ДЕЙСТВИЙ</button>
+            <button type="button" data-admin-tool="reset">⚠ ОПАСНАЯ ЗОНА</button>
           </div>
 
           <section class="admin-tool-view" id="admin-tool-elo" hidden>
@@ -6266,7 +6267,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
       document.querySelectorAll("[data-admin-tool]").forEach(button => {
         button.addEventListener("click", () => {
           const key = button.dataset.adminTool;
-          ["elo", "matches", "audit", "moderation", "reports"].forEach(name => {
+          ["elo", "matches", "audit", "moderation", "reports", "reset"].forEach(name => {
             $("admin-tool-" + name).hidden = name !== key;
           });
           if (key === "matches") loadAdminMatches().catch(showApiError);
