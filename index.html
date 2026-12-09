@@ -3208,7 +3208,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           catch(_){copyAll.textContent="НЕ УДАЛОСЬ";}setTimeout(()=>{if(copyAll.isConnected)copyAll.textContent="КОПИРОВАТЬ ВСЁ";},1500);
         });
         const reportAction=document.createElement("button");reportAction.type="button";reportAction.textContent="ОТЧЁТ / СКРИНШОТ";reportAction.addEventListener("click",()=>reportButton.click());
-        actions.append(copyAll,reportAction);target.append(actions);
+        const leaveMatch=document.createElement("button");leaveMatch.type="button";leaveMatch.textContent="ПОКИНУТЬ МАТЧ · −10 REP";leaveMatch.className="social-btn";leaveMatch.addEventListener("click",async()=>{if(!confirm("Покинуть матч? Репутация уменьшится на 10."))return;leaveMatch.disabled=true;try{await api("/api/v1/competitive/matches/"+match.match_id+"/leave",{method:"POST"});leaveMatch.textContent="ШТРАФ ЗАФИКСИРОВАН";}catch(e){leaveMatch.disabled=false;status.textContent=e.message;}});actions.append(copyAll,reportAction,leaveMatch);target.append(actions);
       }
 
       async function api(path, options = {}) {
@@ -3767,6 +3767,15 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           repTitle.append(repLabel,repValue);target.append(repTitle);
           const repStats=document.createElement("div");repStats.className="competitive-stats";
           [["AFK",rep.afk||0],["ЛИВЫ",rep.leaves||0],["НЕ ПРИНЯТО",rep.no_shows||0]].forEach(([label,value])=>{const chip=document.createElement("span");chip.textContent=label+" · "+value;repStats.append(chip);});target.append(repStats);
+          (data.season_rewards||[]).forEach(reward=>{
+            const row=document.createElement("div");row.className="competitive-task";
+            const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
+            name.textContent=reward.season_name+" · TOP "+reward.place;meta.textContent=reward.reward;
+            info.append(name,meta);const action=document.createElement("button");action.type="button";
+            action.textContent=reward.claimed?"ПОЛУЧЕНО":"ЗАБРАТЬ НАГРАДУ";action.disabled=!!reward.claimed;
+            action.addEventListener("click",async()=>{action.disabled=true;try{await api("/api/v1/competitive/seasons/"+reward.season_id+"/claim",{method:"POST"});await loadCompetitiveOverview();}catch(e){action.disabled=false;status.textContent=e.message;}});
+            row.append(info,action);target.append(row);
+          });
           if(season){
             const seasonHead=document.createElement("div");seasonHead.className="competitive-head";seasonHead.style.marginTop="14px";
             const seasonTitle=document.createElement("strong");seasonTitle.textContent=season.name||"АКТИВНЫЙ СЕЗОН";
