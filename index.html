@@ -3555,7 +3555,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         $("vortex-recap-old").textContent = oldElo == null ? "—" : oldElo.toLocaleString("ru-RU");
         const newEloNode = $("vortex-recap-new");
         if (oldElo == null || newElo == null) newEloNode.textContent = "—";
-        else { newEloNode.textContent = oldElo.toLocaleString("ru-RU"); animateRecapNumber(newEloNode, oldElo, newElo, 6000); }
+        else { newEloNode.textContent = oldElo.toLocaleString("ru-RU"); animateRecapNumber(newEloNode, oldElo, newElo, 5000); }
 
         const delta = recap.elo_change == null ? null : Number(recap.elo_change);
         const deltaNode = $("vortex-recap-delta");
@@ -3564,14 +3564,14 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         deltaNode.textContent = delta == null ? "ИЗМЕНЕНИЕ ELO НЕ ЗАПИСАНО" :
           (delta > 0 ? "+" : "") + delta.toLocaleString("ru-RU") + " ELO";
 
-        animateRecapNumber($("vortex-recap-kills"), 0, Number(recap.kills || 0), 6000);
-        animateRecapNumber($("vortex-recap-deaths"), 0, Number(recap.deaths || 0), 6000);
+        animateRecapNumber($("vortex-recap-kills"), 0, Number(recap.kills || 0), 5000);
+        animateRecapNumber($("vortex-recap-deaths"), 0, Number(recap.deaths || 0), 5000);
         const kdNode = $("vortex-recap-kd");
         kdNode.textContent = "0.00";
         const kd = Number(recap.kd || 0);
         const kdStart = performance.now();
         const kdTick = now => {
-          const progress = Math.min(1, (now - kdStart) / 6000);
+          const progress = Math.min(1, (now - kdStart) / 5000);
           const eased = 1 - Math.pow(1 - progress, 4);
           kdNode.textContent = (kd * eased).toFixed(2);
           if (progress < 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(kdTick);
