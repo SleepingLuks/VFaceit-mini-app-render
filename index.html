@@ -6517,8 +6517,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         ["victory_spark","Искры победы"],["victory_nova","Вспышка Nova"]
       ];
       function fillAdminCoinItems(){
-        const select=$("admin-coins-item");if(!select||select.options.length)return;
-        adminCoinItems.forEach(([id,name])=>{const option=document.createElement("option");option.value=id;option.textContent=name;select.append(option);});
+        ["admin-coins-item","admin-coins-price-item"].forEach(selectId=>{
+          const select=$(selectId);if(!select||select.options.length)return;
+          adminCoinItems.forEach(([id,name])=>{const option=document.createElement("option");option.value=id;option.textContent=name;select.append(option);});
+        });
       }
       async function loadAdminCoinsPanel(){
         fillAdminCoinItems();
@@ -6577,6 +6579,14 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         try{const data=await api("/api/v1/coins/admin/"+selectedCoinPlayer+"/items/"+encodeURIComponent(itemId),{method:"DELETE"});
           $("admin-coins-note").textContent=data.revoked?"Предмет изъят.":"У игрока нет этого предмета.";
         }catch(error){$("admin-coins-note").textContent=formatApiError(error);}
+      });
+
+      $("admin-coins-price-save").addEventListener("click",async()=>{
+        const itemId=$("admin-coins-price-item").value,price=Number($("admin-coins-price").value);
+        if(!Number.isInteger(price)||price<0){$("admin-coins-price-note").textContent="Укажи корректную цену.";return;}
+        try{await api("/api/v1/coins/admin/shop/"+encodeURIComponent(itemId)+"/price",{method:"PUT",body:{price}});
+          $("admin-coins-price-note").textContent="Цена обновлена."; $("admin-coins-price").value="";
+        }catch(error){$("admin-coins-price-note").textContent=formatApiError(error);}
       });
       $("admin-coins-config-save").addEventListener("click",async()=>{
         const payload={
