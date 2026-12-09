@@ -4600,13 +4600,15 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           if(profileBackgroundClass)profileCard?.classList.add(profileBackgroundClass);
           activeVortexVictoryEffect=cosmetics.victory_effect?.item_id||null;
           const activeBadge=$("profile-active-badge");
-          activeBadge.textContent=cosmetics.badge?.icon||"";
-          activeBadge.classList.remove("badge-flame","badge-crown");
-          if(cosmetics.badge)activeBadge.classList.add(cosmetics.badge.item_id==="badge_flame"?"badge-flame":"badge-crown");
-          activeBadge.hidden=!cosmetics.badge;
-          activeBadge.classList.remove("badge-flame","badge-crown");
-          const badgeClass=({"badge_flame":"badge-flame","badge_crown":"badge-crown"})[cosmetics.badge?.item_id];
-          if(badgeClass)activeBadge.classList.add(badgeClass);
+          // Этот декоративный узел может отсутствовать в актуальной разметке профиля.
+          // Отсутствие бейджа не должно прерывать загрузку профиля и остальных косметических предметов.
+          if(activeBadge){
+            activeBadge.textContent=cosmetics.badge?.icon||"";
+            activeBadge.classList.remove("badge-flame","badge-crown");
+            const badgeClass=({"badge_flame":"badge-flame","badge_crown":"badge-crown"})[cosmetics.badge?.item_id];
+            if(badgeClass)activeBadge.classList.add(badgeClass);
+            activeBadge.hidden=!cosmetics.badge;
+          }
           const avatarNode=document.querySelector("#view-profile .avatar");
           avatarNode?.classList.remove("frame-violet","frame-gold","frame-ice","victory-spark","victory-nova");
           const frameClass=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame_ice":"frame-ice"})[cosmetics.frame?.item_id];
