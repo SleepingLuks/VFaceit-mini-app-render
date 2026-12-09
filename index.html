@@ -1859,16 +1859,16 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
 
 
     /* VORTEX MATCH RECAP — one-time animated return card */
-    .vortex-recap-overlay{position:fixed;z-index:10050;inset:0;display:grid;place-items:center;padding:18px;background:rgba(5,4,13,.88);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);opacity:0;animation:vortexRecapFade .35s ease forwards}
+    .vortex-recap-overlay{position:fixed;z-index:10050;inset:0;display:grid;place-items:center;padding:18px;background:rgba(5,4,13,.88);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);opacity:0;animation:vortexRecapFade .7s ease forwards}
     .vortex-recap-overlay[hidden]{display:none}
-    .vortex-recap-card{position:relative;width:min(520px,100%);overflow:hidden;padding:25px 22px 20px;border:1px solid rgba(176,143,245,.48);border-radius:24px;background:radial-gradient(ellipse at 50% -20%,rgba(126,85,190,.28),transparent 58%),linear-gradient(155deg,#211a35 0%,#13111f 62%,#100f19 100%);box-shadow:0 28px 100px rgba(0,0,0,.65),0 0 42px rgba(123,83,190,.14);transform:translateY(18px) scale(.97);animation:vortexRecapEnter .55s cubic-bezier(.2,.85,.25,1) forwards}
+    .vortex-recap-card{position:relative;width:min(520px,100%);overflow:hidden;padding:25px 22px 20px;border:1px solid rgba(176,143,245,.48);border-radius:24px;background:radial-gradient(ellipse at 50% -20%,rgba(126,85,190,.28),transparent 58%),linear-gradient(155deg,#211a35 0%,#13111f 62%,#100f19 100%);box-shadow:0 28px 100px rgba(0,0,0,.65),0 0 42px rgba(123,83,190,.14);transform:translateY(18px) scale(.97);animation:vortexRecapEnter 1.05s cubic-bezier(.2,.85,.25,1) forwards}
     .vortex-recap-card:before{content:"";position:absolute;inset:0 12% auto;height:1px;background:linear-gradient(90deg,transparent,rgba(220,198,255,.9),transparent);box-shadow:0 0 22px rgba(184,150,255,.65)}
     .vortex-recap-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:22px;color:#bca9df;font-size:9px;font-weight:900;letter-spacing:.2em}
     .vortex-recap-id{padding:6px 9px;border:1px solid rgba(177,145,245,.25);border-radius:8px;color:#9f91bd;font-size:9px;letter-spacing:.08em}
     .vortex-recap-result{text-align:center;margin-bottom:20px}
     .vortex-recap-kicker{margin-bottom:9px;color:#9c8cb9;font-size:9px;font-weight:800;letter-spacing:.24em}
     .vortex-recap-title{display:flex;justify-content:center;flex-wrap:wrap;gap:0;color:#f3edff;font-size:clamp(29px,8vw,43px);font-weight:1000;letter-spacing:.045em;line-height:1.08;text-shadow:0 0 26px rgba(189,157,255,.26)}
-    .vortex-recap-title span{display:inline-block;opacity:0;transform:translateY(13px) rotateX(-65deg);animation:vortexRecapGlyph .48s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--glyph-delay,0ms)}
+    .vortex-recap-title span{display:inline-block;opacity:0;transform:translateY(13px) rotateX(-65deg);animation:vortexRecapGlyph .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--glyph-delay,0ms)}
     .vortex-recap-card.is-win .vortex-recap-title{color:#d9c5ff;text-shadow:0 0 28px rgba(163,112,255,.5)}
     .vortex-recap-card.is-loss .vortex-recap-title{color:#d6cce8}
     .vortex-recap-subtitle{margin-top:9px;color:#aaa0bf;font-size:10px;letter-spacing:.1em}
@@ -3487,7 +3487,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
           const glyph = document.createElement("span");
           glyph.textContent = char === " " ? "\u00a0" : char;
           glyph.setAttribute("aria-hidden", "true");
-          glyph.style.setProperty("--glyph-delay", (index * 38) + "ms");
+          glyph.style.setProperty("--glyph-delay", (index * 95) + "ms");
           element.append(glyph);
         });
       }
@@ -3555,7 +3555,7 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         $("vortex-recap-old").textContent = oldElo == null ? "—" : oldElo.toLocaleString("ru-RU");
         const newEloNode = $("vortex-recap-new");
         if (oldElo == null || newElo == null) newEloNode.textContent = "—";
-        else { newEloNode.textContent = oldElo.toLocaleString("ru-RU"); animateRecapNumber(newEloNode, oldElo, newElo, 1500); }
+        else { newEloNode.textContent = oldElo.toLocaleString("ru-RU"); animateRecapNumber(newEloNode, oldElo, newElo, 6000); }
 
         const delta = recap.elo_change == null ? null : Number(recap.elo_change);
         const deltaNode = $("vortex-recap-delta");
@@ -3564,14 +3564,14 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
         deltaNode.textContent = delta == null ? "ИЗМЕНЕНИЕ ELO НЕ ЗАПИСАНО" :
           (delta > 0 ? "+" : "") + delta.toLocaleString("ru-RU") + " ELO";
 
-        animateRecapNumber($("vortex-recap-kills"), 0, Number(recap.kills || 0), 950);
-        animateRecapNumber($("vortex-recap-deaths"), 0, Number(recap.deaths || 0), 950);
+        animateRecapNumber($("vortex-recap-kills"), 0, Number(recap.kills || 0), 6000);
+        animateRecapNumber($("vortex-recap-deaths"), 0, Number(recap.deaths || 0), 6000);
         const kdNode = $("vortex-recap-kd");
         kdNode.textContent = "0.00";
         const kd = Number(recap.kd || 0);
         const kdStart = performance.now();
         const kdTick = now => {
-          const progress = Math.min(1, (now - kdStart) / 1000);
+          const progress = Math.min(1, (now - kdStart) / 6000);
           const eased = 1 - Math.pow(1 - progress, 4);
           kdNode.textContent = (kd * eased).toFixed(2);
           if (progress < 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(kdTick);
