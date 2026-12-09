@@ -2661,6 +2661,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           <button type="button" data-store-filter="victory_effect">ЭФФЕКТЫ</button>
         </div>
         <div class="vortex-store-list" id="vortex-store-list"><div class="empty">Загружаем витрину…</div></div>
+        <section class="vortex-daily-tasks">
+          <div class="vortex-daily-tasks-head"><strong>ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</strong><small>ОБНОВЛЯЮТСЯ КАЖДЫЙ ДЕНЬ</small></div>
+          <div id="vortex-daily-tasks-list"><div class="empty">Загружаем задания…</div></div>
+        </section>
         <div class="vortex-store-note" id="vortex-store-note" role="status"></div>
         <section class="admin-tool-view" id="vortex-economy-admin" hidden>
           <h3>УПРАВЛЕНИЕ ЭКОНОМИКОЙ</h3>
@@ -7614,9 +7618,82 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           $("store-balance").textContent=Number(data.balance ?? vortexCoinBalance ?? 0).toLocaleString("ru-RU");
           vortexStoreItems=data.items||[];
           renderVortexStore();
+          loadVortexDailyTasks();
+          loadVortexEconomyAdmin();
           if(note)note.textContent=vortexStoreMode==="shop"?"Покупки навсегда остаются в коллекции аккаунта.":"Серым отмечены предметы, которые ещё можно открыть.";
         } catch(error) {list.textContent="Не удалось загрузить раздел: "+formatApiError(error);}
       }
+
+      async function loadVortexDailyTasks(){
+        const list=$("vortex-daily-tasks-list");if(!list)return;
+        try{
+          const data=await api("/api/v1/coins/tasks");
+          list.replaceChildren();
+          (data.tasks||[]).forEach(task=>{
+            const card=document.createElement("div");card.className="vortex-daily-task";
+            const top=document.createElement("div");top.className="vortex-daily-task-top";
+            const title=document.createElement("strong");title.textContent=task.title;
+            const reward=document.createElement("small");reward.textContent="+"+task.reward+" ◈";top.append(title,reward);
+            const track=document.createElement("div");track.className="vortex-daily-task-track";
+            const fill=document.createElement("i");fill.style.width=Math.min(100,task.progress/task.goal*100)+"%";track.append(fill);
+            const bottom=document.createElement("div");bottom.className="vortex-daily-task-bottom";
+            const progress=document.createElement("span");progress.textContent=task.progress+"/"+task.goal;
+            const claim=document.createElement("button");claim.type="button";
+            claim.textContent=task.claimed?"ПОЛУЧЕНО":task.completed?"ЗАБРАТЬ":"В ПРОЦЕССЕ";
+            claim.disabled=!task.completed||task.claimed;
+            if(task.completed&&!task.claimed)claim.addEventListener("click",async()=>{
+              claim.disabled=true;claim.textContent="…";
+              try{
+                const result=await api("/api/v1/coins/tasks/"+encodeURIComponent(task.key)+"/claim",{method:"POST"});
+                updateVortexCoins(Number(result.balance||0));
+                $("store-balance").textContent=Number(result.balance||0).toLocaleString("ru-RU");
+                await loadVortexDailyTasks();
+              }catch(error){claim.disabled=false;claim.textContent="ЗАБРАТЬ";$("vortex-store-note").textContent=formatApiError(error);}
+            });
+            bottom.append(progress,claim);card.append(top,track,bottom);list.append(card);
+          });
+          if(!data.tasks?.length)list.textContent="Заданий пока нет.";
+        }catch(error){list.textContent="Не удалось загрузить задания: "+formatApiError(error);}
+      }
+
+      async function loadVortexEconomyAdmin(){
+        const panel=$("vortex-economy-admin");
+        if(!panel)return;
+        panel.hidden=!isAdminUser;
+        if(!isAdminUser)return;
+        const note=$("coin-admin-note");
+        try{
+          const data=await api("/api/v1/coins/admin/config");
+          const config=data.config||{};
+          $("coin-admin-win").value=config.match_win??50;
+          $("coin-admin-loss").value=config.match_loss??20;
+          $("coin-admin-streak").value=config.win_streak_step??10;
+          $("coin-admin-first").value=config.first_win_daily??30;
+          $("coin-admin-limit").value=config.same_opponent_daily_limit??2;
+          $("coin-admin-login").value=config.daily_login_rewards??"20,25,30,35,40,45,60";
+        }catch(error){if(note)note.textContent="Не удалось загрузить настройки: "+formatApiError(error);}
+      }
+      $("coin-admin-save")?.addEventListener("click",async()=>{
+        const button=$("coin-admin-save"),note=$("coin-admin-note");
+        const number=id=>Number($(id).value);
+        const payload={
+          match_win:number("coin-admin-win"),
+          match_loss:number("coin-admin-loss"),
+          win_streak_step:number("coin-admin-streak"),
+          first_win_daily:number("coin-admin-first"),
+          same_opponent_daily_limit:number("coin-admin-limit"),
+          daily_login_rewards:$("coin-admin-login").value.trim()
+        };
+        if(Object.entries(payload).some(([key,value])=>key!=="daily_login_rewards"&&(!Number.isInteger(value)||value<0))){
+          note.textContent="Числовые значения должны быть целыми числами не меньше нуля.";return;
+        }
+        button.disabled=true;button.textContent="СОХРАНЕНИЕ…";
+        try{
+          await api("/api/v1/coins/admin/config",{method:"PUT",body:payload});
+          note.textContent="Настройки экономики сохранены.";
+        }catch(error){note.textContent="Ошибка сохранения: "+formatApiError(error);}
+        finally{button.disabled=false;button.textContent="СОХРАНИТЬ НАСТРОЙКИ";}
+      });
 
       function renderVortexStore() {
         const list=$("vortex-store-list");if(!list)return;
