@@ -7832,6 +7832,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             const reason=String(tx.reason||"");
             title.textContent=reason.startsWith("admin_adjustment:")?"Администратор: "+reason.slice("admin_adjustment:".length).trim():
               reason.startsWith("daily_task:")?"Задание: "+reason.slice("daily_task:".length).replaceAll("_"," "):
+              reason==="shop_purchase"?"Покупка: "+(tx.reference_value||"предмет"):
               labels[reason]||reason.replaceAll("_"," ")||"Операция";
             const meta=document.createElement("small");meta.textContent=String(tx.created_at||"").slice(0,16)+(tx.balance_after!==undefined?" · баланс "+Number(tx.balance_after).toLocaleString("ru-RU"):"");
             copy.append(title,meta);
