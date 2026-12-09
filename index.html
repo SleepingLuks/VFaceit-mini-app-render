@@ -2269,6 +2269,14 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
 
 
+
+    .match-team-avatar.frame-violet{box-shadow:0 0 0 2px rgba(174,130,255,.9),0 0 12px rgba(146,95,228,.35)}
+    .match-team-avatar.frame-gold{box-shadow:0 0 0 2px #dcb45f,0 0 12px rgba(220,180,95,.4)}
+    .match-team-avatar.frame-ice{box-shadow:0 0 0 2px #8edcff,0 0 12px rgba(105,205,255,.35)}
+    .match-team-slot .name-gold{color:#edc76f!important;text-shadow:0 0 8px rgba(225,183,91,.2)}
+    .match-team-slot .name-neon{color:#9deaff!important;text-shadow:0 0 7px rgba(74,214,255,.35)}
+    .match-team-slot .name-gradient{background:linear-gradient(90deg,#c7a5ff,#f0c5ff,#9ecfff);background-clip:text;-webkit-background-clip:text;color:transparent!important}
+
 </style>
 </head>
 <body>
@@ -5009,7 +5017,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
           if(refresh && sharedMode && matchModeLabels[sharedMode]) selectedMatchMode=sharedMode;
           syncMatchModeTiles();
           const size=matchTeamSize();
-          const signature=JSON.stringify({partyId:party?.id||0,leaderId,mode:sharedMode,members:members.map(m=>[m.user_id,m.nickname,m.elo,m.leader]),size});
+          const signature=JSON.stringify({partyId:party?.id||0,leaderId,mode:sharedMode,members:members.map(m=>[m.user_id,m.nickname,m.elo,m.leader,m.active_title,m.frame_id,m.name_color_id,m.badge_icon]),size});
           $("match-team-count").textContent=members.length+" / "+size;
           syncMatchModeTiles();
           syncMatchSearchButton();
@@ -5020,7 +5028,12 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
             const slot=document.createElement("div");slot.className="match-team-slot";slot.dataset.playerId=String(member.user_id);
             const avatar=makeMatchAvatar(member.user_id,member.nickname,Number(member.user_id)===myId);
             if(Number(member.user_id)===leaderId){avatar.classList.add("is-leader");const crown=document.createElement("span");crown.className="match-leader-crown";crown.title="Лидер лобби";avatar.append(crown);}
-            slot.append(avatar);const label=document.createElement("small");label.textContent=member.nickname||"Игрок";label.style.cssText="display:block;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";slot.append(label);const elo=document.createElement("small");elo.textContent=Math.max(0,Number(member.elo||0)).toLocaleString("ru-RU")+" ELO";elo.style.cssText="display:block;margin-top:-3px;color:#bca6e8;font-size:8px;font-weight:800";slot.append(elo);
+            const frameClass=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame_ice":"frame-ice"})[member.frame_id];if(frameClass)avatar.classList.add(frameClass);
+            slot.append(avatar);
+            const label=document.createElement("small");label.textContent=(member.badge_icon?member.badge_icon+" ":"")+(member.nickname||"Игрок");label.style.cssText="display:block;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+            const nameClass=({"name_gold":"name-gold","name_neon":"name-neon","name_gradient":"name-gradient"})[member.name_color_id];if(nameClass)label.classList.add(nameClass);slot.append(label);
+            if(member.active_title){const title=document.createElement("small");title.textContent=member.active_title;title.style.cssText="display:block;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c5a6f2;font-size:7px;font-weight:800";slot.append(title);}
+            const elo=document.createElement("small");elo.textContent=Math.max(0,Number(member.elo||0)).toLocaleString("ru-RU")+" ELO";elo.style.cssText="display:block;margin-top:-3px;color:#bca6e8;font-size:8px;font-weight:800";slot.append(elo);
             slot.addEventListener("click",event=>{event.stopPropagation();if(Number(member.user_id)===myId)document.querySelector('[data-tab="profile"]')?.click();else openPlayerActions(member.user_id,member.nickname,slot,{x:event.clientX,y:event.clientY});});target.append(slot);
           });
           for(let n=members.length;n<size;n++){
