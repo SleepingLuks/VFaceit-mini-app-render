@@ -1977,10 +1977,9 @@ body.admin-theme .positive,body.admin-theme .negative{color:#ff7884} body.admin-
       background:radial-gradient(ellipse at 100% 0,rgba(143,100,218,.2),transparent 55%),linear-gradient(145deg,rgba(43,34,67,.96),rgba(17,15,28,.98));
       box-shadow:inset 0 1px 0 rgba(255,255,255,.075),0 16px 36px rgba(0,0,0,.24),0 0 25px rgba(130,89,205,.08);
     }
-    #view-matches .active-match-card:before{
-      content:"LIVE MATCH";position:absolute;z-index:-1;right:14px;top:13px;
-      color:rgba(204,180,244,.1);font-size:24px;font-weight:950;letter-spacing:.08em;pointer-events:none
-    }
+    /* The decorative LIVE MATCH watermark is intentionally disabled:
+       it collided with the status pill on compact match cards. */
+    #view-matches .active-match-card:before{content:none}
     #view-matches .active-match-card>div:first-child{min-width:0}
     #view-matches .active-match-card>div:first-child strong{
       display:block;margin:0 0 7px;color:#f5efff;font-size:17px;font-weight:950;letter-spacing:.035em;
