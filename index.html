@@ -3571,6 +3571,8 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         try {
           const result = await api("/api/v1/coins/daily", {method:"POST"});
           updateVortexCoins(Number(result.balance || 0));
+          const storeBalance = $("store-balance");
+          if (storeBalance) storeBalance.textContent = Number(result.balance || 0).toLocaleString("ru-RU");
           if (result.claimed) {
             alert("Ежедневный бонус: +" + result.amount + " Vortex Coins. День серии: " + result.streak_days + "/7.");
           } else {
