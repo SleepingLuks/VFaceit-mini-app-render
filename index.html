@@ -5866,13 +5866,16 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         if(searchState) searchState.textContent=found>=required?"VORTEX MATCHMAKING · СОСТАВ СОБРАН · ФОРМИРУЕМ МАТЧ":"VORTEX MATCHMAKING · ПОИСК АКТИВЕН";
         $("match-search-progress-fill").style.width=Math.min(100,found/required*100)+"%";
         const roster=Array.isArray(queue.found_players)?queue.found_players:[];
-        const rosterSignature=JSON.stringify(roster.map(player=>[player.user_id,player.nickname,player.active_title,player.frame_id,player.name_color_id,player.badge_icon]));
+        const rosterSignature=JSON.stringify(roster.map(player=>[player.user_id,player.nickname,player.active_title,player.frame_id,player.name_color_id,player.badge_icon,player.background_id]));
         if(rosterSignature!==matchSearchRosterSignature){
           matchSearchRosterSignature=rosterSignature;
           const rosterTarget=$("match-search-found");
           rosterTarget.replaceChildren();
           roster.forEach(player=>{
             const item=document.createElement("div");item.className="match-search-player";
+            const lobbyBackground=vortexBackgroundConfigs[player.background_id];
+            const lobbyPalette=lobbyBackground?.palettes?.[0];
+            if(lobbyPalette?.background){item.dataset.profileBackground=player.background_id;item.style.backgroundImage="linear-gradient(rgba(8,7,16,.38),rgba(8,7,16,.58)),"+lobbyPalette.background;item.style.backgroundSize="cover";item.style.backgroundPosition="center";}
             const avatar=createPlayerAvatar("/api/v1/players/"+encodeURIComponent(player.user_id)+"/avatar",player.nickname,25);
             avatar.classList.add("match-search-player-avatar");
             const frameClass=({"frame_violet":"frame-violet","frame_gold":"frame-gold","frame_ice":"frame-ice"})[player.frame_id];if(frameClass)avatar.classList.add(frameClass);
