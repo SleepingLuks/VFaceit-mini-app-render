@@ -1,0 +1,363 @@
+{
+  "version": 1,
+  "backgrounds": [
+    {
+      "id": "background_abyss",
+      "name": "Тёмная бездна",
+      "effect": "stars",
+      "particles": 18,
+      "palettes": [
+        {
+          "label": "Полярная",
+          "background": "radial-gradient(ellipse at 82% 18%,rgba(83,150,210,.28),transparent 48%),linear-gradient(125deg,#07101e,#17263d 55%,#090f20)"
+        },
+        {
+          "label": "Аметист",
+          "background": "radial-gradient(ellipse at 80% 18%,rgba(154,104,230,.3),transparent 48%),linear-gradient(125deg,#100b24,#292044 55%,#0a1022)"
+        }
+      ]
+    },
+    {
+      "id": "background_violet",
+      "name": "Фиолетовый импульс",
+      "effect": "violet",
+      "particles": 22,
+      "palettes": [
+        {
+          "label": "Violet",
+          "background": "radial-gradient(ellipse at 22% 25%,rgba(190,120,255,.38),transparent 45%),linear-gradient(125deg,#21103a,#572b82 55%,#140f2b)"
+        },
+        {
+          "label": "Ultraviolet",
+          "background": "radial-gradient(ellipse at 78% 25%,rgba(90,120,255,.36),transparent 45%),linear-gradient(125deg,#0e1233,#33266e 55%,#0c1026)"
+        }
+      ]
+    },
+    {
+      "id": "background_nebula",
+      "name": "Туманность",
+      "effect": "nebula",
+      "particles": 26,
+      "palettes": [
+        {
+          "label": "Космос",
+          "background": "radial-gradient(ellipse at 78% 18%,rgba(157,112,230,.48),transparent 43%),linear-gradient(125deg,#0f0b23,#2c2353 60%,#0a1025)"
+        },
+        {
+          "label": "Полярная",
+          "background": "radial-gradient(ellipse at 78% 18%,rgba(83,190,220,.38),transparent 43%),linear-gradient(125deg,#071a2b,#183b56 60%,#0a1025)"
+        }
+      ]
+    },
+    {
+      "id": "background_rift",
+      "name": "Космический разлом",
+      "effect": "rift",
+      "particles": 24,
+      "palettes": [
+        {
+          "label": "Аметист",
+          "background": "radial-gradient(ellipse at 50% 48%,rgba(177,83,255,.4),transparent 35%),linear-gradient(125deg,#160d2c,#32134d 48%,#100c25)"
+        },
+        {
+          "label": "Рубин",
+          "background": "radial-gradient(ellipse at 50% 48%,rgba(255,75,115,.38),transparent 35%),linear-gradient(125deg,#240b20,#50152f 48%,#120b20)"
+        }
+      ]
+    },
+    {
+      "id": "background_aurora",
+      "name": "Северное сияние",
+      "effect": "fireflies",
+      "particles": 22,
+      "palettes": [
+        {
+          "label": "Бирюза",
+          "background": "radial-gradient(ellipse at 22% 20%,rgba(50,230,198,.3),transparent 48%),radial-gradient(ellipse at 78% 80%,rgba(139,91,255,.3),transparent 52%),linear-gradient(125deg,#081d2a,#17294b 55%,#17112f)"
+        },
+        {
+          "label": "Изумруд",
+          "background": "radial-gradient(ellipse at 22% 20%,rgba(67,255,156,.28),transparent 48%),linear-gradient(125deg,#071c1b,#12413a 55%,#10152c)"
+        }
+      ]
+    },
+    {
+      "id": "background_storm",
+      "name": "Звёздный шторм",
+      "effect": "snow",
+      "particles": 26,
+      "palettes": [
+        {
+          "label": "Лунный",
+          "background": "radial-gradient(ellipse at 70% 18%,rgba(142,126,255,.3),transparent 42%),linear-gradient(145deg,#080d22,#20204b 52%,#090f24)"
+        },
+        {
+          "label": "Ледяной",
+          "background": "radial-gradient(ellipse at 70% 18%,rgba(115,220,255,.32),transparent 42%),linear-gradient(145deg,#071927,#16415d 52%,#091425)"
+        }
+      ]
+    },
+    {
+      "id": "background_cyber",
+      "name": "Киберпространство",
+      "effect": "matrix",
+      "particles": 20,
+      "palettes": [
+        {
+          "label": "Неон",
+          "background": "linear-gradient(rgba(71,225,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(71,225,255,.08) 1px,transparent 1px),radial-gradient(ellipse at 50% 50%,rgba(53,116,255,.26),transparent 58%),linear-gradient(125deg,#071525,#101b3c,#100d2b)"
+        },
+        {
+          "label": "Матрица",
+          "background": "linear-gradient(rgba(92,255,130,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(92,255,130,.08) 1px,transparent 1px),radial-gradient(ellipse at 50% 50%,rgba(36,180,90,.25),transparent 58%),linear-gradient(125deg,#061a13,#103326,#091a20)"
+        }
+      ]
+    },
+    {
+      "id": "background_singularity",
+      "name": "Красная сингулярность",
+      "effect": "embers",
+      "particles": 24,
+      "palettes": [
+        {
+          "label": "Алый",
+          "background": "radial-gradient(ellipse at 52% 48%,rgba(255,65,76,.42),transparent 32%),linear-gradient(125deg,#210b1b,#3b1028 52%,#130b20)"
+        },
+        {
+          "label": "Золото",
+          "background": "radial-gradient(ellipse at 52% 48%,rgba(255,177,65,.38),transparent 32%),linear-gradient(125deg,#211508,#493018 52%,#170d17)"
+        }
+      ]
+    },
+    {
+      "id": "background_night_city",
+      "name": "Ночной город",
+      "effect": "rain",
+      "particles": 24,
+      "palettes": [
+        {
+          "label": "Неоновый синий",
+          "background": "radial-gradient(ellipse at 20% 15%,rgba(40,145,255,.35),transparent 38%),radial-gradient(ellipse at 80% 65%,rgba(180,60,255,.22),transparent 45%),linear-gradient(125deg,#050d20,#101d39 55%,#090c1c)"
+        },
+        {
+          "label": "Неоновый розовый",
+          "background": "radial-gradient(ellipse at 20% 15%,rgba(255,65,165,.3),transparent 38%),radial-gradient(ellipse at 80% 65%,rgba(70,100,255,.25),transparent 45%),linear-gradient(125deg,#17091f,#29152f 55%,#0b0d20)"
+        }
+      ]
+    },
+    {
+      "id": "background_emerald_fog",
+      "name": "Изумрудный туман",
+      "effect": "fireflies",
+      "particles": 24,
+      "palettes": [
+        {
+          "label": "Изумруд",
+          "background": "radial-gradient(ellipse at 25% 45%,rgba(30,220,145,.34),transparent 48%),radial-gradient(ellipse at 75% 55%,rgba(80,255,180,.16),transparent 50%),linear-gradient(125deg,#041a18,#0d3a31 55%,#071b20)"
+        },
+        {
+          "label": "Малахит",
+          "background": "radial-gradient(ellipse at 25% 45%,rgba(130,230,90,.3),transparent 48%),linear-gradient(125deg,#111d12,#294323 55%,#091b1b)"
+        }
+      ]
+    },
+    {
+      "id": "background_ice_storm",
+      "name": "Ледяной шторм",
+      "effect": "snow",
+      "particles": 28,
+      "palettes": [
+        {
+          "label": "Арктика",
+          "background": "radial-gradient(ellipse at 50% 5%,rgba(160,235,255,.34),transparent 45%),linear-gradient(125deg,#071a2b,#16405c 55%,#0a172a)"
+        },
+        {
+          "label": "Ледяная лаванда",
+          "background": "radial-gradient(ellipse at 50% 5%,rgba(192,190,255,.32),transparent 45%),linear-gradient(125deg,#10152e,#30365d 55%,#11172a)"
+        }
+      ]
+    },
+    {
+      "id": "background_synthwave",
+      "name": "Синтвейв-закат",
+      "effect": "grid",
+      "particles": 16,
+      "palettes": [
+        {
+          "label": "Закат",
+          "background": "radial-gradient(ellipse at 50% 35%,rgba(255,103,152,.45),transparent 40%),linear-gradient(180deg,#260e35,#7a2c62 48%,#160d2b)"
+        },
+        {
+          "label": "Кибер-сумерки",
+          "background": "radial-gradient(ellipse at 50% 35%,rgba(255,153,76,.38),transparent 40%),linear-gradient(180deg,#1b153b,#4e3b70 48%,#10102b)"
+        }
+      ]
+    },
+    {
+      "id": "background_lava",
+      "name": "Лавовый разлом",
+      "effect": "embers",
+      "particles": 28,
+      "palettes": [
+        {
+          "label": "Магма",
+          "background": "radial-gradient(ellipse at 50% 55%,rgba(255,90,20,.42),transparent 40%),linear-gradient(125deg,#190809,#4a1710 55%,#10080c)"
+        },
+        {
+          "label": "Пепел",
+          "background": "radial-gradient(ellipse at 50% 55%,rgba(255,155,55,.3),transparent 40%),linear-gradient(125deg,#17100d,#423027 55%,#100b0c)"
+        }
+      ]
+    },
+    {
+      "id": "background_matrix_rain",
+      "name": "Матричный дождь",
+      "effect": "matrix",
+      "particles": 28,
+      "palettes": [
+        {
+          "label": "Классика",
+          "background": "radial-gradient(ellipse at 50% 45%,rgba(40,210,100,.2),transparent 48%),linear-gradient(125deg,#03140c,#09291b 55%,#050e0b)"
+        },
+        {
+          "label": "Токсичный",
+          "background": "radial-gradient(ellipse at 50% 45%,rgba(160,255,45,.22),transparent 48%),linear-gradient(125deg,#111907,#263511 55%,#080f0b)"
+        }
+      ]
+    },
+    {
+      "id": "background_thunderstorm",
+      "name": "Гроза",
+      "effect": "lightning",
+      "particles": 26,
+      "palettes": [
+        {
+          "label": "Шторм",
+          "background": "radial-gradient(ellipse at 70% 10%,rgba(130,150,255,.3),transparent 42%),linear-gradient(125deg,#070b1a,#171d37 55%,#080d1b)"
+        },
+        {
+          "label": "Багровая буря",
+          "background": "radial-gradient(ellipse at 70% 10%,rgba(255,95,130,.22),transparent 42%),linear-gradient(125deg,#180a19,#301629 55%,#0c0b1b)"
+        }
+      ]
+    },
+    {
+      "id": "background_electric_network",
+      "name": "Электрическая сеть",
+      "effect": "network",
+      "particles": 24,
+      "palettes": [
+        {
+          "label": "Плазма",
+          "background": "radial-gradient(ellipse at 50% 50%,rgba(60,200,255,.28),transparent 55%),linear-gradient(125deg,#061627,#102e48 55%,#09152a)"
+        },
+        {
+          "label": "Фиолетовая сеть",
+          "background": "radial-gradient(ellipse at 50% 50%,rgba(175,95,255,.3),transparent 55%),linear-gradient(125deg,#130b27,#30204b 55%,#0d1027)"
+        }
+      ]
+    },
+    {
+      "id": "background_vortex_funnel",
+      "name": "Воронка Vortex",
+      "effect": "vortex",
+      "particles": 30,
+      "palettes": [
+        {
+          "label": "Вихрь",
+          "background": "radial-gradient(ellipse at 50% 50%,rgba(150,90,255,.48),transparent 35%),linear-gradient(125deg,#080d27,#25185b 55%,#080d20)"
+        },
+        {
+          "label": "Глубокий космос",
+          "background": "radial-gradient(ellipse at 50% 50%,rgba(70,160,255,.42),transparent 35%),linear-gradient(125deg,#06152b,#142f63 55%,#070d20)"
+        }
+      ]
+    },
+    {
+      "id": "background_golden_champion",
+      "name": "Золотой чемпион",
+      "effect": "confetti",
+      "particles": 24,
+      "palettes": [
+        {
+          "label": "Чемпион",
+          "background": "radial-gradient(ellipse at 50% 5%,rgba(255,213,100,.38),transparent 46%),linear-gradient(125deg,#201609,#4a3512 55%,#15100b)"
+        },
+        {
+          "label": "Платина",
+          "background": "radial-gradient(ellipse at 50% 5%,rgba(210,230,255,.3),transparent 46%),linear-gradient(125deg,#111923,#35465b 55%,#10121b)"
+        }
+      ]
+    },
+    {
+      "id": "background_cyber_glitch",
+      "name": "Кибер-глитч",
+      "effect": "glitch",
+      "particles": 22,
+      "palettes": [
+        {
+          "label": "RGB",
+          "background": "linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),radial-gradient(ellipse at 50% 50%,rgba(255,50,120,.2),transparent 55%),linear-gradient(125deg,#090a16,#17162a 55%,#090d18)"
+        },
+        {
+          "label": "Лазер",
+          "background": "linear-gradient(rgba(80,235,255,.05) 1px,transparent 1px),radial-gradient(ellipse at 50% 50%,rgba(40,190,255,.22),transparent 55%),linear-gradient(125deg,#06121a,#14273a 55%,#090d18)"
+        }
+      ]
+    },
+    {
+      "id": "achievement_season_champion",
+      "name": "Чемпион сезона",
+      "effect": "confetti",
+      "particles": 24,
+      "exclusive": true,
+      "condition": "Топ-3 сезона",
+      "palettes": [
+        {
+          "label": "Корона",
+          "background": "radial-gradient(ellipse at 50% 5%,rgba(255,213,100,.38),transparent 46%),linear-gradient(125deg,#211707,#503711 55%,#17100a)"
+        },
+        {
+          "label": "Аметист",
+          "background": "radial-gradient(ellipse at 50% 5%,rgba(191,150,255,.35),transparent 46%),linear-gradient(125deg,#170d2c,#38215c 55%,#100b1d)"
+        }
+      ]
+    },
+    {
+      "id": "achievement_streak_10",
+      "name": "Серия 10",
+      "effect": "embers",
+      "particles": 28,
+      "exclusive": true,
+      "condition": "10 побед подряд",
+      "palettes": [
+        {
+          "label": "Пламя",
+          "background": "radial-gradient(ellipse at 50% 45%,rgba(255,90,20,.42),transparent 40%),linear-gradient(125deg,#1d0907,#551a10 55%,#12090b)"
+        },
+        {
+          "label": "Синее пламя",
+          "background": "radial-gradient(ellipse at 50% 45%,rgba(60,160,255,.38),transparent 40%),linear-gradient(125deg,#071326,#142e55 55%,#080d1b)"
+        }
+      ]
+    },
+    {
+      "id": "achievement_veteran",
+      "name": "Ветеран",
+      "effect": "stars",
+      "particles": 20,
+      "exclusive": true,
+      "condition": "100 матчей",
+      "palettes": [
+        {
+          "label": "Сталь",
+          "background": "radial-gradient(ellipse at 50% 45%,rgba(165,185,205,.25),transparent 48%),linear-gradient(125deg,#101720,#283744 55%,#0b111a)"
+        },
+        {
+          "label": "Бронза",
+          "background": "radial-gradient(ellipse at 50% 45%,rgba(211,150,90,.26),transparent 48%),linear-gradient(125deg,#1a120d,#3c2b1d 55%,#100c0a)"
+        }
+      ]
+    }
+  ]
+}
