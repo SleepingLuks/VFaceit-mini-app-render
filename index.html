@@ -6634,7 +6634,9 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
         if(!selectedCoinPlayer)return;
         const itemId=$("admin-coins-item").value;
         if(!confirm("Забрать выбранный предмет у игрока?"))return;
-        try{const data=await api("/api/v1/coins/admin/"+selectedCoinPlayer+"/items/"+encodeURIComponent(itemId),{method:"DELETE"});
+        const reason=$("admin-coins-reason").value.trim();
+        if(reason.length<3){$("admin-coins-note").textContent="Укажи причину изъятия предмета.";return;}
+        try{const data=await api("/api/v1/coins/admin/"+selectedCoinPlayer+"/items/"+encodeURIComponent(itemId),{method:"DELETE",body:{reason}});
           $("admin-coins-note").textContent=data.revoked?"Предмет изъят.":"У игрока нет этого предмета.";
         }catch(error){$("admin-coins-note").textContent=formatApiError(error);}
       });
