@@ -5032,7 +5032,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const note=document.createElement("small");note.className="vortex-background-preview-note";
         note.textContent="Это временный просмотр. Покупка и экипировка не изменяются, пока ты не нажмёшь кнопку действия.";
         panel.append(head,cardWrap,details,controls,note);overlay.append(panel);
-        applyProfileCanvasBackground(clone,itemId);
+        document.body.append(overlay);
+        requestAnimationFrame(()=>applyProfileCanvasBackground(clone,itemId));
         const close=()=>overlay.remove();
         headClose.addEventListener("click",close);closeButton.addEventListener("click",close);
         action.addEventListener("click",async()=>{
@@ -5049,7 +5050,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           }
         });
         overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
-        document.body.append(overlay);
       }
       function applyVortexProfile(p) {
         p = p || {};
@@ -9643,7 +9643,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 </style>
 
 
-<script type="module" src="./backgrounds/index.js?v=9"></script>
+<script type="module" src="./backgrounds/index.js?v=10"></script>
 <script id="vortex-service-worker-registration">
 (() => {
   if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
