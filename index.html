@@ -4688,7 +4688,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const right = document.createElement("div");
         right.className = "rowvalue";
 
-        title.textContent="VORTEX #"+match.match_id;
+        title.textContent="VORTEX MATCH ROOM · #"+match.match_id;
         detail.textContent=(match.mode_name||match.mode||"RANKED")+" · "+(match.map||"Карта не выбрана")+" · "+(match.opponent||"Состав формируется");
         right.textContent=match.status==="active"?"В ИГРЕ":"ОЖИДАНИЕ";
         left.append(title,detail);target.append(left,right);
