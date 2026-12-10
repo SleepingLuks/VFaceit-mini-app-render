@@ -119,9 +119,26 @@
     const required=Math.max(2,Number(bits[1])||({"1v1":2,"4v4":8,"5v5":10,"melee1v1":2,"melee2v2":4})[modeKey()]||2);
     const mode=modeKey(), perTeam=({"1v1":1,"4v4":4,"5v5":5,"melee1v1":1,"melee2v2":2})[mode]||1;
     const pct=Math.min(100,Math.round(found/required*100));
-    $("mm-state").textContent=found>=required?"СОСТАВ СОБРАН · ПОДТВЕРЖДЕНИЕ":"ПОИСК СОПЕРНИКОВ";
-    $("mm-sub").textContent=found>=required?"Игроки найдены. Ожидаем подтверждение состава.":("Найдено "+found+" из "+required+" игроков · поиск продолжается");
-    $("mm-progress-fill").style.width=pct+"%";
+    const offerActive=Boolean(offerPanel&&!offerPanel.hidden);
+    const roomCreated=roomRows.length>0;
+    const foundPending=$("match-search-start")?.textContent?.includes("МАТЧ НАЙДЕН");
+    if(roomCreated){
+      $("mm-state").textContent="КОМНАТА СОЗДАНА";
+      $("mm-sub").textContent="Матч подтверждён. Название комнаты и пароль доступны ниже.";
+      $("mm-progress-fill").style.width="100%";
+    }else if(offerActive){
+      $("mm-state").textContent="ПОДТВЕРДИ УЧАСТИЕ";
+      $("mm-sub").textContent=$("match-acceptance-sub")?.textContent?.trim()||"Состав собран. Ожидаем подтверждения игроков.";
+      $("mm-progress-fill").style.width="100%";
+    }else if(foundPending){
+      $("mm-state").textContent="МАТЧ НАЙДЕН · ПОДГОТОВКА";
+      $("mm-sub").textContent="Состав собран. Загружаем подтверждение и комнату.";
+      $("mm-progress-fill").style.width="100%";
+    }else{
+      $("mm-state").textContent=found>=required?"СОСТАВ СОБРАН · ФОРМИРУЕМ МАТЧ":"ПОИСК СОПЕРНИКОВ";
+      $("mm-sub").textContent=found>=required?"Игроки найдены. Формируем подтверждение матча.":("Найдено "+found+" из "+required+" игроков · поиск продолжается");
+      $("mm-progress-fill").style.width=pct+"%";
+    }
     const a=$("mm-a"),b=$("mm-b");a.replaceChildren();b.replaceChildren();
     const sideNodes=[...document.querySelectorAll("#match-acceptance-panel .vortex-live-room-side")];
     const sidePlayers=sideNodes.length>=2?sideNodes.map(side=>[...side.querySelectorAll(".match-acceptance-player")].map(entry=>({
@@ -164,9 +181,14 @@
   function requestCancel(){
     if(cancelRequested)return;
     const offerPanel=$("match-acceptance-panel");
-    if(offerPanel&&!offerPanel.hidden&&$("mm-ready-slot")?.querySelector(".match-acceptance-actions")){
+    if((offerPanel&&!offerPanel.hidden)||$("match-search-start")?.textContent?.includes("МАТЧ НАЙДЕН")){
       $("mm-state").textContent="МАТЧ НАЙДЕН · ПОДТВЕРДИ ГОТОВНОСТЬ";
-      $("mm-sub").textContent="Нажми «ГОТОВ» или «ОТКАЗАТЬСЯ» прямо здесь. Лобби закрывать не нужно.";
+      $("mm-sub").textContent="Подтверди участие кнопкой «ГОТОВ» или откажись. Поиск уже завершён.";
+      return;
+    }
+    if(document.querySelector("#matches-active .active-match-room")){
+      $("mm-state").textContent="КОМНАТА СОЗДАНА";
+      $("mm-sub").textContent="Матч подтверждён. Данные комнаты показаны ниже.";
       return;
     }
     cancelRequested=true;sync();
