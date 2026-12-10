@@ -2321,23 +2321,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
   
 
-/* VORTEX queue lobby: take over the Match Center while the player waits. */
-#match-search-status:not([hidden]){position:fixed;inset:0;z-index:1200;width:100%;height:100%;height:var(--tg-viewport-height,100dvh);max-height:var(--tg-viewport-height,100dvh);overflow-y:auto;overflow-x:hidden;margin:0;padding:calc(28px + env(safe-area-inset-top)) 18px calc(108px + env(safe-area-inset-bottom));border:0;border-radius:0;background:radial-gradient(ellipse at 50% 0,rgba(104,70,164,.28),transparent 58%),linear-gradient(155deg,#171426 0%,#100f1b 100%);box-shadow:none;display:flex;flex-direction:column;justify-content:flex-start;gap:0}
-#match-search-status:not([hidden]):before{content:"VORTEX MATCH ROOM";display:block;margin:4px 0 9px;color:#bba1ed;font-size:10px;font-weight:900;letter-spacing:.22em}
-#match-search-status:not([hidden]):after{content:"ОЖИДАНИЕ ИГРОКОВ · СОСТАВ ФОРМИРУЕТСЯ";display:block;order:4;margin-top:24px;padding:15px 12px;border:1px solid rgba(166,132,238,.2);border-radius:12px;background:rgba(255,255,255,.025);color:#9f96b9;text-align:center;font-size:9px;font-weight:800;letter-spacing:.12em}
-#match-search-status:not([hidden]) .match-search-status-top{padding:18px 15px;border:1px solid rgba(166,132,238,.28);border-radius:15px;background:rgba(31,27,49,.72)}
-#match-search-status:not([hidden]) .match-search-status-top strong{font-size:19px}
-#match-search-status:not([hidden]) .match-search-count{margin-top:22px;font-size:11px}
-#match-search-status:not([hidden]) .match-search-progress{height:9px}
-#match-search-status:not([hidden]) .match-search-found{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
-#match-search-status:not([hidden]) .match-search-player,#match-search-status:not([hidden]) .match-search-empty-slot{min-height:66px;max-width:none;padding:10px;border:1px solid rgba(180,145,245,.25);border-radius:13px;background:rgba(255,255,255,.035)}
-#match-search-status:not([hidden]) .match-search-player{gap:9px}
-#match-search-status:not([hidden]) .match-search-player-avatar{width:34px;height:34px;flex:none}
-#match-search-status:not([hidden]) .match-search-player-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#match-search-status:not([hidden]) .match-search-empty-slot{display:flex;align-items:center;gap:9px;color:#716b87;font-size:10px;font-weight:800}
-#match-search-status:not([hidden]) .match-search-empty-slot i{display:grid;place-items:center;width:34px;height:34px;border:1px dashed rgba(174,151,220,.3);border-radius:50%;font-style:normal;font-size:17px;color:#766b91}
-#match-search-start:not([hidden]){position:fixed;z-index:1201;left:18px;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:calc(100% - 36px);max-width:700px;margin:0 auto;padding:16px;border-radius:13px;box-shadow:0 12px 34px rgba(0,0,0,.38)}
-#match-search-status:not([hidden])~.section-title,#match-search-status:not([hidden])~.party-sync-indicator,#match-search-status:not([hidden])~.match-team-slots,#match-search-status:not([hidden])~.match-team-leave-row,#match-search-status:not([hidden])~.match-chat,#match-search-status:not([hidden])~.match-invite-list,#match-search-status:not([hidden])~.match-history-open,#match-search-status:not([hidden])~#matches-history-preview{display:none!important}
 </style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
