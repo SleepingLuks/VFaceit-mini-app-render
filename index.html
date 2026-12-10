@@ -5732,7 +5732,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           $("player-name").textContent = p.nickname;
           const activeTitleNode=$("profile-active-title"); activeTitleNode.textContent=p.activeTitle?String(p.activeTitle):""; activeTitleNode.hidden=!p.activeTitle;
           const profileCard=document.querySelector("#view-profile .profile");
-          const equippedBackgroundId=cosmetics.background?.item_id||player.background_id||"";
+          const equippedBackgroundId=player.background_id||cosmetics.background?.item_id||"";
           applyProfileCanvasBackground(profileCard,equippedBackgroundId);
           activeVortexVictoryEffect=cosmetics.victory_effect?.item_id||null;
           const activeBadge=$("profile-active-badge");
@@ -7742,7 +7742,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const profileCard = shell.querySelector(".profile");
         if (profileCard) {
           profileCard.style.setProperty("--lc",color);
-          const equippedBackgroundId=cosmetics.background?.item_id||p.background_id||"";
+          const equippedBackgroundId=p.background_id||cosmetics.background?.item_id||"";
           applyProfileCanvasBackground(profileCard,equippedBackgroundId);
           profileCard.classList.toggle("vortex-hot-streak",Number(stats.current_win_streak||0)>=5);
           profileCard.dataset.winStreak=String(Number(stats.current_win_streak||0));
