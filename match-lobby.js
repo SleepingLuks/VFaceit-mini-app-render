@@ -57,7 +57,7 @@
   layer.id = "vortex-match-layer";
   layer.innerHTML = `<main class="vml-shell">
     <div class="vml-top"><div class="vml-logo">V</div><div class="vml-heading"><b>СОРЕВНОВАТЕЛЬНЫЙ 1×1</b><small>VORTEX MATCH ROOM</small></div><div class="vml-phase" id="vml-phase">ОЖИДАНИЕ</div></div>
-    <section class="vml-search" id="vml-search"><strong>ТЕСТОВЫЙ МАТЧ 1v1</strong><p>Проверка полного цикла: поиск → принятие → бан карт → определение карты.</p><button class="vml-btn" id="vml-start">ТЕСТ МАТЧА 1v1</button></section>
+    <section class="vml-search" id="vml-search"><strong>ТЕСТОВЫЙ МАТЧ 1v1</strong><p>Проверка полного цикла: поиск → принятие → бан карт → определение карты.</p><button class="vml-btn" id="vml-start">ТЕСТ МАТЧА 1v1</button><p id="vml-error" role="status" aria-live="polite" style="display:none;margin:12px 0 0;color:#ff91a5;font-weight:800"></p></section>
     <section id="vml-lobby" class="vml-hidden">
       <div class="vml-note" id="vml-status">Поиск матча…</div>
       <div class="vml-maps" id="vml-maps"></div>
@@ -69,14 +69,40 @@
   </main>`;
   document.body.appendChild(layer);
 
+  function el(id){return layer.querySelector("#"+id);}
+  function showError(message){
+    const box=el("vml-error");
+    if(!box)return;
+    box.textContent=message||"Не удалось выполнить действие.";
+    box.style.display="block";
+  }
+  function clearError(){
+    const box=el("vml-error");
+    if(box){box.textContent="";box.style.display="none";}
+  }
   async function request(path, method="GET", body=null) {
-    const response = await fetch(API + "/api/v1/match-lobby" + path, { method, headers: headers(), body: body ? JSON.stringify(body) : undefined, cache:"no-store" });
+    if(!API) throw new Error("Не задан адрес API VORTEX.");
+    if(!initData()) throw new Error("Открой VORTEX через Telegram — данные авторизации не получены.");
+    let response;
+    try {
+      response = await fetch(API + "/api/v1/match-lobby" + path, { method, headers: headers(), body: body ? JSON.stringify(body) : undefined, cache:"no-store" });
+    } catch (_) {
+      throw new Error("Нет связи с сервером VORTEX. Проверь подключение и попробуй ещё раз.");
+    }
     let data = {};
     try { data = await response.json(); } catch (_) {}
-    if (!response.ok) throw new Error(data.detail || data.message || ("HTTP_" + response.status));
+    if (!response.ok) {
+      const detail=data.detail||data.message||("HTTP_"+response.status);
+      const messages={
+        TELEGRAM_AUTH_INITDATA_HEADER_MISSING:"Telegram не передал авторизацию. Закрой и заново открой Mini App через бота.",
+        TELEGRAM_AUTH_SIGNATURE_MISMATCH:"Не удалось подтвердить Telegram-авторизацию. Перезапусти Mini App.",
+        SITE_DISABLED:"Сайт временно отключён.",
+        MATCH_ALREADY_ACTIVE:"У тебя уже есть активный тестовый матч. Сначала сбрось его."
+      };
+      throw new Error(messages[detail]||String(detail));
+    }
     return data;
   }
-  function el(id){return layer.querySelector("#"+id);}
   function phaseName(status){
     return ({SEARCHING:"ПОИСК МАТЧА",MATCH_FOUND:"МАТЧ НАЙДЕН",WAITING_PLAYERS:"ОЖИДАНИЕ ИГРОКОВ",MAP_BAN:"БАН КАРТ",MAP_DECIDED:"КАРТА ОПРЕДЕЛЕНА",IN_GAME:"МАТЧ ЗАПУЩЕН",CANCELLED:"ОТМЕНЁН",TIMEOUT:"ТАЙМАУТ"})[status] || "ОЖИДАНИЕ";
   }
@@ -113,17 +139,24 @@
   async function refresh(){
     if(!opened||busy)return;
     try{const s=await request("/current");if(s.status!=="IDLE")render(s);else if(state)render(s);}
-    catch(e){el("vml-message").textContent="Ошибка связи: "+e.message;}
+    catch(e){showError("Ошибка связи: "+e.message);}
   }
   async function act(path,method,body){
     if(busy)return;busy=true;
+    clearError();
     try{render(await request(path,method,body));}
-    catch(e){el("vml-message").textContent="Не удалось выполнить действие: "+e.message;}
+    catch(e){showError("Не удалось выполнить действие: "+e.message);}
     finally{busy=false;}
   }
   launch.addEventListener("click",async()=>{opened=true;layer.classList.add("open");await refresh();if(!pollTimer)pollTimer=setInterval(refresh,1000);});
   el("vml-close").addEventListener("click",()=>{layer.classList.remove("open");opened=false;});
   el("vml-start").addEventListener("click",()=>act("/test","POST",{}));
-  el("vml-reset").addEventListener("click",async()=>{await act("/reset","POST",{});state=null;render({status:"IDLE"});});
+  el("vml-reset").addEventListener("click",async()=>{
+    if(busy)return;
+    busy=true;clearError();
+    try{await request("/reset","POST",{});state=null;render({status:"IDLE"});}
+    catch(e){showError("Не удалось сбросить тест: "+e.message);}
+    finally{busy=false;}
+  });
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&opened)refresh();});
 })();
