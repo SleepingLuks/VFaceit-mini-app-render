@@ -2471,6 +2471,21 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
   .profile.profile-bg-cyber:after,.profile.profile-bg-singularity:after{animation:none!important}
 }
 
+
+/* Remove the extra inset frame drawn over equipped profile backgrounds. */
+.profile.profile-bg-abyss:before,
+.profile.profile-bg-violet:before,
+.profile.profile-bg-nebula:before,
+.profile.profile-bg-rift:before,
+.profile.profile-bg-aurora:before,
+.profile.profile-bg-storm:before,
+.profile.profile-bg-cyber:before,
+.profile.profile-bg-singularity:before{
+  content:none!important;
+  display:none!important;
+  box-shadow:none!important;
+}
+
 </style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
