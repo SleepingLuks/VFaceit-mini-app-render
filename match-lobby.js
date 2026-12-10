@@ -176,8 +176,8 @@
     const messages={SEARCHING:"Поиск матча…",MATCH_FOUND:"Матч найден · собираем игроков…",WAITING_PLAYERS:"Ожидание игроков · принятие "+acceptLeft+" сек · карты заблокированы",MAP_BAN:"Бан карт · ход команды "+(s.turn_index%2===0?"A":"B")+" · "+(s.turn_index%2===0?banLeft:Math.max(0,Math.ceil(Number(s.bot_action_at||Date.now()/1000)-Date.now()/1000)))+" сек",MAP_DECIDED:"Карта определена"};
     el("vml-status").textContent=messages[s.status]||s.status;
     const maps=el("vml-maps");maps.replaceChildren();
-    if(s.status==="MAP_DECIDED"){
-      const chosen=document.createElement("div");chosen.className="vml-map selected";const title=document.createElement("span");title.textContent=s.selected_map||"КАРТА";const sub=document.createElement("small");sub.textContent="ВЫБРАНА ДЛЯ МАТЧА";chosen.append(title,sub);maps.append(chosen);
+    if(s.status==="MAP_DECIDED"||s.status==="IN_GAME"){
+      const chosen=document.createElement("div");chosen.className="vml-map selected";const title=document.createElement("span");title.textContent=s.selected_map||"КАРТА";const sub=document.createElement("small");sub.textContent=s.status==="IN_GAME"?"КАРТА МАТЧА · ЗАПУЩЕН":"ВЫБРАНА ДЛЯ МАТЧА";chosen.append(title,sub);maps.append(chosen);
     }else if(s.status==="MAP_BAN"){
       (s.maps||[]).forEach(id=>{const card=document.createElement("button");card.type="button";card.className="vml-map"+(s.banned_maps.includes(id)?" banned":"")+(s.can_ban&&!s.banned_maps.includes(id)?" clickable":"");const title=document.createElement("span");title.textContent=id;const sub=document.createElement("small");sub.textContent=s.banned_maps.includes(id)?"ЗАБАНЕНА":"КАРТА";card.append(title,sub);card.disabled=!s.can_ban||s.banned_maps.includes(id)||busy;card.addEventListener("click",()=>act("/ban","POST",{map_id:id}));maps.append(card);});
     } else {
