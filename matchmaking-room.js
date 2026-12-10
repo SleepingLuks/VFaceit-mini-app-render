@@ -31,8 +31,14 @@
     #vortex-mm-room .mm-actions{display:flex;justify-content:center;margin-top:16px}
     #vortex-mm-room button{width:100%;border:1px solid #9a79ed;border-radius:11px;padding:14px 20px;background:linear-gradient(110deg,#6541b4,#267f9b);color:white;font-size:10px;font-weight:900;letter-spacing:.08em}
     #vortex-mm-room button:disabled{opacity:.7;cursor:wait}
-    /* Keep the real ready/decline panel above the custom lobby layer. */
-    .match-acceptance-panel:not([hidden]){position:fixed!important;z-index:100001!important;pointer-events:auto!important;visibility:visible!important}
+    /* The real server-bound ready buttons are moved into the visible lobby slot. */
+    #match-acceptance-panel:not([hidden]){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+    #vortex-mm-room .mm-ready-slot:empty{display:none}
+    #vortex-mm-room .mm-ready-slot{margin-top:14px;padding:11px;border:1px solid #9a79ed66;border-radius:14px;background:linear-gradient(135deg,#211b38,#121d2b)}
+    #vortex-mm-room .mm-ready-slot .match-acceptance-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0!important}
+    #vortex-mm-room .mm-ready-slot .match-acceptance-actions button{min-height:52px!important;margin:0!important;padding:12px 8px!important;border-radius:11px!important;font-size:10px!important;font-weight:900!important;letter-spacing:.04em!important;pointer-events:auto!important;visibility:visible!important}
+    #vortex-mm-room .mm-ready-slot .match-accept-btn{border:1px solid #9a79ed;background:linear-gradient(110deg,#6541b4,#267f9b)}
+    #vortex-mm-room .mm-ready-slot .match-decline-btn{border:1px solid #a95d76;background:rgba(120,43,66,.45)}
     @media(max-width:420px){#vortex-mm-room .mm-head{gap:8px}#vortex-mm-room .mm-heading b{font-size:11px}#vortex-mm-room .mm-phase{font-size:7px;padding:7px}#vortex-mm-room .mm-maps{gap:4px}#vortex-mm-room .mm-map{min-height:70px}#vortex-mm-room .mm-map b{font-size:8px}#vortex-mm-room .mm-team{padding:8px}#vortex-mm-room .mm-player{padding:7px;gap:6px}#vortex-mm-room .mm-avatar{width:26px;height:26px}}
   `;
   document.head.appendChild(style);
@@ -43,6 +49,7 @@
     <section class="mm-status"><b id="mm-state">ПОИСК СОПЕРНИКОВ</b><p id="mm-sub">Подбираем игроков с подходящим рейтингом. Карты откроются после формирования матча.</p><div class="mm-progress"><i id="mm-progress-fill"></i></div></section>
     <div class="mm-maps">${[1,2,3,4,5].map(n=>'<div class="mm-map"><b>ARENA-0'+n+'</b><small>ОТКРОЕТСЯ ПОЗЖЕ</small></div>').join("")}</div>
     <div class="mm-teams"><section class="mm-team"><div class="mm-team-head"><b>КОМАНДА A</b><small id="mm-a-count">0 / 1</small></div><div id="mm-a"></div></section><section class="mm-team"><div class="mm-team-head"><b>КОМАНДА B</b><small id="mm-b-count">0 / 1</small></div><div id="mm-b"></div></section></div>
+    <div class="mm-ready-slot" id="mm-ready-slot" aria-live="polite"></div>
     <div class="mm-actions"><button type="button" id="mm-cancel">ОТМЕНИТЬ ПОИСК</button></div>
   </main>`;
   document.body.appendChild(layer);
@@ -64,6 +71,9 @@
   }
   function sync(){
     if(!opened)return;
+    const offerPanel=$("match-acceptance-panel"),readyActions=offerPanel?.querySelector(".match-acceptance-actions"),readySlot=$("mm-ready-slot");
+    if(readyActions&&readySlot){if(readyActions.parentElement!==readySlot)readySlot.replaceChildren(readyActions);}
+    else if(readySlot)readySlot.replaceChildren();
     $("mm-title").textContent=currentMode();
     const countText=$("match-search-count")?.textContent?.trim()||"0 / 2";
     const bits=countText.split("/");
@@ -115,6 +125,12 @@
   }
   function requestCancel(){
     if(cancelRequested)return;
+    const offerPanel=$("match-acceptance-panel");
+    if(offerPanel&&!offerPanel.hidden&&offerPanel.querySelector(".match-acceptance-actions")){
+      $("mm-state").textContent="МАТЧ НАЙДЕН · ПОДТВЕРДИ ГОТОВНОСТЬ";
+      $("mm-sub").textContent="Нажми «ГОТОВ» или «ОТКАЗАТЬСЯ» прямо здесь. Лобби закрывать не нужно.";
+      return;
+    }
     cancelRequested=true;sync();
     if(cancelPoll)clearInterval(cancelPoll);
     cancelPoll=setInterval(()=>{
