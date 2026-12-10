@@ -215,6 +215,14 @@
     .rowcard strong{display:block;font-size:12px}.rowcard small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
     .rowvalue{text-align:right;font-size:12px;font-weight:800;white-space:nowrap}.positive{color:#5fe0a0}.negative{color:#ff6e86}
 
+    .site-map-veto{grid-column:1/-1;margin-top:12px;padding:14px;border:1px solid rgba(190,155,255,.5);border-radius:14px;background:rgba(20,15,36,.9)}
+    .site-map-veto>strong{display:block;color:#e4d5ff;font-size:12px;letter-spacing:.12em}
+    .site-map-veto p{margin:8px 0;color:#c9b6f2;font-size:11px;font-weight:800}
+    .site-map-veto small{display:block;color:#9f96b8;font-size:9px;line-height:1.6}
+    .site-map-veto-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+    .site-map-veto-map{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:9px;border:1px solid rgba(177,145,245,.2);border-radius:9px;background:rgba(110,78,170,.12);font-size:10px}
+    .site-map-veto-map.is-banned{opacity:.45;text-decoration:line-through}
+    .site-map-veto-map button{flex:none;padding:7px;border:1px solid rgba(190,155,255,.4);border-radius:7px;background:rgba(112,78,170,.28);color:#f1eff9;font-size:8px;font-weight:900}
     .active-match-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:12px 0 16px;padding:16px;border:1px solid rgba(190,155,255,.55);border-radius:18px;background:linear-gradient(135deg,rgba(111,76,170,.30),rgba(28,24,46,.98));box-shadow:0 0 24px rgba(133,91,210,.16),inset 0 1px rgba(255,255,255,.06)}
     .active-match-room{grid-column:1/-1;margin-top:4px;padding:14px;border:1px solid rgba(190,155,255,.38);border-radius:14px;background:rgba(12,10,24,.48)}
     .active-match-room>strong{display:block;margin-bottom:9px;font-size:10px;letter-spacing:.12em;color:#d8c7f6}
@@ -4479,6 +4487,41 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         rows.forEach(item => target.append(matchCard(item)));
       }
 
+      async function renderSiteMapVeto(match,target){
+        const old=target.querySelector(".site-map-veto");if(old)old.remove();
+        if(!match||!["4v4","5v5"].includes(match.mode))return;
+        try{
+          const data=await api("/api/v1/matches/"+match.match_id+"/veto");
+          if(!target.isConnected)return;
+          if(data.status==="waiting")return;
+          const panel=document.createElement("section");panel.className="site-map-veto";
+          const heading=document.createElement("strong");heading.textContent="MAP VETO · МАТЧ #"+match.match_id;panel.append(heading);
+          const state=document.createElement("p");
+          if(data.status==="finished")state.textContent="КАРТА ВЫБРАНА · "+(data.selected_map||"готово");
+          else state.textContent=data.is_commander?"ТВОЙ ХОД · ВЫБЕРИ КАРТУ ДЛЯ БАНА":"БАНИТ КОМАНДИР КОМАНДЫ "+data.current_team;
+          panel.append(state);
+          const commanders=document.createElement("small");
+          commanders.textContent="КОМАНДИРЫ · КОМАНДА A: #"+data.commanders["1"]+" · КОМАНДА B: #"+data.commanders["2"];
+          panel.append(commanders);
+          const list=document.createElement("div");list.className="site-map-veto-list";
+          (data.maps||[]).forEach(map=>{
+            const item=document.createElement("div");item.className="site-map-veto-map"+(map.banned?" is-banned":"");
+            const name=document.createElement("span");name.textContent=map.banned?"ЗАБАНЕНА · "+map.name:map.name;item.append(name);
+            if(!map.banned&&data.status==="banning"&&data.is_commander){
+              const ban=document.createElement("button");ban.type="button";ban.textContent="ЗАБАНИТЬ";
+              ban.addEventListener("click",async()=>{ban.disabled=true;try{await api("/api/v1/matches/"+match.match_id+"/veto/ban",{method:"POST",body:{map_index:map.index}});await renderSiteMapVeto(match,target);}catch(error){ban.disabled=false;showApiError(error);}});
+              item.append(ban);
+            }
+            list.append(item);
+          });
+          panel.append(list);
+          const history=document.createElement("small");history.textContent=(data.bans||[]).length?"ПОРЯДОК БАНОВ · "+data.bans.map(b=>"К"+b.team+": "+b.map_name).join(" · "):"ОЖИДАНИЕ ПЕРВОГО БАНА";
+          panel.append(history);target.append(panel);
+        }catch(error){
+          if(!String(error?.message||"").includes("404"))console.warn("Map Veto:",error);
+        }
+      }
+
       function renderActive(target, match, queue) {
         if (!match) {
           target.hidden = true;
@@ -4571,6 +4614,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         });
         const reportAction=document.createElement("button");reportAction.type="button";reportAction.textContent="ОТЧЁТ / СКРИНШОТ";reportAction.addEventListener("click",()=>reportButton.click());
         const leaveMatch=document.createElement("button");leaveMatch.type="button";leaveMatch.textContent="ПОКИНУТЬ МАТЧ · −10 REP";leaveMatch.className="social-btn";leaveMatch.addEventListener("click",async()=>{if(!confirm("Покинуть матч? Репутация уменьшится на 10."))return;leaveMatch.disabled=true;try{await api("/api/v1/competitive/matches/"+match.match_id+"/leave",{method:"POST"});leaveMatch.textContent="ШТРАФ ЗАФИКСИРОВАН";}catch(e){leaveMatch.disabled=false;status.textContent=e.message;}});actions.append(copyAll,reportAction,leaveMatch);target.append(actions);
+        renderSiteMapVeto(match,target);
       }
 
       let vortexCoinBalance = null;
