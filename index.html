@@ -3429,8 +3429,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         <div class="list" id="matches-history"><div class="empty"><strong>Загрузка истории…</strong></div></div>
         <section class="match-report-panel" id="match-report-panel" hidden>
           <div class="match-report-head"><strong>ОТЧЁТ ПО МАТЧУ</strong><span id="match-report-status">ОЖИДАНИЕ</span></div>
-          <p>После игры прикрепи TAB-скриншот. Его можно отправить сейчас или позже из истории матча.</p>
-          <input id="match-report-file" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <p>Капитан прикрепляет итоговый скриншот. VORTEX сам определит номер матча.</p>
+          <input id="match-report-file" type="file" accept="image/jpeg,image/png,image/webp">
           <button id="match-report-submit" type="button" disabled>ОТПРАВИТЬ СКРИНШОТ</button>
           <div class="match-report-note" id="match-report-note" role="status"></div>
         </section>
@@ -6250,7 +6250,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const button = $("match-report-submit");
         const note = $("match-report-note");
         const files = [...(input.files || [])];
-        const valid = files.length > 0 && files.every(file => file.size <= 10 * 1024 * 1024 && /^image\\/(jpeg|png|webp)$/i.test(file.type));
+        const valid = files.length > 0 && files.every(file => file.size <= 10 * 1024 * 1024 && /^image\/(jpeg|png|webp)$/i.test(file.type));
         button.disabled = !valid || button.hidden;
         if (files.length && !valid) note.textContent = "Выбери JPG, PNG или WEBP до 10 МБ каждый.";
       });
@@ -6262,11 +6262,10 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         button.disabled = true;
         button.textContent = "ОТПРАВКА…";
         try {
-          for (const file of input.files) {
-            const formData = new FormData();
-            formData.append("file", file, file.name);
-            await api("/api/v1/matches/reports/auto", {method:"POST", formData});
-          }
+          const file = input.files[0];
+          const formData = new FormData();
+          formData.append("file", file, file.name);
+          await api("/api/v1/matches/reports/auto", {method:"POST", formData});
           input.value = "";
           note.textContent = "Скриншот отправлен. VORTEX автоматически определил номер матча.";
           try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
