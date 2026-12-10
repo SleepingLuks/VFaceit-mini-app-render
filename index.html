@@ -3455,12 +3455,14 @@ nav .navitem[data-nav-tip]:after{bottom:calc(100% + 5px)!important}
 /* Keep native selects inside viewport and themed even on mobile browsers. */
 .vortex-store-controls,.vortex-store-sort-label{min-width:0!important;max-width:100%!important}
 .vortex-store-controls select{color-scheme:dark!important}
-/* Online state: green text immediately, pulse starts immediately; no delayed green wipe. */
-#connection-status.is-online{color:#3fd9a8!important;background:rgba(26,57,54,.58)!important;border-color:rgba(63,217,168,.55)!important;box-shadow:0 0 18px rgba(63,217,168,.17),inset 0 0 12px rgba(63,217,168,.08)!important}
-#connection-status.is-online .status-label{color:#3fd9a8!important;animation:none!important;transition:none!important}
-#connection-status.is-online:before{transform:scaleX(1)!important;opacity:.18!important;transition:none!important}
-#connection-status.is-online i{animation:vortex-online-pulse 1.05s ease-in-out infinite!important}
-@keyframes vortex-online-pulse{0%,100%{opacity:.5;transform:scale(.82);box-shadow:0 0 5px #2fe3a0}50%{opacity:1;transform:scale(1.28);box-shadow:0 0 12px #2fe3a0,0 0 22px rgba(47,227,160,.8)}}
+/* Restore the exact compact connection pill from the last known-good status design. */
+#connection-status{box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;max-width:100%;min-width:92px;min-height:30px;padding:0 11px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;clip-path:inset(0 round 999px)}
+#connection-status:before{border-radius:inherit;inset:1px;z-index:0}
+#connection-status>i{position:relative;z-index:2;display:block;flex:0 0 7px;width:7px;height:7px;min-width:7px;min-height:7px;border-radius:50%;background:#92909e;box-shadow:none;transform:none}
+#connection-status>.status-label{position:relative;z-index:2;display:block;line-height:1;white-space:nowrap}
+#connection-status.is-online>i,#connection-status.is-online.is-label-online>i{background:#2fe3a0!important;box-shadow:0 0 7px #2fe3a0,0 0 14px rgba(47,227,160,.55)!important;transform:none!important;opacity:1!important}
+#connection-status.is-online{border-color:rgba(63,217,168,.55);color:#3fd9a8}
+#connection-status.is-online .status-label,#connection-status.is-online.is-label-online .status-label{color:#3fd9a8!important}
 /* Desktop level badge/frame: fixed square footprint, no transform-driven layout jump. */
 #view-profile .ring .track,#view-profile .ring .arc,#view-profile .ring .arcglow,.player-profile-window .ring .track,.player-profile-window .ring .arc,.player-profile-window .ring .arcglow{--rt:8px!important}
 #view-profile .ring .num,.player-profile-window .ring .num{font-weight:950!important;-webkit-text-stroke:.3px currentColor!important;letter-spacing:-.035em!important}
