@@ -98,7 +98,8 @@
   function open(){
     opened=true;layer.classList.add("open");sync();
     if(observer)observer.disconnect();
-    observer=new MutationObserver(sync);observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class"]});
+    observer=new MutationObserver(sync);
+    ["match-search-count","match-search-found","match-acceptance-panel","match-search-start"].forEach(id=>{const node=$(id);if(node)observer.observe(node,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class"]});});
     if(syncTimer)clearInterval(syncTimer);syncTimer=setInterval(sync,1000);
   }
   function close(){opened=false;layer.classList.remove("open");observer?.disconnect();if(syncTimer)clearInterval(syncTimer);syncTimer=null;}
