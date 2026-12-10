@@ -12,10 +12,11 @@ import ocean from "./ocean.js?v=22";
 import digital from "./digital-rain.js?v=22";
 import quantum from "./quantum-crown.js?v=23";
 import mist from "./neon-mist.js?v=1";
+import phoenix from "./obsidian-phoenix.js?v=1";
 import {createEventScheduler} from "./events.js?v=22";
 
-export const backgrounds=[cosmos,singularity,vortex,rift,city,lava,aurora,storm,forest,desert,ocean,digital,quantum,mist],registry=Object.fromEntries(backgrounds.map(x=>[x.id,x]));
-const aliases={background_nebula:"cosmos",background_singularity:"singularity",background_vortex_funnel:"vortex",background_vortex:"vortex",background_rift:"rift",background_night_city:"neon-city",background_cyber_glitch:"neon-city",background_cyber:"neon-city",background_lava:"lava",background_aurora:"aurora",background_ice_storm:"aurora",background_thunderstorm:"thunderstorm",background_storm:"cosmos",background_emerald_fog:"magic-forest",background_desert:"desert",background_abyss:"ocean",background_matrix_rain:"digital-rain",background_electric_network:"digital-rain",background_synthwave:"desert",background_violet:"desert",background_golden_champion:"desert",achievement_season_champion:"cosmos",achievement_streak_10:"lava",achievement_veteran:"magic-forest",background_quantum_crown:"quantum-crown",background_neon_mist:"neon-mist"};
+export const backgrounds=[cosmos,singularity,vortex,rift,city,lava,aurora,storm,forest,desert,ocean,digital,quantum,mist,phoenix],registry=Object.fromEntries(backgrounds.map(x=>[x.id,x]));
+const aliases={background_nebula:"cosmos",background_singularity:"singularity",background_vortex_funnel:"vortex",background_vortex:"vortex",background_rift:"rift",background_night_city:"neon-city",background_cyber_glitch:"neon-city",background_cyber:"neon-city",background_lava:"lava",background_aurora:"aurora",background_ice_storm:"aurora",background_thunderstorm:"thunderstorm",background_storm:"cosmos",background_emerald_fog:"magic-forest",background_desert:"desert",background_abyss:"ocean",background_matrix_rain:"digital-rain",background_electric_network:"digital-rain",background_synthwave:"desert",background_violet:"desert",background_golden_champion:"desert",achievement_season_champion:"cosmos",achievement_streak_10:"lava",achievement_veteran:"magic-forest",background_quantum_crown:"quantum-crown",background_neon_mist:"neon-mist",background_obsidian_phoenix:"obsidian-phoenix"};
 const active=new Map(),mobile=matchMedia("(max-width: 700px), (pointer: coarse)");
 const motionKey="vortex-background-motion-enabled",qualityKey="vortex-background-quality-enabled";
 function read(key,fallback){try{const v=localStorage.getItem(key);return v===null?fallback:v==="1"}catch(_){return fallback}}
