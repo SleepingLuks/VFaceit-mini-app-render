@@ -16,7 +16,7 @@ function city(s,c,w,h,dt){
  base(c,w,h,"#080b20","#11152d");
  const sky=c.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,"#090d25");sky.addColorStop(.58,"#25143d");sky.addColorStop(1,"#4d1b48");c.fillStyle=sky;c.fillRect(0,0,w,horizon);
  // distant skyline, parallax silhouettes
- for(let layer=0;layer<3;layer++){const count=18+layer*5,baseY=horizon+layer*5;c.fillStyle=["#10172f","#0b1226","#070d1c"][layer];for(let i=0;i<count;i++){const bw=w/count*R(.52,.98),x=i*w/count+(layer===0?Math.sin(i*8)*4:0),bh=h*(.12+((Math.sin(i*12.7+layer*4)+1)*.5)*(.22+layer*.1));c.fillRect(x,baseY-bh,bw,bh);if(layer===0){c.fillStyle="rgba(78,105,160,.24)";for(let yy=baseY-bh+9;yy<baseY-4;yy+=13)for(let xx=x+5;xx<x+bw-3;xx+=9)if(Math.sin(xx*13+yy*7)>.15)c.fillRect(xx,yy,2,4);c.fillStyle="#10172f";}}}
+ for(let layer=0;layer<3;layer++){const count=18+layer*5,baseY=horizon+layer*5;c.fillStyle=["#10172f","#0b1226","#070d1c"][layer];for(let i=0;i<count;i++){const bw=w/count*(.58+.4*(.5+.5*Math.sin(i*7.13+layer*2.4))),x=i*w/count+(layer===0?Math.sin(i*8)*4:0),bh=h*(.12+((Math.sin(i*12.7+layer*4)+1)*.5)*(.22+layer*.1));c.fillRect(x,baseY-bh,bw,bh);if(layer===0){c.fillStyle="rgba(78,105,160,.24)";for(let yy=baseY-bh+9;yy<baseY-4;yy+=13)for(let xx=x+5;xx<x+bw-3;xx+=9)if(Math.sin(xx*13+yy*7)>.15)c.fillRect(xx,yy,2,4);c.fillStyle="#10172f";}}}
  // giant animated holographic signage
  const sx=w*.73,sy=h*.31,pulse=.7+.3*Math.sin(t*1.7);glow(c,sx,sy,w*.23,"#fa38d4",.28*pulse);glow(c,w*.25,h*.42,w*.2,"#16d9ff",.2);
  c.save();c.translate(sx,sy);c.rotate(-.035);c.strokeStyle="rgba(255,82,220,.72)";c.lineWidth=1.2;c.strokeRect(-w*.16,-h*.065,w*.32,h*.13);c.fillStyle="rgba(255,65,210,.08)";c.fillRect(-w*.16,-h*.065,w*.32,h*.13);c.fillStyle="#ffd3f8";c.font="900 "+Math.max(11,w*.026)+"px sans-serif";c.textAlign="center";c.shadowColor="#ff35d5";c.shadowBlur=18;c.fillText("VORTEX DISTRICT",0,4);c.restore();
@@ -62,7 +62,7 @@ function synth(s,c,w,h,dt){
  // light trails race toward viewer
  s.trails.forEach(p=>{p.z+=dt*.55;if(p.z>1)p.z=0;const y=hz+(h-hz)*p.z*p.z,x=w*.5+p.lane*w*.12*p.z;line(c,[[x,y],[x+p.lane*18*p.z,y+20*p.z]],p.color,.6+p.z*2);});
  // chromatic glitch bands
- if(s.glitch>0){s.glitch-=dt;c.fillStyle="rgba(255,0,150,.23)";c.fillRect(0,s.glitchY,w,h*.006);c.fillStyle="rgba(0,240,255,.18)";c.fillRect(w*.12,s.glitchY+8,w*.55,h*.004);}
+ if(s.nextGlitch===undefined)s.nextGlitch=6;if(s.glitch<=0){s.nextGlitch-=dt;if(s.nextGlitch<=0){s.glitch=.16;s.glitchY=R(0,h);s.nextGlitch=R(6,13);}}if(s.glitch>0){s.glitch-=dt;c.fillStyle="rgba(255,0,150,.23)";c.fillRect(0,s.glitchY,w,h*.006);c.fillStyle="rgba(0,240,255,.18)";c.fillRect(w*.12,s.glitchY+8,w*.55,h*.004);}
  vignette(c,w,h,.43);
 }
 
@@ -125,7 +125,7 @@ function ocean(s,c,w,h,dt){
  s.bubbles.forEach(p=>{p.y-=p.v*dt;p.x+=Math.sin(t+p.phase)*8*dt;if(p.y<0){p.y=h+4;p.x=R(0,w);}c.strokeStyle="rgba(180,240,255,.45)";c.lineWidth=.8;c.beginPath();c.arc(p.x,p.y,p.r,0,T);c.stroke();});
  s.plankton.forEach(p=>{p.phase+=dt*p.speed;const x=p.x+Math.sin(p.phase)*p.orbit,y=p.y+Math.cos(p.phase*.8)*p.orbit*.6;glow(c,x,y,15,"#35f2d0",.2);circle(c,x,y,p.r,"#a3fff0",.75);});
  s.fish.forEach(f=>{f.x+=f.v*dt;if(f.x>w+80)f.x=-80;if(f.x< -80)f.x=w+80;const y=f.y+Math.sin(t*1.2+f.phase)*8;c.save();c.translate(f.x,y);c.scale(Math.sign(f.v),1);c.fillStyle="rgba(1,12,32,.68)";c.beginPath();c.ellipse(0,0,f.size,f.size*.34,0,0,T);c.fill();poly(c,[[-f.size*.65,0],[-f.size*1.1,-f.size*.42],[-f.size*1.1,f.size*.42]],"rgba(1,12,32,.68)");c.restore();});
- if(s.whale){s.whale.x+=s.whale.v*dt;if(s.whale.x>w+250)s.whale=null;else{c.save();c.globalAlpha=.18;c.fillStyle="#000c24";c.beginPath();c.ellipse(s.whale.x,s.whale.y,115,31,0,0,T);c.fill();c.beginPath();c.moveTo(s.whale.x+75,s.whale.y);c.lineTo(s.whale.x+110,s.whale.y-24);c.lineTo(s.whale.x+126,s.whale.y+8);c.fill();c.restore();}}
+ s.whaleTimer-=dt;if(s.whaleTimer<=0&&!s.whale){s.whale={x:-180,y:h*.56,v:13};s.whaleTimer=R(24,38);}if(s.whale){s.whale.x+=s.whale.v*dt;if(s.whale.x>w+250)s.whale=null;else{c.save();c.globalAlpha=.18;c.fillStyle="#000c24";c.beginPath();c.ellipse(s.whale.x,s.whale.y,115,31,0,0,T);c.fill();c.beginPath();c.moveTo(s.whale.x+75,s.whale.y);c.lineTo(s.whale.x+110,s.whale.y-24);c.lineTo(s.whale.x+126,s.whale.y+8);c.fill();c.restore();}}
  vignette(c,w,h,.42);
 }
 
@@ -134,7 +134,7 @@ function storm(s,c,w,h,dt){
  // layered storm fronts
  s.clouds.forEach((p,i)=>{p.x+=p.v*dt;if(p.x>w+p.w)p.x=-p.w;glow(c,p.x,p.y,p.w,"#7183a5",.12);c.fillStyle=i%2?"rgba(20,31,50,.8)":"rgba(14,23,40,.86)";c.beginPath();c.ellipse(p.x,p.y,p.w*.5,p.h,0,0,T);c.fill();});
  // lightning flash paints entire sky and branches through cloud
- if(s.flash>0){s.flash=Math.max(0,s.flash-dt*2.8);c.fillStyle="rgba(220,235,255,"+(s.flash*.18)+")";c.fillRect(0,0,w,h);glow(c,s.bolt[0]?.[0]||w*.5,h*.18,w*.55,"#dceaff",s.flash*.38);line(c,s.bolt,"rgba(235,248,255,.98)",2.3);line(c,s.bolt,"rgba(115,175,255,.75)",6);s.branches.forEach(b=>line(c,b,"rgba(205,230,255,.85)",1.2));}
+ if(s.nextFlash===undefined)s.nextFlash=5;if(s.flash<=0){s.nextFlash-=dt;if(s.nextFlash<=0){s.flash=1;s.nextFlash=R(5,11);const x=R(w*.18,w*.82);s.bolt=[[x,0]];let bx=x,by=0;for(let i=0;i<9;i++){bx+=R(-24,24);by+=h*.075;s.bolt.push([bx,by]);if(Math.random()<.3)s.branches.push([[bx,by],[bx+R(-45,45),by+R(8,30)]]);}s.branches=s.branches.slice(-5);}}if(s.flash>0){s.flash=Math.max(0,s.flash-dt*2.8);c.fillStyle="rgba(220,235,255,"+(s.flash*.18)+")";c.fillRect(0,0,w,h);glow(c,s.bolt[0]?.[0]||w*.5,h*.18,w*.55,"#dceaff",s.flash*.38);line(c,s.bolt,"rgba(235,248,255,.98)",2.3);line(c,s.bolt,"rgba(115,175,255,.75)",6);s.branches.forEach(b=>line(c,b,"rgba(205,230,255,.85)",1.2));}
  poly(c,[[0,h*.59],[w*.2,h*.45],[w*.39,h*.57],[w*.58,h*.42],[w*.8,h*.57],[w,h*.46],[w,h],[0,h]],"#0c1727");
  // diagonal rain with perspective speed variation
  s.rain.forEach(p=>{p.x-=p.v*.22*dt;p.y+=p.v*dt;if(p.y>h){p.y=-20;p.x=R(0,w);}line(c,[[p.x,p.y],[p.x-5,p.y+p.len]],"rgba(177,205,238,.36)",.9);});
@@ -165,12 +165,12 @@ function desert(s,c,w,h,dt){
 const presets={
  city:{id:"background_night_city",name:"НЕОНОВЫЙ ГОРОД",rarity:"epic",init:(w,h)=>({rain:makeParticles(w,h,105,{vy:[150,320],r:[.4,1]}),sparks:Array.from({length:16},()=>({x:R(0,w),y:R(h*.2,h*.7),v:R(30,95),len:R(12,42)}))}),draw:city},
  lava:{id:"background_lava",name:"ЛАВА",rarity:"legendary",init:(w,h)=>({embers:makeParticles(w,h,85,{vy:[-105,-25],vx:[-10,10],r:[.7,2.4]}).map(p=>({...p,y:R(h*.55,h),v:R(25,115),drift:R(5,28)})),ash:makeParticles(w,h,70,{vy:[7,24],r:[.5,1.5]})}),draw:lava},
- synth:{id:"background_synthwave",name:"SYNTHWAVE",rarity:"epic",init:()=>({trails:Array.from({length:34},()=>({z:Math.random(),lane:R(-1,1),color:Math.random()>.5?"#ff36bd":"#21eaff"})),glitch:0,glitchY:0}),draw:synth},
+ synth:{id:"background_synthwave",name:"SYNTHWAVE",rarity:"epic",init:()=>({trails:Array.from({length:34},()=>({z:Math.random(),lane:R(-1,1),color:Math.random()>.5?"#ff36bd":"#21eaff"})),glitch:0,glitchY:0,nextGlitch:R(5,10)}),draw:synth},
  forest:{id:"background_emerald_fog",name:"МАГИЧЕСКИЙ ЛЕС",rarity:"mythic",init:(w,h)=>({flies:Array.from({length:38},()=>({x:R(0,w),y:R(h*.2,h*.88),r:R(1,2.5),phase:R(0,T),speed:R(.4,1.5),orbit:R(8,32)})),mist:Array.from({length:9},(_,i)=>({x:R(0,w),y:h*(.35+i*.055),r:R(w*.16,w*.34),v:R(3,12),alpha:R(.035,.09),color:i%2?"#2a9b70":"#8de6ad"})),trees:Array.from({length:22},(_,i)=>({x:i*w/21+R(-12,12),height:R(.42,.94),width:R(5,17),phase:R(0,T)}))}),draw:forest},
  aurora:{id:"background_aurora",name:"АВРОРА",rarity:"legendary",init:(w,h)=>({stars:makeParticles(w,h,85,{vy:[0,0],r:[.4,1.4]}).map(p=>({...p,speed:R(.4,1.8)})),snow:makeParticles(w,h,75,{vy:[12,55],vx:[-2,2],r:[.5,1.5]}).map(p=>({...p,v:R(12,55),drift:R(3,12)})),glints:Array.from({length:13},()=>({x:R(0,w),y:R(h*.15,h*.65),phase:R(0,T)}))}),draw:aurora},
  matrix:{id:"background_matrix_rain",name:"ЦИФРОВОЙ ДОЖДЬ",rarity:"epic",init:(w,h)=>({columns:Array.from({length:Math.ceil(w/14)},()=>({y:R(-h,0),v:R(35,135),n:R(8,24)|0,seed:Math.random(),chars:Array.from({length:28},()=>"アイウエオカキクケコサシスセソタチツテト012345789"[R(0,40)|0])})),packets:makeParticles(w,h,18,{vy:[12,42],vx:[-20,20],r:[1,1]}).map(p=>({...p,w:R(8,34),vx:R(-22,22),vy:R(10,40)})),nodes:Array.from({length:9},()=>({x:R(0,w),y:R(0,h),phase:R(0,1)}))}),draw:matrix},
- ocean:{id:"background_abyss",name:"ОКЕАН",rarity:"legendary",init:(w,h)=>({bubbles:makeParticles(w,h,55,{vy:[-20,-65],r:[1,3]}).map(p=>({...p,v:R(12,48)})),plankton:Array.from({length:34},()=>({x:R(0,w),y:R(h*.3,h),r:R(.8,2),phase:R(0,T),speed:R(.3,1.4),orbit:R(4,22)})),fish:[{x:-80,y:h*.44,v:28,size:20,phase:R(0,T)},{x:w+90,y:h*.63,v:-19,size:14,phase:R(0,T)},{x:w*.2,y:h*.52,v:12,size:9,phase:R(0,T)}],whale:null}),draw:ocean},
- storm:{id:"background_thunderstorm",name:"ГРОЗА",rarity:"epic",init:(w,h)=>({rain:makeParticles(w,h,155,{vy:[180,370],vx:[-15,0],r:[.5,1]}).map(p=>({...p,v:R(180,370),len:R(10,23)})),clouds:Array.from({length:10},()=>({x:R(-w,w),y:R(0,h*.38),w:R(w*.16,w*.43),h:R(18,48),v:R(4,14)})),fog:Array.from({length:8},()=>({x:R(0,w),y:R(h*.45,h*.82),r:R(w*.18,w*.4),v:R(3,10)})),flash:0,bolt:[],branches:[]}),draw:storm},
+ ocean:{id:"background_abyss",name:"ОКЕАН",rarity:"legendary",init:(w,h)=>({bubbles:makeParticles(w,h,55,{vy:[-20,-65],r:[1,3]}).map(p=>({...p,v:R(12,48)})),plankton:Array.from({length:34},()=>({x:R(0,w),y:R(h*.3,h),r:R(.8,2),phase:R(0,T),speed:R(.3,1.4),orbit:R(4,22)})),fish:[{x:-80,y:h*.44,v:28,size:20,phase:R(0,T)},{x:w+90,y:h*.63,v:-19,size:14,phase:R(0,T)},{x:w*.2,y:h*.52,v:12,size:9,phase:R(0,T)}],whale:null,whaleTimer:R(18,28)}),draw:ocean},
+ storm:{id:"background_thunderstorm",name:"ГРОЗА",rarity:"epic",init:(w,h)=>({rain:makeParticles(w,h,155,{vy:[180,370],vx:[-15,0],r:[.5,1]}).map(p=>({...p,v:R(180,370),len:R(10,23)})),clouds:Array.from({length:10},()=>({x:R(-w,w),y:R(0,h*.38),w:R(w*.16,w*.43),h:R(18,48),v:R(4,14)})),fog:Array.from({length:8},()=>({x:R(0,w),y:R(h*.45,h*.82),r:R(w*.18,w*.4),v:R(3,10)})),flash:0,bolt:[],branches:[],nextFlash:R(4,9)}),draw:storm},
  desert:{id:"background_violet",name:"ПУСТЫНЯ / ЗАКАТ",rarity:"rare",init:(w,h)=>({sand:makeParticles(w,h,110,{vy:[-1,1],vx:[12,68],r:[.4,1.4]}).map(p=>({...p,v:R(16,75)})),dust:Array.from({length:9},()=>({x:R(0,w),y:R(h*.6,h),r:R(w*.08,w*.22),v:R(5,18)})),birds:[],birdTimer:R(7,16)}),draw:desert}
 };
 
