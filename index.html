@@ -2796,29 +2796,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
 @keyframes vortex-profile-wave{to{transform:translate(-50%,-50%) scale(19);opacity:0}}
 </style>
-<style id="vortex-profile-config-layers">
-.vortex-profile-texture,.vortex-profile-light,.vortex-profile-event,.vortex-profile-overlay{position:absolute;inset:0;display:block;pointer-events:none}
-.vortex-profile-texture{z-index:0;mix-blend-mode:screen}
-.vortex-profile-texture[data-type="fine-grid"],.vortex-profile-texture[data-type="scanlines"]{background-image:linear-gradient(rgba(190,170,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(190,170,255,.12) 1px,transparent 1px);background-size:22px 22px}
-.vortex-profile-texture[data-type="scanlines"]{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.09) 0 1px,transparent 1px 4px)}
-.vortex-profile-texture[data-type="rain-lines"]{background-image:repeating-linear-gradient(112deg,transparent 0 18px,rgba(130,195,255,.16) 19px,transparent 20px 34px)}
-.vortex-profile-texture[data-type="star-dust"],.vortex-profile-texture[data-type="cosmic-dust"]{background-image:radial-gradient(circle,rgba(255,255,255,.38) 0 1px,transparent 1.5px),radial-gradient(circle,rgba(185,165,255,.3) 0 1px,transparent 1.5px);background-size:37px 37px,61px 61px;background-position:0 0,17px 13px}
-.vortex-profile-texture[data-type="energy-cracks"],.vortex-profile-texture[data-type="lava-cracks"]{background-image:repeating-linear-gradient(128deg,transparent 0 24px,rgba(255,145,85,.2) 25px,transparent 27px 48px)}
-.vortex-profile-texture[data-type="frost-edge"]{box-shadow:inset 0 0 24px rgba(155,225,255,.35);border:1px solid rgba(200,245,255,.25);border-radius:inherit}
-.vortex-profile-texture[data-type="perspective-grid"],.vortex-profile-texture[data-type="spiral-lines"]{background-image:repeating-linear-gradient(90deg,rgba(255,150,210,.12) 0 1px,transparent 1px 22px),repeating-linear-gradient(0deg,rgba(255,150,210,.12) 0 1px,transparent 1px 22px)}
-.vortex-profile-texture[data-type="network-mesh"]{background-image:linear-gradient(30deg,transparent 48%,rgba(105,225,255,.2) 49%,transparent 50%),linear-gradient(150deg,transparent 48%,rgba(105,225,255,.2) 49%,transparent 50%);background-size:36px 36px}
-.vortex-profile-texture[data-type="soft-noise"],.vortex-profile-texture[data-type="storm-grain"]{background-image:radial-gradient(circle,rgba(255,255,255,.12) 0 .7px,transparent 1px);background-size:9px 9px}
-.vortex-profile-light{z-index:0;background:radial-gradient(ellipse at 20% 20%,rgba(150,205,255,.2),transparent 42%),radial-gradient(ellipse at 82% 72%,rgba(190,125,255,.2),transparent 48%);animation:vortex-bg-pulse 8s ease-in-out infinite}
-.vortex-profile-light[data-type="aurora-bands"]{background:linear-gradient(115deg,transparent 10%,rgba(80,255,200,.16) 35%,transparent 56%,rgba(160,110,255,.2) 75%,transparent)}
-.vortex-profile-light[data-type="city-bokeh"]{background:radial-gradient(circle at 18% 24%,rgba(80,165,255,.34),transparent 15%),radial-gradient(circle at 82% 65%,rgba(255,90,180,.28),transparent 18%),radial-gradient(circle at 56% 20%,rgba(120,90,255,.25),transparent 14%)}
-.vortex-profile-light[data-type="golden-glow"]{background:radial-gradient(ellipse at 50% 0,rgba(255,215,120,.3),transparent 55%)}
-.vortex-profile-light[data-type="magma-glow"]{background:radial-gradient(ellipse at 50% 80%,rgba(255,95,25,.28),transparent 55%)}
-.vortex-profile-event{z-index:1;opacity:0;background:linear-gradient(110deg,transparent 44%,rgba(225,245,255,.85) 49%,transparent 54%);animation:vortex-bg-flash var(--event-interval,10s) ease-in-out infinite}
-.vortex-profile-event[data-type="card-glint"],.vortex-profile-event[data-type="window-glint"]{background:linear-gradient(112deg,transparent 25%,rgba(255,255,255,.38) 49%,transparent 65%);background-size:220% 100%;animation:vortex-light-stream 10s ease-in-out infinite;opacity:.5}
-.vortex-profile-event[data-type="rgb-glitch"],.vortex-profile-event[data-type="glyph-glitch"]{background:linear-gradient(90deg,transparent 20%,rgba(255,50,120,.12) 42%,rgba(70,230,255,.14) 56%,transparent 76%);animation:vortex-bg-glitch 9s steps(2,end) infinite}
-.vortex-profile-overlay{z-index:2;background:linear-gradient(180deg,rgba(3,4,12,.16),rgba(3,4,12,.42))}
-@media(prefers-reduced-motion:reduce){.vortex-profile-light,.vortex-profile-event{animation:none!important;opacity:.18}}
-</style>
+
 
 
 <style id="vortex-title-crown-visibility">
@@ -2827,13 +2805,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 </style>
 
 <style id="vortex-profile-preview-layer-fix-14">
-.profile{position:relative!important;isolation:isolate!important;overflow:hidden!important;border-radius:inherit}
-.profile[data-vortex-background]{background-image:none!important;background-color:#171326}
-.profile>.vortex-profile-background{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;border-radius:inherit!important;background-image:var(--vortex-bg-image)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;pointer-events:none!important}
-.profile>.vortex-profile-shade{position:absolute!important;inset:0!important;z-index:1!important;display:block!important;border-radius:inherit!important;background:linear-gradient(90deg,rgba(8,7,16,.78) 0%,rgba(8,7,16,.48) 48%,rgba(8,7,16,.12) 100%)!important;pointer-events:none!important}
-.profile>.vortex-profile-effects{position:absolute!important;inset:0!important;z-index:2!important;border-radius:inherit!important;overflow:hidden!important;pointer-events:none!important}
-.profile>.vortex-profile-effects~*{position:relative!important;z-index:3!important}
-.profile>.vortex-profile-effects:before,.profile>.vortex-profile-effects:after{pointer-events:none!important}
 #view-profile .profile-chip-row,.vortex-background-preview-card .profile-chip-row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important;min-width:0!important}
 #view-profile .profile-chip-row>*,.vortex-background-preview-card .profile-chip-row>*{flex:0 1 auto!important;min-width:0!important}
 #view-profile #profile-season-chip,.vortex-background-preview-card #profile-season-chip{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;flex:0 0 auto!important;max-width:100%!important}
@@ -3043,17 +3014,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
   display:block!important;height:100%!important;min-width:6px!important;
   border-radius:inherit!important;
 }
-/* Only effect/background layers clip to the card; header content must remain visible. */
-.player-profile-window .profile[data-vortex-background],
-.vortex-background-preview-card .profile[data-vortex-background]{overflow:visible!important}
-.player-profile-window .profile>.vortex-profile-background,
-.player-profile-window .profile>.vortex-profile-shade,
-.player-profile-window .profile>.vortex-profile-effects,
-.vortex-background-preview-card .profile>.vortex-profile-background,
-.vortex-background-preview-card .profile>.vortex-profile-shade,
-.vortex-background-preview-card .profile>.vortex-profile-effects{
-  border-radius:inherit!important;overflow:hidden!important;
-}
 .player-profile-window [data-vortex-field="player-name"]:not(.name-gradient),
 .vortex-background-preview-card .profile .player:not(.name-gradient){
   color:var(--white,#f1eff9)!important;
@@ -3089,8 +3049,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 #view-profile .profile-clan-badge button,.player-profile-window .profile-clan-badge button{line-height:1!important;padding:3px 7px!important;transform:translateY(-1px)}
 /* Profile effects stay behind the card contents; the frame is always the topmost outline. */
 #view-profile .profile,.player-profile-window .profile{position:relative!important;isolation:isolate!important;overflow:hidden!important;border:1px solid rgba(177,145,245,.48)!important;box-shadow:0 0 0 1px rgba(177,145,245,.13),0 12px 30px rgba(0,0,0,.25)!important}
-#view-profile .profile>.vortex-profile-effects,.player-profile-window .profile>.vortex-profile-effects{z-index:0!important;inset:0!important;border-radius:inherit!important}
-#view-profile .profile>*:not(.vortex-profile-effects),.player-profile-window .profile>*:not(.vortex-profile-effects){position:relative;z-index:2}
 #view-profile .profile:after,.player-profile-window .profile:after{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;border:1px solid rgba(190,160,255,.56);border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(8,7,15,.42)}
 /* Center and restore the level medallion, without the harsh black outline. */
 #view-profile .ringwrap,.player-profile-window .ringwrap{width:64px!important;min-width:64px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;justify-self:center!important;align-self:center!important;margin:0!important}
@@ -3188,7 +3146,6 @@ nav .navitem[data-nav-tip]:after{bottom:calc(100% + 5px)!important}
 #view-profile .ring{--rt:8px!important;width:76px!important;height:76px!important;min-width:76px!important;max-width:76px!important;aspect-ratio:1/1!important;flex:0 0 76px!important;transform:none!important;box-sizing:border-box!important}
 #view-profile .ring .num{font-weight:950!important;-webkit-text-stroke:.3px currentColor!important;letter-spacing:-.035em!important}
 #view-profile .profile,.player-profile-window .profile{overflow:hidden!important;clip-path:inset(0)!important}
-#view-profile .profile>.vortex-profile-effects,.player-profile-window .profile>.vortex-profile-effects{overflow:hidden!important}
 #view-profile .ring .disc,#view-profile .ring .track,#view-profile .ring .arc,#view-profile .ring .arcglow{transform-origin:50% 50%!important}
 #view-profile .ring .arcglow{transform:scale(1.02)!important}
 #view-profile .ring *{box-sizing:border-box!important}
@@ -9612,38 +9569,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
 <style id="vortex-remove-background-outline">
 /* Hide only the thin colored outline around the profile card; keep background artwork and effects. */
-#view-profile .profile.profile-bg-abyss::before,
-#view-profile .profile.profile-bg-violet::before,
-#view-profile .profile.profile-bg-nebula::before,
-#view-profile .profile.profile-bg-rift::before,
-#view-profile .profile.profile-bg-aurora::before,
-#view-profile .profile.profile-bg-storm::before,
-#view-profile .profile.profile-bg-cyber::before,
-#view-profile .profile.profile-bg-singularity::before,
-.player-profile-window .profile.profile-bg-abyss::before,
-.player-profile-window .profile.profile-bg-violet::before,
-.player-profile-window .profile.profile-bg-nebula::before,
-.player-profile-window .profile.profile-bg-rift::before,
-.player-profile-window .profile.profile-bg-aurora::before,
-.player-profile-window .profile.profile-bg-storm::before,
-.player-profile-window .profile.profile-bg-cyber::before,
-.player-profile-window .profile.profile-bg-singularity::before,
-.vortex-background-preview-card .profile.profile-bg-abyss::before,
-.vortex-background-preview-card .profile.profile-bg-violet::before,
-.vortex-background-preview-card .profile.profile-bg-nebula::before,
-.vortex-background-preview-card .profile.profile-bg-rift::before,
-.vortex-background-preview-card .profile.profile-bg-aurora::before,
-.vortex-background-preview-card .profile.profile-bg-storm::before,
-.vortex-background-preview-card .profile.profile-bg-cyber::before,
-.vortex-background-preview-card .profile.profile-bg-singularity::before{
-  content:none!important;
-  display:none!important;
-  background:none!important;
-  -webkit-mask:none!important;
-  mask:none!important;
-  box-shadow:none!important;
-  filter:none!important;
-}
 
 /* Store filter rows: stable chip order, centered labels and text. */
 #view-shop .vortex-store-rarity-row,#view-shop .vortex-store-price-row{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;align-items:center!important;gap:5px!important}
