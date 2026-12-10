@@ -3213,6 +3213,12 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
  background:rgba(8,9,21,.58)!important;backdrop-filter:blur(14px) saturate(1.18)!important;-webkit-backdrop-filter:blur(14px) saturate(1.18)!important;
 }
 
+
+/* COSMOS cinematic video under the WebGL starfield; shader is the guaranteed fallback. */
+.profile>.vortex-cosmos-cinematic{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;object-fit:cover!important;opacity:.24!important;mix-blend-mode:screen!important;pointer-events:none!important;filter:saturate(1.2) contrast(1.08)!important}
+.profile>.vortex-cosmos-cinematic.is-unavailable{display:none!important}
+.profile[data-vortex-background-id="background_nebula"]{--cosmos-aura:rgba(215,109,119,.55);box-shadow:0 0 0 1px rgba(255,175,123,.55),0 0 28px rgba(120,52,180,.32),0 0 64px rgba(215,109,119,.16)!important}
+.profile[data-vortex-background-id="background_nebula"] .profile-avatar,.profile[data-vortex-background-id="background_nebula"] .avatar-wrap{filter:drop-shadow(0 0 10px rgba(215,109,119,.55))}
 </style>
 </head>
 <body>
