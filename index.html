@@ -4401,7 +4401,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const reportHead=document.createElement("div");reportHead.className="match-detail-section-title";reportHead.textContent="ОТЧЁТ И TAB-СКРИНШОТЫ";
         const reports=document.createElement("div");reports.className="match-detail-reports";reports.textContent="Загружаем отчёты…";
         const actions=document.createElement("div");actions.className="match-detail-actions";
-        const reportButton=document.createElement("button");reportButton.type="button";reportButton.textContent="ОТПРАВИТЬ / ДОБАВИТЬ TAB";
+        const reportButton=document.createElement("button");reportButton.type="button";reportButton.textContent="ОТПРАВИТЬ СКРИНШОТ";
         reportButton.addEventListener("click",async()=>{closeModal();showMatchesPage("history");await loadMatchReportPanel(item);$("match-report-panel")?.scrollIntoView({behavior:"smooth",block:"start"});});
         actions.append(reportButton);
         panel.append(head,resultLine,versus,stats,reportHead,reports,actions);
@@ -6207,23 +6207,42 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           return;
         }
         panel.hidden = false;
-        const previousMatchId = panel.dataset.matchId || "";
-        panel.dataset.matchId = String(match.match_id);
         const input = $("match-report-file");
-        if (previousMatchId && previousMatchId !== String(match.match_id)) input.value = "";
         const button = $("match-report-submit");
         const note = $("match-report-note");
         const label = $("match-report-status");
+        button.hidden = true;
+        button.disabled = true;
         try {
-          const result = await api("/api/v1/matches/" + encodeURIComponent(match.match_id) + "/reports");
+          const status = await api("/api/v1/matches/reports/auto/status");
+          if (!status.match_id) {
+            panel.dataset.matchId = "";
+            label.textContent = status.reason === "AMBIGUOUS" ? "НЕСКОЛЬКО МАТЧЕЙ" : "НЕТ ДОСТУПНОГО МАТЧА";
+            note.textContent = status.reason === "AMBIGUOUS"
+              ? "Не удалось однозначно определить матч. Обратись к администратору."
+              : "Отправлять скриншоты могут только капитаны завершённых матчей.";
+            return;
+          }
+          const resolvedMatchId = Number(status.match_id);
+          panel.dataset.matchId = String(resolvedMatchId);
+          const result = await api("/api/v1/matches/" + encodeURIComponent(resolvedMatchId) + "/reports");
           const reports = result.reports || [];
-          label.textContent = reports.length ? "ОТПРАВЛЕНО: " + reports.length : "ЕЩЁ НЕ ОТПРАВЛЕН";
-          note.textContent = reports.length ? "Скриншот получен. При необходимости можешь добавить ещё один." : "Принимаются JPG, PNG и WEBP до 10 МБ.";
+          if (status.already_sent) {
+            label.textContent = "MATCH #" + resolvedMatchId + " · ОТПРАВЛЕНО";
+            note.textContent = "Скриншот уже получен. Повторная отправка не требуется.";
+            return;
+          }
+          label.textContent = "MATCH #" + resolvedMatchId + " · ОЖИДАЕТ СКРИНШОТ";
+          note.textContent = reports.length
+            ? "Матч определён автоматически. Скриншот уже есть в отчёте."
+            : "Матч определён автоматически. Прикрепи итоговый скриншот.";
+          button.hidden = !status.can_submit;
+          button.disabled = !input.files || !input.files.length || !status.can_submit;
         } catch (error) {
           label.textContent = "СТАТУС НЕ ДОСТУПЕН";
           note.textContent = formatApiError(error);
+          button.hidden = true;
         }
-        button.disabled = !input.files || !input.files.length;
       }
 
       $("match-report-file")?.addEventListener("change", () => {
@@ -6231,34 +6250,37 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const button = $("match-report-submit");
         const note = $("match-report-note");
         const files = [...(input.files || [])];
-        const valid = files.length > 0 && files.every(file => file.size <= 10 * 1024 * 1024 && /^image\/(jpeg|png|webp)$/i.test(file.type));
-        button.disabled = !valid;
+        const valid = files.length > 0 && files.every(file => file.size <= 10 * 1024 * 1024 && /^image\\/(jpeg|png|webp)$/i.test(file.type));
+        button.disabled = !valid || button.hidden;
         if (files.length && !valid) note.textContent = "Выбери JPG, PNG или WEBP до 10 МБ каждый.";
       });
       $("match-report-submit")?.addEventListener("click", async () => {
-        const panel = $("match-report-panel");
-        const matchId = Number(panel?.dataset.matchId || 0);
         const input = $("match-report-file");
         const button = $("match-report-submit");
         const note = $("match-report-note");
-        if (!matchId || !input.files?.length) return;
+        if (!input.files?.length || button.hidden) return;
         button.disabled = true;
         button.textContent = "ОТПРАВКА…";
         try {
           for (const file of input.files) {
             const formData = new FormData();
             formData.append("file", file, file.name);
-            await api("/api/v1/matches/" + matchId + "/reports", {method:"POST", formData});
+            await api("/api/v1/matches/reports/auto", {method:"POST", formData});
           }
           input.value = "";
-          note.textContent = "Скриншоты отправлены. Отчёт сохранён в истории матча.";
+          note.textContent = "Скриншот отправлен. VORTEX автоматически определил номер матча.";
           try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
-          await loadMatchReportPanel({match_id:matchId});
+          const status = await api("/api/v1/matches/reports/auto/status");
+          if (status.match_id) await loadMatchReportPanel({match_id:status.match_id});
+          else {
+            $("match-report-status").textContent = "ОТЧЁТ ПОЛУЧЕН";
+            button.hidden = true;
+          }
         } catch (error) {
           note.textContent = formatApiError(error);
         } finally {
           button.textContent = "ОТПРАВИТЬ СКРИНШОТ";
-          button.disabled = !input.files?.length;
+          button.disabled = !input.files?.length || button.hidden;
         }
       });
 
