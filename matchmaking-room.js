@@ -126,7 +126,7 @@
   function requestCancel(){
     if(cancelRequested)return;
     const offerPanel=$("match-acceptance-panel");
-    if(offerPanel&&!offerPanel.hidden&&offerPanel.querySelector(".match-acceptance-actions")){
+    if(offerPanel&&!offerPanel.hidden&&$("mm-ready-slot")?.querySelector(".match-acceptance-actions")){
       $("mm-state").textContent="МАТЧ НАЙДЕН · ПОДТВЕРДИ ГОТОВНОСТЬ";
       $("mm-sub").textContent="Нажми «ГОТОВ» или «ОТКАЗАТЬСЯ» прямо здесь. Лобби закрывать не нужно.";
       return;
