@@ -10034,7 +10034,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         document.querySelectorAll("[data-store-mode]").forEach(x=>x.classList.toggle("active",x===button));
         $("store-filters").hidden=false;
         $("store-controls")?.removeAttribute("hidden");
-        if(vortexStoreMode==="purchased")$("store-applied-only").setAttribute("aria-pressed","false");
+        if(vortexStoreMode==="purchased"){ $("store-applied-only").setAttribute("aria-pressed","false"); $("store-applied-only").classList.remove("active"); }
         renderVortexStore();
         loadVortexStore();
       }));
