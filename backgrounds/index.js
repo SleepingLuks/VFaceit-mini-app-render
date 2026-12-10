@@ -1,3 +1,4 @@
+import {createScene} from "./scene-core.js?v=18";
 import cosmos from "./cosmos.js?v=18";
 import singularity from "./singularity.js?v=18";
 import vortex from "./vortex.js?v=18";
@@ -10,7 +11,6 @@ import forest from "./magic-forest.js?v=18";
 import desert from "./desert.js?v=18";
 import ocean from "./ocean.js?v=18";
 import digital from "./digital-rain.js?v=18";
-import {createScene} from "./scene-core.js?v=18";
 const electric={id:"electric-network",name:"Электрическая сеть",rarity:"epic",create:()=>createScene("electric-network","Электрическая сеть","epic"),renderer:"2d"};
 const synth={id:"synthwave",name:"Синтвейв-закат",rarity:"epic",create:()=>createScene("synthwave","Синтвейв-закат","epic"),renderer:"2d"};
 const violet={id:"violet",name:"Фиолетовый импульс",rarity:"epic",create:()=>createScene("violet","Фиолетовый импульс","epic"),renderer:"2d"};
