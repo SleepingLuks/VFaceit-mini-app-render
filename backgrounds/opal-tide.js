@@ -1,0 +1,1 @@
+import {createScene} from "./scene-core.js?v=22";\nexport const id="opal-tide",name="Живой опал",rarity="legendary";\nexport const create=()=>createScene(id,name,rarity);\nexport default {id,name,rarity,create,renderer:"2d"};\n
