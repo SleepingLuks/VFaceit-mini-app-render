@@ -4669,7 +4669,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         const heading=document.createElement("strong");heading.textContent="ПРЕДПРОСМОТР ФОНА";
         const headClose=document.createElement("button");headClose.type="button";headClose.setAttribute("aria-label","Закрыть");headClose.textContent="✕";head.append(heading,headClose);
         const cardWrap=document.createElement("div");cardWrap.className="vortex-background-preview-card";
-        const clone=source.cloneNode(true);clone.removeAttribute("id");clone.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));cardWrap.append(clone);
+        const clone=source.cloneNode(true);clone.removeAttribute("id");cardWrap.append(clone);
         const details=document.createElement("div");details.className="vortex-background-preview-details";
         const name=document.createElement("strong");name.textContent=item.name||"Фон профиля";
         const meta=document.createElement("small");meta.textContent=(rarityNames[item.rarity]||"ОБЫЧНЫЙ")+" · "+(Number(item.price)===0?"БЕСПЛАТНО":Number(item.price).toLocaleString("ru-RU")+" ◈");
