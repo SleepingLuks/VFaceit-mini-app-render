@@ -1,2 +1,1 @@
-import { createPremiumScene } from "./premium-scenes.js";
-export default createPremiumScene("city");
+import {createScene} from "./scene-core.js";const scene=createScene("neon-city","Неон-город","epic");export const id=scene.id,name=scene.name,rarity=scene.rarity,init=scene.init,update=scene.update,destroy=scene.destroy;export default {id,name,rarity,init,update,destroy,renderer:"2d"};

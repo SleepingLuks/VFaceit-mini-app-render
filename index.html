@@ -3200,25 +3200,23 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 @media(max-width:390px){#view-shop .vortex-store-rarity-row>span{min-width:48px!important}#view-shop .vortex-store-rarity-row button{padding:4px 5px!important;font-size:6px!important}#view-shop #store-applied-only{padding:3px 5px!important;font-size:6px!important}}
 </style>
 
-<style id="vortex-canvas-backgrounds-v1">
-.profile.vortex-canvas-profile{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#080b18!important}
+<style id="vortex-profile-scenes-v2">
+.profile.vortex-canvas-profile{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#05010f!important;min-height:168px}
 .profile>.vortex-background-canvas{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;display:block!important;pointer-events:none!important;border-radius:inherit!important}
 .profile.vortex-canvas-profile>:not(.vortex-background-canvas){position:relative;z-index:2}
+.profile.vortex-canvas-profile:before{z-index:5!important;pointer-events:none!important}
+.profile[data-vortex-rarity="epic"]{box-shadow:0 0 0 1px rgba(141,98,255,.7),0 0 22px rgba(116,64,255,.24)!important}
+.profile[data-vortex-rarity="legendary"]{box-shadow:0 0 0 1.5px rgba(255,189,117,.85),0 0 28px rgba(255,121,88,.3),0 0 56px rgba(166,88,255,.18)!important}
+.profile[data-vortex-rarity="mythic"]{box-shadow:0 0 0 2px rgba(255,92,206,.95),0 0 26px rgba(255,65,176,.42),0 0 64px rgba(85,104,255,.25)!important}
+.profile[data-vortex-rarity="mythic"]:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--vortex-edge-angle,0deg),transparent 0 28%,#fff0b5 38%,#ff4ac8 45%,#6df4ff 52%,transparent 64% 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:6;animation:vortex-edge-run 4.8s linear infinite}
+@keyframes vortex-edge-run{to{--vortex-edge-angle:360deg}}@property --vortex-edge-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+.profile[data-vortex-rarity="epic"] .avatar,.profile[data-vortex-rarity="epic"] .profile-avatar{filter:drop-shadow(0 0 7px rgba(141,98,255,.48))}
+.profile[data-vortex-rarity="legendary"] .avatar,.profile[data-vortex-rarity="legendary"] .profile-avatar{filter:drop-shadow(0 0 9px rgba(255,189,117,.55))}
+.profile[data-vortex-rarity="mythic"] .avatar,.profile[data-vortex-rarity="mythic"] .profile-avatar{filter:drop-shadow(0 0 12px rgba(255,92,206,.7))}
 #view-profile .stats,.player-profile-window .stats{position:relative;isolation:isolate;padding:10px!important;border:1px solid rgba(190,170,235,.18)!important;border-radius:16px!important;background:rgba(10,9,22,.58)!important;backdrop-filter:blur(14px) saturate(1.2)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2)!important}
 #view-profile .stats .stat,.player-profile-window .stats .stat{background:rgba(24,21,39,.76)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
-@media(prefers-reduced-motion:reduce){.profile>.vortex-background-canvas{animation:none!important;transition:none!important}}
-#view-profile .profile-quick-stats,.player-profile-window .profile-quick-stats,.vortex-background-preview-card .profile-quick-stats,
-#view-profile .profile-ratings-list,.player-profile-window .profile-ratings-list,.vortex-background-preview-card .profile-ratings-list{
- position:relative!important;isolation:isolate!important;padding:9px!important;border:1px solid rgba(190,170,235,.18)!important;border-radius:14px!important;
- background:rgba(8,9,21,.58)!important;backdrop-filter:blur(14px) saturate(1.18)!important;-webkit-backdrop-filter:blur(14px) saturate(1.18)!important;
-}
-
-
-/* COSMOS cinematic video under the WebGL starfield; shader is the guaranteed fallback. */
-.profile>.vortex-cosmos-cinematic{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;object-fit:cover!important;opacity:.24!important;mix-blend-mode:screen!important;pointer-events:none!important;filter:saturate(1.2) contrast(1.08)!important}
-.profile>.vortex-cosmos-cinematic.is-unavailable{display:none!important}
-.profile[data-vortex-background-id="background_nebula"]{--cosmos-aura:rgba(215,109,119,.55);box-shadow:0 0 0 1px rgba(255,175,123,.55),0 0 28px rgba(120,52,180,.32),0 0 64px rgba(215,109,119,.16)!important}
-.profile[data-vortex-background-id="background_nebula"] .profile-avatar,.profile[data-vortex-background-id="background_nebula"] .avatar-wrap{filter:drop-shadow(0 0 10px rgba(215,109,119,.55))}
+#view-profile .profile-quick-stats,.player-profile-window .profile-quick-stats,.vortex-background-preview-card .profile-quick-stats,#view-profile .profile-ratings-list,.player-profile-window .profile-ratings-list,.vortex-background-preview-card .profile-ratings-list{position:relative!important;isolation:isolate!important;padding:9px!important;border:1px solid rgba(190,170,235,.18)!important;border-radius:14px!important;background:rgba(8,9,21,.58)!important;backdrop-filter:blur(14px) saturate(1.18)!important;-webkit-backdrop-filter:blur(14px) saturate(1.18)!important}
+@media(prefers-reduced-motion:reduce){.profile[data-vortex-rarity="mythic"]:after{animation:none!important}.profile>.vortex-background-canvas{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
