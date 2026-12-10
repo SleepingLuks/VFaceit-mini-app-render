@@ -4972,14 +4972,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         requestAnimationFrame(render);
       }
 
-      let vortexBackgroundConfigs = {};
-      async function loadVortexBackgroundConfig(){
-        try{
-          const data=await api("/api/v1/coins/backgrounds/config");
-          vortexBackgroundConfigs=Object.fromEntries((data.backgrounds||[]).map(item=>[item.id,item]));
-        }catch(error){console.warn("VORTEX background config fallback",error);}
-      }
-      function applyVortexBackgroundEffect(profileCard,itemId,paletteIndex=0){
+      function applyVortexBackgroundEffect(profileCard,itemId){
         if(!profileCard)return;
         profileCard.querySelectorAll(":scope > .vortex-profile-background,:scope > .vortex-profile-shade,:scope > .vortex-profile-effects,:scope > .vortex-profile-premium-frame").forEach(node=>node.remove());
         profileCard.style.removeProperty("--vortex-bg-image");
@@ -5007,24 +5000,18 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const description=document.createElement("p");description.textContent=item.description||"Анимированный фон профиля VORTEX.";
         details.append(name,meta,description);
         const controls=document.createElement("div");controls.className="vortex-background-preview-controls";
-        const paletteButton=document.createElement("button");paletteButton.type="button";paletteButton.className="vortex-preview-palette";paletteButton.textContent="СМЕНИТЬ ПАЛИТРУ";
         const action=document.createElement("button");action.type="button";action.className="vortex-preview-action";
         const closeButton=document.createElement("button");closeButton.type="button";closeButton.className="vortex-preview-close";closeButton.textContent="ЗАКРЫТЬ";
         const owned=!!Number(item.owned),equipped=!!Number(item.equipped),balance=Number(vortexCoinBalance||0);
         if(owned){action.textContent=equipped?"НАДЕТО":"НАДЕТЬ";action.disabled=equipped;}
         else{action.textContent="КУПИТЬ · "+Number(item.price).toLocaleString("ru-RU")+" ◈";action.disabled=Number(item.price)>balance;}
-        controls.append(paletteButton,action,closeButton);
+        controls.append(action,closeButton);
         const note=document.createElement("small");note.className="vortex-background-preview-note";
         note.textContent="Это временный просмотр. Покупка и экипировка не изменяются, пока ты не нажмёшь кнопку действия.";
         panel.append(head,cardWrap,details,controls,note);overlay.append(panel);
-        let palette=0;applyVortexBackgroundEffect(clone,itemId,palette);
+        applyVortexBackgroundEffect(clone,itemId);
         const close=()=>overlay.remove();
         headClose.addEventListener("click",close);closeButton.addEventListener("click",close);
-        paletteButton.addEventListener("click",()=>{
-          const cfg=vortexBackgroundConfigs[itemId];
-          palette=(palette+1)%Math.max(1,cfg?.palettes?.length||1);
-          applyVortexBackgroundEffect(clone,itemId,palette);
-        });
         action.addEventListener("click",async()=>{
           if(owned){
             action.disabled=true;action.textContent="НАДЕВАЕМ…";
