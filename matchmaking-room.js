@@ -32,7 +32,7 @@
     #vortex-mm-room button{width:100%;border:1px solid #9a79ed;border-radius:11px;padding:14px 20px;background:linear-gradient(110deg,#6541b4,#267f9b);color:white;font-size:10px;font-weight:900;letter-spacing:.08em}
     #vortex-mm-room button:disabled{opacity:.7;cursor:wait}
     /* Keep the real ready/decline panel above the custom lobby layer. */
-    #match-acceptance-panel:not([hidden]){z-index:100001!important;pointer-events:auto!important}
+    .match-acceptance-panel:not([hidden]){position:fixed!important;z-index:100001!important;pointer-events:auto!important;visibility:visible!important}
     @media(max-width:420px){#vortex-mm-room .mm-head{gap:8px}#vortex-mm-room .mm-heading b{font-size:11px}#vortex-mm-room .mm-phase{font-size:7px;padding:7px}#vortex-mm-room .mm-maps{gap:4px}#vortex-mm-room .mm-map{min-height:70px}#vortex-mm-room .mm-map b{font-size:8px}#vortex-mm-room .mm-team{padding:8px}#vortex-mm-room .mm-player{padding:7px;gap:6px}#vortex-mm-room .mm-avatar{width:26px;height:26px}}
   `;
   document.head.appendChild(style);
