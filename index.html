@@ -3283,44 +3283,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
     @media(max-width:380px){.vortex-sound-card{align-items:stretch!important}}
 </style>
 
-<style id="vortex-visual-consistency-fixes">
-/* Connection status: contain every layer inside the pill and keep the online dot green. */
-#connection-status{box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;max-width:100%;min-width:92px;min-height:30px;padding:0 11px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;clip-path:inset(0 round 999px)}
-#connection-status:before{border-radius:inherit;inset:1px;z-index:0}
-#connection-status>i{position:relative;z-index:2;display:block;flex:0 0 7px;width:7px;height:7px;min-width:7px;min-height:7px;border-radius:50%;background:#92909e;box-shadow:none;transform:none}
-#connection-status>.status-label{position:relative;z-index:2;display:block;line-height:1;white-space:nowrap}
-#connection-status.is-online>i,#connection-status.is-online.is-label-online>i{background:#2fe3a0!important;box-shadow:0 0 7px #2fe3a0,0 0 14px rgba(47,227,160,.55)!important;transform:none!important;opacity:1!important}
-#connection-status.is-online{border-color:rgba(63,217,168,.55);color:#3fd9a8}
-#connection-status.is-online .status-label,#connection-status.is-online.is-label-online .status-label{color:#3fd9a8!important}
-/* Identical level-aware ELO gradient in own and public profile clones. */
-#view-profile .elo-gradient-text,.player-profile-window .elo-gradient-text{
- display:inline-block!important;background-image:linear-gradient(100deg,#e4d5ff 0%,var(--elo-level-color,#9b75e2) 52%,#f0e8ff 100%)!important;
- background-size:180% 100%;background-position:0% 50%;background-clip:text!important;-webkit-background-clip:text!important;
- color:transparent!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 0 5px rgba(160,120,230,.25));
-}
-#view-profile .profile .bar i,.player-profile-window .profile .bar i{
- background:linear-gradient(90deg,#7650bb 0%,#a47be9 48%,#d6bdff 100%)!important;
- box-shadow:0 0 10px rgba(174,132,255,.58)!important;border-radius:inherit!important;
-}
-/* Public profile stat icons were inherited from the template but could be hidden by older rules. */
-.player-profile-window .stats .stat-top svg,.player-profile-window .stats .stat-top i{
- display:block!important;visibility:visible!important;opacity:1!important;flex:0 0 25px;width:25px;height:25px;
-}
-.player-profile-window .stats .stat-top{display:flex;align-items:center;gap:8px;min-height:28px}
-.player-profile-window .stats .stat-top svg{overflow:visible;filter:drop-shadow(0 2px 5px rgba(155,112,225,.22))}
-.player-profile-window .stat{background:linear-gradient(145deg,rgba(48,37,72,.92),rgba(25,22,40,.96))!important;border-color:rgba(163,132,218,.25)!important;box-shadow:inset 0 1px rgba(255,255,255,.035),0 7px 18px rgba(0,0,0,.13)!important}
-#view-profile .stat{background:linear-gradient(145deg,rgba(48,37,72,.92),rgba(25,22,40,.96));border-color:rgba(163,132,218,.25)}
-#view-profile .profile-quick-tile,.player-profile-window .profile-quick-tile{background:linear-gradient(145deg,rgba(53,41,79,.92),rgba(27,23,43,.96));border-color:rgba(163,132,218,.24)}
-#view-profile .profile-ratings-list,.player-profile-window .profile-ratings-list{background:linear-gradient(145deg,rgba(30,24,46,.96),rgba(20,17,32,.98))!important;border-color:rgba(163,132,218,.28)!important}
-#view-profile .profile-rating-row,.player-profile-window .profile-rating-row{background:linear-gradient(110deg,rgba(77,55,115,.48),rgba(42,32,65,.7) 58%,rgba(25,20,39,.88))!important;border-color:rgba(163,132,218,.24)!important}
-#view-profile .profile-season-chip,.player-profile-window .profile-season-chip{background:linear-gradient(110deg,rgba(108,78,160,.2),rgba(57,43,83,.3));border-color:rgba(177,145,245,.3);color:#d9c7f5}
-#view-profile .profile-chip-row>.elo-pill,.player-profile-window .profile-chip-row>.elo-pill{background:linear-gradient(110deg,rgba(54,41,79,.9),rgba(30,24,46,.96));border-color:rgba(177,145,245,.3)}
-.match-mode-wrap{background:linear-gradient(120deg,rgba(83,59,125,.34),rgba(27,23,44,.96))!important;border-color:rgba(166,132,238,.38)!important;box-shadow:0 0 18px rgba(137,91,218,.1),inset 0 1px rgba(255,255,255,.035)!important}
-.match-mode-trigger,.match-search-start{background:linear-gradient(110deg,#7650b9 0%,#6846a5 48%,#503778 100%)!important;border:1px solid rgba(190,160,255,.42)!important;box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 15px rgba(0,0,0,.16)!important;color:#fff!important}
-.match-mode-menu button.active{background:linear-gradient(100deg,rgba(127,88,190,.38),rgba(83,59,125,.3))!important;color:#fff!important}
-.profile-clan-badge{display:inline-flex;align-items:center;vertical-align:middle;margin-left:7px}
-.profile-name-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
-</style>
+
 
 <style id="vortex-premium-background-rework-2026">
 /* Individual art direction: each background has its own material, motion and light language. */
@@ -3405,6 +3368,52 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
 }
 </style>
 
+<style id="vortex-dec10-ui-repair">
+/* Keep the original connection pill and its state animation; do not flatten its layers. */
+#connection-status{clip-path:none!important;min-height:0!important;min-width:0!important;padding:9px 14px!important;border-radius:16px!important;overflow:hidden!important}
+#connection-status>i{width:9px!important;height:9px!important;min-width:9px!important;min-height:9px!important;flex:0 0 9px!important;background:#ff607b;box-shadow:0 0 9px #ff607b}
+#connection-status.is-online>i{background:#2fe3a0!important;box-shadow:0 0 9px #2fe3a0,0 0 18px rgba(47,227,160,.65)!important}
+#connection-status:before{inset:0!important;border-radius:inherit!important}
+#view-profile .profile-clan-badge,.player-profile-window .profile-clan-badge{align-self:center!important;justify-self:auto!important;width:auto!important;margin:0 0 0 6px!important;display:inline-flex!important;vertical-align:middle!important}
+#view-profile .profile-clan-badge button,.player-profile-window .profile-clan-badge button{line-height:1!important;padding:3px 7px!important;transform:translateY(-1px)}
+/* Profile effects stay behind the card contents; the frame is always the topmost outline. */
+#view-profile .profile,.player-profile-window .profile{position:relative!important;isolation:isolate!important;overflow:hidden!important;border:1px solid rgba(177,145,245,.48)!important;box-shadow:0 0 0 1px rgba(177,145,245,.13),0 12px 30px rgba(0,0,0,.25)!important}
+#view-profile .profile>.vortex-profile-effects,.player-profile-window .profile>.vortex-profile-effects{z-index:0!important;inset:0!important;border-radius:inherit!important}
+#view-profile .profile>*:not(.vortex-profile-effects),.player-profile-window .profile>*:not(.vortex-profile-effects){position:relative;z-index:2}
+#view-profile .profile:after,.player-profile-window .profile:after{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;border:1px solid rgba(190,160,255,.56);border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(8,7,15,.42)}
+/* Center and restore the level medallion, without the harsh black outline. */
+#view-profile .ringwrap,.player-profile-window .ringwrap{width:64px!important;min-width:64px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;justify-self:center!important;align-self:center!important;margin:0!important}
+#view-profile .ring,.player-profile-window .ring{width:62px!important;height:62px!important;min-width:62px!important;min-height:62px!important;margin:0 auto!important;border:0!important;outline:0!important;filter:drop-shadow(0 0 9px rgba(170,130,245,.28))!important;box-shadow:none!important}
+#view-profile .ring .num,.player-profile-window .ring .num{font-size:22px!important;line-height:1!important;text-shadow:0 1px 7px rgba(0,0,0,.35)!important}
+#view-profile .ring .disc,.player-profile-window .ring .disc{border:0!important;box-shadow:inset 0 0 0 1px rgba(205,180,255,.12)!important}
+#view-profile .profile-quick-tile,.player-profile-window .profile-quick-tile{background:linear-gradient(145deg,rgba(53,43,78,.82),rgba(27,24,43,.94))!important;border:1px solid rgba(164,135,214,.24)!important;box-shadow:inset 0 1px rgba(255,255,255,.035),0 5px 14px rgba(0,0,0,.14)!important}
+#view-profile .profile-ratings-list,.player-profile-window .profile-ratings-list{background:linear-gradient(145deg,rgba(28,24,43,.95),rgba(18,16,29,.98))!important;border:1px solid rgba(155,130,199,.28)!important;box-shadow:0 9px 24px rgba(0,0,0,.16)!important}
+#view-profile .profile-rating-row,.player-profile-window .profile-rating-row{background:linear-gradient(110deg,rgba(63,49,91,.48),rgba(33,28,49,.82))!important;border-color:rgba(151,128,190,.2)!important}
+#view-profile .profile-quick-tile:before,#view-profile .profile-quick-tile:after{background:none!important}
+#view-profile .profile .bar i,.player-profile-window .profile .bar i{background:linear-gradient(90deg,#6845a8 0%,#9670d8 52%,#c5a8f2 100%)!important;box-shadow:0 0 9px rgba(164,125,235,.42)!important}
+#view-profile .match-mode-wrap{background:linear-gradient(115deg,rgba(76,54,112,.42),rgba(29,25,45,.94))!important;border:1px solid rgba(166,132,218,.35)!important;box-shadow:inset 0 1px rgba(255,255,255,.04),0 7px 18px rgba(0,0,0,.14)!important}
+#view-profile .match-mode-trigger,#view-profile .match-search-start{background:linear-gradient(110deg,#7854b5 0%,#68499d 52%,#57417e 100%)!important;border:1px solid rgba(190,160,235,.42)!important;box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 13px rgba(0,0,0,.17)!important}
+#view-profile .profile-quick-stats{gap:8px!important}
+.vortex-store-controls{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:9px 0 12px;padding:9px 10px;border:1px solid rgba(151,124,202,.2);border-radius:12px;background:linear-gradient(110deg,rgba(42,34,62,.72),rgba(24,21,37,.9))}
+.vortex-store-applied{display:flex;align-items:center;gap:6px;color:#cfc4e4;font-size:8px;font-weight:800}
+.vortex-store-applied input{accent-color:#a47be9}
+.vortex-store-sort-label{display:flex;align-items:center;gap:6px;color:#a99cbd;font-size:7px;font-weight:900;white-space:nowrap}
+.vortex-store-sort-label select{max-width:132px;min-width:0;padding:7px 8px;border:1px solid rgba(165,135,215,.28);border-radius:8px;background:#211b32;color:#eee7ff;font:700 8px Inter,sans-serif}
+.vortex-store-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.vortex-store-tabs button{flex:1 1 28%;min-width:0}
+.vortex-store-actions{display:flex;gap:7px;align-items:stretch;margin-top:3px}
+.vortex-store-actions .vortex-store-action,.vortex-store-actions .vortex-store-preview{flex:1 1 0;width:auto!important;min-width:0;min-height:36px;margin:0!important;padding:5px 4px;border-radius:9px;font-size:7px;line-height:1.25;white-space:normal}
+.vortex-store-preview{border:1px solid rgba(168,132,224,.34);background:rgba(117,81,180,.12);color:#d8c7f2;font:900 7px Inter,sans-serif;letter-spacing:.02em}
+.vortex-store-item{display:flex;flex-direction:column;gap:2px}
+.vortex-store-item .vortex-store-actions{margin-top:auto;padding-top:8px}
+.players-preview-collapse{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;flex:0 0 28px!important;margin:0!important;display:grid!important;place-items:center!important;position:relative!important;inset:auto!important;transform:none!important}
+.players-preview-collapse:before{margin:0!important}
+.store-navitem i{color:#c8a8ff}
+.support-navitem i{display:inline-grid!important;place-items:center;width:25px!important;height:25px!important;font-size:0!important;color:transparent!important;background:linear-gradient(135deg,#e2caff,#a98be8 58%,#8165c4)!important;-webkit-background-clip:text!important;background-clip:text!important;position:relative}
+.support-navitem i:before{content:"";width:18px;height:14px;border:1.8px solid #b998ef;border-radius:4px;display:block;clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+nav .navitem[title]:after{display:none!important}
+@media(max-width:420px){nav .navitem{min-width:0!important;padding-left:2px!important;padding-right:2px!important;font-size:7px!important;letter-spacing:-.02em!important}.store-navitem{font-size:7px!important}}
+</style>
 </head>
 <body>
   <div class="bg bg-tr" aria-hidden="true"><svg viewBox="0 0 720 420" preserveAspectRatio="xMaxYMin slice" stroke-width=".7" stroke-linejoin="round"><polygon points="0,0 77,0 100,46" fill="rgb(22,15,50)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="0,0 100,46 0,78" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="77,0 164,0 100,46" fill="rgb(24,16,54)" fill-opacity="0.20" stroke="rgba(178,132,255,0.07)"/><polygon points="164,0 147,46 100,46" fill="rgb(31,19,68)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="164,0 269,0 261,81" fill="rgb(29,18,63)" fill-opacity="0.36" stroke="rgba(178,132,255,0.11)"/><polygon points="164,0 261,81 147,46" fill="rgb(28,17,62)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="269,0 318,0 289,98" fill="rgb(36,21,77)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="269,0 289,98 261,81" fill="rgb(31,19,68)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="318,0 401,0 289,98" fill="rgb(36,21,77)" fill-opacity="0.50" stroke="rgba(178,132,255,0.16)"/><polygon points="401,0 431,79 289,98" fill="rgb(25,16,55)" fill-opacity="0.55" stroke="rgba(178,132,255,0.17)"/><polygon points="401,0 486,0 488,50" fill="rgb(38,22,81)" fill-opacity="0.68" stroke="rgba(178,132,255,0.20)"/><polygon points="401,0 488,50 431,79" fill="rgb(36,21,77)" fill-opacity="0.65" stroke="rgba(178,132,255,0.20)"/><polygon points="486,0 539,0 488,50" fill="rgb(60,31,125)" fill-opacity="0.75" stroke="rgba(178,132,255,0.22)"/><polygon points="539,0 527,72 488,50" fill="rgb(31,19,67)" fill-opacity="0.76" stroke="rgba(178,132,255,0.23)"/><polygon points="539,0 641,0 527,72" fill="rgb(99,51,185)" fill-opacity="0.84" stroke="rgba(178,132,255,0.25)"/><polygon points="641,0 610,52 527,72" fill="rgb(70,35,141)" fill-opacity="0.87" stroke="rgba(178,132,255,0.26)"/><polygon points="641,0 720,0 720,55" fill="rgb(49,26,102)" fill-opacity="0.95" stroke="rgba(178,132,255,0.30)"/><polygon points="641,0 720,55 610,52" fill="rgb(83,42,161)" fill-opacity="0.95" stroke="rgba(178,132,255,0.28)"/><polygon points="0,78 100,46 0,112" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,46 78,137 0,112" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,46 147,46 183,141" fill="rgb(30,18,65)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="100,46 183,141 78,137" fill="rgb(26,17,58)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="147,46 261,81 183,141" fill="rgb(26,17,58)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="261,81 249,140 183,141" fill="rgb(38,22,82)" fill-opacity="0.34" stroke="rgba(178,132,255,0.11)"/><polygon points="261,81 289,98 249,140" fill="rgb(37,21,79)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="289,98 331,137 249,140" fill="rgb(32,19,69)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="289,98 431,79 331,137" fill="rgb(29,18,63)" fill-opacity="0.51" stroke="rgba(178,132,255,0.16)"/><polygon points="431,79 385,169 331,137" fill="rgb(43,24,91)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="431,79 488,50 513,160" fill="rgb(32,19,69)" fill-opacity="0.68" stroke="rgba(178,132,255,0.20)"/><polygon points="431,79 513,160 385,169" fill="rgb(27,17,60)" fill-opacity="0.61" stroke="rgba(178,132,255,0.19)"/><polygon points="488,50 527,72 513,160" fill="rgb(50,26,105)" fill-opacity="0.73" stroke="rgba(178,132,255,0.22)"/><polygon points="527,72 574,129 513,160" fill="rgb(36,20,76)" fill-opacity="0.75" stroke="rgba(178,132,255,0.22)"/><polygon points="527,72 610,52 574,129" fill="rgb(81,41,158)" fill-opacity="0.82" stroke="rgba(178,132,255,0.24)"/><polygon points="610,52 622,128 574,129" fill="rgb(64,32,132)" fill-opacity="0.84" stroke="rgba(178,132,255,0.25)"/><polygon points="610,52 720,55 720,115" fill="rgb(89,45,169)" fill-opacity="0.95" stroke="rgba(178,132,255,0.28)"/><polygon points="610,52 720,115 622,128" fill="rgb(44,24,93)" fill-opacity="0.89" stroke="rgba(178,132,255,0.26)"/><polygon points="0,112 78,137 73,230" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,112 73,230 0,226" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="78,137 183,141 73,230" fill="rgb(27,17,60)" fill-opacity="0.16" stroke="rgba(178,132,255,0.06)"/><polygon points="183,141 152,237 73,230" fill="rgb(24,16,53)" fill-opacity="0.18" stroke="rgba(178,132,255,0.07)"/><polygon points="183,141 249,140 152,237" fill="rgb(30,18,66)" fill-opacity="0.27" stroke="rgba(178,132,255,0.09)"/><polygon points="249,140 263,181 152,237" fill="rgb(23,15,52)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="249,140 331,137 300,234" fill="rgb(29,18,64)" fill-opacity="0.40" stroke="rgba(178,132,255,0.13)"/><polygon points="249,140 300,234 263,181" fill="rgb(27,17,59)" fill-opacity="0.36" stroke="rgba(178,132,255,0.12)"/><polygon points="331,137 385,169 300,234" fill="rgb(42,23,89)" fill-opacity="0.45" stroke="rgba(178,132,255,0.14)"/><polygon points="385,169 398,238 300,234" fill="rgb(29,18,64)" fill-opacity="0.46" stroke="rgba(178,132,255,0.14)"/><polygon points="385,169 513,160 473,185" fill="rgb(31,18,67)" fill-opacity="0.61" stroke="rgba(178,132,255,0.18)"/><polygon points="385,169 473,185 398,238" fill="rgb(26,17,58)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="513,160 574,129 473,185" fill="rgb(52,27,108)" fill-opacity="0.69" stroke="rgba(178,132,255,0.21)"/><polygon points="574,129 569,226 473,185" fill="rgb(47,25,98)" fill-opacity="0.69" stroke="rgba(178,132,255,0.21)"/><polygon points="574,129 622,128 625,186" fill="rgb(80,41,157)" fill-opacity="0.79" stroke="rgba(178,132,255,0.23)"/><polygon points="574,129 625,186 569,226" fill="rgb(51,27,107)" fill-opacity="0.74" stroke="rgba(178,132,255,0.22)"/><polygon points="622,128 720,115 720,200" fill="rgb(64,32,132)" fill-opacity="0.85" stroke="rgba(178,132,255,0.25)"/><polygon points="622,128 720,200 625,186" fill="rgb(82,41,158)" fill-opacity="0.80" stroke="rgba(178,132,255,0.24)"/><polygon points="0,226 73,230 97,258" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,226 97,258 0,307" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="73,230 152,237 97,258" fill="rgb(23,15,52)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="152,237 143,257 97,258" fill="rgb(23,16,52)" fill-opacity="0.15" stroke="rgba(178,132,255,0.06)"/><polygon points="152,237 263,181 210,297" fill="rgb(25,16,56)" fill-opacity="0.25" stroke="rgba(178,132,255,0.09)"/><polygon points="152,237 210,297 143,257" fill="rgb(29,18,64)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="263,181 300,234 210,297" fill="rgb(26,17,58)" fill-opacity="0.31" stroke="rgba(178,132,255,0.10)"/><polygon points="300,234 298,283 210,297" fill="rgb(29,18,64)" fill-opacity="0.31" stroke="rgba(178,132,255,0.10)"/><polygon points="300,234 398,238 396,262" fill="rgb(38,22,82)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="300,234 396,262 298,283" fill="rgb(39,22,83)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="398,238 473,185 396,262" fill="rgb(25,16,56)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="473,185 496,258 396,262" fill="rgb(38,21,80)" fill-opacity="0.55" stroke="rgba(178,132,255,0.17)"/><polygon points="473,185 569,226 496,258" fill="rgb(59,30,122)" fill-opacity="0.62" stroke="rgba(178,132,255,0.19)"/><polygon points="569,226 570,257 496,258" fill="rgb(43,24,92)" fill-opacity="0.62" stroke="rgba(178,132,255,0.19)"/><polygon points="569,226 625,186 635,263" fill="rgb(68,34,137)" fill-opacity="0.70" stroke="rgba(178,132,255,0.21)"/><polygon points="569,226 635,263 570,257" fill="rgb(32,19,70)" fill-opacity="0.66" stroke="rgba(178,132,255,0.20)"/><polygon points="625,186 720,200 635,263" fill="rgb(34,20,74)" fill-opacity="0.74" stroke="rgba(178,132,255,0.22)"/><polygon points="720,200 720,266 635,263" fill="rgb(52,27,109)" fill-opacity="0.71" stroke="rgba(178,132,255,0.21)"/><polygon points="0,307 97,258 0,378" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="97,258 100,338 0,378" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="97,258 143,257 100,338" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="143,257 186,333 100,338" fill="rgb(23,15,51)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="143,257 210,297 233,371" fill="rgb(23,15,52)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="143,257 233,371 186,333" fill="rgb(24,16,53)" fill-opacity="0.18" stroke="rgba(178,132,255,0.07)"/><polygon points="210,297 298,283 330,326" fill="rgb(24,16,54)" fill-opacity="0.29" stroke="rgba(178,132,255,0.10)"/><polygon points="210,297 330,326 233,371" fill="rgb(27,17,60)" fill-opacity="0.25" stroke="rgba(178,132,255,0.08)"/><polygon points="298,283 396,262 433,333" fill="rgb(29,18,63)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="298,283 433,333 330,326" fill="rgb(25,16,56)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="396,262 496,258 464,366" fill="rgb(37,21,80)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/><polygon points="396,262 464,366 433,333" fill="rgb(25,16,56)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="496,258 570,257 464,366" fill="rgb(44,24,93)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="570,257 549,338 464,366" fill="rgb(32,19,70)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="570,257 635,263 549,338" fill="rgb(59,30,123)" fill-opacity="0.60" stroke="rgba(178,132,255,0.18)"/><polygon points="635,263 611,326 549,338" fill="rgb(35,20,75)" fill-opacity="0.58" stroke="rgba(178,132,255,0.18)"/><polygon points="635,263 720,266 611,326" fill="rgb(27,17,59)" fill-opacity="0.64" stroke="rgba(178,132,255,0.19)"/><polygon points="720,266 720,355 611,326" fill="rgb(28,17,61)" fill-opacity="0.60" stroke="rgba(178,132,255,0.18)"/><polygon points="0,378 100,338 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,378 63,420 0,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,338 186,333 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="186,333 167,420 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="186,333 233,371 167,420" fill="rgb(22,15,51)" fill-opacity="0.15" stroke="rgba(178,132,255,0.06)"/><polygon points="233,371 231,420 167,420" fill="rgb(22,15,51)" fill-opacity="0.14" stroke="rgba(178,132,255,0.06)"/><polygon points="233,371 330,326 231,420" fill="rgb(23,15,52)" fill-opacity="0.22" stroke="rgba(178,132,255,0.08)"/><polygon points="330,326 317,420 231,420" fill="rgb(30,18,66)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="330,326 433,333 431,420" fill="rgb(27,17,60)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="330,326 431,420 317,420" fill="rgb(34,20,74)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="433,333 464,366 431,420" fill="rgb(41,23,86)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="464,366 479,420 431,420" fill="rgb(38,21,81)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="464,366 549,338 565,420" fill="rgb(44,24,93)" fill-opacity="0.45" stroke="rgba(178,132,255,0.14)"/><polygon points="464,366 565,420 479,420" fill="rgb(34,20,73)" fill-opacity="0.40" stroke="rgba(178,132,255,0.13)"/><polygon points="549,338 611,326 565,420" fill="rgb(49,26,102)" fill-opacity="0.50" stroke="rgba(178,132,255,0.15)"/><polygon points="611,326 665,420 565,420" fill="rgb(43,24,91)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/><polygon points="611,326 720,355 665,420" fill="rgb(56,29,115)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="720,355 720,420 665,420" fill="rgb(50,27,106)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/></svg></div>
@@ -3873,6 +3882,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         <div class="vortex-store-tabs" role="tablist" aria-label="Раздел магазина">
           <button type="button" class="active" data-store-mode="shop">МАГАЗИН</button>
           <button type="button" data-store-mode="collection">КОЛЛЕКЦИЯ</button>
+          <button type="button" data-store-mode="purchased">КУПЛЕНО</button>
         </div>
         <div class="vortex-store-filter" id="store-filters">
           <button type="button" class="active" data-store-filter="all">ВСЁ</button>
@@ -3884,6 +3894,12 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           <button type="button" data-store-filter="victory_effect">ЭФФЕКТЫ</button>
           <button type="button" data-store-filter="nickname_change">СМЕНА НИКА</button>
           <button type="button" data-store-filter="clan_tag_change">ТЕГ КЛАНА</button>
+        </div>
+        <div class="vortex-store-controls" id="store-controls">
+          <label class="vortex-store-applied"><input id="store-applied-only" type="checkbox"> Только применённые</label>
+          <label class="vortex-store-sort-label">СОРТИРОВКА
+            <select id="store-sort"><option value="default">По умолчанию</option><option value="price-desc">Сначала дорогие</option><option value="price-asc">Сначала дешёвые</option></select>
+          </label>
         </div>
         <div class="vortex-store-list" id="vortex-store-list"><div class="empty">Загружаем витрину…</div></div>
         <section class="vortex-daily-tasks">
@@ -7316,12 +7332,12 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         if((!p||(!p.x&&!p.y))&&lastPlayerActionPoint)p=lastPlayerActionPoint;
         let left,top;
         if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.x!==0||p.y!==0)){
-          left=p.x-width/2;
-          top=p.y-height/2;
+          left=p.x;
+          top=p.y;
         }else if(anchor?.getBoundingClientRect){
           const r=anchor.getBoundingClientRect();
-          left=r.left+r.width/2-width/2;
-          top=r.top+r.height/2-height/2;
+          left=r.left;
+          top=r.top;
         }else{
           left=(vw-width)/2;
           top=(vh-height)/2;
@@ -7415,7 +7431,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
             add("ОТКРЫТЬ ПРОФИЛЬ", () => {closePlayerActions();document.querySelector('[data-tab="profile"]')?.click();});
           } else {
             add("ПРОФИЛЬ", () => {closePlayerActions();showPlayerProfile(playerId);});
-            if (state.is_friend || isAdminUser) add(isAdminUser ? "✉ НАПИСАТЬ ИГРОКУ" : "💬 ЛИЧНЫЕ СООБЩЕНИЯ", () => openFriendChat(playerId,nickname));
+            if (state.is_friend || isAdminUser) add(isAdminUser ? "НАПИСАТЬ" : "💬 ЛИЧНЫЕ СООБЩЕНИЯ", () => openFriendChat(playerId,nickname));
             if (!state.is_friend && !state.friend_request_sent && !state.friend_request_received) add("ДОБАВИТЬ В ДРУЗЬЯ", () => runSocialAction("/friends/requests", {target_user_id:Number(playerId)}));
             if (state.can_invite_party) add("⚔️ ПРИГЛАСИТЬ В ЛОББИ", () => runSocialAction("/party/invites", {target_user_id:Number(playerId)}));
             if (state.in_party) add("💬 ЧАТ ЛОББИ", async () => { closePlayerActions(); document.querySelector('[data-tab="matches"]')?.click(); await loadPartyChat(); });
@@ -9477,6 +9493,18 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
       });
 
       const nav = document.querySelector("nav");
+      const storeNav=document.querySelector("nav");
+      const storeSettings=document.getElementById("view-settings");
+      if(storeNav&&storeSettings&&!document.getElementById("view-shop")){
+        const storeButton=document.createElement("button");storeButton.className="navitem store-navitem";storeButton.type="button";storeButton.dataset.tab="shop";
+        storeButton.innerHTML='<i aria-hidden="true">◈</i>Магазин';
+        const settingsButton=storeNav.querySelector('[data-tab="settings"]');
+        storeNav.insertBefore(storeButton,settingsButton||null);
+        const storeView=document.createElement("section");storeView.id="view-shop";storeView.className="view";storeView.hidden=true;
+        storeView.innerHTML='<div class="eyebrow">VORTEX ECONOMY</div><div class="section-title"><h2>МАГАЗИН</h2><span>КОСМЕТИКА И КОЛЛЕКЦИЯ</span></div>';
+        storeSettings.parentNode.insertBefore(storeView,storeSettings);
+        const panel=document.getElementById("vortex-store-panel");if(panel)storeView.append(panel);
+      }
       const navButtons = [...document.querySelectorAll("[data-tab]")];
       const validTabs = navButtons.map(button => button.dataset.tab);
       let savedTab = "profile";
@@ -9486,6 +9514,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
       } catch (_) {}
       let activeNavIndex = Math.max(0, validTabs.indexOf(savedTab));
       navButtons.forEach((button, index) => {
+        button.removeAttribute("title");
         const active = index === activeNavIndex;
         button.classList.toggle("active", active);
         const view = $("view-" + button.dataset.tab);
@@ -9594,7 +9623,11 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
       function renderVortexStore() {
         const list=$("vortex-store-list");if(!list)return;
         list.replaceChildren();
-        const visible=vortexStoreItems.filter(item=>vortexStoreFilter==="all"||item.category===vortexStoreFilter);
+        let visible=vortexStoreItems.filter(item=>(vortexStoreFilter==="all"||item.category===vortexStoreFilter)&&(vortexStoreMode!=="purchased"||!!Number(item.owned)));
+        if($("store-applied-only")?.checked)visible=visible.filter(item=>!!Number(item.equipped));
+        const sort=$("store-sort")?.value||"default";
+        if(sort==="price-desc")visible=[...visible].sort((a,b)=>Number(b.price||0)-Number(a.price||0));
+        else if(sort==="price-asc")visible=[...visible].sort((a,b)=>Number(a.price||0)-Number(b.price||0));
         if(!visible.length){list.textContent="В этой категории пока нет предметов.";return;}
         visible.forEach(item=>{
           const owned=!!Number(item.owned),equipped=!!Number(item.equipped);
@@ -9619,8 +9652,9 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           else if(vortexStoreMode==="collection"){action.textContent="ЗАКРЫТО";action.disabled=true;}
           else {const balance=Number(vortexCoinBalance||0);const deficit=Math.max(0,Number(item.price)-balance);action.textContent=deficit?"НЕ ХВАТАЕТ "+deficit.toLocaleString("ru-RU"):"КУПИТЬ";action.disabled=deficit>0;action.addEventListener("click",()=>buyVortexItem(item,action));}
           if(item.category==="background"){
-            const preview=document.createElement("button");preview.type="button";preview.className="vortex-store-preview";preview.textContent="ПРЕДПРОСМОТР";preview.addEventListener("click",()=>previewVortexBackground(item.item_id));card.append(top,name,desc,price,preview,action);
-          }else card.append(top,name,desc,price,action);
+            const preview=document.createElement("button");preview.type="button";preview.className="vortex-store-preview";preview.textContent="ПРЕДПРОСМОТР";preview.addEventListener("click",()=>previewVortexBackground(item.item_id));
+            const actions=document.createElement("div");actions.className="vortex-store-actions";actions.append(preview,action);card.append(top,name,desc,price,actions);
+          }else {const actions=document.createElement("div");actions.className="vortex-store-actions";actions.append(action);card.append(top,name,desc,price,actions);}
           list.append(card);
         });
       }
@@ -9672,7 +9706,9 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
       document.querySelectorAll("[data-store-mode]").forEach(button=>button.addEventListener("click",()=>{
         vortexStoreMode=button.dataset.storeMode;
         document.querySelectorAll("[data-store-mode]").forEach(x=>x.classList.toggle("active",x===button));
-        $("store-filters").hidden=vortexStoreMode==="collection";
+        $("store-filters").hidden=vortexStoreMode==="collection"||vortexStoreMode==="purchased";
+        $("store-controls").hidden=vortexStoreMode!=="shop";
+        if(vortexStoreMode==="purchased")$("store-applied-only").checked=false;
         loadVortexStore();
       }));
       document.querySelectorAll("[data-store-filter]").forEach(button=>button.addEventListener("click",()=>{
@@ -9680,6 +9716,8 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         document.querySelectorAll("[data-store-filter]").forEach(x=>x.classList.toggle("active",x===button));
         renderVortexStore();
       }));
+      $("store-applied-only")?.addEventListener("change",renderVortexStore);
+      $("store-sort")?.addEventListener("change",renderVortexStore);
 
       navButtons.forEach((button, index) => {
         button.addEventListener("click", () => {
@@ -9690,7 +9728,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           if (button.dataset.tab === "matches") loadMatches();
           if (button.dataset.tab === "rating") { playersHub.hidden = false; playersSubpage.hidden = true; }
           if (button.dataset.tab === "support") loadMySupportReports();
-          if (button.dataset.tab === "settings") { loadVortexStore(); }
+          if (button.dataset.tab === "shop" || button.dataset.tab === "settings") { loadVortexStore(); }
           syncNavIndicator(index);
         });
       });
