@@ -4974,13 +4974,12 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         requestAnimationFrame(render);
       }
 
-      function applyVortexBackgroundEffect(profileCard,itemId){
+      function applyProfileCanvasBackground(profileCard,backgroundId){
         if(!profileCard)return;
-        profileCard.querySelectorAll(":scope > .vortex-profile-background,:scope > .vortex-profile-shade,:scope > .vortex-profile-effects,:scope > .vortex-profile-premium-frame").forEach(node=>node.remove());
-        profileCard.style.removeProperty("--vortex-bg-image");
-        profileCard.removeAttribute("data-vortex-background");
-        profileCard.dataset.vortexBackgroundId=String(itemId||"");
-        if(window.VortexBackgrounds)window.VortexBackgrounds.apply(profileCard,String(itemId||""));
+        const id=String(backgroundId||"");
+        if(!id){profileCard.removeAttribute("data-vortex-background-id");window.VortexBackgrounds?.destroy(profileCard);return;}
+        profileCard.dataset.vortexBackgroundId=id;
+        window.VortexBackgrounds?.apply(profileCard,id);
       }
       function previewVortexBackground(itemId){
         const source=document.querySelector("#view-profile .profile");
@@ -5011,7 +5010,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const note=document.createElement("small");note.className="vortex-background-preview-note";
         note.textContent="Это временный просмотр. Покупка и экипировка не изменяются, пока ты не нажмёшь кнопку действия.";
         panel.append(head,cardWrap,details,controls,note);overlay.append(panel);
-        applyVortexBackgroundEffect(clone,itemId);
+        applyProfileCanvasBackground(clone,itemId);
         const close=()=>overlay.remove();
         headClose.addEventListener("click",close);closeButton.addEventListener("click",close);
         action.addEventListener("click",async()=>{
@@ -5734,7 +5733,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const activeTitleNode=$("profile-active-title"); activeTitleNode.textContent=p.activeTitle?String(p.activeTitle):""; activeTitleNode.hidden=!p.activeTitle;
           const profileCard=document.querySelector("#view-profile .profile");
           const equippedBackgroundId=cosmetics.background?.item_id||player.background_id||"";
-          applyVortexBackgroundEffect(profileCard,equippedBackgroundId);
+          applyProfileCanvasBackground(profileCard,equippedBackgroundId);
           activeVortexVictoryEffect=cosmetics.victory_effect?.item_id||null;
           const activeBadge=$("profile-active-badge");
           if(activeBadge){
@@ -7744,7 +7743,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         if (profileCard) {
           profileCard.style.setProperty("--lc",color);
           const equippedBackgroundId=cosmetics.background?.item_id||p.background_id||"";
-          applyVortexBackgroundEffect(profileCard,equippedBackgroundId);
+          applyProfileCanvasBackground(profileCard,equippedBackgroundId);
           profileCard.classList.toggle("vortex-hot-streak",Number(stats.current_win_streak||0)>=5);
           profileCard.dataset.winStreak=String(Number(stats.current_win_streak||0));
         }
