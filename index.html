@@ -4694,13 +4694,27 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         left.append(title,detail);target.append(left,right);
         const home=target.parentElement;if(home&&target!==home.firstElementChild)home.insertBefore(target,home.firstElementChild);
         if(Array.isArray(match.players)&&match.players.length){
-          const roster=document.createElement("div");roster.className="active-match-roster";
-          [...new Set(match.players.map(p=>Number(p.team||0)))].sort((a,b)=>a-b).forEach((team,index)=>{
-            const line=document.createElement("div");line.className="active-match-team";
-            const heading=document.createElement("strong");heading.textContent="КОМАНДА "+(index===0?"A":"B");line.append(heading);
-            match.players.filter(p=>Number(p.team||0)===team).forEach(p=>{const name=document.createElement("span");name.className="active-match-player"+(p.is_self?" is-self":"");name.textContent=p.nickname||("Игрок #"+p.user_id);line.append(name);});
-            roster.append(line);
-          });target.append(roster);
+          const roster=document.createElement("div");roster.className="vortex-live-room-teams";
+          [1,2].forEach(team=>{
+            const side=document.createElement("section");side.className="vortex-live-room-side";
+            const heading=document.createElement("strong");heading.textContent="КОМАНДА "+(team===1?"A":"B");side.append(heading);
+            match.players.filter(p=>Number(p.team||0)===team).forEach(p=>{
+              const item=document.createElement("div");item.className="match-acceptance-player";
+              const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
+              name.textContent=(p.nickname||("Игрок #"+p.user_id))+(p.is_self?" · ВЫ":"");
+              meta.textContent=Number(p.elo||0)+" ELO";
+              info.append(name,meta);item.append(info);side.append(item);
+            });
+            roster.append(side);
+          });
+          target.append(roster);
+        }
+        if(["1v1","melee1v1"].includes(match.mode)){
+          const arenas=document.createElement("div");arenas.className="vortex-live-arenas";
+          ["ARENA-01","ARENA-02","ARENA-03","ARENA-04","ARENA-05"].forEach(label=>{
+            const arena=document.createElement("span");arena.textContent=label+" · ЗАБЛОКИРОВАНО";arenas.append(arena);
+          });
+          target.append(arenas);
         }
         const meta=document.createElement("div");meta.className="active-match-meta";
         [match.mode_name||match.mode,match.map,match.created_at?new Date(match.created_at).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""].filter(Boolean).forEach(value=>{const chip=document.createElement("span");chip.textContent=value;meta.append(chip);});target.append(meta);
