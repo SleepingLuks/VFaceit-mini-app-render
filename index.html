@@ -3207,6 +3207,12 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 #view-profile .stats,.player-profile-window .stats{position:relative;isolation:isolate;padding:10px!important;border:1px solid rgba(190,170,235,.18)!important;border-radius:16px!important;background:rgba(10,9,22,.58)!important;backdrop-filter:blur(14px) saturate(1.2)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2)!important}
 #view-profile .stats .stat,.player-profile-window .stats .stat{background:rgba(24,21,39,.76)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
 @media(prefers-reduced-motion:reduce){.profile>.vortex-background-canvas{animation:none!important;transition:none!important}}
+#view-profile .profile-quick-stats,.player-profile-window .profile-quick-stats,.vortex-background-preview-card .profile-quick-stats,
+#view-profile .profile-ratings-list,.player-profile-window .profile-ratings-list,.vortex-background-preview-card .profile-ratings-list{
+ position:relative!important;isolation:isolate!important;padding:9px!important;border:1px solid rgba(190,170,235,.18)!important;border-radius:14px!important;
+ background:rgba(8,9,21,.58)!important;backdrop-filter:blur(14px) saturate(1.18)!important;-webkit-backdrop-filter:blur(14px) saturate(1.18)!important;
+}
+
 </style>
 </head>
 <body>
@@ -9587,7 +9593,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 </style>
 
 
-<script type="module" src="./backgrounds/index.js?v=3"></script>
+<script type="module" src="./backgrounds/index.js?v=4"></script>
 <script id="vortex-service-worker-registration">
 (() => {
   if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
