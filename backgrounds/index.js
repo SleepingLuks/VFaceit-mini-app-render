@@ -1,16 +1,16 @@
-import cosmos from "./cosmos.js?v=20";
-import singularity from "./singularity.js?v=20";
-import vortex from "./vortex.js?v=20";
-import rift from "./rift.js?v=20";
-import city from "./neon-city.js?v=20";
-import lava from "./lava.js?v=20";
-import aurora from "./aurora.js?v=20";
-import storm from "./thunderstorm.js?v=20";
-import forest from "./magic-forest.js?v=20";
-import desert from "./desert.js?v=20";
-import ocean from "./ocean.js?v=20";
-import digital from "./digital-rain.js?v=20";
-import {createEventScheduler} from "./events.js?v=20";
+import cosmos from "./cosmos.js?v=21";
+import singularity from "./singularity.js?v=21";
+import vortex from "./vortex.js?v=21";
+import rift from "./rift.js?v=21";
+import city from "./neon-city.js?v=21";
+import lava from "./lava.js?v=21";
+import aurora from "./aurora.js?v=21";
+import storm from "./thunderstorm.js?v=21";
+import forest from "./magic-forest.js?v=21";
+import desert from "./desert.js?v=21";
+import ocean from "./ocean.js?v=21";
+import digital from "./digital-rain.js?v=21";
+import {createEventScheduler} from "./events.js?v=21";
 
 export const backgrounds=[cosmos,singularity,vortex,rift,city,lava,aurora,storm,forest,desert,ocean,digital],registry=Object.fromEntries(backgrounds.map(x=>[x.id,x]));
 const aliases={background_nebula:"cosmos",background_singularity:"singularity",background_vortex_funnel:"vortex",background_vortex:"vortex",background_rift:"rift",background_night_city:"neon-city",background_cyber_glitch:"neon-city",background_cyber:"neon-city",background_lava:"lava",background_aurora:"aurora",background_ice_storm:"aurora",background_thunderstorm:"thunderstorm",background_storm:"cosmos",background_emerald_fog:"magic-forest",background_desert:"desert",background_abyss:"ocean",background_matrix_rain:"digital-rain",background_electric_network:"digital-rain",background_synthwave:"desert",background_violet:"desert",background_golden_champion:"desert",achievement_season_champion:"cosmos",achievement_streak_10:"lava",achievement_veteran:"magic-forest"};
@@ -22,7 +22,8 @@ function fit(e){const r=e.card.getBoundingClientRect(),d=Math.min(mobile.matches
 function remove(card){const e=active.get(card);if(!e)return;e.scene.destroy();e.canvas.remove();active.delete(card);card.removeAttribute("data-vortex-rarity")}
 function mount(card,id){const definition=registry[id],old=active.get(card);if(!definition)return;if(old?.id===id)return;if(old)remove(card);card.querySelectorAll(":scope > .vortex-background-canvas").forEach(node=>node.remove());card.classList.add("vortex-canvas-profile");const canvas=document.createElement("canvas");canvas.className="vortex-background-canvas";canvas.setAttribute("aria-hidden","true");card.prepend(canvas);const scene=typeof definition.create==="function"?definition.create():definition;const e={id,card,canvas,scene,visible:true,scale:1};active.set(card,e);card.dataset.vortexRarity=definition.rarity;try{fit(e);scene.init(canvas);scene.update(0)}catch(error){active.delete(card);canvas.remove();card.classList.remove("vortex-canvas-profile");card.removeAttribute("data-vortex-rarity");console.error("Vortex profile background failed:",error)}}
 function scan(){document.querySelectorAll(".profile[data-vortex-background-id]").forEach(card=>{const id=aliases[card.dataset.vortexBackgroundId]||card.dataset.vortexBackgroundId;if(registry[id])mount(card,id)});for(const card of active.keys())if(!card.isConnected||!card.dataset.vortexBackgroundId)remove(card)}
-function isRenderable(e){if(!e.card.isConnected||e.card.closest('[hidden]'))return false;const r=e.card.getBoundingClientRect();return r.width>0&&r.height>0}\nfunction hasVisible(){for(const e of active.values())if(e.visible&&isRenderable(e))return true;return false}
+function isRenderable(e){if(!e.card.isConnected||e.card.closest('[hidden]'))return false;const r=e.card.getBoundingClientRect();return r.width>0&&r.height>0}
+function hasVisible(){for(const e of active.values())if(e.visible&&isRenderable(e))return true;return false}
 function draw(now){raf=0;if(hidden||!motionEnabled||!hasVisible())return;const interval=1000/(mobile.matches?60:30);if(now-lastFrame<interval-1){raf=requestAnimationFrame(draw);return}const dt=Math.min(.05,(now-last)/1000||0);last=now;lastFrame=now;for(const e of active.values())if(e.visible&&isRenderable(e))e.scene.update(dt);raf=requestAnimationFrame(draw)}
 function play(){if(!hidden&&motionEnabled&&hasVisible()&&!raf){last=performance.now();lastFrame=0;raf=requestAnimationFrame(draw)}}
 function renderStatic(){for(const e of active.values())if(isRenderable(e)){fit(e);e.scene.update(0)}}
