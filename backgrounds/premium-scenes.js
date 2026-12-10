@@ -163,7 +163,7 @@ function desert(s,c,w,h,dt){
 }
 
 const presets={
- city:{id:"background_night_city",name:"НЕОНОВЫЙ ГОРОД",rarity:"epic",init:(w,h)=>({rain:makeParticles(w,h,105,{vy:[150,320],r:[.4,1]}),sparks:Array.from({length:16},()=>({x:R(0,w),y:R(h*.2,h*.7),v:R(30,95),len:R(12,42)}))}),draw:city},
+ city:{id:"background_night_city",name:"НЕОНОВЫЙ ГОРОД",rarity:"epic",init:(w,h)=>({rain:makeParticles(w,h,105,{vy:[150,320],r:[.4,1]}).map(p=>({...p,v:R(150,320)})),sparks:Array.from({length:16},()=>({x:R(0,w),y:R(h*.2,h*.7),v:R(30,95),len:R(12,42)}))}),draw:city},
  lava:{id:"background_lava",name:"ЛАВА",rarity:"legendary",init:(w,h)=>({embers:makeParticles(w,h,85,{vy:[-105,-25],vx:[-10,10],r:[.7,2.4]}).map(p=>({...p,y:R(h*.55,h),v:R(25,115),drift:R(5,28)})),ash:makeParticles(w,h,70,{vy:[7,24],r:[.5,1.5]})}),draw:lava},
  synth:{id:"background_synthwave",name:"SYNTHWAVE",rarity:"epic",init:()=>({trails:Array.from({length:34},()=>({z:Math.random(),lane:R(-1,1),color:Math.random()>.5?"#ff36bd":"#21eaff"})),glitch:0,glitchY:0,nextGlitch:R(5,10)}),draw:synth},
  forest:{id:"background_emerald_fog",name:"МАГИЧЕСКИЙ ЛЕС",rarity:"mythic",init:(w,h)=>({flies:Array.from({length:38},()=>({x:R(0,w),y:R(h*.2,h*.88),r:R(1,2.5),phase:R(0,T),speed:R(.4,1.5),orbit:R(8,32)})),mist:Array.from({length:9},(_,i)=>({x:R(0,w),y:h*(.35+i*.055),r:R(w*.16,w*.34),v:R(3,12),alpha:R(.035,.09),color:i%2?"#2a9b70":"#8de6ad"})),trees:Array.from({length:22},(_,i)=>({x:i*w/21+R(-12,12),height:R(.42,.94),width:R(5,17),phase:R(0,T)}))}),draw:forest},
