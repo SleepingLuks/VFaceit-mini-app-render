@@ -103,37 +103,12 @@
     if(syncTimer)clearInterval(syncTimer);syncTimer=setInterval(sync,1000);
   }
   function close(){opened=false;layer.classList.remove("open");observer?.disconnect();if(syncTimer)clearInterval(syncTimer);syncTimer=null;}
-  function bindSearchLifecycle(){
-    const button=$("match-search-start"),status=$("match-search-status");
-    if(button&&!button.dataset.mmBridgeBound){
-      button.dataset.mmBridgeBound="1";
-      button.addEventListener("click",()=>{
-        const label=button.textContent.trim();
-        if(label!=="ОТМЕНИТЬ ПОИСК"&&label!=="ОЖИДАНИЕ ГОТОВНОСТИ"){
-          open();
-          setTimeout(sync,80);
-        }
-      },true);
-    }
-    if(status&&!status.dataset.mmBridgeObserved){
-      status.dataset.mmBridgeObserved="1";
-      new MutationObserver(()=>{
-        const active=!status.hidden;
-        const label=button?.textContent?.trim()||"";
-        if(active&&(label==="ОТМЕНИТЬ ПОИСК"||label==="ОЖИДАНИЕ ГОТОВНОСТИ"))open();
-        if(!active&&opened)close();
-      }).observe(status,{attributes:true,attributeFilter:["hidden"]});
-    }
-  }
-  bindSearchLifecycle();
-  new MutationObserver(bindSearchLifecycle).observe(document.body,{childList:true,subtree:true});
   document.addEventListener("click",event=>{
     const target=event.target.closest?.("#match-search-start");
     if(!target)return;
-    const label=target.textContent.trim();
-    if(label!=="ОТМЕНИТЬ ПОИСК"&&label!=="ОЖИДАНИЕ ГОТОВНОСТИ"){
-      open();
-      setTimeout(sync,80);
+    if(target.textContent==="НАЧАТЬ ПОИСК"||target.textContent==="ОТМЕНИТЬ ПОИСК"&&target.disabled===false){
+      if(target.textContent==="НАЧАТЬ ПОИСК")open();
+      else if(opened)close();
     }
   },true);
   layer.querySelector("#mm-cancel").addEventListener("click",()=>{
