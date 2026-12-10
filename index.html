@@ -2881,6 +2881,86 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
 @media(prefers-reduced-motion:reduce){.profile>.vortex-profile-effects,.profile>.vortex-profile-effects:before,.profile>.vortex-profile-effects:after,.profile>.vortex-profile-effects .vortex-profile-particle{animation:none!important}.profile[data-vortex-background]{background-position:center!important}}
 </style>
 
+<style id="vortex-background-effects-distinct-15">
+/* Distinct motion design: each effect has its own geometry, movement and light behavior. */
+.profile>.vortex-profile-effects[data-effect]::before,.profile>.vortex-profile-effects[data-effect]::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.profile>.vortex-profile-effects[data-effect="nebula"]::before{inset:-45%;background:radial-gradient(ellipse at 28% 42%,rgba(174,105,255,.46),transparent 24%),radial-gradient(ellipse at 65% 58%,rgba(79,135,255,.36),transparent 29%),radial-gradient(ellipse at 52% 30%,rgba(232,171,255,.2),transparent 22%);filter:blur(13px);animation:vx-nebula 19s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="nebula"]::after,.profile>.vortex-profile-effects[data-effect="stars"]::before{background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 1px,transparent 1.7px),radial-gradient(circle,rgba(205,180,255,.7) 0 1px,transparent 1.8px);background-size:31px 27px,47px 39px;background-position:4px 7px,19px 13px;opacity:.7;animation:vx-starfield 25s linear infinite}
+.profile>.vortex-profile-effects[data-effect="aurora"]::before{inset:-55% -20%;background:repeating-linear-gradient(102deg,transparent 0 9%,rgba(75,255,210,.03) 10%,rgba(92,255,218,.3) 13%,rgba(125,126,255,.17) 17%,transparent 23% 31%);filter:blur(12px);transform:rotate(-12deg);animation:vx-aurora 14s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="aurora"]::after{inset:-20%;background:linear-gradient(110deg,transparent 22%,rgba(97,255,218,.14) 42%,rgba(169,135,255,.2) 53%,transparent 72%);filter:blur(9px);animation:vx-aurora-glow 11s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="singularity"]::before{inset:8% 27%;border:5px solid transparent;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 12%,rgba(255,125,90,.08) 18%,rgba(255,185,125,.95) 25%,rgba(175,105,255,.7) 34%,transparent 45% 62%,rgba(255,100,130,.75) 75%,transparent 86%) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:blur(2px) drop-shadow(0 0 8px rgba(255,110,140,.65));transform:rotateX(62deg);animation:vx-disk 8s linear infinite}
+.profile>.vortex-profile-effects[data-effect="singularity"]::after{inset:30% 42%;border-radius:50%;background:radial-gradient(circle,#02020a 0 42%,rgba(0,0,0,.92) 55%,transparent 72%);box-shadow:0 0 18px 8px rgba(255,105,145,.22);animation:vx-pulse 4s ease-in-out infinite}
+.profile>.vortex-profile-effects[data-effect="matrix"]::before{background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(76,255,126,.12) 13px,transparent 14px 25px);animation:vx-matrix 7s linear infinite}
+.profile>.vortex-profile-effects[data-effect="matrix"]::after{background:linear-gradient(180deg,transparent,rgba(73,255,122,.14),transparent 70%);animation:vx-sweep 5s linear infinite}
+.profile>.vortex-profile-effects[data-effect="lightning"]::before{inset:-20%;background:radial-gradient(ellipse at 72% 18%,rgba(105,153,255,.28),transparent 38%),radial-gradient(ellipse at 24% 76%,rgba(115,145,255,.17),transparent 42%);filter:blur(9px);animation:vx-storm 8s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="lightning"]::after{background:linear-gradient(112deg,transparent 0 48%,rgba(225,244,255,.98) 49%,rgba(140,190,255,.2) 50%,transparent 53%);opacity:0;animation:vx-flash 7.5s steps(1,end) infinite}
+.profile>.vortex-profile-effects[data-effect="vortex"]::before{inset:-35%;border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0 8deg,rgba(171,125,255,.2) 10deg,transparent 15deg 28deg);filter:blur(5px);animation:vx-spin 18s linear infinite}
+.profile>.vortex-profile-effects[data-effect="vortex"]::after{inset:18%;border:1px solid rgba(177,145,255,.28);border-radius:50%;box-shadow:0 0 18px rgba(130,100,255,.25),inset 0 0 18px rgba(130,100,255,.2);animation:vx-pulse 5s ease-in-out infinite}
+.profile>.vortex-profile-effects[data-effect="abyss"]::before{inset:-20%;background:radial-gradient(ellipse at 50% 110%,rgba(30,111,175,.3),transparent 58%),radial-gradient(ellipse at 80% 12%,rgba(87,130,180,.22),transparent 45%);filter:blur(12px);animation:vx-nebula 18s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="abyss"]::after{background:repeating-linear-gradient(105deg,transparent 0 18%,rgba(122,195,255,.055) 19%,transparent 20% 31%);filter:blur(3px);animation:vx-rays 16s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="rift"]::before{inset:-30%;background:conic-gradient(from 35deg at 50% 50%,transparent 0 20%,rgba(174,80,255,.4) 24%,transparent 29% 49%,rgba(75,160,255,.32) 54%,transparent 60%);filter:blur(7px);animation:vx-spin 11s linear infinite}
+.profile>.vortex-profile-effects[data-effect="rift"]::after{inset:12%;border:1px solid rgba(201,142,255,.3);clip-path:polygon(50% 0,61% 36%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 36%);animation:vx-crack 4.5s ease-in-out infinite}
+.profile>.vortex-profile-effects[data-effect="embers"]::before{inset:20% -10% -30%;background:radial-gradient(ellipse at 50% 100%,rgba(255,91,24,.32),transparent 62%);filter:blur(12px);animation:vx-heat 5s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="embers"]::after{background:linear-gradient(0deg,rgba(255,93,35,.15),transparent 60%);animation:vx-flicker 2.4s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="rain"]::before{inset:-10%;background:repeating-linear-gradient(108deg,transparent 0 17px,rgba(115,185,255,.14) 18px,transparent 19px 31px);animation:vx-rain 1.8s linear infinite}
+.profile>.vortex-profile-effects[data-effect="network"]::before{inset:8%;background-image:linear-gradient(30deg,transparent 49.4%,rgba(91,225,255,.25) 50%,transparent 50.6%),linear-gradient(150deg,transparent 49.4%,rgba(91,225,255,.22) 50%,transparent 50.6%);background-size:34px 34px;mask-image:radial-gradient(ellipse,#000,transparent 78%);animation:vx-network 12s linear infinite}
+.profile>.vortex-profile-effects[data-effect="network"]::after{background:radial-gradient(circle at 22% 30%,rgba(96,238,255,.3),transparent 4px),radial-gradient(circle at 76% 65%,rgba(96,238,255,.28),transparent 5px);animation:vx-pulse 4s ease-in-out infinite}
+.profile>.vortex-profile-effects[data-effect="fireflies"]::after{background-image:radial-gradient(circle,rgba(147,255,185,.2) 0 1px,transparent 2px);background-size:23px 21px;animation:vx-rays 13s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="glitch"]::before{background:repeating-linear-gradient(0deg,transparent 0 8px,rgba(100,225,255,.08) 9px,transparent 10px);animation:vx-glitch 5s steps(2,end) infinite}
+.profile>.vortex-profile-effects[data-effect="glitch"]::after{background:linear-gradient(90deg,transparent 15%,rgba(255,70,140,.14) 48%,rgba(70,235,255,.15) 52%,transparent 80%);animation:vx-glitch-flash 6s steps(1,end) infinite}
+.profile>.vortex-profile-effects[data-effect="cyber"]::before{background:linear-gradient(90deg,transparent 49.7%,rgba(69,225,255,.14) 50%,transparent 50.3%),linear-gradient(0deg,transparent 49.7%,rgba(69,225,255,.12) 50%,transparent 50.3%);background-size:28px 28px;animation:vx-network 12s linear infinite}
+.profile>.vortex-profile-effects[data-effect="cyber"]::after{inset:-20%;background:linear-gradient(110deg,transparent 42%,rgba(65,225,255,.22) 50%,transparent 58%);animation:vx-aurora-glow 6s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="grid"]::before{inset:42% -10% -48%;border-radius:0;background:repeating-linear-gradient(90deg,rgba(255,145,210,.34) 0 1px,transparent 1px 22px),repeating-linear-gradient(0deg,rgba(255,145,210,.3) 0 1px,transparent 1px 20px);filter:none;transform:perspective(110px) rotateX(42deg);transform-origin:top;animation:vx-pulse 5s ease-in-out infinite}
+.profile>.vortex-profile-effects[data-effect="grid"]::after{background:linear-gradient(180deg,transparent 35%,rgba(255,100,190,.18),transparent 72%);animation:vx-sweep 4s linear infinite}
+.profile>.vortex-profile-effects[data-effect="nebula"] .vortex-profile-particle{animation-name:vx-twinkle!important;top:var(--particle-y,50%)}
+.profile>.vortex-profile-effects[data-effect="aurora"] .vortex-profile-particle{animation-name:vx-float!important;top:var(--particle-y,50%);background:#8affdf!important;box-shadow:0 0 10px 3px rgba(73,255,216,.8)!important}
+.profile>.vortex-profile-effects[data-effect="singularity"] .vortex-profile-particle{animation-name:vx-orbit!important;top:var(--particle-y,50%);background:#ffd1ad!important;box-shadow:0 0 8px 3px rgba(255,125,100,.9)!important}
+.profile>.vortex-profile-effects[data-effect="matrix"] .vortex-profile-particle{animation-name:vx-drop!important;top:-15%;width:2px!important;height:24px!important;border-radius:1px!important;background:linear-gradient(transparent,#c6ffce 35%,#42ff75 75%,transparent)!important;box-shadow:0 0 7px #42ff75!important}
+.profile>.vortex-profile-effects[data-effect="lightning"] .vortex-profile-particle{animation-name:vx-bolt!important;top:var(--particle-y,30%);width:3px!important;height:35px!important;clip-path:polygon(45% 0,100% 0,57% 43%,90% 43%,18% 100%,38% 53%,0 53%);background:#fff!important}
+.profile>.vortex-profile-effects[data-effect="vortex"] .vortex-profile-particle{animation-name:vx-orbit!important;top:var(--particle-y,50%)}
+.profile>.vortex-profile-effects[data-effect="abyss"] .vortex-profile-particle{animation-name:vx-drift!important;top:var(--particle-y,50%);background:#a9d5ff!important;box-shadow:0 0 8px 2px rgba(105,165,235,.7)!important}
+.profile>.vortex-profile-effects[data-effect="rift"] .vortex-profile-particle{animation-name:vx-shard!important;top:var(--particle-y,50%);clip-path:polygon(50% 0,64% 38%,100% 50%,62% 64%,50% 100%,36% 62%,0 50%,38% 36%)}
+.profile>.vortex-profile-effects[data-effect="embers"] .vortex-profile-particle{animation-name:vx-rise!important;top:70%;background:#ffb06c!important;box-shadow:0 0 8px 2px rgba(255,93,35,.85)!important}
+.profile>.vortex-profile-effects[data-effect="rain"] .vortex-profile-particle{animation-name:vx-drop!important;top:-15%;width:1px!important;height:22px!important;border-radius:2px!important;background:linear-gradient(transparent,#82caff,transparent)!important}
+.profile>.vortex-profile-effects[data-effect="stars"] .vortex-profile-particle{animation-name:vx-twinkle!important;top:var(--particle-y,50%)}
+.profile>.vortex-profile-effects[data-effect="fireflies"] .vortex-profile-particle{animation-name:vx-float!important;top:var(--particle-y,50%);background:#9cffc2!important}
+.profile>.vortex-profile-effects[data-effect="snow"] .vortex-profile-particle{animation-name:vx-drop!important;top:-15%;background:#e8faff!important}
+.profile>.vortex-profile-effects[data-effect="network"] .vortex-profile-particle{animation-name:vx-float!important;top:var(--particle-y,50%);background:#7cf3ff!important}
+.profile>.vortex-profile-effects[data-effect="confetti"] .vortex-profile-particle{animation-name:vx-confetti!important;top:-12%;width:3px!important;height:7px!important;border-radius:1px!important;background:#ffe39a!important}
+.profile>.vortex-profile-effects[data-effect="glitch"] .vortex-profile-particle{animation-name:vx-glitch-piece!important;top:var(--particle-y,50%);width:16px!important;height:2px!important}
+.profile>.vortex-profile-effects[data-effect="cyber"] .vortex-profile-particle{animation-name:vx-drop!important;top:-15%;width:2px!important;height:26px!important;background:linear-gradient(transparent,#63eaff,transparent)!important}
+.profile>.vortex-profile-effects[data-effect="grid"] .vortex-profile-particle{animation-name:vx-drop!important;top:-10%;width:2px!important;height:2px!important}
+@keyframes vx-nebula{to{transform:translate(9%,-5%) scale(1.12)}}
+@keyframes vx-starfield{to{background-position:90px -55px,-65px 75px}}
+@keyframes vx-aurora{to{transform:translateX(9%) rotate(-7deg) scaleY(1.12)}}
+@keyframes vx-aurora-glow{to{transform:translateX(-12%) skewX(-8deg);opacity:.55}}
+@keyframes vx-disk{to{transform:rotateX(62deg) rotate(360deg)}}
+@keyframes vx-pulse{0%,100%{transform:scale(.86);opacity:.3}50%{transform:scale(1.08);opacity:.85}}
+@keyframes vx-matrix{to{background-position:0 44px}}
+@keyframes vx-sweep{from{transform:translateY(-110%)}to{transform:translateY(110%)}}
+@keyframes vx-storm{to{transform:translate(-5%,7%) scale(1.08)}}
+@keyframes vx-flash{0%,86%,90%,100%{opacity:0}87%{opacity:.9}88%{opacity:.12}89%{opacity:.6}}
+@keyframes vx-spin{to{transform:rotate(360deg) scale(1.08)}}
+@keyframes vx-rays{to{transform:translate(9%,-4%);opacity:.5}}
+@keyframes vx-crack{0%,100%{transform:scale(.92) rotate(0);opacity:.25}50%{transform:scale(1.06) rotate(12deg);opacity:.8}}
+@keyframes vx-heat{to{transform:scale(1.12) translateY(-5%);opacity:.8}}
+@keyframes vx-flicker{0%,100%{opacity:.2}50%{opacity:.6}}
+@keyframes vx-rain{to{background-position:75px 0}}
+@keyframes vx-network{to{background-position:34px 34px}}
+@keyframes vx-glitch{0%,92%,100%{transform:translateX(0);opacity:.2}93%{transform:translateX(4px);opacity:.8}95%{transform:translateX(-3px);opacity:.3}}
+@keyframes vx-glitch-flash{0%,89%,100%{opacity:0}90%{opacity:.9;transform:translateX(4px)}92%{opacity:.25;transform:translateX(-5px)}}
+@keyframes vx-twinkle{0%,100%{transform:scale(.4);opacity:.12}50%{transform:scale(1.45);opacity:1}}
+@keyframes vx-float{0%,100%{transform:translate(0,10px) scale(.5);opacity:.12}50%{transform:translate(var(--particle-drift),-15px) scale(1.35);opacity:1}}
+@keyframes vx-orbit{0%{transform:rotate(0) translateX(5px);opacity:0}25%{opacity:1}100%{transform:rotate(360deg) translateX(68px);opacity:0}}
+@keyframes vx-drop{0%{transform:translate(0,-15px);opacity:0}15%{opacity:.85}100%{transform:translate(var(--particle-drift),135%);opacity:0}}
+@keyframes vx-bolt{0%,86%,100%{opacity:0;transform:scaleY(.2)}87%{opacity:1;transform:scaleY(1)}89%{opacity:.1}91%{opacity:.9}93%{opacity:0}}
+@keyframes vx-drift{0%,100%{transform:translate(0,12px) scale(.45);opacity:.05}50%{transform:translate(var(--particle-drift),-18px) scale(1.1);opacity:.7}}
+@keyframes vx-shard{0%,100%{transform:translate(0,15px) rotate(0) scale(.6);opacity:0}35%{opacity:.9}70%{transform:translate(var(--particle-drift),-24px) rotate(145deg) scale(1.2);opacity:.8}}
+@keyframes vx-rise{0%{transform:translate(0,22px) scale(.5);opacity:0}18%{opacity:1}100%{transform:translate(var(--particle-drift),-125px) scale(.15);opacity:0}}
+@keyframes vx-confetti{0%{transform:translate(0,-10px) rotate(0);opacity:0}12%{opacity:1}100%{transform:translate(var(--particle-drift),135%) rotate(540deg);opacity:0}}
+@keyframes vx-glitch-piece{0%,88%,100%{transform:translateX(0);opacity:0}90%{transform:translateX(18px);opacity:1}93%{transform:translateX(-16px);opacity:.8}96%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.profile>.vortex-profile-effects[data-effect]::before,.profile>.vortex-profile-effects[data-effect]::after{animation:none!important}}
+</style>
 <style id="vortex-background-preview-ui">
 .vortex-store-preview{width:100%;margin-top:7px;padding:9px;border:1px solid rgba(163,132,222,.35);border-radius:9px;background:rgba(126,89,190,.12);color:#d9c7ff;font:800 9px Inter,sans-serif;letter-spacing:.08em}
 .vortex-background-preview{position:fixed;z-index:500;inset:0;display:grid;place-items:center;padding:12px;background:rgba(4,3,10,.86);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
