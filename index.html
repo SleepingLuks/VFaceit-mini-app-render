@@ -9580,6 +9580,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         });
       });
 
+      if (navButtons[activeNavIndex]?.dataset.tab === "shop") loadVortexStore();
       requestAnimationFrame(() => {
         syncNavIndicator(activeNavIndex);
         requestAnimationFrame(() => nav.classList.add("indicator-ready"));
