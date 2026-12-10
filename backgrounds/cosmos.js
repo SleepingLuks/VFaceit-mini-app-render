@@ -54,7 +54,7 @@ void main(){
  float radius=.145;
  float atmosphere=exp(-abs(pr-radius)*115.);
  col+=vec3(1.,.27,.28)*atmosphere*.85;
- float sphere=smoothstep(radius+.003,radius-.003,pr);
+ float sphere=(1.-smoothstep(radius-.003,radius+.003,pr));
  float light=dot(normalize(vec3(pp.x,pp.y,sqrt(max(0.,radius*radius-pr*pr)))),normalize(vec3(-.7,.5,.8)));
  vec3 planetCol=mix(vec3(.10,.025,.20),vec3(.83,.28,.39),smoothstep(-.35,.8,light));
  planetCol+=vec3(.98,.52,.36)*pow(max(0.,light),9.)*.5;
@@ -80,11 +80,11 @@ void main(){
  // Two comets with smooth tails, the event comet can span the viewport.
  vec2 cp=uv-vec2(fract(t*.018+.13),.79-fract(t*.018+.13)*.42);
  float cd=length(vec2(cp.x*1.0+cp.y*.65,cp.y));
- float tail=exp(-abs(cp.y+cp.x*.52)*110.)*smoothstep(.45,-.04,cp.x);
+ float tail=exp(-abs(cp.y+cp.x*.52)*110.)*(1.-smoothstep(-.04,.45,cp.x));
  col+=vec3(1.,.72,.52)*tail*.75;
  col+=vec3(1.,.9,.8)*exp(-cd*180.)*.9;
  vec2 cp2=uv-vec2(fract(t*.006+.62),.2+sin(t*.12)*.08);
- float tail2=exp(-abs(cp2.y-cp2.x*.3)*75.)*smoothstep(.35,-.03,cp2.x);
+ float tail2=exp(-abs(cp2.y-cp2.x*.3)*75.)*(1.-smoothstep(-.03,.35,cp2.x));
  col+=vec3(.42,.55,1.)*tail2*.38;
  // Mythic event: a stellar veil expands behind the planet.
  float wave=exp(-abs(length(q-vec2(-.12,.02))-uEvent*.85)*42.)*step(.001,uEvent);
