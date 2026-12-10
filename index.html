@@ -2522,6 +2522,17 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .vortex-store-filter{display:flex;gap:5px;overflow-x:auto;padding:11px 0 8px;scrollbar-width:none}.vortex-store-filter::-webkit-scrollbar{display:none}
     .vortex-store-filter button{flex:none;padding:7px 9px;border:1px solid rgba(145,119,205,.16);font-size:8px}
     .vortex-store-filter button.active{border-color:rgba(177,145,231,.55);background:rgba(133,98,194,.17);color:#e6d8ff}
+    .vortex-store-filter-panel{display:grid;gap:7px;margin:9px 0 5px;padding:8px;border:1px solid rgba(145,119,205,.17);border-radius:12px;background:rgba(9,8,18,.24)}
+    .vortex-store-filter-row{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+    .vortex-store-filter-row::-webkit-scrollbar{display:none}
+    .vortex-store-filter-row button,.vortex-store-applied{flex:none;padding:6px 8px;border:1px solid rgba(145,119,205,.2);border-radius:8px;background:rgba(255,255,255,.018);color:#9b94b0;font:800 7px Inter,sans-serif;white-space:nowrap}
+    .vortex-store-filter-row button.active,.vortex-store-applied.active{border-color:rgba(177,145,231,.58);background:rgba(133,98,194,.2);color:#eadfff}
+    .vortex-store-rarity-row>span{flex:none;padding:0 3px;color:#8f87a6;font-size:7px;font-weight:900;letter-spacing:.08em}
+    .vortex-store-filter-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .vortex-store-applied{padding:6px 8px;font-size:7px;cursor:pointer}
+    .vortex-store-sort-label{display:flex;align-items:center;gap:6px;color:#8f87a6;font-size:7px;font-weight:900;white-space:nowrap}
+    .vortex-store-sort-label select{max-width:130px;padding:6px 7px;border:1px solid rgba(145,119,205,.2);border-radius:8px;background:#171326;color:#d8cbea;font:800 7px Inter,sans-serif}
+    @media(max-width:390px){.vortex-store-filter-panel{gap:6px;padding:7px}.vortex-store-filter-row button{padding:6px 7px}.vortex-store-applied{font-size:6px}}
     .vortex-daily-tasks{margin-top:17px;padding-top:13px;border-top:1px solid rgba(151,124,202,.18)}
     .vortex-daily-tasks-head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:9px}
     .vortex-daily-tasks-head strong{font-size:9px;letter-spacing:.1em;color:#e7dafa}.vortex-daily-tasks-head small{font-size:7px;color:#9288aa}
@@ -4123,25 +4134,32 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           <button type="button" data-store-mode="collection">КОЛЛЕКЦИЯ</button>
           <button type="button" data-store-mode="purchased">КУПЛЕНО</button>
         </div>
-        <div class="vortex-store-filter" id="store-filters">
-          <button type="button" class="active" data-store-filter="all">ВСЁ</button>
-          <button type="button" data-store-filter="title">ТИТУЛЫ</button>
-          <button type="button" data-store-filter="frame">РАМКИ</button>
-          <button type="button" data-store-filter="background">ФОНЫ</button>
-          <button type="button" data-store-filter="name_color">НИК</button>
-          <button type="button" data-store-filter="badge">ЗНАЧКИ</button>
-          <button type="button" data-store-filter="victory_effect">ЭФФЕКТЫ</button>
-          <button type="button" data-store-filter="nickname_change">СМЕНА НИКА</button>
-          <button type="button" data-store-filter="clan_tag_change">ТЕГ КЛАНА</button>
-        </div>
-        <div class="vortex-store-controls" id="store-controls">
-          <label class="vortex-store-applied"><input id="store-applied-only" type="checkbox"> Только применённые</label>
-          <label class="vortex-store-sort-label">КАЧЕСТВО
-            <select id="store-rarity"><option value="all">Любое</option><option value="common">Обычное</option><option value="rare">Редкое</option><option value="epic">Эпическое</option><option value="legendary">Легендарное</option></select>
-          </label>
-          <label class="vortex-store-sort-label">ЦЕНА
-            <select id="store-sort"><option value="default">По умолчанию</option><option value="price-desc">Дорогие</option><option value="price-asc">Дешёвые</option></select>
-          </label>
+        <div class="vortex-store-filter-panel" id="store-filters">
+          <div class="vortex-store-filter-row" aria-label="Категории предметов">
+            <button type="button" class="active" data-store-category="all">ВСЁ</button>
+            <button type="button" data-store-category="skins">СКИНЫ</button>
+            <button type="button" data-store-category="background">ФОНЫ</button>
+            <button type="button" data-store-category="name_color">НИКИ</button>
+            <button type="button" data-store-category="title">ТИТУЛЫ</button>
+            <button type="button" data-store-category="frame">РАМКИ</button>
+            <button type="button" data-store-category="badge">ЗНАЧКИ</button>
+            <button type="button" data-store-category="victory_effect">ЭФФЕКТЫ</button>
+            <button type="button" data-store-category="nickname_change">СМЕНА НИКА</button>
+            <button type="button" data-store-category="clan_tag_change">ТЕГ КЛАНА</button>
+          </div>
+          <div class="vortex-store-filter-row vortex-store-rarity-row" aria-label="Качество предметов">
+            <span>КАЧЕСТВО</span>
+            <button type="button" data-store-rarity="common">ОБЫЧНЫЕ</button>
+            <button type="button" data-store-rarity="rare">РЕДКИЕ</button>
+            <button type="button" data-store-rarity="epic">ЭПИЧЕСКИЕ</button>
+            <button type="button" data-store-rarity="legendary">ЛЕГЕНДАРНЫЕ</button>
+          </div>
+          <div class="vortex-store-filter-bottom">
+            <button type="button" class="vortex-store-applied" id="store-applied-only" aria-pressed="false">ТОЛЬКО ПРИМЕНЁННЫЕ</button>
+            <label class="vortex-store-sort-label">ЦЕНА
+              <select id="store-sort"><option value="default">ПО УМОЛЧАНИЮ</option><option value="price-desc">ДОРОГИЕ</option><option value="price-asc">ДЕШЁВЫЕ</option></select>
+            </label>
+          </div>
         </div>
         <div class="vortex-store-list" id="vortex-store-list"><div class="empty">Загружаем витрину…</div></div>
         <div class="vortex-store-note" id="vortex-store-note" role="status"></div>
@@ -9816,7 +9834,9 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
       let vortexStoreItems = [];
       let vortexStoreMode = "shop";
-      let vortexStoreFilter = "all";
+      const vortexStoreCategories = new Set();
+      const vortexStoreRarities = new Set();
+      const vortexSkinCategories = new Set(["frame","background","name_color","badge","victory_effect"]);
       const rarityNames = {common:"ОБЫЧНЫЙ",rare:"РЕДКИЙ",epic:"ЭПИЧЕСКИЙ",legendary:"ЛЕГЕНДАРНЫЙ"};
       const categoryNames = {title:"ТИТУЛ",frame:"РАМКА",background:"ФОН ПРОФИЛЯ",name_color:"ЦВЕТ НИКА",badge:"ЗНАЧОК",victory_effect:"ЭФФЕКТ ПОБЕДЫ",nickname_change:"СМЕНА НИКА",clan_tag_change:"СМЕНА ТЕГА"};
       async function loadVortexStore() {
@@ -9906,9 +9926,16 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       function renderVortexStore() {
         const list=$("vortex-store-list");if(!list)return;
         list.replaceChildren();
-        const rarity=$("store-rarity")?.value||"all";
-        let visible=vortexStoreItems.filter(item=>(vortexStoreFilter==="all"||item.category===vortexStoreFilter)&&(vortexStoreMode!=="purchased"||!!Number(item.owned))&&(rarity==="all"||item.rarity===rarity));
-        if($("store-applied-only")?.checked)visible=visible.filter(item=>!!Number(item.equipped));
+        const categoriesMatch = item => {
+          if(!vortexStoreCategories.size)return true;
+          for(const category of vortexStoreCategories){
+            if(category==="skins" && vortexSkinCategories.has(item.category))return true;
+            if(category===item.category)return true;
+          }
+          return false;
+        };
+        let visible=vortexStoreItems.filter(item=>categoriesMatch(item)&&(vortexStoreMode!=="purchased"||!!Number(item.owned))&&(!vortexStoreRarities.size||vortexStoreRarities.has(item.rarity)));
+        if($("store-applied-only")?.getAttribute("aria-pressed")==="true")visible=visible.filter(item=>!!Number(item.equipped));
         const sort=$("store-sort")?.value||"default";
         if(sort==="price-desc")visible=[...visible].sort((a,b)=>Number(b.price||0)-Number(a.price||0));
         else if(sort==="price-asc")visible=[...visible].sort((a,b)=>Number(a.price||0)-Number(b.price||0));
@@ -10005,19 +10032,34 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       document.querySelectorAll("[data-store-mode]").forEach(button=>button.addEventListener("click",()=>{
         vortexStoreMode=button.dataset.storeMode;
         document.querySelectorAll("[data-store-mode]").forEach(x=>x.classList.toggle("active",x===button));
-        $("store-filters").hidden=vortexStoreMode==="collection"||vortexStoreMode==="purchased";
-        $("store-controls").hidden=vortexStoreMode==="collection";
-        if(vortexStoreMode==="purchased")$("store-applied-only").checked=false;
+        $("store-filters").hidden=false;
+        $("store-controls")?.removeAttribute("hidden");
+        if(vortexStoreMode==="purchased")$("store-applied-only").setAttribute("aria-pressed","false");
+        renderVortexStore();
         loadVortexStore();
       }));
-      document.querySelectorAll("[data-store-filter]").forEach(button=>button.addEventListener("click",()=>{
-        vortexStoreFilter=button.dataset.storeFilter;
-        document.querySelectorAll("[data-store-filter]").forEach(x=>x.classList.toggle("active",x===button));
+      document.querySelectorAll("[data-store-category]").forEach(button=>button.addEventListener("click",()=>{
+        const value=button.dataset.storeCategory;
+        if(value==="all")vortexStoreCategories.clear();
+        else if(vortexStoreCategories.has(value))vortexStoreCategories.delete(value);
+        else vortexStoreCategories.add(value);
+        document.querySelectorAll("[data-store-category]").forEach(x=>x.classList.toggle("active",x.dataset.storeCategory==="all"?!vortexStoreCategories.size:vortexStoreCategories.has(x.dataset.storeCategory)));
         renderVortexStore();
       }));
-      $("store-applied-only")?.addEventListener("change",renderVortexStore);
+      document.querySelectorAll("[data-store-rarity]").forEach(button=>button.addEventListener("click",()=>{
+        const value=button.dataset.storeRarity;
+        if(vortexStoreRarities.has(value))vortexStoreRarities.delete(value);
+        else vortexStoreRarities.add(value);
+        button.classList.toggle("active",vortexStoreRarities.has(value));
+        renderVortexStore();
+      }));
+      $("store-applied-only")?.addEventListener("click",()=>{
+        const button=$("store-applied-only");
+        button.setAttribute("aria-pressed",button.getAttribute("aria-pressed")==="true"?"false":"true");
+        button.classList.toggle("active",button.getAttribute("aria-pressed")==="true");
+        renderVortexStore();
+      });
       $("store-sort")?.addEventListener("change",renderVortexStore);
-      $("store-rarity")?.addEventListener("change",renderVortexStore);
 
       navButtons.forEach((button, index) => {
         button.addEventListener("click", () => {
