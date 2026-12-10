@@ -63,15 +63,35 @@
     const required=Number(count.split("/")[1])||2;
     $("mm-state").textContent=found>=required?"СОСТАВ СОБРАН · ПОДТВЕРЖДЕНИЕ":"ОЖИДАНИЕ ИГРОКОВ";
     $("mm-sub").textContent="Ожидание игроков · принятие 24 сек · карты заблокированы";
+    const offerSides=[...document.querySelectorAll("#match-acceptance-panel .vortex-live-room-side")];
     const source=$("match-search-found");
     const players=source?[...source.querySelectorAll(".match-search-player")]:[];
     const a=$("mm-a"),b=$("mm-b");a.replaceChildren();b.replaceChildren();
-    if(players.length){a.append(playerFromNode(players[0]));}
-    else a.innerHTML='<div class="mm-empty">ОЖИДАНИЕ ИГРОКА</div>';
-    if(players.length>1){b.append(playerFromNode(players[1]));}
-    else b.innerHTML='<div class="mm-empty">ОЖИДАНИЕ СОПЕРНИКА</div>';
-    $("mm-a-count").textContent=(players.length?1:0)+" ИГРОК";
-    $("mm-b-count").textContent=(players.length>1?1:0)+" ИГРОК";
+    function renderOfferSide(side,target){
+      const entries=[...side.querySelectorAll(".match-acceptance-player")];
+      entries.forEach(entry=>{
+        const name=entry.querySelector("strong")?.textContent?.trim()||"Игрок";
+        const status=entry.querySelector("small")?.textContent?.trim()||"ОЖИДАНИЕ";
+        const card=document.createElement("div");card.className="mm-player";
+        const avatar=document.createElement("div");avatar.className="mm-avatar";avatar.textContent=(name[0]||"?").toUpperCase();
+        const info=document.createElement("div");info.className="mm-player-info";
+        const title=document.createElement("b");title.textContent=name;
+        const meta=document.createElement("small");meta.textContent=status;
+        info.append(title,meta);card.append(avatar,info);target.append(card);
+      });
+      return entries.length;
+    }
+    let countA=0,countB=0;
+    if(offerSides.length>=2){
+      countA=renderOfferSide(offerSides[0],a);countB=renderOfferSide(offerSides[1],b);
+    }else{
+      if(players.length){a.append(playerFromNode(players[0]));countA=1;}
+      if(players.length>1){players.slice(1,2).forEach(p=>b.append(playerFromNode(p)));countB=1;}
+    }
+    if(!countA)a.innerHTML='<div class="mm-empty">ОЖИДАНИЕ ИГРОКА</div>';
+    if(!countB)b.innerHTML='<div class="mm-empty">ОЖИДАНИЕ СОПЕРНИКА</div>';
+    $("mm-a-count").textContent=countA+" ИГРОК"+(countA===1?"":"ОВ");
+    $("mm-b-count").textContent=countB+" ИГРОК"+(countB===1?"":"ОВ");
     const cancel=$("match-search-start");
     $("mm-cancel").disabled=!cancel||cancel.disabled||cancel.textContent!=="ОТМЕНИТЬ ПОИСК";
   }
