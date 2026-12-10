@@ -4702,7 +4702,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
               const item=document.createElement("div");item.className="match-acceptance-player";
               const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
               name.textContent=(p.nickname||("Игрок #"+p.user_id))+(p.is_self?" · ВЫ":"");
-              meta.textContent=Number(p.elo||0)+" ELO";
+              meta.textContent=p.is_self?"ТВОЙ ПРОФИЛЬ":"УЧАСТНИК МАТЧА";
               info.append(name,meta);item.append(info);side.append(item);
             });
             roster.append(side);
