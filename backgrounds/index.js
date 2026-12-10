@@ -14,6 +14,12 @@ export const registry=Object.fromEntries(backgrounds.map(scene=>[scene.id,scene]
 const aliases={
  background_cyber_glitch:"background_night_city",
  background_cyber:"background_night_city",
+ background_singularity:"background_nebula",
+ background_rift:"background_nebula",
+ background_storm:"background_thunderstorm",
+ background_ice_storm:"background_aurora",
+ background_electric_network:"background_matrix_rain",
+ background_vortex_funnel:"background_nebula",
  background_golden_champion:"background_violet",
  background_thunderstorm:"background_thunderstorm",
  background_matrix_rain:"background_matrix_rain",
