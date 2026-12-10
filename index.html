@@ -9608,8 +9608,12 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const storeView=document.createElement("section");storeView.id="view-shop";storeView.className="view";storeView.hidden=true;
         storeView.innerHTML='<div class="eyebrow">VORTEX ECONOMY</div><div class="section-title"><h2>МАГАЗИН</h2><span>КОСМЕТИКА И КОЛЛЕКЦИЯ</span></div>';
         storeSettings.parentNode.insertBefore(storeView,storeSettings);
-        const panel=document.getElementById("vortex-store-panel");if(panel)storeView.append(panel);
-        document.querySelectorAll(".vortex-accordion-card").forEach(card=>storeView.append(card));
+        const dailyCard=document.getElementById("vortex-daily-accordion");
+        const historyCard=document.getElementById("vortex-history-accordion");
+        const panel=document.getElementById("vortex-store-panel");
+        if(dailyCard)storeView.append(dailyCard);
+        if(panel)storeView.append(panel);
+        if(historyCard)storeView.append(historyCard);
       }
       // Daily tasks and coin history are independent, collapsed panels below the shop.
       document.querySelectorAll(".vortex-accordion-card").forEach((card) => {
