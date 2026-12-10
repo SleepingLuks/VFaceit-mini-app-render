@@ -48,7 +48,7 @@ function mount(card,id){
  const e={id,canvas,ctx,scene,visible:true};active.set(card,e);fit(e);scene.init(canvas,ctx);scene.update(0);
 }
 function scan(){
- document.querySelectorAll(".profile[data-vortex-background-id]").forEach(card=>mount(card,card.dataset.vortexBackgroundId));
+ document.querySelectorAll(".profile[data-vortex-background-id]").forEach(card=>mount(card,aliases[card.dataset.vortexBackgroundId]||card.dataset.vortexBackgroundId));
  for(const card of active.keys())if(!card.isConnected||!card.dataset.vortexBackgroundId)remove(card);
 }
 function loop(now){
