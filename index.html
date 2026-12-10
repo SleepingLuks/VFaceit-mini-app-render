@@ -4487,6 +4487,57 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         rows.forEach(item => target.append(matchCard(item)));
       }
 
+      let mapVetoTestOverlay=null;
+      function closeMapVetoTest(){
+        if(mapVetoTestOverlay){mapVetoTestOverlay.remove();mapVetoTestOverlay=null;}
+      }
+      function showMapVetoTest(mode){
+        closeMapVetoTest();
+        if(!["4v4","5v5"].includes(mode))return;
+        const maps=["Mirage","Train","Inferno","Skyline","Dust 2","Nauts","Tecaza"];
+        let currentTeam=1,bans=[],finished=false;
+        const overlay=document.createElement("div");
+        overlay.className="map-veto-test-overlay";
+        Object.assign(overlay.style,{position:"fixed",inset:"0",zIndex:"99999",background:"rgba(8,6,18,.88)",backdropFilter:"blur(12px)",display:"flex",alignItems:"center",justifyContent:"center",padding:"18px",overflowY:"auto"});
+        const panel=document.createElement("section");panel.className="site-map-veto";
+        Object.assign(panel.style,{width:"100%",maxWidth:"520px",maxHeight:"90vh",overflowY:"auto",padding:"20px",border:"1px solid rgba(164,126,238,.55)",borderRadius:"22px",background:"linear-gradient(145deg,#29213f,#171426)",boxShadow:"0 20px 80px rgba(0,0,0,.55)"});
+        const top=document.createElement("div");Object.assign(top.style,{display:"flex",justifyContent:"space-between",alignItems:"center",gap:"12px"});
+        const heading=document.createElement("strong");heading.textContent="MAP VETO · ТЕСТ";
+        const close=document.createElement("button");close.type="button";close.textContent="✕";close.setAttribute("aria-label","Закрыть Map Veto");close.addEventListener("click",closeMapVetoTest);
+        top.append(heading,close);
+        const subtitle=document.createElement("p");subtitle.textContent=(mode==="5v5"?"5×5 BOMB":"4×4 BOMB")+" · ТЕСТ БЕЗ ОЖИДАНИЯ ИГРОКОВ";
+        const state=document.createElement("p");
+        const commanders=document.createElement("small");commanders.textContent="КОМАНДИРЫ · КОМАНДА A: ТЕСТОВЫЙ КОМАНДИР · КОМАНДА B: ТЕСТОВЫЙ КОМАНДИР";
+        const list=document.createElement("div");list.className="site-map-veto-list";
+        const history=document.createElement("small");
+        function render(){
+          state.textContent=finished?"КАРТА ВЫБРАНА · "+maps.find(name=>!bans.some(b=>b.name===name)):"ХОД КОМАНДЫ "+(currentTeam===1?"A":"B")+" · КОМАНДИР ВЫБИРАЕТ КАРТУ ДЛЯ БАНА";
+          list.replaceChildren();
+          maps.forEach((name,index)=>{
+            const banned=bans.some(b=>b.name===name);
+            const item=document.createElement("div");item.className="site-map-veto-map"+(banned?" is-banned":"");
+            const label=document.createElement("span");label.textContent=banned?"ЗАБАНЕНА · "+name:name;item.append(label);
+            if(!banned&&!finished){
+              const ban=document.createElement("button");ban.type="button";ban.textContent="ЗАБАНИТЬ";
+              ban.addEventListener("click",()=>{
+                bans.push({name,team:currentTeam});
+                if(maps.length-bans.length<=1)finished=true;
+                else currentTeam=currentTeam===1?2:1;
+                render();
+              });
+              item.append(ban);
+            }
+            list.append(item);
+          });
+          history.textContent=bans.length?"ПОРЯДОК БАНОВ · "+bans.map((b,i)=>(i+1)+". К"+(b.team===1?"A":"B")+": "+b.name).join(" · "):"ОЖИДАНИЕ ПЕРВОГО БАНА";
+          if(finished){const restart=document.createElement("button");restart.type="button";restart.textContent="ПОВТОРИТЬ ТЕСТ";restart.addEventListener("click",()=>{bans=[];currentTeam=1;finished=false;render();});panel.append(restart);}
+        }
+        panel.append(top,subtitle,state,commanders,list,history);
+        overlay.append(panel);
+        overlay.addEventListener("click",event=>{if(event.target===overlay)closeMapVetoTest();});
+        document.body.append(overlay);mapVetoTestOverlay=overlay;render();
+      }
+
       async function renderSiteMapVeto(match,target){
         const old=target.querySelector(".site-map-veto");if(old)old.remove();
         if(!match||!["4v4","5v5"].includes(match.mode))return;
@@ -6761,6 +6812,8 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         }
         syncMatchSearchButton();
         updateMatchSearchStatus();
+        if(wasQueued){closeMapVetoTest();}
+        else if(["4v4","5v5"].includes(selectedMatchMode)){showMapVetoTest(selectedMatchMode);}
         try{
           if(wasQueued){
             await api("/api/v1/matches/queue",{method:"DELETE"});
