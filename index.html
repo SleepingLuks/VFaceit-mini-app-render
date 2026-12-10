@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <script src="./api-config.js?v=20261206-8"></script>
+  <script src="./vortex-backgrounds.js?v=20261210-1"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root{color-scheme:dark;--bg:#16142a;--panel:rgba(31,28,52,.66);--line:rgba(125,105,195,.28);--muted:#8f8bad;--white:#f1eff9;--violet:#7a4fc0;--lc:#8f86b8;--lcr:143,134,184;--a:0deg;--f:0deg}
@@ -2401,6 +2402,27 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .vortex-daily-task-bottom button{padding:6px 9px;border:1px solid rgba(102,204,151,.28);border-radius:8px;background:rgba(54,147,102,.12);color:#8cdbac;font-size:8px;font-weight:900}
     .vortex-daily-task-bottom button:disabled{opacity:.5}
     .vortex-store-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-top:5px}
+    .vortex-store-item{isolation:isolate;perspective:900px;transform:translateZ(0);border-color:rgba(157,137,207,.28);background:linear-gradient(145deg,rgba(27,25,43,.96),rgba(13,12,24,.98));box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.055);transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+    .vortex-store-item:active{transform:scale(.985)}
+    .vortex-store-art{position:relative;isolation:isolate;height:132px;margin:-12px -10px 10px;overflow:hidden;border-radius:14px 14px 9px 9px;background:#11101d;box-shadow:inset 0 -35px 30px rgba(8,7,15,.5)}
+    .vortex-store-art canvas{display:block;width:100%;height:100%}
+    .vortex-store-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,7,16,.02),transparent 45%,rgba(8,7,16,.55));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+    .vortex-store-art .art-label{position:absolute;z-index:2;left:9px;bottom:8px;color:rgba(255,255,255,.82);font-size:7px;font-weight:900;letter-spacing:.16em;text-shadow:0 1px 8px #000}
+    .vortex-store-item.rarity-legendary .vortex-store-art{box-shadow:0 0 20px rgba(184,142,255,.14),inset 0 -35px 30px rgba(8,7,15,.5)}
+    .vortex-store-item .vortex-store-item-top{position:relative}
+    .vortex-store-item .vortex-store-icon{box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 14px rgba(0,0,0,.2)}
+    .vortex-store-art.cosmetic-art{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,rgba(145,104,220,.3),transparent 55%),linear-gradient(135deg,#29213f,#11101c 70%)}
+    .cosmetic-art-object{position:relative;z-index:1;display:grid;place-items:center;width:76px;height:76px;border-radius:25px;color:#f0dcff;font-size:42px;text-shadow:0 0 14px currentColor,0 0 34px rgba(180,135,255,.8);background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.015));border:1px solid rgba(220,195,255,.34);box-shadow:0 12px 35px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.25);transform:rotateX(13deg) rotateY(-13deg);animation:vortex-cosmetic-float 4s ease-in-out infinite}
+    .cosmetic-frame .cosmetic-art-object{border:5px double #a98ae8;border-radius:50%;box-shadow:0 0 0 4px rgba(174,132,255,.12),0 0 28px rgba(174,132,255,.65)}
+    .cosmetic-name_color .cosmetic-art-object{background:linear-gradient(110deg,#f3b8ff,#8c7cff,#69dfff);color:transparent;background-clip:text;-webkit-background-clip:text;border:0}
+    .cosmetic-badge .cosmetic-art-object{color:#ffd88a;text-shadow:0 0 16px #ffca70,0 0 38px #e88c35}
+    .cosmetic-victory_effect .cosmetic-art-object{color:#9ef9ff;text-shadow:0 0 15px #48dfff,0 0 40px #7b72ff}
+    .cosmetic-title .cosmetic-art-object{color:#ffe2a0;text-shadow:0 0 15px #ffce71,0 0 35px #f28e44}
+    @keyframes vortex-cosmetic-float{0%,100%{transform:translateY(0) rotateX(13deg) rotateY(-13deg)}50%{transform:translateY(-7px) rotateX(19deg) rotateY(13deg)}}
+    @media(hover:hover){.vortex-store-item:hover{transform:translateY(-3px);border-color:rgba(192,166,255,.62);box-shadow:0 16px 34px rgba(0,0,0,.32),0 0 20px rgba(145,105,220,.12)}}
+    .vortex-background-preview-card .profile{overflow:hidden;isolation:isolate}
+    .vortex-background-preview-card .profile>*{position:relative;z-index:1}
+
     .vortex-store-item{position:relative;min-width:0;overflow:hidden;padding:12px 10px 10px;border:1px solid rgba(145,145,160,.24);border-radius:15px;background:linear-gradient(150deg,rgba(48,45,59,.62),rgba(24,22,37,.95))}
     .vortex-store-item.rarity-rare{border-color:rgba(82,150,238,.43);background:linear-gradient(150deg,rgba(40,85,133,.2),rgba(24,22,37,.96))}
     .vortex-store-item.rarity-epic{border-color:rgba(157,102,224,.48);background:linear-gradient(150deg,rgba(101,57,145,.23),rgba(24,22,37,.96))}
@@ -9364,6 +9386,17 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         visible.forEach(item=>{
           const owned=!!Number(item.owned),equipped=!!Number(item.equipped);
           const card=document.createElement("article");card.className="vortex-store-item rarity-"+item.rarity+(vortexStoreMode==="collection"&&!owned?" vortex-store-locked":"");
+          if(item.category==="background"){
+            const art=document.createElement("div");art.className="vortex-store-art";
+            const artLabel=document.createElement("span");artLabel.className="art-label";artLabel.textContent="VORTEX VISUAL ENGINE";
+            art.append(artLabel);card.append(art);
+            requestAnimationFrame(()=>window.VortexBackgrounds?.mountScene(art,item.item_id,item.name));
+          }else if(["frame","name_color","badge","victory_effect","title"].includes(item.category)){
+            const art=document.createElement("div");art.className="vortex-store-art cosmetic-art cosmetic-"+item.category;
+            const artIcon=document.createElement("span");artIcon.className="cosmetic-art-object";artIcon.textContent=item.icon||"✦";
+            const artLabel=document.createElement("span");artLabel.className="art-label";artLabel.textContent=(categoryNames[item.category]||"VORTEX COSMETIC").toUpperCase();
+            art.append(artIcon,artLabel);card.append(art);
+          }
           const top=document.createElement("div");top.className="vortex-store-item-top";
           const icon=document.createElement("span");icon.className="vortex-store-icon";icon.textContent=item.icon||"✦";
           const rarity=document.createElement("small");rarity.className="vortex-store-rarity";rarity.textContent=rarityNames[item.rarity]||"ОБЫЧНЫЙ";top.append(icon,rarity);
