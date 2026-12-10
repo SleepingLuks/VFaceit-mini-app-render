@@ -4162,16 +4162,20 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           </div>
           <div class="vortex-store-filter-row vortex-store-rarity-row" aria-label="Редкость предметов">
             <span>РЕДКОСТЬ</span>
+            <button type="button" class="active" data-store-rarity="all">ВСЁ</button>
             <button type="button" data-store-rarity="common">ОБЫЧНЫЕ</button>
             <button type="button" data-store-rarity="rare">РЕДКИЕ</button>
             <button type="button" data-store-rarity="epic">ЭПИЧЕСКИЕ</button>
             <button type="button" data-store-rarity="legendary">ЛЕГЕНДАРНЫЕ</button>
           </div>
+          <div class="vortex-store-filter-row vortex-store-price-row" aria-label="Сортировка по цене">
+            <span>ЦЕНА</span>
+            <button type="button" class="active" data-store-price="default">ВСЁ</button>
+            <button type="button" data-store-price="price-desc">ДОРОГИЕ</button>
+            <button type="button" data-store-price="price-asc">ДЕШЁВЫЕ</button>
+          </div>
           <div class="vortex-store-filter-bottom">
             <button type="button" class="vortex-store-applied" id="store-applied-only" aria-pressed="false"><span aria-hidden="true">○</span><span>ПРИМЕНЁННЫЕ</span></button>
-            <label class="vortex-store-sort-label">ЦЕНА
-              <select id="store-sort"><option value="default">ПО УМОЛЧАНИЮ</option><option value="price-desc">ДОРОГИЕ</option><option value="price-asc">ДЕШЁВЫЕ</option></select>
-            </label>
           </div>
         </div>
         <div class="vortex-store-list" id="vortex-store-list"><div class="empty">Загружаем витрину…</div></div>
@@ -9949,9 +9953,13 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         };
         let visible=vortexStoreItems.filter(item=>categoriesMatch(item)&&(vortexStoreMode!=="purchased"||!!Number(item.owned))&&(!vortexStoreRarities.size||vortexStoreRarities.has(item.rarity)));
         if($("store-applied-only")?.getAttribute("aria-pressed")==="true")visible=visible.filter(item=>!!Number(item.equipped));
-        const sort=$("store-sort")?.value||"default";
+        const sort=window.vortexStorePriceSort||"default";
         if(sort==="price-desc")visible=[...visible].sort((a,b)=>Number(b.price||0)-Number(a.price||0));
         else if(sort==="price-asc")visible=[...visible].sort((a,b)=>Number(a.price||0)-Number(b.price||0));
+        else if(vortexStoreRarities.size){
+          const rarityOrder={common:0,rare:1,epic:2,legendary:3};
+          visible=visible.map((item,index)=>({item,index})).sort((a,b)=>(rarityOrder[a.item.rarity]??99)-(rarityOrder[b.item.rarity]??99)||a.index-b.index).map(entry=>entry.item);
+        }
         if(!visible.length){list.textContent="В этой категории пока нет предметов.";return;}
         visible.forEach(item=>{
           const owned=!!Number(item.owned),equipped=!!Number(item.equipped);
@@ -10061,9 +10069,16 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       }));
       document.querySelectorAll("[data-store-rarity]").forEach(button=>button.addEventListener("click",()=>{
         const value=button.dataset.storeRarity;
-        if(vortexStoreRarities.has(value))vortexStoreRarities.delete(value);
+        if(value==="all")vortexStoreRarities.clear();
+        else if(vortexStoreRarities.has(value))vortexStoreRarities.delete(value);
         else vortexStoreRarities.add(value);
-        button.classList.toggle("active",vortexStoreRarities.has(value));
+        document.querySelectorAll("[data-store-rarity]").forEach(x=>x.classList.toggle("active",x.dataset.storeRarity==="all"?!vortexStoreRarities.size:vortexStoreRarities.has(x.dataset.storeRarity)));
+        renderVortexStore();
+      }));
+      document.querySelectorAll("[data-store-price]").forEach(button=>button.addEventListener("click",()=>{
+        const value=button.dataset.storePrice;
+        document.querySelectorAll("[data-store-price]").forEach(x=>x.classList.toggle("active",x===button));
+        window.vortexStorePriceSort=value;
         renderVortexStore();
       }));
       $("store-applied-only")?.addEventListener("click",()=>{
@@ -10547,6 +10562,15 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
   box-shadow:none!important;
   filter:none!important;
 }
+
+/* Store filter rows: stable chip order, centered labels and text. */
+#view-shop .vortex-store-rarity-row,#view-shop .vortex-store-price-row{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;align-items:center!important;gap:5px!important}
+#view-shop .vortex-store-rarity-row>span,#view-shop .vortex-store-price-row>span{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;min-width:52px!important;height:25px!important;padding:0 3px!important;line-height:25px!important;color:#b9a9d8!important;font-size:8px!important;font-weight:900!important;letter-spacing:.08em!important}
+#view-shop .vortex-store-rarity-row button,#view-shop .vortex-store-price-row button{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;vertical-align:middle!important;min-width:0!important;min-height:25px!important;height:25px!important;margin:0!important;padding:0 7px!important;line-height:1!important;text-align:center!important;font-family:Inter,sans-serif!important;font-size:7px!important;font-weight:800!important;white-space:nowrap!important;transform:none!important}
+#view-shop .vortex-store-rarity-row button::first-line,#view-shop .vortex-store-price-row button::first-line{line-height:1!important}
+#view-shop .vortex-store-rarity-row button.active,#view-shop .vortex-store-price-row button.active{border-color:rgba(177,145,231,.72)!important;background:rgba(133,98,194,.25)!important;color:#f0e6ff!important;box-shadow:inset 0 0 0 1px rgba(177,145,231,.12)!important}
+#view-shop .vortex-store-filter-bottom{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important}
+@media(max-width:390px){#view-shop .vortex-store-rarity-row>span,#view-shop .vortex-store-price-row>span{min-width:48px!important}#view-shop .vortex-store-rarity-row button,#view-shop .vortex-store-price-row button{padding:0 5px!important;font-size:6px!important}}
 </style>
 
 
