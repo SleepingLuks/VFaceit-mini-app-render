@@ -11,7 +11,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <script src="./api-config.js?v=20261206-8"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="./matchmaking-room.js?v=20261211-3" defer></script>
+  <script src="./matchmaking-room.js?v=20261211-4" defer></script>
   <style>
     :root{color-scheme:dark;--bg:#16142a;--panel:rgba(31,28,52,.66);--line:rgba(125,105,195,.28);--muted:#8f8bad;--white:#f1eff9;--violet:#7a4fc0;--lc:#8f86b8;--lcr:143,134,184;--a:0deg;--f:0deg}
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -6846,11 +6846,13 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             await api("/api/v1/matches/queue",{method:"DELETE"});
             status.textContent="Поиск отменён.";
             matchQueueSnapshot=null;
+            window.dispatchEvent(new CustomEvent("vortex:match-search-cancelled"));
           }else{
             const result=await api("/api/v1/matches/queue",{
               method:"POST",
               body:{mode:selectedMatchMode,lobby_slot:selectedLobbySlot}
             });
+            window.dispatchEvent(new CustomEvent("vortex:match-search-started",{detail:{mode:selectedMatchMode}}));
             if(result.matched){
               matchQueueSnapshot=null;
               status.textContent=result.message||"Матч найден! Проверь сообщения от бота.";
