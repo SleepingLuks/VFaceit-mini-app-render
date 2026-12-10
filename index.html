@@ -4530,7 +4530,8 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
             list.append(item);
           });
           history.textContent=bans.length?"ПОРЯДОК БАНОВ · "+bans.map((b,i)=>(i+1)+". К"+(b.team===1?"A":"B")+": "+b.name).join(" · "):"ОЖИДАНИЕ ПЕРВОГО БАНА";
-          if(finished){const restart=document.createElement("button");restart.type="button";restart.textContent="ПОВТОРИТЬ ТЕСТ";restart.addEventListener("click",()=>{bans=[];currentTeam=1;finished=false;render();});panel.append(restart);}
+          const oldRestart=panel.querySelector(".map-veto-test-restart");if(oldRestart)oldRestart.remove();
+          if(finished){const restart=document.createElement("button");restart.type="button";restart.className="map-veto-test-restart";restart.textContent="ПОВТОРИТЬ ТЕСТ";restart.addEventListener("click",()=>{bans=[];currentTeam=1;finished=false;render();});panel.append(restart);}
         }
         panel.append(top,subtitle,state,commanders,list,history);
         overlay.append(panel);
