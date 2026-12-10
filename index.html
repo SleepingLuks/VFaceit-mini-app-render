@@ -10492,5 +10492,18 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 }
 </style>
 
+
+<script id="vortex-service-worker-registration">
+(() => {
+  if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", {
+      scope: "./",
+      updateViaCache: "none"
+    }).catch(() => {});
+  }, { once: true });
+})();
+</script>
+
 </body>
 </html>
