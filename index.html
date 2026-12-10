@@ -3708,6 +3708,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             <button type="button" class="active" data-store-price="default">ВСЁ</button>
             <button type="button" data-store-price="price-desc">ДОРОГИЕ</button>
             <button type="button" data-store-price="price-asc">ДЕШЁВЫЕ</button>
+          </div>
+          <div class="vortex-store-filter-bottom">
             <button type="button" class="vortex-store-applied" id="store-applied-only" aria-pressed="false"><span aria-hidden="true">○</span><span>ПРИМЕНЁННЫЕ</span></button>
           </div>
         </div>
@@ -9569,11 +9571,12 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 #view-shop .vortex-store-filter-bottom{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important}
 @media(max-width:390px){#view-shop .vortex-store-rarity-row>span,#view-shop .vortex-store-price-row>span{min-width:48px!important}#view-shop .vortex-store-rarity-row button,#view-shop .vortex-store-price-row button{padding:0 5px!important;font-size:6px!important}}
 
-/* Keep the applied-only toggle inline after price filters. */
-#view-shop .vortex-store-rarity-row,#view-shop .vortex-store-price-row{gap:5px!important}
-#view-shop .vortex-store-rarity-row>span,#view-shop .vortex-store-price-row>span{display:none!important}
-#view-shop .vortex-store-price-row #store-applied-only{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:auto!important;min-width:0!important;max-width:max-content!important;height:25px!important;min-height:25px!important;margin:0 0 0 2px!important;padding:0 7px!important;line-height:1!important;vertical-align:middle!important;white-space:nowrap!important}
-#view-shop .vortex-store-price-row #store-applied-only span{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important}
+/* Applied-only filter sits on its own final row, below price filters. */
+#view-shop .vortex-store-filter-bottom{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;margin-top:2px!important}
+#view-shop .vortex-store-price-row #store-applied-only{display:none!important}
+#view-shop .vortex-store-filter-bottom #store-applied-only{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:auto!important;min-width:0!important;max-width:max-content!important;height:25px!important;min-height:25px!important;margin:0!important;padding:0 7px!important;line-height:1!important;white-space:nowrap!important}
+#view-shop .vortex-store-filter-bottom #store-applied-only span{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important}
+
 </style>
 
 
