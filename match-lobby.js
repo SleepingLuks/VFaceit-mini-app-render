@@ -31,6 +31,22 @@
     .vml-map.selected{grid-column:2/5;min-height:160px;border:2px solid transparent;background:linear-gradient(145deg,#28234a,#153746) padding-box,linear-gradient(120deg,#9a68ff,#3ec4d8) border-box;box-shadow:0 0 38px #8257df44;animation:vml-map-pop .5s cubic-bezier(.2,.8,.2,1)}
     @keyframes vml-map-pop{from{opacity:.3;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
     .vml-map.selected span{font-size:18px}.vml-map.selected small{font-size:9px}
+    .vml-room{margin:16px 0;padding:17px;border:1px solid #8b72d866;border-radius:18px;background:linear-gradient(145deg,#211d39,#101d2a);box-shadow:0 12px 32px #08061255}
+    .vml-room-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .vml-room-head b{font-size:13px;letter-spacing:.08em;color:#d9ceff}
+    .vml-room-map{font-size:10px;color:#8fe1e7;font-weight:900;letter-spacing:.12em}
+    .vml-room-hint{font-size:10px;line-height:1.5;color:#9e9ab2;margin:8px 0 13px}
+    .vml-room-form{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .vml-room-form label{display:grid;gap:6px;color:#aaa4c0;font-size:9px;font-weight:800;letter-spacing:.08em}
+    .vml-room-form input{width:100%;min-width:0;box-sizing:border-box;border:1px solid #ffffff25;border-radius:11px;background:#090d19;color:#fff;padding:12px;font:700 13px Inter,system-ui,sans-serif;outline:none}
+    .vml-room-form input:focus{border-color:#9a7aff;box-shadow:0 0 0 2px #8b5cf633}
+    .vml-room-form .vml-room-submit{grid-column:1/-1}
+    .vml-room-details{display:grid;gap:10px}
+    .vml-room-value{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px;border:1px solid #ffffff19;border-radius:12px;background:#ffffff08}
+    .vml-room-value span{min-width:0;overflow-wrap:anywhere;font-size:13px;font-weight:900;color:#fff}
+    .vml-room-value small{display:block;color:#9691aa;font-size:8px;letter-spacing:.1em;margin-bottom:4px}
+    .vml-copy{flex:none;border:1px solid #8b72d866;border-radius:9px;background:#7654c52b;color:#d9ceff;padding:9px 10px;font-size:9px;font-weight:900}
+    .vml-room-feedback{min-height:14px;text-align:center;color:#8fe1b4;font-size:10px}
     .vml-teams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
     .vml-team{border:1px solid #ffffff20;border-radius:18px;padding:13px;background:linear-gradient(145deg,#201d36bb,#111a29dd);min-width:0}
     .vml-team-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:11px}
@@ -62,6 +78,20 @@
       <div class="vml-note" id="vml-status">Поиск матча…</div>
       <div class="vml-maps" id="vml-maps"></div>
       <div class="vml-teams" id="vml-teams"></div>
+      <section class="vml-room vml-hidden" id="vml-room">
+        <div class="vml-room-head"><b>ИГРОВАЯ КОМНАТА</b><span class="vml-room-map" id="vml-room-map"></span></div>
+        <p class="vml-room-hint">Создай комнату в Block Strike на выбранной карте, затем введи её название и пароль. Данные сохранятся в матче и будут доступны участникам.</p>
+        <form class="vml-room-form" id="vml-room-form">
+          <label>НАЗВАНИЕ КОМНАТЫ<input id="vml-room-name" type="text" maxlength="48" placeholder="Например VORTEX-1V1" autocomplete="off" required></label>
+          <label>ПАРОЛЬ · 4 ЦИФРЫ<input id="vml-room-password" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" autocomplete="off" required></label>
+          <button class="vml-btn vml-room-submit" type="submit" id="vml-room-save">СОХРАНИТЬ ДАННЫЕ КОМНАТЫ</button>
+        </form>
+        <div class="vml-room-details vml-hidden" id="vml-room-details">
+          <div class="vml-room-value"><div><small>НАЗВАНИЕ КОМНАТЫ</small><span id="vml-room-name-value"></span></div><button class="vml-copy" type="button" id="vml-copy-name">КОПИРОВАТЬ</button></div>
+          <div class="vml-room-value"><div><small>ПАРОЛЬ</small><span id="vml-room-password-value"></span></div><button class="vml-copy" type="button" id="vml-copy-password">КОПИРОВАТЬ</button></div>
+        </div>
+        <div class="vml-room-feedback" id="vml-room-feedback" aria-live="polite"></div>
+      </section>
       <div class="vml-actions" id="vml-actions"></div>
       <div class="vml-note" id="vml-message"></div>
     </section>
@@ -115,8 +145,29 @@
     const info=document.createElement("div");info.className="vml-player-info";const name=document.createElement("b");name.textContent=(p.captain?"♛ ":"")+(p.nickname||"PLAYER");const status=document.createElement("small");status.textContent=p.captain?"КАПИТАН · "+p.status:p.status;info.append(name,status);
     const elo=document.createElement("div");elo.className="vml-elo";elo.textContent=""+(p.elo||1000)+" ELO";card.append(avatar,info,elo);return card;
   }
+  function renderRoom(s){
+    const section=el("vml-room");
+    section.classList.toggle("vml-hidden",s.status!=="IN_GAME");
+    if(s.status!=="IN_GAME")return;
+    el("vml-room-map").textContent=s.selected_map||"КАРТА НЕ ВЫБРАНА";
+    const room=s.room||null;
+    el("vml-room-form").classList.toggle("vml-hidden",!!room);
+    el("vml-room-details").classList.toggle("vml-hidden",!room);
+    if(room){
+      el("vml-room-name-value").textContent=room.name;
+      el("vml-room-password-value").textContent=room.password;
+    }
+  }
+  async function copyRoomValue(value){
+    try{
+      if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(String(value));
+      else throw new Error("clipboard unavailable");
+      el("vml-room-feedback").textContent="Скопировано";
+    }catch(_){el("vml-room-feedback").textContent="Не удалось скопировать. Выдели данные вручную.";}
+  }
   function render(s){
     state=s;el("vml-phase").textContent=phaseName(s.status);
+    renderRoom(s);
     el("vml-search").classList.toggle("vml-hidden",!["IDLE","CANCELLED","TIMEOUT"].includes(s.status));
     el("vml-lobby").classList.toggle("vml-hidden",["IDLE","CANCELLED","TIMEOUT"].includes(s.status));
     if(["IDLE","CANCELLED","TIMEOUT"].includes(s.status)){el("vml-status").textContent=s.message||"Матч завершён.";return;}
@@ -154,6 +205,15 @@
   launch.addEventListener("click",async()=>{opened=true;layer.classList.add("open");await refresh();if(!pollTimer)pollTimer=setInterval(refresh,1000);});
   el("vml-close").addEventListener("click",()=>{layer.classList.remove("open");opened=false;});
   el("vml-start").addEventListener("click",()=>act("/test","POST",{}));
+  el("vml-room-form").addEventListener("submit",event=>{
+    event.preventDefault();
+    const room_name=el("vml-room-name").value.trim();
+    const password=el("vml-room-password").value.trim();
+    if(!/^[0-9]{4}$/.test(password)){showError("Пароль комнаты должен состоять ровно из 4 цифр.");return;}
+    act("/room","POST",{room_name,password});
+  });
+  el("vml-copy-name").addEventListener("click",()=>copyRoomValue(state?.room?.name||""));
+  el("vml-copy-password").addEventListener("click",()=>copyRoomValue(state?.room?.password||""));
   el("vml-reset").addEventListener("click",async()=>{
     if(busy)return;
     busy=true;clearError();
