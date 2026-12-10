@@ -9506,7 +9506,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       window.addEventListener("orientationchange", () => setTimeout(() => syncNavIndicator(), 120));
       setAvatar(tg?.initDataUnsafe?.user?.photo_url, $("player-name").textContent);
       // Сначала проверяем права и режим доступа, затем загружаем данные.
-      loadVortexBackgroundConfig().finally(()=>bootstrap());
+      bootstrap();
     })();
   </script>
 
