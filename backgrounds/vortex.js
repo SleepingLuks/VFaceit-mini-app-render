@@ -1,1 +1,4 @@
-import {createScene} from "./scene-core.js";const scene=createScene("vortex","Вортекс","mythic");export const id=scene.id,name=scene.name,rarity=scene.rarity,init=scene.init,update=scene.update,destroy=scene.destroy;export default {id,name,rarity,init,update,destroy,renderer:"2d"};
+import {createScene} from "./scene-core.js";
+export const id="vortex",name="Вортекс",rarity="mythic";
+export const create=()=>createScene(id,name,rarity);
+export default {id,name,rarity,create,renderer:"2d"};
