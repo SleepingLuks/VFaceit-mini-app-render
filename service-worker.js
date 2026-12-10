@@ -1,7 +1,7 @@
 /* VORTEX Mini App: persistent cache for static resources only. */
 const CACHE_PREFIX = "vortex-static-";
-const CACHE_NAME = "vortex-static-v11";
-const RUNTIME_CACHE = "vortex-runtime-v11";
+const CACHE_NAME = "vortex-static-v12";
+const RUNTIME_CACHE = "vortex-runtime-v12";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
