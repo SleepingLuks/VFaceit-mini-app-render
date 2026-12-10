@@ -3369,11 +3369,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
 </style>
 
 <style id="vortex-dec10-ui-repair">
-/* Keep the original connection pill and its state animation; do not flatten its layers. */
-#connection-status{clip-path:none!important;min-height:0!important;min-width:0!important;padding:9px 14px!important;border-radius:16px!important;overflow:hidden!important}
-#connection-status>i{width:9px!important;height:9px!important;min-width:9px!important;min-height:9px!important;flex:0 0 9px!important;background:#ff607b;box-shadow:0 0 9px #ff607b}
-#connection-status.is-online>i{background:#2fe3a0!important;box-shadow:0 0 9px #2fe3a0,0 0 18px rgba(47,227,160,.65)!important}
-#connection-status:before{inset:0!important;border-radius:inherit!important}
+/* Connection status: restored to the original built-in styles and animation. */
 #view-profile .profile-clan-badge,.player-profile-window .profile-clan-badge{align-self:center!important;justify-self:auto!important;width:auto!important;margin:0 0 0 6px!important;display:inline-flex!important;vertical-align:middle!important}
 #view-profile .profile-clan-badge button,.player-profile-window .profile-clan-badge button{line-height:1!important;padding:3px 7px!important;transform:translateY(-1px)}
 /* Profile effects stay behind the card contents; the frame is always the topmost outline. */
@@ -3466,8 +3462,15 @@ nav .navitem[data-nav-tip]:after{bottom:calc(100% + 5px)!important}
 #connection-status.is-online i{animation:vortex-online-pulse 1.05s ease-in-out infinite!important}
 @keyframes vortex-online-pulse{0%,100%{opacity:.5;transform:scale(.82);box-shadow:0 0 5px #2fe3a0}50%{opacity:1;transform:scale(1.28);box-shadow:0 0 12px #2fe3a0,0 0 22px rgba(47,227,160,.8)}}
 /* Desktop level badge/frame: fixed square footprint, no transform-driven layout jump. */
-#view-profile .ringwrap{width:84px!important;min-width:84px!important;max-width:84px!important;justify-self:center!important;overflow:visible!important}
-#view-profile .ring{width:76px!important;height:76px!important;min-width:76px!important;max-width:76px!important;aspect-ratio:1/1!important;flex:0 0 76px!important;transform:none!important;box-sizing:border-box!important}
+#view-profile .ring .track,#view-profile .ring .arc,#view-profile .ring .arcglow,.player-profile-window .ring .track,.player-profile-window .ring .arc,.player-profile-window .ring .arcglow{--rt:10px!important}
+#view-profile .ring .num,.player-profile-window .ring .num{font-weight:950!important;-webkit-text-stroke:.3px currentColor!important;letter-spacing:-.035em!important}
+.player-profile-window .ringwrap{transform:translateX(-7px)!important}
+
+#view-profile .ringwrap{width:84px!important;min-width:84px!important;max-width:84px!important;justify-self:center!important;overflow:visible!important;transform:translateX(-9px)!important}
+#view-profile .ring{--rt:10px!important;width:76px!important;height:76px!important;min-width:76px!important;max-width:76px!important;aspect-ratio:1/1!important;flex:0 0 76px!important;transform:none!important;box-sizing:border-box!important}
+#view-profile .ring .num{font-weight:950!important;-webkit-text-stroke:.3px currentColor!important;letter-spacing:-.035em!important}
+#view-profile .profile,.player-profile-window .profile{overflow:hidden!important;clip-path:inset(0 round 22px)!important}
+#view-profile .profile>.vortex-profile-effects,.player-profile-window .profile>.vortex-profile-effects{overflow:hidden!important;clip-path:inset(0 round inherit)!important}
 #view-profile .ring .disc,#view-profile .ring .track,#view-profile .ring .arc,#view-profile .ring .arcglow{transform-origin:50% 50%!important}
 #view-profile .ring .arcglow{transform:scale(1.02)!important}
 #view-profile .ring *{box-sizing:border-box!important}
@@ -9835,8 +9838,23 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
       async function equipVortexItem(itemId,button) {
         button.disabled=true;
-        try{await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});await loadProfile();await loadVortexStore();$("vortex-store-note").textContent="Предмет надет и сохранён в профиле.";}
-        catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;}
+        try{
+          const selected=vortexStoreItems.find(item=>String(item.item_id)===String(itemId));
+          if(!selected)throw new Error("Предмет не найден в коллекции. Обнови магазин.");
+          const sameTypeEquipped=vortexStoreItems.filter(item=>
+            String(item.item_id)!==String(itemId) &&
+            item.category===selected.category &&
+            !!Number(item.equipped)
+          );
+          // Clear all legacy duplicates of this type, then equip exactly one selected item.
+          for(const previous of sameTypeEquipped){
+            await api("/api/v1/coins/unequip",{method:"POST",body:{item_id:previous.item_id}});
+          }
+          await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});
+          await loadProfile();
+          await loadVortexStore();
+          $("vortex-store-note").textContent="Предмет надет. Другие предметы этого типа автоматически сняты.";
+        }catch(error){$("vortex-store-note").textContent=formatApiError(error);button.disabled=false;await loadVortexStore();}
       }
       async function unequipVortexItem(itemId,button) {
         button.disabled=true;
