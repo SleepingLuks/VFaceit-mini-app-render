@@ -6477,7 +6477,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       function syncMatchModeTiles(){
         const party=matchPartyState?.party;
         const myId=Number(tg?.initDataUnsafe?.user?.id||0);
-        const isLeader=!party||Number(party.leader_id)===myId;
+        const leaderId=Number(party?.leader_id||0);
+         const isLeader=!party||!leaderId||!myId||leaderId===myId;
         $("match-mode-menu")?.querySelectorAll("[data-match-mode]").forEach(tile=>{
           tile.classList.toggle("active",tile.dataset.matchMode===selectedMatchMode);
           tile.disabled=!isLeader||matchModeSaving;
@@ -6489,7 +6490,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         if (!matchModeLabels[mode] || matchModeSaving) return;
         const party=matchPartyState?.party;
         const myId=Number(tg?.initDataUnsafe?.user?.id||0);
-        if(party && Number(party.leader_id)!==myId) return;
+        if(party && Number(party.leader_id||0)>0 && myId>0 && Number(party.leader_id)!==myId) return;
         const previous=selectedMatchMode;
         selectedMatchMode=mode;
         $("match-search-start").hidden=false;
