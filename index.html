@@ -9212,8 +9212,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           toggle.setAttribute("aria-expanded",String(!open));
           content.hidden=open;
           card.classList.toggle("is-open",!open);
-          if(!open&&card.id==="vortex-daily-accordion"&&!vortexDailyLoaded){vortexDailyLoaded=true;loadVortexDailyTasks();}
-          if(!open&&card.id==="vortex-history-accordion"&&!vortexHistoryLoaded){vortexHistoryLoaded=true;loadVortexCoinHistory();}
         });
       });
       const navButtons = [...document.querySelectorAll("[data-tab]")];
@@ -9253,8 +9251,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       }
 
       let vortexStoreItems = [];
-      let vortexStoreRenderId = 0;
-      let vortexDailyLoaded = false, vortexHistoryLoaded = false;
       let vortexStoreMode = "shop";
       const vortexStoreCategories = new Set();
       const vortexStoreRarities = new Set();
@@ -9271,6 +9267,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           $("store-balance").textContent=Number(data.balance ?? vortexCoinBalance ?? 0).toLocaleString("ru-RU");
           vortexStoreItems=data.items||[];
           renderVortexStore();
+          loadVortexDailyTasks();
+          loadVortexCoinHistory();
           if(note)note.textContent=vortexStoreMode==="shop"?"Покупки навсегда остаются в коллекции аккаунта.":"Серым отмечены предметы, которые ещё можно открыть.";
         } catch(error) {list.textContent="Не удалось загрузить раздел: "+formatApiError(error);}
       }
@@ -9343,9 +9341,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         }catch(error){list.textContent="Не удалось загрузить задания: "+formatApiError(error);}
       }
 
-      async function renderVortexStore() {
+      function renderVortexStore() {
         const list=$("vortex-store-list");if(!list)return;
-        const renderId=++vortexStoreRenderId;
         list.replaceChildren();
         const categoriesMatch = item => {
           if(!vortexStoreCategories.size)return true;
@@ -9365,10 +9362,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           visible=visible.map((item,index)=>({item,index})).sort((a,b)=>(rarityOrder[a.item.rarity]??99)-(rarityOrder[b.item.rarity]??99)||a.index-b.index).map(entry=>entry.item);
         }
         if(!visible.length){list.textContent="В этой категории пока нет предметов.";return;}
-        let batch=document.createDocumentFragment();
-        for(let index=0;index<visible.length;index++){
-          if(renderId!==vortexStoreRenderId)return;
-          const item=visible[index];
+        visible.forEach(item=>{
           const owned=!!Number(item.owned),equipped=!!Number(item.equipped);
           const card=document.createElement("article");card.className="vortex-store-item rarity-"+item.rarity+(vortexStoreMode==="collection"&&!owned?" vortex-store-locked":"");
           const top=document.createElement("div");top.className="vortex-store-item-top";
@@ -9394,13 +9388,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             const preview=document.createElement("button");preview.type="button";preview.className="vortex-store-preview";preview.textContent="ПРЕДПРОСМОТР";preview.addEventListener("click",()=>previewVortexBackground(item.item_id));
             const actions=document.createElement("div");actions.className="vortex-store-actions";actions.append(preview,action);card.append(top,name,desc,price,actions);
           }else {const actions=document.createElement("div");actions.className="vortex-store-actions";actions.append(action);card.append(top,name,desc,price,actions);}
-          batch.append(card);
-          if(batch.childElementCount>=4||index===visible.length-1){
-            list.append(batch);
-            batch=document.createDocumentFragment();
-            if(index<visible.length-1)await new Promise(resolve=>requestAnimationFrame(resolve));
-          }
-        }
+          list.append(card);
+        });
       }
       function showVortexPurchaseWindow(state,title,message) {
         let overlay=document.getElementById("vortex-purchase-overlay");
@@ -9644,7 +9633,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
 
 
-<script type="module" src="./backgrounds/index.js?v=22"></script>
+<script type="module" src="./backgrounds/index.js?v=21"></script>
 <script id="vortex-service-worker-registration">
 (() => {
   if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
