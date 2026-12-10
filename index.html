@@ -3460,7 +3460,7 @@ nav .navitem[data-nav-tip]:after{bottom:calc(100% + 5px)!important}
 #connection-status:before{border-radius:inherit;inset:1px;z-index:0}
 #connection-status>i{position:relative;z-index:2;display:block;flex:0 0 7px;width:7px;height:7px;min-width:7px;min-height:7px;border-radius:50%;background:#92909e;box-shadow:none;transform:none}
 #connection-status>.status-label{position:relative;z-index:2;display:block;line-height:1;white-space:nowrap}
-#connection-status.is-online>i,#connection-status.is-online.is-label-online>i{background:#2fe3a0!important;box-shadow:0 0 7px #2fe3a0,0 0 14px rgba(47,227,160,.55)!important;transform:none!important;opacity:1!important}
+#connection-status.is-online>i,#connection-status.is-online.is-label-online>i{background:#2fe3a0;box-shadow:0 0 7px #2fe3a0,0 0 14px rgba(47,227,160,.55);animation:status-dot-blink 1.05s ease-in-out infinite}
 #connection-status.is-online{border-color:rgba(63,217,168,.55);color:#3fd9a8}
 #connection-status.is-online .status-label,#connection-status.is-online.is-label-online .status-label{color:#3fd9a8!important}
 /* Desktop level badge/frame: fixed square footprint, no transform-driven layout jump. */
