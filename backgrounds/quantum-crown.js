@@ -1,4 +1,3 @@
-import {createEventScheduler} from "./events.js?v=23";
 export const id="quantum-crown",name="Quantum Crown",rarity="legendary";
 const TAU=Math.PI*2,rand=(a,b)=>a+Math.random()*(b-a);
 const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return "rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+a+")"};
@@ -6,11 +5,11 @@ export function create(){
  let canvas,ctx,w=0,h=0,t=0,events,particles=[],bits=[],pointer={x:0,y:0},lastEvent="";
  const colors=["#a855f7","#e9b7ff","#42e8ff","#ffd77a"];
  function resize(){
-  const r=canvas.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);
+  const r=canvas.getBoundingClientRect(),d=Math.min(1.25,window.devicePixelRatio||1);
   const nw=Math.max(1,Math.round(r.width*d)),nh=Math.max(1,Math.round(r.height*d));
   if(nw!==canvas.width||nh!==canvas.height){canvas.width=nw;canvas.height=nh;ctx.setTransform(d,0,0,d,0,0);w=r.width;h=r.height;
-   particles=Array.from({length:Math.max(55,Math.round(w*h/1800))},()=>({a:rand(0,TAU),r:rand(.12,.48),v:rand(.12,.5),s:rand(.5,2),p:rand(0,TAU)}));
-   bits=Array.from({length:Math.max(45,Math.round(w/4))},()=>({x:rand(0,w),y:rand(0,h),v:rand(8,34),s:rand(1,3),a:rand(.2,.8),c:Math.floor(rand(0,4)),char:"01アイウエオカキクケコ"[Math.floor(rand(0,14))]}));
+   particles=Array.from({length:Math.max(28,Math.min(70,Math.round(w*h/3500)))},()=>({a:rand(0,TAU),r:rand(.12,.48),v:rand(.12,.5),s:rand(.5,2),p:rand(0,TAU)}));
+   bits=Array.from({length:Math.max(24,Math.min(65,Math.round(w/7)))},()=>({x:rand(0,w),y:rand(0,h),v:rand(8,34),s:rand(1,3),a:rand(.2,.8),c:Math.floor(rand(0,4)),char:"01アイウエオカキクケコ"[Math.floor(rand(0,14))]}));
   }
  }
  function glow(x,y,r,color,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(color,a));g.addColorStop(.35,rgba(color,a*.25));g.addColorStop(1,rgba(color,0));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
@@ -48,8 +47,8 @@ export function create(){
   ctx.restore();
   // Orbiting particles and electric filaments
   ctx.save();ctx.globalCompositeOperation="lighter";
-  for(const p of particles){p.a+=p.v*dt;const rr=R*(p.r+.035*Math.sin(t+p.p)),x=cx+Math.cos(p.a)*rr,y=cy+Math.sin(p.a)*rr*.55;glow(x,y,5+p.s*2,colors[Math.floor(p.p)%4],.45);ctx.fillStyle=colors[Math.floor(p.p)%4];ctx.fillRect(x,y,p.s,p.s)}
-  for(let bolt=0;bolt<4;bolt++){const a=t*(bolt%2?-.6:.7)+bolt*TAU/4,x1=cx+Math.cos(a)*R*.25,y1=cy+Math.sin(a)*R*.18,x2=cx+Math.cos(a+.7)*R*1.3,y2=cy+Math.sin(a+.7)*R*.7,pts=[[x1,y1]];for(let k=1;k<8;k++){const q=k/8;pts.push([x1+(x2-x1)*q+rand(-5,5),y1+(y2-y1)*q+rand(-5,5)])}pts.push([x2,y2]);line(pts,bolt%2?"#42e8ff":"#e9b7ff",1.2,.4+.25*Math.sin(t*3+bolt))}
+  for(const p of particles){p.a+=p.v*dt;const rr=R*(p.r+.035*Math.sin(t+p.p)),x=cx+Math.cos(p.a)*rr,y=cy+Math.sin(p.a)*rr*.55;ctx.fillStyle=colors[Math.floor(p.p)%4];ctx.globalAlpha=.42;ctx.fillRect(x,y,p.s,p.s);ctx.globalAlpha=1}
+  for(let bolt=0;bolt<(w<600?2:3);bolt++){const a=t*(bolt%2?-.6:.7)+bolt*TAU/4,x1=cx+Math.cos(a)*R*.25,y1=cy+Math.sin(a)*R*.18,x2=cx+Math.cos(a+.7)*R*1.3,y2=cy+Math.sin(a+.7)*R*.7,pts=[[x1,y1]];for(let k=1;k<8;k++){const q=k/8;pts.push([x1+(x2-x1)*q+rand(-5,5),y1+(y2-y1)*q+rand(-5,5)])}pts.push([x2,y2]);line(pts,bolt%2?"#42e8ff":"#e9b7ff",1.2,.4+.25*Math.sin(t*3+bolt))}
   ctx.restore();
   // Mythic crown awakening: expanding energy rings and full-scene flash
   const ev=events?.current;
