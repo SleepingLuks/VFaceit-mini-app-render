@@ -3412,6 +3412,11 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
 .support-navitem i{display:inline-grid!important;place-items:center;width:25px!important;height:25px!important;font-size:0!important;color:transparent!important;background:linear-gradient(135deg,#e2caff,#a98be8 58%,#8165c4)!important;-webkit-background-clip:text!important;background-clip:text!important;position:relative}
 .support-navitem i:before{content:"";width:18px;height:14px;border:1.8px solid #b998ef;border-radius:4px;display:block;clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
 nav .navitem[title]:after{display:none!important}
+nav .navitem .nav-label{display:none!important}
+nav .navitem{position:relative!important;justify-content:center!important}
+nav .navitem[data-nav-tip]:after{content:attr(data-nav-tip);display:block;position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);z-index:3000;padding:6px 9px;border:1px solid rgba(177,145,245,.4);border-radius:8px;background:#211a32;color:#f1eaff;font:800 9px Inter,sans-serif;white-space:nowrap;box-shadow:0 7px 20px rgba(0,0,0,.35);pointer-events:none}
+.player-profile-window .stats .stat-top svg,.player-profile-window .stats .stat-top i{display:block!important;visibility:visible!important;opacity:1!important;flex:0 0 23px;width:23px;height:23px}
+.player-profile-window .stats .stat-top{display:flex;align-items:center;gap:8px;min-height:27px}
 @media(max-width:420px){nav .navitem{min-width:0!important;padding-left:2px!important;padding-right:2px!important;font-size:7px!important;letter-spacing:-.02em!important}.store-navitem{font-size:7px!important}}
 </style>
 </head>
@@ -3897,8 +3902,11 @@ nav .navitem[title]:after{display:none!important}
         </div>
         <div class="vortex-store-controls" id="store-controls">
           <label class="vortex-store-applied"><input id="store-applied-only" type="checkbox"> Только применённые</label>
-          <label class="vortex-store-sort-label">СОРТИРОВКА
-            <select id="store-sort"><option value="default">По умолчанию</option><option value="price-desc">Сначала дорогие</option><option value="price-asc">Сначала дешёвые</option></select>
+          <label class="vortex-store-sort-label">КАЧЕСТВО
+            <select id="store-rarity"><option value="all">Любое</option><option value="common">Обычное</option><option value="rare">Редкое</option><option value="epic">Эпическое</option><option value="legendary">Легендарное</option></select>
+          </label>
+          <label class="vortex-store-sort-label">ЦЕНА
+            <select id="store-sort"><option value="default">По умолчанию</option><option value="price-desc">Дорогие</option><option value="price-asc">Дешёвые</option></select>
           </label>
         </div>
         <div class="vortex-store-list" id="vortex-store-list"><div class="empty">Загружаем витрину…</div></div>
@@ -9515,6 +9523,16 @@ nav .navitem[title]:after{display:none!important}
       let activeNavIndex = Math.max(0, validTabs.indexOf(savedTab));
       navButtons.forEach((button, index) => {
         button.removeAttribute("title");
+        const textNodes=[...button.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
+        if(textNodes.length&&!button.querySelector(".nav-label")){
+          const label=document.createElement("span");label.className="nav-label";label.textContent=textNodes.map(node=>node.textContent.trim()).join(" ");
+          textNodes.forEach(node=>node.remove());button.append(label);
+        }
+        let navHoldTimer=null;
+        const showNavTip=()=>{button.dataset.navTip=button.querySelector(".nav-label")?.textContent||"";};
+        const clearNavTip=()=>{if(navHoldTimer)clearTimeout(navHoldTimer);navHoldTimer=null;delete button.dataset.navTip;};
+        button.addEventListener("pointerdown",()=>{clearNavTip();navHoldTimer=setTimeout(showNavTip,550);});
+        ["pointerup","pointercancel","pointerleave","blur"].forEach(eventName=>button.addEventListener(eventName,clearNavTip));
         const active = index === activeNavIndex;
         button.classList.toggle("active", active);
         const view = $("view-" + button.dataset.tab);
@@ -9623,7 +9641,8 @@ nav .navitem[title]:after{display:none!important}
       function renderVortexStore() {
         const list=$("vortex-store-list");if(!list)return;
         list.replaceChildren();
-        let visible=vortexStoreItems.filter(item=>(vortexStoreFilter==="all"||item.category===vortexStoreFilter)&&(vortexStoreMode!=="purchased"||!!Number(item.owned)));
+        const rarity=$("store-rarity")?.value||"all";
+        let visible=vortexStoreItems.filter(item=>(vortexStoreFilter==="all"||item.category===vortexStoreFilter)&&(vortexStoreMode!=="purchased"||!!Number(item.owned))&&(rarity==="all"||item.rarity===rarity));
         if($("store-applied-only")?.checked)visible=visible.filter(item=>!!Number(item.equipped));
         const sort=$("store-sort")?.value||"default";
         if(sort==="price-desc")visible=[...visible].sort((a,b)=>Number(b.price||0)-Number(a.price||0));
@@ -9718,6 +9737,7 @@ nav .navitem[title]:after{display:none!important}
       }));
       $("store-applied-only")?.addEventListener("change",renderVortexStore);
       $("store-sort")?.addEventListener("change",renderVortexStore);
+      $("store-rarity")?.addEventListener("change",renderVortexStore);
 
       navButtons.forEach((button, index) => {
         button.addEventListener("click", () => {
