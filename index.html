@@ -45,21 +45,6 @@
     @media(prefers-reduced-motion:reduce){.status,.status i,.status-label{transition:none}}
     /* profile card */
     .profile{position:relative;display:grid;grid-template-columns:68px minmax(0,1fr) 84px;grid-template-areas:"avatar info ring" "clan info ring" "bar bar bar";gap:14px;align-items:center;padding:16px;border-radius:22px;background:linear-gradient(120deg,rgba(33,30,54,.84),rgba(24,22,42,.76));box-shadow:0 0 30px rgba(110,70,200,.15);margin-bottom:12px}
-    .profile.profile-bg-abyss{background:linear-gradient(125deg,rgba(10,17,32,.98),rgba(27,37,59,.92),rgba(16,18,34,.96))}
-    .profile.profile-bg-violet{background:linear-gradient(125deg,rgba(35,19,58,.98),rgba(67,36,98,.9),rgba(22,19,43,.96))}
-    .profile.profile-bg-nebula{background:radial-gradient(ellipse at 82% 15%,rgba(128,91,190,.45),transparent 42%),linear-gradient(125deg,rgba(20,15,43,.98),rgba(38,33,77,.94),rgba(14,19,39,.98))}
-    /* VORTEX equipped profile cosmetics: animated backgrounds render in both own and public profile clones. */
-    .profile.profile-bg-abyss,.profile.profile-bg-violet,.profile.profile-bg-nebula,.profile.profile-bg-rift,.profile.profile-bg-aurora,.profile.profile-bg-storm,.profile.profile-bg-cyber,.profile.profile-bg-singularity{background-size:180% 180%;background-position:0% 50%;animation:vortex-profile-background 18s ease-in-out infinite}
-    .profile.profile-bg-abyss{background-image:radial-gradient(ellipse at 82% 18%,rgba(83,111,155,.22),transparent 48%),linear-gradient(125deg,rgba(7,12,24,.99),rgba(23,34,55,.96),rgba(9,13,27,.99))}
-    .profile.profile-bg-violet{background-image:radial-gradient(ellipse at 80% 16%,rgba(153,91,235,.34),transparent 48%),linear-gradient(125deg,rgba(29,15,51,.99),rgba(76,39,112,.94),rgba(23,17,46,.99))}
-    .profile.profile-bg-nebula{background-image:radial-gradient(ellipse at 78% 18%,rgba(157,112,230,.5),transparent 43%),radial-gradient(ellipse at 18% 85%,rgba(70,100,170,.2),transparent 46%),linear-gradient(125deg,rgba(15,11,35,.99),rgba(44,35,83,.96),rgba(10,16,37,.99))}
-    .profile.profile-bg-rift{background-image:radial-gradient(ellipse at 50% 48%,rgba(177,83,255,.38),transparent 35%),linear-gradient(125deg,#160d2c,#32134d 48%,#100c25)}
-    .profile.profile-bg-aurora{background-image:radial-gradient(ellipse at 22% 20%,rgba(50,230,198,.25),transparent 48%),radial-gradient(ellipse at 78% 80%,rgba(139,91,255,.34),transparent 52%),linear-gradient(125deg,#081d2a,#17294b 55%,#17112f)}
-    .profile.profile-bg-storm{background-image:radial-gradient(ellipse at 70% 18%,rgba(142,126,255,.3),transparent 42%),linear-gradient(145deg,#080d22,#20204b 52%,#090f24)}
-    .profile.profile-bg-cyber{background-image:linear-gradient(rgba(71,225,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(71,225,255,.08) 1px,transparent 1px),radial-gradient(ellipse at 50% 50%,rgba(53,116,255,.26),transparent 58%),linear-gradient(125deg,#071525,#101b3c,#100d2b);background-size:22px 22px,22px 22px,auto,auto}
-    .profile.profile-bg-singularity{background-image:radial-gradient(ellipse at 52% 48%,rgba(255,65,76,.42),transparent 32%),radial-gradient(ellipse at 50% 50%,rgba(160,25,55,.22),transparent 60%),linear-gradient(125deg,#210b1b,#3b1028 52%,#130b20)}
-    @keyframes vortex-profile-background{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-    @media(prefers-reduced-motion:reduce){.profile.profile-bg-abyss,.profile.profile-bg-violet,.profile.profile-bg-nebula,.profile.profile-bg-rift,.profile.profile-bg-aurora,.profile.profile-bg-storm,.profile.profile-bg-cyber,.profile.profile-bg-singularity{animation:none}}
 
     .profile:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:linear-gradient(115deg,#34304f 0%,#6351a0 22%,var(--lc,#8f86b8) 48%,#4c8290 72%,#34304f 100%);background-size:300% 300%;animation:profile-gradient-flow 34s ease-in-out infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;opacity:.9}
      @keyframes profile-gradient-flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
@@ -2335,143 +2320,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .vortex-legal-foot{padding-top:9px;color:#827a96;text-align:center;font-size:8px;letter-spacing:.08em}
 
   
-/* VORTEX PROFILE BACKGROUNDS — complete visual rebuild, no particles. */
-.profile.profile-bg-abyss,
-.profile.profile-bg-violet,
-.profile.profile-bg-nebula,
-.profile.profile-bg-rift,
-.profile.profile-bg-aurora,
-.profile.profile-bg-storm,
-.profile.profile-bg-cyber,
-.profile.profile-bg-singularity{
-  isolation:isolate;overflow:hidden;background-size:cover!important;
-  animation:none!important;--profile-frame:#8e83b9;
-}
-.profile.profile-bg-abyss{--profile-frame:#7896bb;background:linear-gradient(118deg,#050b18 0%,#111e32 48%,#050a16 100%)!important}
-.profile.profile-bg-violet{--profile-frame:#b58aff;background:linear-gradient(118deg,#170c2b,#3d205f 52%,#100b20)!important}
-.profile.profile-bg-nebula{--profile-frame:#a99bff;background:linear-gradient(118deg,#0b1028,#28234f 52%,#0b1227)!important}
-.profile.profile-bg-rift{--profile-frame:#d28aff;background:linear-gradient(118deg,#10091e,#351044 50%,#10091f)!important}
-.profile.profile-bg-aurora{--profile-frame:#72e6d0;background:linear-gradient(118deg,#061b26,#123b45 48%,#10132d)!important}
-.profile.profile-bg-storm{--profile-frame:#8ba7ff;background:linear-gradient(118deg,#070d20,#171e43 52%,#080d20)!important}
-.profile.profile-bg-cyber{--profile-frame:#62dfff;background:linear-gradient(118deg,#061322,#0b2940 50%,#100d2c)!important}
-.profile.profile-bg-singularity{--profile-frame:#ff6377;background:linear-gradient(118deg,#1b0714,#480d25 50%,#150817)!important}
-
-/* The artwork layer is a single composed scene per cosmetic: no dots, stars, sparks or particles. */
-.profile.profile-bg-abyss:after,
-.profile.profile-bg-violet:after,
-.profile.profile-bg-nebula:after,
-.profile.profile-bg-rift:after,
-.profile.profile-bg-aurora:after,
-.profile.profile-bg-storm:after,
-.profile.profile-bg-cyber:after,
-.profile.profile-bg-singularity:after{
-  content:"";position:absolute;z-index:0;inset:-24%;pointer-events:none;
-  transform-origin:center;will-change:transform,background-position,opacity;
-}
-.profile.profile-bg-abyss:after{
-  background:
-    radial-gradient(ellipse 42% 68% at 78% 48%,rgba(100,143,194,.3),transparent 72%),
-    linear-gradient(112deg,transparent 30%,rgba(94,133,181,.12) 47%,rgba(5,10,22,.82) 66%),
-    linear-gradient(90deg,rgba(3,8,18,.95),transparent 68%);
-  animation:vx-abyss-depth 17s ease-in-out infinite alternate;
-}
-.profile.profile-bg-violet:after{
-  background:
-    radial-gradient(ellipse 58% 38% at 72% 28%,rgba(194,128,255,.42),transparent 72%),
-    radial-gradient(ellipse 38% 72% at 34% 80%,rgba(104,53,170,.42),transparent 70%),
-    conic-gradient(from 210deg at 72% 48%,transparent 0 25%,rgba(191,139,255,.15) 34%,transparent 48% 100%);
-  animation:vx-violet-bloom 13s ease-in-out infinite alternate;
-}
-.profile.profile-bg-nebula:after{
-  background:
-    radial-gradient(ellipse 56% 42% at 65% 52%,rgba(180,123,255,.48),transparent 70%),
-    radial-gradient(ellipse 34% 80% at 35% 25%,rgba(64,91,183,.35),transparent 72%),
-    linear-gradient(145deg,transparent 28%,rgba(138,113,224,.16) 52%,transparent 75%);
-  filter:blur(7px);animation:vx-nebula-cloud 19s ease-in-out infinite alternate;
-}
-.profile.profile-bg-rift:after{
-  background:
-    linear-gradient(108deg,transparent 0 38%,rgba(209,122,255,.08) 43%,rgba(233,164,255,.78) 48%,rgba(116,44,171,.34) 50%,transparent 57%),
-    linear-gradient(72deg,transparent 0 53%,rgba(161,76,220,.28) 58%,transparent 67%),
-    radial-gradient(ellipse 38% 90% at 50% 50%,rgba(118,35,168,.35),transparent 74%);
-  animation:vx-rift-shear 9s cubic-bezier(.55,0,.35,1) infinite alternate;
-}
-.profile.profile-bg-aurora:after{
-  background:
-    linear-gradient(112deg,transparent 10%,rgba(48,222,190,.04) 28%,rgba(61,224,194,.4) 42%,rgba(116,130,255,.25) 53%,transparent 70%),
-    linear-gradient(72deg,transparent 25%,rgba(74,174,215,.22) 47%,transparent 68%),
-    radial-gradient(ellipse 55% 80% at 72% 45%,rgba(66,194,180,.24),transparent 72%);
-  filter:blur(10px);animation:vx-aurora-curtain 15s ease-in-out infinite alternate;
-}
-.profile.profile-bg-storm:after{
-  background:
-    linear-gradient(166deg,transparent 30%,rgba(117,139,255,.05) 42%,rgba(137,151,255,.58) 49%,rgba(56,76,174,.22) 51%,transparent 61%),
-    linear-gradient(18deg,transparent 35%,rgba(88,110,222,.22) 49%,transparent 64%),
-    radial-gradient(ellipse 50% 70% at 65% 50%,rgba(74,91,192,.26),transparent 75%);
-  animation:vx-storm-front 7.5s cubic-bezier(.45,0,.3,1) infinite;
-}
-.profile.profile-bg-cyber:after{
-  background:
-    linear-gradient(90deg,transparent 0 47%,rgba(69,218,255,.18) 47.2% 47.6%,transparent 47.8%),
-    linear-gradient(0deg,transparent 0 60%,rgba(69,218,255,.12) 60.2% 60.6%,transparent 60.8%),
-    linear-gradient(135deg,transparent 25%,rgba(42,156,225,.22) 25.3%,transparent 26%,transparent 73%,rgba(66,222,255,.16) 73.3%,transparent 74%),
-    radial-gradient(ellipse 55% 80% at 68% 50%,rgba(36,142,221,.3),transparent 75%);
-  background-size:100% 100%,100% 100%,100% 100%,100% 100%;
-  animation:vx-cyber-scan 8s steps(1,end) infinite;
-}
-.profile.profile-bg-singularity:after{
-  background:
-    radial-gradient(ellipse 24% 48% at 67% 50%,rgba(255,110,120,.08) 0 38%,rgba(255,64,83,.78) 42% 44%,rgba(117,12,38,.88) 47%,transparent 57%),
-    radial-gradient(ellipse 48% 78% at 67% 50%,transparent 43%,rgba(255,75,91,.36) 48%,transparent 57%),
-    conic-gradient(from 0deg at 67% 50%,transparent 0 23%,rgba(255,74,90,.04) 29%,rgba(255,97,111,.42) 35%,transparent 42% 72%,rgba(255,58,77,.24) 80%,transparent 88%);
-  animation:vx-singularity-lens 11s cubic-bezier(.4,0,.25,1) infinite;
-}
-.profile.profile-bg-abyss:before,
-.profile.profile-bg-violet:before,
-.profile.profile-bg-nebula:before,
-.profile.profile-bg-rift:before,
-.profile.profile-bg-aurora:before,
-.profile.profile-bg-storm:before,
-.profile.profile-bg-cyber:before,
-.profile.profile-bg-singularity:before{
-  z-index:2;opacity:1;animation:none!important;padding:2px;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--profile-frame) 90%,white),transparent 28%,var(--profile-frame) 52%,transparent 76%,color-mix(in srgb,var(--profile-frame) 85%,white));
-  background-size:100% 100%;
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  box-shadow:inset 0 0 22px color-mix(in srgb,var(--profile-frame) 20%,transparent);
-}
-.profile.profile-bg-abyss:before{filter:drop-shadow(0 0 7px rgba(120,150,187,.22))}
-.profile.profile-bg-violet:before{filter:drop-shadow(0 0 9px rgba(181,138,255,.32))}
-.profile.profile-bg-nebula:before{filter:drop-shadow(0 0 9px rgba(169,155,255,.3))}
-.profile.profile-bg-rift:before{filter:drop-shadow(0 0 10px rgba(210,138,255,.34))}
-.profile.profile-bg-aurora:before{filter:drop-shadow(0 0 9px rgba(114,230,208,.28))}
-.profile.profile-bg-storm:before{filter:drop-shadow(0 0 9px rgba(139,167,255,.3))}
-.profile.profile-bg-cyber:before{filter:drop-shadow(0 0 9px rgba(98,223,255,.28))}
-.profile.profile-bg-singularity:before{filter:drop-shadow(0 0 11px rgba(255,99,119,.38))}
-.profile.profile-bg-abyss>*,
-.profile.profile-bg-violet>*,
-.profile.profile-bg-nebula>*,
-.profile.profile-bg-rift>*,
-.profile.profile-bg-aurora>*,
-.profile.profile-bg-storm>*,
-.profile.profile-bg-cyber>*,
-.profile.profile-bg-singularity>*{position:relative;z-index:1}
-@keyframes vx-abyss-depth{0%{transform:translate3d(-2%,1%,0) scale(1)}100%{transform:translate3d(3%,-1%,0) scale(1.09)}}
-@keyframes vx-violet-bloom{0%{transform:translate3d(-3%,2%,0) scale(.94);filter:saturate(.9)}100%{transform:translate3d(2%,-2%,0) scale(1.08);filter:saturate(1.3)}}
-@keyframes vx-nebula-cloud{0%{transform:translate3d(-4%,2%,0) scale(.98) rotate(-2deg);background-position:0% 50%}100%{transform:translate3d(4%,-2%,0) scale(1.08) rotate(2deg);background-position:100% 50%}}
-@keyframes vx-rift-shear{0%{transform:translateX(-8%) skewX(-5deg);opacity:.58}50%{opacity:1}100%{transform:translateX(8%) skewX(5deg);opacity:.78}}
-@keyframes vx-aurora-curtain{0%{transform:translateX(-5%) skewX(-7deg) scaleY(.94);background-position:0% 50%}100%{transform:translateX(5%) skewX(7deg) scaleY(1.08);background-position:100% 50%}}
-@keyframes vx-storm-front{0%,100%{transform:translate3d(-7%,0,0) skewY(-4deg);opacity:.45}48%{transform:translate3d(4%,1%,0) skewY(3deg);opacity:1}58%{opacity:.35}72%{transform:translate3d(8%,-1%,0) skewY(-2deg);opacity:.8}}
-@keyframes vx-cyber-scan{0%,100%{transform:translateX(-2%);filter:brightness(.85)}50%{transform:translateX(2%);filter:brightness(1.35)}}
-@keyframes vx-singularity-lens{0%,100%{transform:rotate(-5deg) scale(.96);filter:brightness(.86)}50%{transform:rotate(5deg) scale(1.07);filter:brightness(1.35)}}
-@media(prefers-reduced-motion:reduce){
-  .profile.profile-bg-abyss:after,.profile.profile-bg-violet:after,.profile.profile-bg-nebula:after,
-  .profile.profile-bg-rift:after,.profile.profile-bg-aurora:after,.profile.profile-bg-storm:after,
-  .profile.profile-bg-cyber:after,.profile.profile-bg-singularity:after{animation:none!important}
-}
-
-
 </style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
@@ -3677,6 +3525,14 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 @media(max-width:390px){#view-shop .vortex-store-rarity-row>span{min-width:48px!important}#view-shop .vortex-store-rarity-row button{padding:4px 5px!important;font-size:6px!important}#view-shop #store-applied-only{padding:3px 5px!important;font-size:6px!important}}
 </style>
 <link rel="stylesheet" href="./vortex-profile-art-motion.css?v=3">
+<style id="vortex-canvas-backgrounds-v1">
+.profile.vortex-canvas-profile{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#080b18!important}
+.profile>.vortex-background-canvas{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;display:block!important;pointer-events:none!important;border-radius:inherit!important}
+.profile.vortex-canvas-profile>:not(.vortex-background-canvas){position:relative;z-index:2}
+#view-profile .stats,.player-profile-window .stats{position:relative;isolation:isolate;padding:10px!important;border:1px solid rgba(190,170,235,.18)!important;border-radius:16px!important;background:rgba(10,9,22,.58)!important;backdrop-filter:blur(14px) saturate(1.2)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2)!important}
+#view-profile .stats .stat,.player-profile-window .stats .stat{background:rgba(24,21,39,.76)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+@media(prefers-reduced-motion:reduce){.profile>.vortex-background-canvas{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
   <div class="bg bg-tr" aria-hidden="true"><svg viewBox="0 0 720 420" preserveAspectRatio="xMaxYMin slice" stroke-width=".7" stroke-linejoin="round"><polygon points="0,0 77,0 100,46" fill="rgb(22,15,50)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="0,0 100,46 0,78" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="77,0 164,0 100,46" fill="rgb(24,16,54)" fill-opacity="0.20" stroke="rgba(178,132,255,0.07)"/><polygon points="164,0 147,46 100,46" fill="rgb(31,19,68)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="164,0 269,0 261,81" fill="rgb(29,18,63)" fill-opacity="0.36" stroke="rgba(178,132,255,0.11)"/><polygon points="164,0 261,81 147,46" fill="rgb(28,17,62)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="269,0 318,0 289,98" fill="rgb(36,21,77)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="269,0 289,98 261,81" fill="rgb(31,19,68)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="318,0 401,0 289,98" fill="rgb(36,21,77)" fill-opacity="0.50" stroke="rgba(178,132,255,0.16)"/><polygon points="401,0 431,79 289,98" fill="rgb(25,16,55)" fill-opacity="0.55" stroke="rgba(178,132,255,0.17)"/><polygon points="401,0 486,0 488,50" fill="rgb(38,22,81)" fill-opacity="0.68" stroke="rgba(178,132,255,0.20)"/><polygon points="401,0 488,50 431,79" fill="rgb(36,21,77)" fill-opacity="0.65" stroke="rgba(178,132,255,0.20)"/><polygon points="486,0 539,0 488,50" fill="rgb(60,31,125)" fill-opacity="0.75" stroke="rgba(178,132,255,0.22)"/><polygon points="539,0 527,72 488,50" fill="rgb(31,19,67)" fill-opacity="0.76" stroke="rgba(178,132,255,0.23)"/><polygon points="539,0 641,0 527,72" fill="rgb(99,51,185)" fill-opacity="0.84" stroke="rgba(178,132,255,0.25)"/><polygon points="641,0 610,52 527,72" fill="rgb(70,35,141)" fill-opacity="0.87" stroke="rgba(178,132,255,0.26)"/><polygon points="641,0 720,0 720,55" fill="rgb(49,26,102)" fill-opacity="0.95" stroke="rgba(178,132,255,0.30)"/><polygon points="641,0 720,55 610,52" fill="rgb(83,42,161)" fill-opacity="0.95" stroke="rgba(178,132,255,0.28)"/><polygon points="0,78 100,46 0,112" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,46 78,137 0,112" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,46 147,46 183,141" fill="rgb(30,18,65)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="100,46 183,141 78,137" fill="rgb(26,17,58)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="147,46 261,81 183,141" fill="rgb(26,17,58)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="261,81 249,140 183,141" fill="rgb(38,22,82)" fill-opacity="0.34" stroke="rgba(178,132,255,0.11)"/><polygon points="261,81 289,98 249,140" fill="rgb(37,21,79)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="289,98 331,137 249,140" fill="rgb(32,19,69)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="289,98 431,79 331,137" fill="rgb(29,18,63)" fill-opacity="0.51" stroke="rgba(178,132,255,0.16)"/><polygon points="431,79 385,169 331,137" fill="rgb(43,24,91)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="431,79 488,50 513,160" fill="rgb(32,19,69)" fill-opacity="0.68" stroke="rgba(178,132,255,0.20)"/><polygon points="431,79 513,160 385,169" fill="rgb(27,17,60)" fill-opacity="0.61" stroke="rgba(178,132,255,0.19)"/><polygon points="488,50 527,72 513,160" fill="rgb(50,26,105)" fill-opacity="0.73" stroke="rgba(178,132,255,0.22)"/><polygon points="527,72 574,129 513,160" fill="rgb(36,20,76)" fill-opacity="0.75" stroke="rgba(178,132,255,0.22)"/><polygon points="527,72 610,52 574,129" fill="rgb(81,41,158)" fill-opacity="0.82" stroke="rgba(178,132,255,0.24)"/><polygon points="610,52 622,128 574,129" fill="rgb(64,32,132)" fill-opacity="0.84" stroke="rgba(178,132,255,0.25)"/><polygon points="610,52 720,55 720,115" fill="rgb(89,45,169)" fill-opacity="0.95" stroke="rgba(178,132,255,0.28)"/><polygon points="610,52 720,115 622,128" fill="rgb(44,24,93)" fill-opacity="0.89" stroke="rgba(178,132,255,0.26)"/><polygon points="0,112 78,137 73,230" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,112 73,230 0,226" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="78,137 183,141 73,230" fill="rgb(27,17,60)" fill-opacity="0.16" stroke="rgba(178,132,255,0.06)"/><polygon points="183,141 152,237 73,230" fill="rgb(24,16,53)" fill-opacity="0.18" stroke="rgba(178,132,255,0.07)"/><polygon points="183,141 249,140 152,237" fill="rgb(30,18,66)" fill-opacity="0.27" stroke="rgba(178,132,255,0.09)"/><polygon points="249,140 263,181 152,237" fill="rgb(23,15,52)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="249,140 331,137 300,234" fill="rgb(29,18,64)" fill-opacity="0.40" stroke="rgba(178,132,255,0.13)"/><polygon points="249,140 300,234 263,181" fill="rgb(27,17,59)" fill-opacity="0.36" stroke="rgba(178,132,255,0.12)"/><polygon points="331,137 385,169 300,234" fill="rgb(42,23,89)" fill-opacity="0.45" stroke="rgba(178,132,255,0.14)"/><polygon points="385,169 398,238 300,234" fill="rgb(29,18,64)" fill-opacity="0.46" stroke="rgba(178,132,255,0.14)"/><polygon points="385,169 513,160 473,185" fill="rgb(31,18,67)" fill-opacity="0.61" stroke="rgba(178,132,255,0.18)"/><polygon points="385,169 473,185 398,238" fill="rgb(26,17,58)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="513,160 574,129 473,185" fill="rgb(52,27,108)" fill-opacity="0.69" stroke="rgba(178,132,255,0.21)"/><polygon points="574,129 569,226 473,185" fill="rgb(47,25,98)" fill-opacity="0.69" stroke="rgba(178,132,255,0.21)"/><polygon points="574,129 622,128 625,186" fill="rgb(80,41,157)" fill-opacity="0.79" stroke="rgba(178,132,255,0.23)"/><polygon points="574,129 625,186 569,226" fill="rgb(51,27,107)" fill-opacity="0.74" stroke="rgba(178,132,255,0.22)"/><polygon points="622,128 720,115 720,200" fill="rgb(64,32,132)" fill-opacity="0.85" stroke="rgba(178,132,255,0.25)"/><polygon points="622,128 720,200 625,186" fill="rgb(82,41,158)" fill-opacity="0.80" stroke="rgba(178,132,255,0.24)"/><polygon points="0,226 73,230 97,258" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,226 97,258 0,307" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="73,230 152,237 97,258" fill="rgb(23,15,52)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="152,237 143,257 97,258" fill="rgb(23,16,52)" fill-opacity="0.15" stroke="rgba(178,132,255,0.06)"/><polygon points="152,237 263,181 210,297" fill="rgb(25,16,56)" fill-opacity="0.25" stroke="rgba(178,132,255,0.09)"/><polygon points="152,237 210,297 143,257" fill="rgb(29,18,64)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="263,181 300,234 210,297" fill="rgb(26,17,58)" fill-opacity="0.31" stroke="rgba(178,132,255,0.10)"/><polygon points="300,234 298,283 210,297" fill="rgb(29,18,64)" fill-opacity="0.31" stroke="rgba(178,132,255,0.10)"/><polygon points="300,234 398,238 396,262" fill="rgb(38,22,82)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="300,234 396,262 298,283" fill="rgb(39,22,83)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="398,238 473,185 396,262" fill="rgb(25,16,56)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="473,185 496,258 396,262" fill="rgb(38,21,80)" fill-opacity="0.55" stroke="rgba(178,132,255,0.17)"/><polygon points="473,185 569,226 496,258" fill="rgb(59,30,122)" fill-opacity="0.62" stroke="rgba(178,132,255,0.19)"/><polygon points="569,226 570,257 496,258" fill="rgb(43,24,92)" fill-opacity="0.62" stroke="rgba(178,132,255,0.19)"/><polygon points="569,226 625,186 635,263" fill="rgb(68,34,137)" fill-opacity="0.70" stroke="rgba(178,132,255,0.21)"/><polygon points="569,226 635,263 570,257" fill="rgb(32,19,70)" fill-opacity="0.66" stroke="rgba(178,132,255,0.20)"/><polygon points="625,186 720,200 635,263" fill="rgb(34,20,74)" fill-opacity="0.74" stroke="rgba(178,132,255,0.22)"/><polygon points="720,200 720,266 635,263" fill="rgb(52,27,109)" fill-opacity="0.71" stroke="rgba(178,132,255,0.21)"/><polygon points="0,307 97,258 0,378" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="97,258 100,338 0,378" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="97,258 143,257 100,338" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="143,257 186,333 100,338" fill="rgb(23,15,51)" fill-opacity="0.13" stroke="rgba(178,132,255,0.05)"/><polygon points="143,257 210,297 233,371" fill="rgb(23,15,52)" fill-opacity="0.19" stroke="rgba(178,132,255,0.07)"/><polygon points="143,257 233,371 186,333" fill="rgb(24,16,53)" fill-opacity="0.18" stroke="rgba(178,132,255,0.07)"/><polygon points="210,297 298,283 330,326" fill="rgb(24,16,54)" fill-opacity="0.29" stroke="rgba(178,132,255,0.10)"/><polygon points="210,297 330,326 233,371" fill="rgb(27,17,60)" fill-opacity="0.25" stroke="rgba(178,132,255,0.08)"/><polygon points="298,283 396,262 433,333" fill="rgb(29,18,63)" fill-opacity="0.41" stroke="rgba(178,132,255,0.13)"/><polygon points="298,283 433,333 330,326" fill="rgb(25,16,56)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="396,262 496,258 464,366" fill="rgb(37,21,80)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/><polygon points="396,262 464,366 433,333" fill="rgb(25,16,56)" fill-opacity="0.44" stroke="rgba(178,132,255,0.14)"/><polygon points="496,258 570,257 464,366" fill="rgb(44,24,93)" fill-opacity="0.54" stroke="rgba(178,132,255,0.16)"/><polygon points="570,257 549,338 464,366" fill="rgb(32,19,70)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="570,257 635,263 549,338" fill="rgb(59,30,123)" fill-opacity="0.60" stroke="rgba(178,132,255,0.18)"/><polygon points="635,263 611,326 549,338" fill="rgb(35,20,75)" fill-opacity="0.58" stroke="rgba(178,132,255,0.18)"/><polygon points="635,263 720,266 611,326" fill="rgb(27,17,59)" fill-opacity="0.64" stroke="rgba(178,132,255,0.19)"/><polygon points="720,266 720,355 611,326" fill="rgb(28,17,61)" fill-opacity="0.60" stroke="rgba(178,132,255,0.18)"/><polygon points="0,378 100,338 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="0,378 63,420 0,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="100,338 186,333 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="186,333 167,420 63,420" fill="rgb(22,15,50)" fill-opacity="0.12" stroke="rgba(178,132,255,0.05)"/><polygon points="186,333 233,371 167,420" fill="rgb(22,15,51)" fill-opacity="0.15" stroke="rgba(178,132,255,0.06)"/><polygon points="233,371 231,420 167,420" fill="rgb(22,15,51)" fill-opacity="0.14" stroke="rgba(178,132,255,0.06)"/><polygon points="233,371 330,326 231,420" fill="rgb(23,15,52)" fill-opacity="0.22" stroke="rgba(178,132,255,0.08)"/><polygon points="330,326 317,420 231,420" fill="rgb(30,18,66)" fill-opacity="0.23" stroke="rgba(178,132,255,0.08)"/><polygon points="330,326 433,333 431,420" fill="rgb(27,17,60)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="330,326 431,420 317,420" fill="rgb(34,20,74)" fill-opacity="0.30" stroke="rgba(178,132,255,0.10)"/><polygon points="433,333 464,366 431,420" fill="rgb(41,23,86)" fill-opacity="0.39" stroke="rgba(178,132,255,0.12)"/><polygon points="464,366 479,420 431,420" fill="rgb(38,21,81)" fill-opacity="0.37" stroke="rgba(178,132,255,0.12)"/><polygon points="464,366 549,338 565,420" fill="rgb(44,24,93)" fill-opacity="0.45" stroke="rgba(178,132,255,0.14)"/><polygon points="464,366 565,420 479,420" fill="rgb(34,20,73)" fill-opacity="0.40" stroke="rgba(178,132,255,0.13)"/><polygon points="549,338 611,326 565,420" fill="rgb(49,26,102)" fill-opacity="0.50" stroke="rgba(178,132,255,0.15)"/><polygon points="611,326 665,420 565,420" fill="rgb(43,24,91)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/><polygon points="611,326 720,355 665,420" fill="rgb(56,29,115)" fill-opacity="0.52" stroke="rgba(178,132,255,0.16)"/><polygon points="720,355 720,420 665,420" fill="rgb(50,27,106)" fill-opacity="0.48" stroke="rgba(178,132,255,0.15)"/></svg></div>
@@ -5513,65 +5369,11 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       }).catch(()=>{});}
       function applyVortexBackgroundEffect(profileCard,itemId,paletteIndex=0){
         if(!profileCard)return;
-        const config=vortexBackgroundConfigs[itemId];
-        let bg=profileCard.querySelector(":scope > .vortex-profile-background");
-        let shade=profileCard.querySelector(":scope > .vortex-profile-shade");
-        let layer=profileCard.querySelector(":scope > .vortex-profile-effects");
-        if(!config){
-          bg?.remove();shade?.remove();layer?.remove();profileCard.querySelector(":scope > .vortex-profile-premium-frame")?.remove();
-          profileCard.removeAttribute("data-vortex-background");
-          profileCard.removeAttribute("data-vortex-background-id");
-          profileCard.style.removeProperty("--vortex-bg-image");
-          return;
-        }
-        const palettes=Array.isArray(config.palettes)?config.palettes:[];
-        const palette=palettes[((Number(paletteIndex)||0)%Math.max(1,palettes.length))]||palettes[0];
-        if(palette?.background)profileCard.style.setProperty("--vortex-bg-image",palette.background);
-        profileCard.dataset.vortexBackground=config.effect||"stars";
-        profileCard.dataset.vortexBackgroundId=itemId;
-        profileCard.dataset.vortexPalette=String(paletteIndex||0);
-        let premiumFrame=profileCard.querySelector(":scope > .vortex-profile-premium-frame");
-        if(!premiumFrame){premiumFrame=document.createElement("span");premiumFrame.className="vortex-profile-premium-frame";premiumFrame.setAttribute("aria-hidden","true");}
-        profileCard.append(premiumFrame);
-        if(!bg){bg=document.createElement("div");bg.className="vortex-profile-background";bg.setAttribute("aria-hidden","true");}
-        if(!shade){shade=document.createElement("div");shade.className="vortex-profile-shade";shade.setAttribute("aria-hidden","true");}
-        if(!layer){layer=document.createElement("div");layer.className="vortex-profile-effects";layer.setAttribute("aria-hidden","true");}
-        profileCard.prepend(layer);
-        profileCard.insertBefore(shade,layer);
-        profileCard.insertBefore(bg,shade);
-        const effect=config.effect||"stars";
-        if(layer.dataset.effect===effect&&layer.dataset.itemId===itemId){
-          if(vortexBackgroundObserver)vortexBackgroundObserver.observe(profileCard);
-          refreshVortexBackgroundPlayback();
-          return;
-        }
-        layer.dataset.effect=effect;layer.dataset.itemId=itemId;layer.replaceChildren();
-        const layers=config.layers||{};
-        const addConfigLayer=(className,definition)=>{
-          if(!definition)return;
-          const node=document.createElement("span");node.className=className;
-          node.dataset.type=String(definition.type||"none");
-          node.style.opacity=String(Math.max(0,Math.min(1,Number(definition.opacity??.2))));
-          if(definition.intervalSeconds){const min=Math.max(6,Number(definition.intervalSeconds[0])||8),max=Math.max(min,Number(definition.intervalSeconds[1])||15);node.style.setProperty("--event-interval",(min+Math.random()*(max-min)).toFixed(1)+"s");}
-          layer.append(node);
-        };
-        addConfigLayer("vortex-profile-texture",layers.texture);
-        addConfigLayer("vortex-profile-light",layers.lights);
-        addConfigLayer("vortex-profile-event",layers.events);
-        addConfigLayer("vortex-profile-overlay",layers.overlay);
-        const count=Math.min(30,Math.max(8,Number(layers.particles?.count||config.particles)||20));
-        if(config.logo){const logo=document.createElement("span");logo.className="vortex-profile-logo";logo.textContent=String(config.logo);layer.append(logo);}
-        for(let i=0;i<count;i++){
-          const particle=document.createElement("i");particle.className="vortex-profile-particle";
-          particle.style.setProperty("--particle-x",((i*37+11)%100)+"%");
-          particle.style.setProperty("--particle-delay",(-((i*1.73)%13))+"s");
-          particle.style.setProperty("--particle-duration",(6+(i%6)*1.4)+"s");
-          particle.style.setProperty("--particle-size",(2+(i%3))+"px");
-          particle.style.setProperty("--particle-drift",(((i%5)-2)*13)+"px");
-          layer.append(particle);
-        }
-        if(vortexBackgroundObserver)vortexBackgroundObserver.observe(profileCard);
-        refreshVortexBackgroundPlayback();
+        profileCard.querySelectorAll(":scope > .vortex-profile-background,:scope > .vortex-profile-shade,:scope > .vortex-profile-effects,:scope > .vortex-profile-premium-frame").forEach(node=>node.remove());
+        profileCard.style.removeProperty("--vortex-bg-image");
+        profileCard.removeAttribute("data-vortex-background");
+        profileCard.dataset.vortexBackgroundId=String(itemId||"");
+        if(window.VortexBackgrounds)window.VortexBackgrounds.apply(profileCard,String(itemId||""));
       }
       function previewVortexBackground(itemId){
         const source=document.querySelector("#view-profile .profile");
@@ -6330,10 +6132,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           $("player-name").textContent = p.nickname;
           const activeTitleNode=$("profile-active-title"); activeTitleNode.textContent=p.activeTitle?String(p.activeTitle):""; activeTitleNode.hidden=!p.activeTitle;
           const profileCard=document.querySelector("#view-profile .profile");
-          profileCard?.classList.remove("profile-bg-abyss","profile-bg-violet","profile-bg-nebula","profile-bg-rift","profile-bg-aurora","profile-bg-storm","profile-bg-cyber","profile-bg-singularity");
-          const profileBackgroundClass=({"background_abyss":"profile-bg-abyss","background_violet":"profile-bg-violet","background_nebula":"profile-bg-nebula","background_rift":"profile-bg-rift","background_aurora":"profile-bg-aurora","background_storm":"profile-bg-storm","background_cyber":"profile-bg-cyber","background_singularity":"profile-bg-singularity"})[cosmetics.background?.item_id];
-          if(profileBackgroundClass)profileCard?.classList.add(profileBackgroundClass);
-          applyVortexBackgroundEffect(profileCard, cosmetics.background?.item_id);
+          const equippedBackgroundId=cosmetics.background?.item_id||player.background_id||"";
+          applyVortexBackgroundEffect(profileCard,equippedBackgroundId);
           activeVortexVictoryEffect=cosmetics.victory_effect?.item_id||null;
           const activeBadge=$("profile-active-badge");
           if(activeBadge){
@@ -8345,10 +8145,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const profileCard = shell.querySelector(".profile");
         if (profileCard) {
           profileCard.style.setProperty("--lc",color);
-          profileCard.classList.remove("profile-bg-abyss","profile-bg-violet","profile-bg-nebula","profile-bg-rift","profile-bg-aurora","profile-bg-storm","profile-bg-cyber","profile-bg-singularity");
-          const profileBackgroundClass = ({background_abyss:"profile-bg-abyss",background_violet:"profile-bg-violet",background_nebula:"profile-bg-nebula",background_rift:"profile-bg-rift",background_aurora:"profile-bg-aurora",background_storm:"profile-bg-storm",background_cyber:"profile-bg-cyber",background_singularity:"profile-bg-singularity"})[cosmetics.background?.item_id];
-          if (profileBackgroundClass) profileCard.classList.add(profileBackgroundClass);
-          applyVortexBackgroundEffect(profileCard, cosmetics.background?.item_id);
+          const equippedBackgroundId=cosmetics.background?.item_id||p.background_id||"";
+          applyVortexBackgroundEffect(profileCard,equippedBackgroundId);
           profileCard.classList.toggle("vortex-hot-streak",Number(stats.current_win_streak||0)>=5);
           profileCard.dataset.winStreak=String(Number(stats.current_win_streak||0));
         }
@@ -10576,6 +10374,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 </style>
 
 
+<script type="module" src="./backgrounds/index.js?v=1"></script>
 <script id="vortex-service-worker-registration">
 (() => {
   if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
