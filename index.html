@@ -2472,20 +2472,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 }
 
 
-/* Remove the extra inset frame drawn over equipped profile backgrounds. */
-.profile.profile-bg-abyss:before,
-.profile.profile-bg-violet:before,
-.profile.profile-bg-nebula:before,
-.profile.profile-bg-rift:before,
-.profile.profile-bg-aurora:before,
-.profile.profile-bg-storm:before,
-.profile.profile-bg-cyber:before,
-.profile.profile-bg-singularity:before{
-  content:none!important;
-  display:none!important;
-  box-shadow:none!important;
-}
-
 </style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
@@ -10469,5 +10455,42 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 @keyframes vx-live-light-pulse{0%,100%{opacity:.15;transform:scale(.92) rotate(-4deg)}50%{opacity:.85;transform:scale(1.12) rotate(4deg)}}
 @keyframes vx-live-event-flare{0%,84%,100%{opacity:0;transform:scale(.8)}87%{opacity:.9;transform:scale(1.12)}91%{opacity:.2;transform:scale(1.35)}}
 </style>
+
+<style id="vortex-remove-background-outline">
+/* Hide only the thin colored outline around the profile card; keep background artwork and effects. */
+#view-profile .profile.profile-bg-abyss::before,
+#view-profile .profile.profile-bg-violet::before,
+#view-profile .profile.profile-bg-nebula::before,
+#view-profile .profile.profile-bg-rift::before,
+#view-profile .profile.profile-bg-aurora::before,
+#view-profile .profile.profile-bg-storm::before,
+#view-profile .profile.profile-bg-cyber::before,
+#view-profile .profile.profile-bg-singularity::before,
+.player-profile-window .profile.profile-bg-abyss::before,
+.player-profile-window .profile.profile-bg-violet::before,
+.player-profile-window .profile.profile-bg-nebula::before,
+.player-profile-window .profile.profile-bg-rift::before,
+.player-profile-window .profile.profile-bg-aurora::before,
+.player-profile-window .profile.profile-bg-storm::before,
+.player-profile-window .profile.profile-bg-cyber::before,
+.player-profile-window .profile.profile-bg-singularity::before,
+.vortex-background-preview-card .profile.profile-bg-abyss::before,
+.vortex-background-preview-card .profile.profile-bg-violet::before,
+.vortex-background-preview-card .profile.profile-bg-nebula::before,
+.vortex-background-preview-card .profile.profile-bg-rift::before,
+.vortex-background-preview-card .profile.profile-bg-aurora::before,
+.vortex-background-preview-card .profile.profile-bg-storm::before,
+.vortex-background-preview-card .profile.profile-bg-cyber::before,
+.vortex-background-preview-card .profile.profile-bg-singularity::before{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  -webkit-mask:none!important;
+  mask:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+</style>
+
 </body>
 </html>
