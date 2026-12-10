@@ -2820,10 +2820,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 @media(prefers-reduced-motion:reduce){.vortex-profile-light,.vortex-profile-event{animation:none!important;opacity:.18}}
 </style>
 
-<style id="vortex-profile-parallax">
-.profile[data-vortex-background]{background-position:calc(50% + var(--vortex-parallax-x,0px)) calc(50% + var(--vortex-parallax-y,0px))!important;transition:background-position .12s ease-out}
-@media(prefers-reduced-motion:reduce){.profile[data-vortex-background]{transition:none!important}}
-</style>
+
 <style id="vortex-title-crown-visibility">
 #view-profile #profile-active-badge[hidden],.player-profile-window #profile-active-badge[hidden]{display:none!important}
 .player-profile-window #profile-active-badge{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;margin:0 0 0 2px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#f4d27c!important;font-size:15px!important;line-height:1!important;min-width:0!important;min-height:0!important}
@@ -5012,82 +5009,13 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         requestAnimationFrame(render);
       }
 
-      function applyVortexBackgroundEffectLegacy(profileCard, itemId) {
-        if (!profileCard) return;
-        const effectMap = {
-          background_abyss: "abyss",
-          background_violet: "violet",
-          background_nebula: "nebula",
-          background_rift: "rift",
-          background_aurora: "aurora",
-          background_storm: "storm",
-          background_cyber: "cyber",
-          background_singularity: "singularity"
-        };
-        const effect = effectMap[itemId] || "";
-        let layer = profileCard.querySelector(":scope > .vortex-profile-effects");
-        if (!effect) {
-          layer?.remove();
-          profileCard.removeAttribute("data-vortex-background");
-          return;
-        }
-        profileCard.dataset.vortexBackground = effect;
-        if (!layer) {
-          layer = document.createElement("div");
-          layer.className = "vortex-profile-effects";
-          layer.setAttribute("aria-hidden", "true");
-          profileCard.prepend(layer);
-        }
-        if (layer.dataset.effect === effect) return;
-        layer.dataset.effect = effect;
-        layer.replaceChildren();
-        const count = ["nebula","storm","rift","singularity"].includes(effect) ? 26 : 22;
-        for (let i = 0; i < count; i++) {
-          const particle = document.createElement("i");
-          particle.className = "vortex-profile-particle";
-          const left = (i * 37 + 11) % 100;
-          const delay = -((i * 1.73) % 13);
-          const duration = ["nebula","storm","rift"].includes(effect) ? 5 + (i % 7) * 1.1 : 7 + (i % 6) * 1.5;
-          const size = ["nebula","storm","rift"].includes(effect) ? 2 + (i % 3) : 2 + (i % 2);
-          particle.style.setProperty("--particle-x", left + "%");
-          particle.style.setProperty("--particle-delay", delay + "s");
-          particle.style.setProperty("--particle-duration", duration + "s");
-          particle.style.setProperty("--particle-size", size + "px");
-          particle.style.setProperty("--particle-drift", ((i % 5) - 2) * 13 + "px");
-          layer.append(particle);
-        }
-      }
-
       let vortexBackgroundConfigs = {};
-      let vortexBackgroundObserver = null;
-      let vortexLowBattery = false;
-      function refreshVortexBackgroundPlayback(){
-        const cards=[...document.querySelectorAll(".profile[data-vortex-background]")];
-        const viewportHeight=window.innerHeight||document.documentElement.clientHeight;
-        const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const disabled=document.hidden||vortexLowBattery||reduced||document.documentElement.classList.contains("vortex-bg-animations-off");
-        cards.forEach(card=>{
-          const rect=card.getBoundingClientRect();
-          const visible=rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<viewportHeight;
-          const layer=card.querySelector(":scope > .vortex-profile-effects");
-          if(layer)layer.classList.toggle("is-paused",disabled||!visible);
-        });
-      }
       async function loadVortexBackgroundConfig(){
         try{
           const data=await api("/api/v1/coins/backgrounds/config");
           vortexBackgroundConfigs=Object.fromEntries((data.backgrounds||[]).map(item=>[item.id,item]));
         }catch(error){console.warn("VORTEX background config fallback",error);}
-        if("IntersectionObserver" in window&&!vortexBackgroundObserver){
-          vortexBackgroundObserver=new IntersectionObserver(()=>refreshVortexBackgroundPlayback(),{threshold:.05});
-          document.querySelectorAll(".profile").forEach(card=>vortexBackgroundObserver.observe(card));
-        }
       }
-      document.addEventListener("visibilitychange",refreshVortexBackgroundPlayback);
-      if(navigator.getBattery){navigator.getBattery().then(battery=>{
-        const syncBattery=()=>{vortexLowBattery=!battery.charging&&battery.level<=.15;refreshVortexBackgroundPlayback();};
-        syncBattery();battery.addEventListener("levelchange",syncBattery);battery.addEventListener("chargingchange",syncBattery);
-      }).catch(()=>{});}
       function applyVortexBackgroundEffect(profileCard,itemId,paletteIndex=0){
         if(!profileCard)return;
         profileCard.querySelectorAll(":scope > .vortex-profile-background,:scope > .vortex-profile-shade,:scope > .vortex-profile-effects,:scope > .vortex-profile-premium-frame").forEach(node=>node.remove());
@@ -9826,7 +9754,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 </style>
 
 
-<script type="module" src="./backgrounds/index.js?v=2"></script>
+<script type="module" src="./backgrounds/index.js?v=3"></script>
 <script id="vortex-service-worker-registration">
 (() => {
   if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
