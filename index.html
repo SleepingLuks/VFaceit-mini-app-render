@@ -2793,7 +2793,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 </style>
 <style id="vortex-background-tap-wave">
 .profile{overflow:hidden}
-.vortex-profile-tap-wave{position:absolute;z-index:2;width:12px;height:12px;border:1px solid rgba(226,205,255,.85);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(1);animation:vortex-profile-wave .7s ease-out forwards;box-shadow:0 0 18px rgba(172,132,255,.65)}
+
 @keyframes vortex-profile-wave{to{transform:translate(-50%,-50%) scale(19);opacity:0}}
 </style>
 <style id="vortex-profile-config-layers">
@@ -9556,98 +9556,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       window.addEventListener("orientationchange", () => setTimeout(() => syncNavIndicator(), 120));
       setAvatar(tg?.initDataUnsafe?.user?.photo_url, $("player-name").textContent);
       // Сначала проверяем права и режим доступа, затем загружаем данные.
-      const backgroundMotionToggle=document.createElement("div");
-      backgroundMotionToggle.className="language-card vortex-background-motion-setting";
-      backgroundMotionToggle.innerHTML='<div class="language-card-copy"><strong>АНИМАЦИЯ ФОНОВ</strong><small>Отключи эффекты для экономии заряда</small></div><label class="vortex-sound-toggle"><input id="vortex-background-motion" type="checkbox" checked><span>ВКЛ</span></label>';
-      const soundCard=$("vortex-sound-enabled")?.closest(".language-card");
-      if(soundCard)soundCard.insertAdjacentElement("afterend",backgroundMotionToggle);
-      const parallaxToggle=document.createElement("div");
-      parallaxToggle.className="language-card vortex-background-parallax-setting";
-      parallaxToggle.innerHTML='<div class="language-card-copy"><strong>ПАРАЛЛАКС НАКЛОНА</strong><small>Лёгкое движение фона при наклоне телефона</small></div><label class="vortex-sound-toggle"><input id="vortex-background-parallax" type="checkbox"><span>ВКЛ</span></label>';
-      backgroundMotionToggle.insertAdjacentElement("afterend",parallaxToggle);
-      const motionInput=$("vortex-background-motion");
-      let backgroundMotionEnabled=true;
-      try{backgroundMotionEnabled=localStorage.getItem("vortex-background-motion")!=="off";}catch(_){}
-      if(motionInput)motionInput.checked=backgroundMotionEnabled;
-      function setVortexBackgroundMotion(enabled){
-        backgroundMotionEnabled=!!enabled;
-        document.documentElement.classList.toggle("vortex-bg-animations-off",!backgroundMotionEnabled);
-        try{localStorage.setItem("vortex-background-motion",backgroundMotionEnabled?"on":"off");}catch(_){}
-        document.querySelectorAll(".profile>.vortex-profile-effects").forEach(layer=>layer.classList.toggle("is-paused",!backgroundMotionEnabled||document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches));
-      }
-      setVortexBackgroundMotion(backgroundMotionEnabled);
-      motionInput?.addEventListener("change",()=>setVortexBackgroundMotion(motionInput.checked));
-      const parallaxInput=$("vortex-background-parallax");
-      let parallaxEnabled=false;
-      let parallaxBase=null;
-      try{parallaxEnabled=localStorage.getItem("vortex-background-parallax")==="on";}catch(_){}
-      if(parallaxInput)parallaxInput.checked=parallaxEnabled;
-      const paintProfileParallax=(gamma,beta)=>{
-        if(!parallaxEnabled||!backgroundMotionEnabled)return;
-        if(!Number.isFinite(gamma)||!Number.isFinite(beta))return;
-        if(!parallaxBase)parallaxBase={gamma,beta};
-        const x=Math.max(-18,Math.min(18,(gamma-parallaxBase.gamma)*0.85));
-        const y=Math.max(-14,Math.min(14,(beta-parallaxBase.beta)*0.65));
-        document.querySelectorAll(".profile[data-vortex-background]").forEach(card=>{
-          card.style.setProperty("--vortex-parallax-x",x.toFixed(1)+"px");
-          card.style.setProperty("--vortex-parallax-y",y.toFixed(1)+"px");
-        });
-      };
-      const onProfileOrientation=event=>{
-        if(event.gamma==null||event.beta==null)return;
-        paintProfileParallax(Number(event.gamma),Number(event.beta));
-      };
-      const onProfileMotion=event=>{
-        const g=event.accelerationIncludingGravity;
-        if(!g||g.x==null||g.y==null||g.z==null)return;
-        const gamma=Math.atan2(Number(g.x),Math.sqrt(Number(g.y)**2+Number(g.z)**2))*180/Math.PI;
-        const beta=Math.atan2(Number(g.y),Math.sqrt(Number(g.x)**2+Number(g.z)**2))*180/Math.PI;
-        paintProfileParallax(gamma,beta);
-      };
-      function clearProfileParallax(){
-        parallaxBase=null;
-        document.querySelectorAll(".profile[data-vortex-background]").forEach(card=>{
-          card.style.removeProperty("--vortex-parallax-x");
-          card.style.removeProperty("--vortex-parallax-y");
-        });
-      }
-      async function setVortexParallax(enabled){
-        if(enabled){
-          let permissionGranted=true;
-          try{
-            if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
-              permissionGranted=(await DeviceOrientationEvent.requestPermission())==="granted";
-            }else if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
-              permissionGranted=(await DeviceMotionEvent.requestPermission())==="granted";
-            }
-          }catch(_){permissionGranted=false;}
-          if(!permissionGranted)enabled=false;
-        }
-        parallaxEnabled=!!enabled;
-        if(parallaxInput)parallaxInput.checked=parallaxEnabled;
-        try{localStorage.setItem("vortex-background-parallax",parallaxEnabled?"on":"off");}catch(_){}
-        window.removeEventListener("deviceorientation",onProfileOrientation);
-        window.removeEventListener("devicemotion",onProfileMotion);
-        if(parallaxEnabled){
-          parallaxBase=null;
-          window.addEventListener("deviceorientation",onProfileOrientation,{passive:true});
-          window.addEventListener("devicemotion",onProfileMotion,{passive:true});
-        }else clearProfileParallax();
-      }
-      if(parallaxInput&&!parallaxInput.checked)parallaxEnabled=false;
-      parallaxInput?.addEventListener("change",()=>setVortexParallax(parallaxInput.checked));
-      if(parallaxEnabled){
-        window.addEventListener("deviceorientation",onProfileOrientation,{passive:true});
-        window.addEventListener("devicemotion",onProfileMotion,{passive:true});
-      }
-      document.addEventListener("pointerdown",event=>{
-        const card=event.target.closest?.(".profile[data-vortex-background]");
-        if(!card||event.target.closest("button,a"))return;
-        if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||!backgroundMotionEnabled)return;
-        const wave=document.createElement("i");wave.className="vortex-profile-tap-wave";
-        const rect=card.getBoundingClientRect();wave.style.left=(event.clientX-rect.left)+"px";wave.style.top=(event.clientY-rect.top)+"px";card.append(wave);
-        setTimeout(()=>wave.remove(),750);
-      },{passive:true});
       loadVortexBackgroundConfig().finally(()=>bootstrap());
     })();
   </script>
