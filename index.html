@@ -5039,6 +5039,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         note.textContent="Это временный просмотр. Покупка и экипировка не изменяются, пока ты не нажмёшь кнопку действия.";
         panel.append(head,cardWrap,details,controls,note);overlay.append(panel);
         document.body.append(overlay);
+        clone.dataset.vortexBackgroundId=itemId;
         requestAnimationFrame(()=>window.VortexBackgrounds?.apply(clone,itemId));
         const close=()=>{window.VortexBackgrounds?.destroy(clone);overlay.remove();};
         headClose.addEventListener("click",close);closeButton.addEventListener("click",close);
