@@ -3201,7 +3201,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 </style>
 
 <style id="vortex-profile-scenes-v2">
-.profile.vortex-canvas-profile{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#05010f!important;min-height:168px}
+.profile.vortex-canvas-profile{position:relative!important;isolation:isolate!important;overflow:hidden!important;background-color:#05010f!important;min-height:168px}
 .profile>.vortex-background-canvas{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;display:block!important;pointer-events:none!important;border-radius:inherit!important}
 .profile.vortex-canvas-profile>:not(.vortex-background-canvas){position:relative;z-index:2}
 .profile.vortex-canvas-profile:before{z-index:5!important;pointer-events:none!important}
@@ -4999,7 +4999,37 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       function applyProfileCanvasBackground(profileCard,backgroundId){
         if(!profileCard)return;
         const id=String(backgroundId||"");
-        if(!id){profileCard.removeAttribute("data-vortex-background-id");window.VortexBackgrounds?.destroy(profileCard);return;}
+        if(!id){
+          profileCard.removeAttribute("data-vortex-background-id");
+          profileCard.style.removeProperty("background-image");
+          window.VortexBackgrounds?.destroy(profileCard);
+          return;
+        }
+        const fallback={
+          background_abyss:"radial-gradient(ellipse at 78% 25%,rgba(0,180,216,.34),transparent 48%),linear-gradient(125deg,#001d3d,#075078 58%,#001326)",
+          background_violet:"radial-gradient(ellipse at 22% 25%,rgba(190,120,255,.42),transparent 45%),linear-gradient(125deg,#21103a,#572b82 55%,#140f2b)",
+          background_nebula:"radial-gradient(ellipse at 78% 18%,rgba(157,112,230,.5),transparent 43%),linear-gradient(125deg,#0f0b23,#2c2353 60%,#0a1025)",
+          background_night_city:"radial-gradient(ellipse at 20% 15%,rgba(40,145,255,.35),transparent 38%),radial-gradient(ellipse at 80% 65%,rgba(180,60,255,.22),transparent 45%),linear-gradient(125deg,#050d20,#101d39 55%,#090c1c)",
+          background_emerald_fog:"radial-gradient(ellipse at 25% 45%,rgba(30,220,145,.34),transparent 48%),linear-gradient(125deg,#041a18,#0d3a31 55%,#071b20)",
+          background_ice_storm:"radial-gradient(ellipse at 50% 5%,rgba(160,235,255,.34),transparent 45%),linear-gradient(125deg,#071a2b,#16405c 55%,#0a172a)",
+          background_synthwave:"radial-gradient(ellipse at 50% 35%,rgba(255,103,152,.45),transparent 40%),linear-gradient(180deg,#260e35,#7a2c62 48%,#160d2b)",
+          background_lava:"radial-gradient(ellipse at 50% 55%,rgba(255,90,20,.42),transparent 40%),linear-gradient(125deg,#190809,#4a1710 55%,#10080c)",
+          background_matrix_rain:"radial-gradient(ellipse at 50% 45%,rgba(40,210,100,.2),transparent 48%),linear-gradient(125deg,#03140c,#09291b 55%,#050e0b)",
+          background_thunderstorm:"radial-gradient(ellipse at 70% 10%,rgba(130,150,255,.3),transparent 42%),linear-gradient(125deg,#070b1a,#171d37 55%,#080d1b)",
+          background_electric_network:"radial-gradient(ellipse at 50% 50%,rgba(60,200,255,.28),transparent 55%),linear-gradient(125deg,#061627,#102e48 55%,#09152a)",
+          background_vortex_funnel:"radial-gradient(ellipse at 50% 50%,rgba(150,90,255,.48),transparent 35%),linear-gradient(125deg,#080d27,#25185b 55%,#080d20)",
+          background_cyber:"radial-gradient(ellipse at 50% 50%,rgba(53,116,255,.26),transparent 58%),linear-gradient(125deg,#071525,#101b3c,#100d2b)",
+          background_cyber_glitch:"radial-gradient(ellipse at 50% 50%,rgba(255,50,120,.2),transparent 55%),linear-gradient(125deg,#090a16,#17162a 55%,#090d18)",
+          background_golden_champion:"radial-gradient(ellipse at 50% 5%,rgba(255,213,100,.38),transparent 46%),linear-gradient(125deg,#201609,#4a3512 55%,#15100b)",
+          background_singularity:"radial-gradient(ellipse at 52% 48%,rgba(255,65,76,.42),transparent 32%),linear-gradient(125deg,#210b1b,#3b1028 52%,#130b20)",
+          background_rift:"radial-gradient(ellipse at 50% 48%,rgba(177,83,255,.4),transparent 35%),linear-gradient(125deg,#160d2c,#32134d 48%,#100c25)",
+          background_aurora:"radial-gradient(ellipse at 22% 20%,rgba(50,230,198,.3),transparent 48%),linear-gradient(125deg,#081d2a,#17294b 55%,#17112f)",
+          background_storm:"radial-gradient(ellipse at 70% 18%,rgba(142,126,255,.3),transparent 42%),linear-gradient(145deg,#080d22,#20204b 52%,#090f24)",
+          achievement_season_champion:"radial-gradient(ellipse at 50% 5%,rgba(255,213,100,.38),transparent 46%),linear-gradient(125deg,#211707,#503711 55%,#17100a)",
+          achievement_streak_10:"radial-gradient(ellipse at 50% 45%,rgba(255,90,20,.42),transparent 40%),linear-gradient(125deg,#1d0907,#551a10 55%,#12090b)",
+          achievement_veteran:"radial-gradient(ellipse at 50% 45%,rgba(165,185,205,.25),transparent 48%),linear-gradient(125deg,#101720,#283744 55%,#0b111a)"
+        };
+        profileCard.style.setProperty("background-image",fallback[id]||"radial-gradient(ellipse at 70% 30%,rgba(120,80,220,.32),transparent 52%),linear-gradient(125deg,#090817,#21183d 58%,#070611)","important");
         profileCard.dataset.vortexBackgroundId=id;
         window.VortexBackgrounds?.apply(profileCard,id);
       }
@@ -5016,7 +5046,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const heading=document.createElement("strong");heading.textContent="ПРЕДПРОСМОТР ФОНА";
         const headClose=document.createElement("button");headClose.type="button";headClose.setAttribute("aria-label","Закрыть");headClose.textContent="✕";head.append(heading,headClose);
         const cardWrap=document.createElement("div");cardWrap.className="vortex-background-preview-card";
-        const clone=source.cloneNode(true);clone.removeAttribute("id");cardWrap.append(clone);
+        const clone=source.cloneNode(true);clone.removeAttribute("id");clone.querySelectorAll(".vortex-background-canvas").forEach(node=>node.remove());clone.classList.remove("vortex-canvas-profile");clone.removeAttribute("data-vortex-rarity");cardWrap.append(clone);
         const details=document.createElement("div");details.className="vortex-background-preview-details";
         const name=document.createElement("strong");name.textContent=item.name||"Фон профиля";
         const meta=document.createElement("small");meta.textContent=(rarityNames[item.rarity]||"ОБЫЧНЫЙ")+" · "+(Number(item.price)===0?"БЕСПЛАТНО":Number(item.price).toLocaleString("ru-RU")+" ◈");
