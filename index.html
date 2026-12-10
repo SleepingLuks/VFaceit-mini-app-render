@@ -5232,11 +5232,15 @@ nav .navitem[data-nav-tip]:after{bottom:calc(100% + 5px)!important}
       let vortexLowBattery = false;
       function refreshVortexBackgroundPlayback(){
         const cards=[...document.querySelectorAll(".profile[data-vortex-background]")];
-        const visible=cards.filter(card=>{const r=card.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<(window.innerHeight||document.documentElement.clientHeight);});
-        const modalCard=document.querySelector(".vortex-background-preview .profile[data-vortex-background]")||document.querySelector(".player-profile-modal:not([hidden]) .profile[data-vortex-background]");
-        const active=modalCard||visible[0]||null;
+        const viewportHeight=window.innerHeight||document.documentElement.clientHeight;
         const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        cards.forEach(card=>{const layer=card.querySelector(":scope > .vortex-profile-effects");if(layer)layer.classList.toggle("is-paused",document.hidden||vortexLowBattery||reduced||document.documentElement.classList.contains("vortex-bg-animations-off")||card!==active);});
+        const disabled=document.hidden||vortexLowBattery||reduced||document.documentElement.classList.contains("vortex-bg-animations-off");
+        cards.forEach(card=>{
+          const rect=card.getBoundingClientRect();
+          const visible=rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<viewportHeight;
+          const layer=card.querySelector(":scope > .vortex-profile-effects");
+          if(layer)layer.classList.toggle("is-paused",disabled||!visible);
+        });
       }
       async function loadVortexBackgroundConfig(){
         try{
@@ -10159,5 +10163,37 @@ nav .navitem[data-nav-tip]:after{bottom:calc(100% + 5px)!important}
 @media(prefers-reduced-motion:reduce){.profile[data-vortex-background-id]:not([data-vortex-background-id="background_singularity"]):not([data-vortex-background-id="background_synthwave"])>.vortex-profile-effects:before,.profile[data-vortex-background-id]:not([data-vortex-background-id="background_singularity"]):not([data-vortex-background-id="background_synthwave"])>.vortex-profile-effects:after{animation:none!important}}
 </style>
 
+
+<style id="vortex-live-motion-overhaul">
+/* Motion pass for all backgrounds; the Red Singularity and Synthwave Sunset stay untouched. */
+.profile[data-vortex-background-id]:not([data-vortex-background-id="background_singularity"]):not([data-vortex-background-id="background_synthwave"])>.vortex-profile-background{background-size:150% 150%,cover!important;will-change:transform,background-position;animation:vx-live-world-drift 18s ease-in-out infinite alternate!important}
+.profile[data-vortex-background-id]:not([data-vortex-background-id="background_singularity"]):not([data-vortex-background-id="background_synthwave"])>.vortex-profile-effects{overflow:hidden;isolation:isolate}
+.profile[data-vortex-background-id]:not([data-vortex-background-id="background_singularity"]):not([data-vortex-background-id="background_synthwave"])>.vortex-profile-effects:before{content:"";position:absolute;inset:-45%;z-index:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse at 22% 35%,var(--vx-a,rgba(119,139,255,.34)),transparent 30%),radial-gradient(ellipse at 78% 68%,var(--vx-b,rgba(190,115,255,.28)),transparent 34%),conic-gradient(from 0deg at 50% 50%,transparent 0 18%,var(--vx-c,rgba(170,190,255,.16)) 23%,transparent 31% 53%,var(--vx-a,rgba(119,139,255,.2)) 60%,transparent 68% 100%);filter:blur(13px);opacity:.8;animation:vx-live-nebula-rotation 19s linear infinite}
+.profile[data-vortex-background-id]:not([data-vortex-background-id="background_singularity"]):not([data-vortex-background-id="background_synthwave"])>.vortex-profile-effects:after{content:"";position:absolute;inset:-20%;z-index:1;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(112deg,transparent 18%,var(--vx-glint,rgba(225,235,255,.22)) 48%,transparent 58%),radial-gradient(circle at 50% 50%,transparent 35%,var(--vx-edge,rgba(140,170,255,.12)) 100%);background-size:220% 100%,100% 100%;animation:vx-live-energy-sweep 9s ease-in-out infinite}
+.profile[data-vortex-background-id]:not([data-vortex-background-id="background_singularity"]):not([data-vortex-background-id="background_synthwave"])>.vortex-profile-effects .vortex-profile-particle{z-index:2;display:block;left:var(--particle-x);top:12%;width:var(--particle-size,3px);height:var(--particle-size,3px);border-radius:50%;background:var(--vx-star,#f4f2ff);box-shadow:0 0 5px 2px var(--vx-glow,rgba(150,170,255,.72)),0 0 15px 4px var(--vx-halo,rgba(130,145,255,.3));opacity:0;will-change:transform,opacity;animation:vx-live-particle-flight var(--particle-duration,9s) linear var(--particle-delay,0s) infinite!important}
+.profile[data-vortex-background-id]:not([data-vortex-background-id="background_singularity"]):not([data-vortex-background-id="background_synthwave"])>.vortex-profile-effects .vortex-profile-texture{z-index:1;opacity:.7;animation:vx-live-texture-drift 24s linear infinite alternate}
+.profile[data-vortex-background-id]:not([data-vortex-background-id="background_singularity"]):not([data-vortex-background-id="background_synthwave"])>.vortex-profile-effects .vortex-profile-light{z-index:3;mix-blend-mode:screen;animation:vx-live-light-pulse 7s ease-in-out infinite}
+.profile[data-vortex-background-id]:not([data-vortex-background-id="background_singularity"]):not([data-vortex-background-id="background_synthwave"])>.vortex-profile-effects .vortex-profile-event{z-index:2;mix-blend-mode:screen;animation:vx-live-event-flare var(--event-interval,11s) ease-in-out infinite}
+.profile[data-vortex-background-id="background_abyss"]{--vx-a:rgba(54,154,255,.4);--vx-b:rgba(32,224,218,.25);--vx-c:rgba(99,189,255,.2);--vx-star:#c9edff;--vx-glow:rgba(63,170,255,.8)}
+.profile[data-vortex-background-id="background_violet"]{--vx-a:rgba(177,83,255,.48);--vx-b:rgba(108,76,255,.38);--vx-c:rgba(213,143,255,.24);--vx-star:#f1d7ff;--vx-glow:rgba(183,94,255,.85)}
+.profile[data-vortex-background-id="background_nebula"]{--vx-a:rgba(183,91,255,.5);--vx-b:rgba(63,145,255,.42);--vx-c:rgba(255,105,205,.2);--vx-star:#fff0ff;--vx-glow:rgba(181,122,255,.85)}
+.profile[data-vortex-background-id="background_night_city"]{--vx-a:rgba(44,126,255,.38);--vx-b:rgba(255,75,179,.28);--vx-c:rgba(99,163,255,.22);--vx-star:#d9edff;--vx-glow:rgba(72,143,255,.85)}
+.profile[data-vortex-background-id="background_emerald_fog"]{--vx-a:rgba(38,222,145,.4);--vx-b:rgba(26,139,104,.32);--vx-c:rgba(129,255,198,.2);--vx-star:#d7ffec;--vx-glow:rgba(54,255,170,.75)}
+.profile[data-vortex-background-id="background_ice_storm"]{--vx-a:rgba(99,203,255,.4);--vx-b:rgba(207,244,255,.3);--vx-c:rgba(95,170,255,.2);--vx-star:#f1fcff;--vx-glow:rgba(126,219,255,.9)}
+.profile[data-vortex-background-id="background_lava"]{--vx-a:rgba(255,89,35,.42);--vx-b:rgba(255,169,45,.3);--vx-c:rgba(255,61,25,.22);--vx-star:#fff0c7;--vx-glow:rgba(255,112,42,.9)}
+.profile[data-vortex-background-id="background_matrix_rain"]{--vx-a:rgba(78,255,100,.3);--vx-b:rgba(24,177,91,.28);--vx-c:rgba(153,255,112,.2);--vx-star:#d9ffd8;--vx-glow:rgba(72,255,105,.8)}
+.profile[data-vortex-background-id="background_thunderstorm"]{--vx-a:rgba(105,140,255,.4);--vx-b:rgba(74,94,205,.32);--vx-c:rgba(213,233,255,.2);--vx-star:#edf6ff;--vx-glow:rgba(127,165,255,.9)}
+.profile[data-vortex-background-id="background_electric_network"]{--vx-a:rgba(63,213,255,.4);--vx-b:rgba(114,103,255,.34);--vx-c:rgba(165,248,255,.2);--vx-star:#e5fdff;--vx-glow:rgba(73,215,255,.9)}
+.profile[data-vortex-background-id="background_vortex_funnel"]{--vx-a:rgba(145,102,255,.46);--vx-b:rgba(59,164,255,.32);--vx-c:rgba(216,185,255,.2);--vx-star:#f0e6ff;--vx-glow:rgba(157,121,255,.9)}
+.profile[data-vortex-background-id="background_golden_champion"]{--vx-a:rgba(255,190,71,.42);--vx-b:rgba(255,226,143,.3);--vx-c:rgba(255,153,52,.2);--vx-star:#fff5d6;--vx-glow:rgba(255,198,78,.9)}
+.profile[data-vortex-background-id="background_cyber_glitch"]{--vx-a:rgba(58,244,255,.38);--vx-b:rgba(255,73,202,.32);--vx-c:rgba(150,100,255,.2);--vx-star:#f1ffff;--vx-glow:rgba(67,235,255,.85)}
+@keyframes vx-live-world-drift{0%{transform:scale(1.05) translate3d(-1.5%,.8%,0);background-position:0% 48%}50%{transform:scale(1.1) translate3d(1%,-.8%,0);background-position:100% 55%}100%{transform:scale(1.06) translate3d(-.5%,1%,0);background-position:35% 100%}}
+@keyframes vx-live-nebula-rotation{0%{transform:rotate(0deg) scale(.9) translate3d(-2%,1%,0);opacity:.42}50%{transform:rotate(180deg) scale(1.12) translate3d(2%,-2%,0);opacity:.95}100%{transform:rotate(360deg) scale(.9) translate3d(-2%,1%,0);opacity:.42}}
+@keyframes vx-live-energy-sweep{0%,100%{background-position:160% 0,0 0;opacity:.35}50%{background-position:-60% 0,0 0;opacity:.95}}
+@keyframes vx-live-particle-flight{0%{transform:translate3d(0,-12px,0) scale(.4);opacity:0}12%{opacity:.95}55%{transform:translate3d(var(--particle-drift,18px),42px,0) scale(1.25);opacity:.8}100%{transform:translate3d(calc(var(--particle-drift,18px)*-1),112px,0) scale(.2);opacity:0}}
+@keyframes vx-live-texture-drift{0%{background-position:0 0;transform:scale(1)}100%{background-position:130px -90px;transform:scale(1.08)}}
+@keyframes vx-live-light-pulse{0%,100%{opacity:.15;transform:scale(.92) rotate(-4deg)}50%{opacity:.85;transform:scale(1.12) rotate(4deg)}}
+@keyframes vx-live-event-flare{0%,84%,100%{opacity:0;transform:scale(.8)}87%{opacity:.9;transform:scale(1.12)}91%{opacity:.2;transform:scale(1.35)}}
+</style>
 </body>
 </html>
