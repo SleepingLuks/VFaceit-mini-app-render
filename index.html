@@ -9726,7 +9726,7 @@ nav .navitem[data-nav-tip]:after{content:attr(data-nav-tip);display:block;positi
         vortexStoreMode=button.dataset.storeMode;
         document.querySelectorAll("[data-store-mode]").forEach(x=>x.classList.toggle("active",x===button));
         $("store-filters").hidden=vortexStoreMode==="collection"||vortexStoreMode==="purchased";
-        $("store-controls").hidden=vortexStoreMode!=="shop";
+        $("store-controls").hidden=vortexStoreMode==="collection";
         if(vortexStoreMode==="purchased")$("store-applied-only").checked=false;
         loadVortexStore();
       }));
