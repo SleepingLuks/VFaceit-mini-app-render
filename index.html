@@ -3740,6 +3740,13 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         </div>
         <label class="vortex-sound-toggle"><input id="vortex-background-motion-enabled" type="checkbox" checked><span>ВКЛ</span></label>
       </div>
+      <div class="language-card vortex-background-quality-card">
+        <div class="language-card-copy">
+          <strong>СНИЖЕНИЕ КАЧЕСТВА ФОНА</strong>
+          <small>Автоматически уменьшать детализацию при высокой нагрузке</small>
+        </div>
+        <label class="vortex-sound-toggle"><input id="vortex-background-quality-enabled" type="checkbox" checked><span>ВКЛ</span></label>
+      </div>
       <div class="language-card">
         <div class="language-card-copy"><strong>ЯЗЫК ИНТЕРФЕЙСА</strong><small>Выбери язык VORTEX FACEIT</small></div>
         <select id="vortex-language" aria-label="Язык интерфейса">
@@ -9636,7 +9643,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 </style>
 
 
-<script type="module" src="./backgrounds/index.js?v=7"></script>
+<script type="module" src="./backgrounds/index.js?v=8"></script>
 <script id="vortex-service-worker-registration">
 (() => {
   if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
