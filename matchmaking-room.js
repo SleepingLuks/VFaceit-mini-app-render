@@ -97,13 +97,9 @@
     }
     $("mm-a-count").textContent=teamA.length+" / "+perTeam;
     $("mm-b-count").textContent=teamB.length+" / "+perTeam;
-    const mainButton=$("match-search-start");
     const cancelling=cancelRequested;
     $("mm-cancel").textContent=cancelling?"ОТМЕНЯЕМ ПОИСК…":"ОТМЕНИТЬ ПОИСК";
     $("mm-cancel").disabled=cancelling;
-    if(!mainButton||(!mainButton.disabled&&mainButton.textContent!=="ОТМЕНИТЬ ПОИСК")) {
-      if(cancelling||mainButton?.textContent!=="ОТМЕНИТЬ ПОИСК") close();
-    }
   }
   function open(){
     opened=true;cancelRequested=false;layer.classList.add("open");sync();
