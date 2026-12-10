@@ -5720,6 +5720,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         try{
           const data=await api("/api/v1/competitive/matches/offer"),offer=data.offer;
           if(!offer){
+            matchOfferSnapshot=null;
             panel.hidden=true;
             panel.replaceChildren();
             lastMatchOfferSignalId=null;
@@ -5727,6 +5728,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             syncMatchSearchButton();
             return;
           }
+          matchOfferSnapshot=offer;
           if(String(lastMatchOfferSignalId)!==String(offer.match_id)){
             lastMatchOfferSignalId=offer.match_id;
             signalMatchFound();
@@ -5734,6 +5736,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const renderKey=JSON.stringify({match_id:offer.match_id,mode:offer.mode,my_status:offer.my_status,players:offer.players||[]});
           if(renderKey===lastMatchOfferRenderKey){
             panel.hidden=false;
+            syncMatchSearchButton();
             return;
           }
           lastMatchOfferRenderKey=renderKey;
@@ -6495,6 +6498,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       let selectedLobbySlot = 1;
       let matchQueueSnapshot = null;
       let matchActiveSnapshot = null;
+      let matchOfferSnapshot = null;
       let matchSearchInFlight = false;
       let matchPartyLoaded = false;
       let matchSearchStartedAt = 0;
@@ -6567,9 +6571,12 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const myId=Number(tg?.initDataUnsafe?.user?.id||0);
         const canSearch=matchPartyLoaded&&(!party||Number(party.leader_id)===myId);
         const queued=Boolean(matchQueueSnapshot);
+        const offered=Boolean(matchOfferSnapshot);
         const shouldHide=!queued&&!selectedMatchMode;
-        const nextText=queued?"ОТМЕНИТЬ ПОИСК":matchActiveSnapshot?"МАТЧ УЖЕ ИДЁТ":"НАЧАТЬ ПОИСК";
-        const shouldDisable=!canSearch||matchSearchInFlight||Boolean(matchActiveSnapshot&&!queued)||(!queued&&!selectedMatchMode);
+        const nextText=offered
+          ?(matchOfferSnapshot.pending?"МАТЧ НАЙДЕН · ЗАГРУЖАЕМ":"МАТЧ НАЙДЕН · ПОДТВЕРДИ")
+          :queued?"ОТМЕНИТЬ ПОИСК":matchActiveSnapshot?"МАТЧ УЖЕ ИДЁТ":"НАЧАТЬ ПОИСК";
+        const shouldDisable=!canSearch||matchSearchInFlight||offered||Boolean(matchActiveSnapshot&&!queued)||(!queued&&!selectedMatchMode);
         if(button.hidden!==shouldHide)button.hidden=shouldHide;
         if(button.textContent!==nextText)button.textContent=nextText;
         if(button.disabled!==shouldDisable)button.disabled=shouldDisable;
@@ -6856,6 +6863,11 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         if(ownModeration?.kind==="mute" || ownModeration?.kind==="ban"){showPunishmentNotice(ownModeration);return;}
         const button=$("match-search-start");
         if(matchSearchInFlight)return;
+        if(matchOfferSnapshot){
+          syncMatchSearchButton();
+          status.textContent="Матч уже найден. Подтверди участие в лобби.";
+          return;
+        }
         try{tg?.HapticFeedback?.impactOccurred?.("medium");}catch(_){}
         if(!matchPartyLoaded){showApiError(new Error("Лобби ещё загружается. Подожди секунду и нажми снова."));return;}
         if(matchPartyState?.party && Number(matchPartyState.party.leader_id)!==Number(tg?.initDataUnsafe?.user?.id||0)){
@@ -6894,9 +6906,11 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
               body:{mode:selectedMatchMode,lobby_slot:selectedLobbySlot}
             });
             if(result.matched){
+              matchOfferSnapshot={pending:true};
               matchQueueSnapshot=null;
               status.textContent=result.message||"Матч найден! Проверь сообщения от бота.";
               try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+              syncMatchSearchButton();
             }else{
               matchQueueSnapshot={
                 mode:result.mode||selectedMatchMode,
