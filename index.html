@@ -3952,6 +3952,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
             <h3>ОПАСНАЯ ЗОНА · СЕЗОНЫ И СБРОС</h3>
             <p class="admin-moderation-hint">Сначала предпросмотр. Обычный конец сезона подтверждается словом «СБРОС». Тестовый и полный сброс требуют подтверждения второго администратора.</p>
             <button class="admin-reset-preview-button" id="admin-season-reset-preview" type="button">ПРЕДПРОСМОТР · ЗАВЕРШИТЬ СЕЗОН С АРХИВОМ</button>
+            <button class="admin-reset-preview-button full" id="admin-season-clear-preview" type="button">СБРОС СЕЗОНА · ОБНУЛИТЬ ELO, МАТЧИ И СТАТИСТИКУ</button>
             <button class="admin-reset-preview-button full" id="admin-test-reset-preview" type="button">ПРЕДПРОСМОТР · ТЕСТОВЫЙ СБРОС ELO, СТАТИСТИКИ, МАТЧЕЙ И СЕЗОНА</button>
             <div class="admin-reset-options" id="admin-test-reset-options" hidden>
               <div class="admin-reset-options-title">РЕЖИМ ХРАНЕНИЯ</div>
@@ -8234,16 +8235,16 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
       async function loadAdminResetPreview(mode) {
         adminResetSelectedMode=mode;
         const output=$("admin-reset-preview-result");
-        const buttons=[$("admin-season-reset-preview"),$("admin-test-reset-preview"),$("admin-full-reset-preview")];
+        const buttons=[$("admin-season-reset-preview"),$("admin-season-clear-preview"),$("admin-test-reset-preview"),$("admin-full-reset-preview")];
         buttons.forEach(button=>{if(button)button.disabled=true;});
         $("admin-full-reset-options").hidden=mode!=="full";
-        $("admin-test-reset-options").hidden=mode!=="test";
+        $("admin-test-reset-options").hidden=mode!=="test"&&mode!=="season_clear";
         output.textContent="СЧИТАЕМ ЗАПИСИ…";
         try{
           const data=await api("/api/v1/admin/reset/preview?mode="+encodeURIComponent(mode));
           const c=data.counts||{},t=data.table_counts||{};
           const lines=[
-            mode==="full"?"ПОЛНЫЙ СБРОС ВСЕГО":mode==="test"?"ТЕСТОВЫЙ СБРОС · ELO + СТАТИСТИКА + МАТЧИ + СЕЗОН":"ЗАВЕРШЕНИЕ ТЕКУЩЕГО СЕЗОНА",
+            mode==="full"?"ПОЛНЫЙ СБРОС ВСЕГО":mode==="season_clear"?"СБРОС СЕЗОНА · ELO + СТАТИСТИКА + МАТЧИ":mode==="test"?"ТЕСТОВЫЙ СБРОС · ELO + СТАТИСТИКА + МАТЧИ + СЕЗОН":"ЗАВЕРШЕНИЕ ТЕКУЩЕГО СЕЗОНА",
             "Игроков: "+(c.players??0),
             "Матчей всего: "+(c.matches??0),
             "Активных матчей: "+(c.active_matches??0),
@@ -8259,7 +8260,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
             "Активный сезон: "+(data.active_season?.name||"не найден"),
             "Тестовые игроки: "+((data.test_players||[]).map(p=>(p.labels||[]).join(" / ")+" · ID "+p.user_id).join("; ")||"не найдены"),
             "",
-            mode==="full"?"Будут очищены матчи, результаты, ELO, сезонные архивы и прогресс. Аккаунты и социальные данные сохраняются, если не выбраны дополнительные пункты.":mode==="test"?"Будут удалены все тестовые матчи, результаты, отчёты, история ELO и сезонные записи. ELO всех игроков станет 1000, статистика обнулится, старые сезоны удалятся и будет создан Сезон 1. Аккаунты, ники, друзья, кланы, монеты и купленные предметы сохраняются.":"Матчи останутся в архиве; это обычное завершение сезона без удаления истории.",
+            mode==="full"?"Будут очищены матчи, результаты, ELO, сезонные архивы и прогресс. Аккаунты и социальные данные сохраняются, если не выбраны дополнительные пункты.":mode==="season_clear"?"Будут удалены все матчи, результаты, отчёты, история ELO и сезонные записи. ELO всех игроков станет 1000, статистика и соревновательный прогресс обнулятся, старые сезоны удалятся и будет создан новый Сезон 1. Аккаунты, ники, друзья, кланы, монеты и купленные предметы сохраняются.":mode==="test"?"Будут удалены все тестовые матчи, результаты, отчёты, история ELO и сезонные записи. ELO всех игроков станет 1000, статистика обнулится, старые сезоны удалятся и будет создан Сезон 1. Аккаунты, ники, друзья, кланы, монеты и купленные предметы сохраняются.":"Матчи останутся в архиве; это обычное завершение сезона без удаления истории.",
             "Удаление ещё не началось."
           ];
           const durable=!!data.execution_enabled;
@@ -8276,15 +8277,16 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         }
       }
       $("admin-season-reset-preview")?.addEventListener("click",()=>loadAdminResetPreview("season"));
+      $("admin-season-clear-preview")?.addEventListener("click",()=>loadAdminResetPreview("season_clear"));
       $("admin-test-reset-preview")?.addEventListener("click",()=>loadAdminResetPreview("test"));
       $("admin-full-reset-preview")?.addEventListener("click",()=>loadAdminResetPreview("full"));
 
       $("admin-reset-prepare")?.addEventListener("click",async()=>{
         const word=$("admin-reset-confirm-word").value.trim();
-        const expected=adminResetSelectedMode==="full"?"УДАЛИТЬ":adminResetSelectedMode==="test"?"ТЕСТ":"СБРОС";
+        const expected=adminResetSelectedMode==="full"?"УДАЛИТЬ":adminResetSelectedMode==="season_clear"?"СБРОС СЕЗОНА":adminResetSelectedMode==="test"?"ТЕСТ":"СБРОС";
         if(word!==expected){$("admin-reset-preview-result").textContent="Неверное слово. Введи "+expected+".";return;}
         const options={
-          skip_backup:adminResetSelectedMode==="test"&&$("reset-skip-backup").checked,
+          skip_backup:(adminResetSelectedMode==="test"||adminResetSelectedMode==="season_clear")&&$("reset-skip-backup").checked,
           delete_test_players:$("reset-delete-test-players").checked,
           delete_accounts:$("reset-delete-accounts").checked,
           delete_friends:$("reset-delete-friends").checked,
@@ -8316,7 +8318,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           $("admin-reset-preview-result").textContent="Неверный ID операции. Сначала нажми «СОЗДАТЬ ЗАПРОС НА СБРОС» и используй выданный сервером UUID (36 символов). Значение вроде 123 не подходит.";
           return;
         }
-        const noBackup=adminResetSelectedMode==="test"&&$("reset-skip-backup").checked;
+        const noBackup=(adminResetSelectedMode==="test"||adminResetSelectedMode==="season_clear")&&$("reset-skip-backup").checked;
         if(!confirm("Подтвердить подготовленный запрос? Режим и настройки, включая резервное копирование, зафиксированы при создании запроса. Тестовый/полный сброс удаляет соревновательную историю и матчи."))return;
         const button=$("admin-reset-confirm");button.disabled=true;
         try{
