@@ -5984,7 +5984,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
             clanButton.setAttribute("aria-label","Открыть клан "+String(player.clan.name||player.clan.tag||""));
             clanButton.addEventListener("click",()=>openClanCard(player.clan.id));
             clanBadge.append(clanButton);
-            const playerRole=$("faceit-id");if(playerRole?.parentNode===playerName.parentNode)playerRole.insertAdjacentElement("afterend",clanBadge);else playerName.insertAdjacentElement("afterend",clanBadge);
+            const playerRole=$("faceit-id");if(playerRole)playerRole.insertAdjacentElement("afterend",clanBadge);else playerName.insertAdjacentElement("afterend",clanBadge);
           }else playerName.parentNode.insertBefore(playerName,clanBadge);
           $("faceit-id").textContent = isAdminUser ? "ADMIN" : "PLAYER";
           $("wins").textContent = p.wins;
@@ -7923,6 +7923,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         if (ownClanBadge) {
           ownClanBadge.replaceChildren();ownClanBadge.hidden=!p.clan;
           if(p.clan){const clanButton=document.createElement("button");clanButton.type="button";clanButton.className="social-btn";clanButton.textContent="["+p.clan.tag+"]";clanButton.addEventListener("click",()=>openClanCard(p.clan.id));ownClanBadge.append(clanButton);}
+          const publicRole=field("faceit-id");if(publicRole)publicRole.insertAdjacentElement("afterend",ownClanBadge);
         }
         const ratings = Array.isArray(data.ratings) ? data.ratings : [];
         const primary = ratings.find(x => x.mode === "1v1") || ratings[0] || {};
