@@ -3202,6 +3202,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
 <style id="vortex-profile-scenes-v2">
 .profile.vortex-canvas-profile{position:relative!important;isolation:isolate!important;overflow:hidden!important;background-color:#05010f!important;min-height:168px}
+.profile.vortex-static-background{background-color:#090817!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;min-height:168px}
 .profile>.vortex-background-canvas{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;display:block!important;pointer-events:none!important;border-radius:inherit!important}
 .profile.vortex-canvas-profile>:not(.vortex-background-canvas){position:relative;z-index:2}
 .profile.vortex-canvas-profile:before{z-index:5!important;pointer-events:none!important}
@@ -3733,20 +3734,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           <div class="vortex-daily-tasks-head"><strong>ИСТОРИЯ ОПЕРАЦИЙ</strong><small>ПОСЛЕДНИЕ 20</small></div>
           <div id="vortex-coin-history-list"><div class="empty">Загружаем историю…</div></div>
         </section></section>
-      <div class="language-card vortex-background-motion-card">
-        <div class="language-card-copy">
-          <strong>АНИМАЦИИ ФОНА</strong>
-          <small>Движение фоновых эффектов и анимаций профиля</small>
-        </div>
-        <label class="vortex-sound-toggle"><input id="vortex-background-motion-enabled" type="checkbox" checked><span>ВКЛ</span></label>
-      </div>
-      <div class="language-card vortex-background-quality-card">
-        <div class="language-card-copy">
-          <strong>СНИЖЕНИЕ КАЧЕСТВА ФОНА</strong>
-          <small>Автоматически уменьшать детализацию при высокой нагрузке</small>
-        </div>
-        <label class="vortex-sound-toggle"><input id="vortex-background-quality-enabled" type="checkbox" checked><span>ВКЛ</span></label>
-      </div>
       <div class="language-card">
         <div class="language-card-copy"><strong>ЯЗЫК ИНТЕРФЕЙСА</strong><small>Выбери язык VORTEX FACEIT</small></div>
         <select id="vortex-language" aria-label="Язык интерфейса">
@@ -4998,14 +4985,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
       function applyProfileCanvasBackground(profileCard,backgroundId){
         if(!profileCard)return;
-        const id=String(backgroundId||"");
-        if(!id){
-          profileCard.removeAttribute("data-vortex-background-id");
-          profileCard.style.removeProperty("background-image");
-          window.VortexBackgrounds?.destroy(profileCard);
-          return;
-        }
-        const fallback={
+        const id=String(backgroundId||"background_nebula");
+        const backgrounds={
           background_abyss:"radial-gradient(ellipse at 78% 25%,rgba(0,180,216,.34),transparent 48%),linear-gradient(125deg,#001d3d,#075078 58%,#001326)",
           background_violet:"radial-gradient(ellipse at 22% 25%,rgba(190,120,255,.42),transparent 45%),linear-gradient(125deg,#21103a,#572b82 55%,#140f2b)",
           background_nebula:"radial-gradient(ellipse at 78% 18%,rgba(157,112,230,.5),transparent 43%),linear-gradient(125deg,#0f0b23,#2c2353 60%,#0a1025)",
@@ -5029,9 +5010,15 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           achievement_streak_10:"radial-gradient(ellipse at 50% 45%,rgba(255,90,20,.42),transparent 40%),linear-gradient(125deg,#1d0907,#551a10 55%,#12090b)",
           achievement_veteran:"radial-gradient(ellipse at 50% 45%,rgba(165,185,205,.25),transparent 48%),linear-gradient(125deg,#101720,#283744 55%,#0b111a)"
         };
-        profileCard.style.setProperty("background-image",fallback[id]||"radial-gradient(ellipse at 70% 30%,rgba(120,80,220,.32),transparent 52%),linear-gradient(125deg,#090817,#21183d 58%,#070611)","important");
+        profileCard.querySelectorAll(".vortex-background-canvas").forEach(node=>node.remove());
+        profileCard.classList.remove("vortex-canvas-profile");
+        profileCard.classList.add("vortex-static-background");
         profileCard.dataset.vortexBackgroundId=id;
-        window.VortexBackgrounds?.apply(profileCard,id);
+        profileCard.style.setProperty("background-image",backgrounds[id]||backgrounds.background_nebula,"important");
+        profileCard.style.setProperty("background-color","#090817","important");
+        profileCard.style.setProperty("background-size","cover","important");
+        profileCard.style.setProperty("background-position","center","important");
+        profileCard.style.setProperty("background-repeat","no-repeat","important");
       }
       function previewVortexBackground(itemId){
         const source=document.querySelector("#view-profile .profile");
@@ -9673,7 +9660,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 </style>
 
 
-<script type="module" src="./backgrounds/index.js?v=11"></script>
+
 <script id="vortex-service-worker-registration">
 (() => {
   if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
