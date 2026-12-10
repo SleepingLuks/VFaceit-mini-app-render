@@ -2798,6 +2798,10 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 .vortex-background-preview-panel>small{display:block;color:#aaa0c1;font-size:9px;line-height:1.5}
 .vortex-background-preview-controls{margin:12px 0 0}
 @media(prefers-reduced-motion:reduce){.vortex-background-preview *{animation:none!important;transition:none!important}}
+.vortex-preview-scene{display:flex!important;align-items:center!important;justify-content:center!important;min-height:180px!important;padding:18px!important;background:#080516!important}
+.vortex-preview-scene-label{display:grid;gap:6px;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.8);pointer-events:none}
+.vortex-preview-scene-label strong{font-size:22px;letter-spacing:.24em;color:#f1eaff}
+.vortex-preview-scene-label small{font-size:8px;letter-spacing:.16em;color:#c8b8e8}
 </style>
 <style id="vortex-background-tap-wave">
 .profile{overflow:hidden}
@@ -4992,8 +4996,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         window.VortexBackgrounds?.apply(profileCard,id);
       }
       function previewVortexBackground(itemId){
-        const source=document.querySelector("#view-profile .profile");
-        if(!source){$("vortex-store-note").textContent="Открой свой профиль, чтобы посмотреть фон.";return;}
+        const source=document.querySelector("#view-profile .profile")||document.querySelector(".player-profile-window .profile")||document.querySelector(".profile");
         const item=vortexStoreItems.find(entry=>entry.item_id===itemId);
         if(!item){$("vortex-store-note").textContent="Не удалось найти предмет фона.";return;}
         document.querySelector(".vortex-background-preview")?.remove();
@@ -5004,7 +5007,22 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const heading=document.createElement("strong");heading.textContent="ПРЕДПРОСМОТР ФОНА";
         const headClose=document.createElement("button");headClose.type="button";headClose.setAttribute("aria-label","Закрыть");headClose.textContent="✕";head.append(heading,headClose);
         const cardWrap=document.createElement("div");cardWrap.className="vortex-background-preview-card";
-        const clone=source.cloneNode(true);clone.removeAttribute("id");clone.querySelectorAll(".vortex-background-canvas").forEach(node=>node.remove());clone.classList.remove("vortex-canvas-profile");clone.removeAttribute("data-vortex-rarity");clone.removeAttribute("data-vortex-background-id");cardWrap.append(clone);
+        let clone;
+        if(source){
+          clone=source.cloneNode(true);
+          clone.removeAttribute("id");
+          clone.querySelectorAll(".vortex-background-canvas").forEach(node=>node.remove());
+          clone.classList.remove("vortex-canvas-profile");
+          clone.removeAttribute("data-vortex-rarity");
+          clone.removeAttribute("data-vortex-background-id");
+        }else{
+          clone=document.createElement("div");clone.className="profile vortex-preview-scene";
+          const label=document.createElement("div");label.className="vortex-preview-scene-label";
+          const title=document.createElement("strong");title.textContent="VORTEX";
+          const subtitle=document.createElement("small");subtitle.textContent="ПРЕДПРОСМОТР ФОНА ПРОФИЛЯ";
+          label.append(title,subtitle);clone.append(label);
+        }
+        cardWrap.append(clone);
         const details=document.createElement("div");details.className="vortex-background-preview-details";
         const name=document.createElement("strong");name.textContent=item.name||"Фон профиля";
         const meta=document.createElement("small");meta.textContent=(rarityNames[item.rarity]||"ОБЫЧНЫЙ")+" · "+(Number(item.price)===0?"БЕСПЛАТНО":Number(item.price).toLocaleString("ru-RU")+" ◈");
@@ -5021,8 +5039,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         note.textContent="Это временный просмотр. Покупка и экипировка не изменяются, пока ты не нажмёшь кнопку действия.";
         panel.append(head,cardWrap,details,controls,note);overlay.append(panel);
         document.body.append(overlay);
-        requestAnimationFrame(()=>requestAnimationFrame(()=>{applyProfileCanvasBackground(clone,itemId);window.VortexBackgrounds?.apply(clone,itemId);}));
-        const close=()=>overlay.remove();
+        requestAnimationFrame(()=>window.VortexBackgrounds?.apply(clone,itemId));
+        const close=()=>{window.VortexBackgrounds?.destroy(clone);overlay.remove();};
         headClose.addEventListener("click",close);closeButton.addEventListener("click",close);
         action.addEventListener("click",async()=>{
           if(owned){
