@@ -4514,8 +4514,13 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           .vortex-veto-meta span+span{border-left:1px solid #4b465b;padding-left:14px}
           .vortex-veto-close{border:1px solid #393348;background:#1b1927;color:#eee;border-radius:10px;padding:9px 12px;font-size:15px}
           .vortex-veto-main{max-width:1600px;margin:0 auto;padding:28px 3.8%}
-          .vortex-veto-map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,2.8fr) minmax(0,1fr);gap:18px;align-items:stretch}
+          .vortex-veto-map-layout{display:grid;grid-template-columns:minmax(220px,1fr) minmax(300px,1.35fr) minmax(220px,1fr);gap:16px;align-items:start}
           .vortex-veto-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(90px,1fr));gap:12px}
+          .vortex-veto-center{min-width:0;display:flex;flex-direction:column;gap:14px}
+          .vortex-veto-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+          .vortex-veto-team{align-self:stretch}
+          .vortex-veto-team .vortex-veto-players{display:flex;flex-direction:column;gap:8px}
+          .vortex-veto-team .vortex-veto-player{min-height:62px}
           .vortex-veto-map{position:relative;min-width:0;min-height:112px;border:1px solid #30313e;border-radius:17px;background:linear-gradient(145deg,#171a25,#0e1018);overflow:hidden;display:flex;align-items:flex-end;padding:13px;color:#f4efff;transition:.2s}
           .vortex-veto-map:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 15%,rgba(133,89,205,.2),transparent 65%);pointer-events:none}
           .vortex-veto-map span{position:relative;font-size:clamp(11px,1.15vw,15px);font-weight:850;letter-spacing:.05em}
@@ -4528,7 +4533,7 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           .vortex-veto-preview-mark{font-size:clamp(42px,6vw,76px);font-weight:1000;font-style:italic;letter-spacing:-.08em;color:#a879ee;text-shadow:0 0 25px rgba(154,102,255,.7)}
           .vortex-veto-preview strong{font-size:clamp(15px,2vw,23px);letter-spacing:.08em;margin-top:9px}
           .vortex-veto-preview small{margin-top:9px;color:#aaa2bd;font-size:11px;letter-spacing:.1em}
-          .vortex-veto-teams{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:30px}
+          .vortex-veto-teams{display:contents}
           .vortex-veto-team{min-width:0;border:1px solid #30313e;border-radius:19px;background:linear-gradient(145deg,#141722,#10121b);overflow:hidden}
           .vortex-veto-team-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px 20px;border-bottom:1px solid #2c2d39}
           .vortex-veto-team-head strong{font-size:clamp(14px,1.7vw,21px);background:linear-gradient(90deg,#c56ce2,#71c4e5);background-clip:text;color:transparent}
@@ -4548,12 +4553,15 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
             .vortex-veto-meta{width:100%;order:3;margin:0;font-size:11px;justify-content:center}
             .vortex-veto-close{margin-left:auto}
             .vortex-veto-main{padding:14px 12px}
-            .vortex-veto-map-layout{grid-template-columns:1fr 1fr;gap:9px}
-            .vortex-veto-preview{grid-column:1/-1;grid-row:1;min-height:135px;order:-1}
+            .vortex-veto-map-layout{grid-template-columns:1fr;gap:12px}
+            .vortex-veto-center{order:0}
+            .vortex-veto-preview{min-height:135px}
+            .vortex-veto-map-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
             .vortex-veto-side{grid-template-rows:repeat(2,75px);gap:8px}
+            .vortex-veto-team{order:1}
             .vortex-veto-map{min-height:75px;padding:8px;border-radius:11px}
             .vortex-veto-map span{font-size:10px}
-            .vortex-veto-teams{grid-template-columns:1fr;gap:12px;margin-top:17px}
+            .vortex-veto-teams{display:contents}
             .vortex-veto-team-head{padding:12px}
             .vortex-veto-players{gap:6px;padding:8px}
             .vortex-veto-player{min-height:56px;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:7px 9px}
@@ -4575,32 +4583,11 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         meta.append(modeLabel,statusLabel);head.append(brand,meta,close);
         const main=document.createElement("main");main.className="vortex-veto-main";
         const mapLayout=document.createElement("div");mapLayout.className="vortex-veto-map-layout";
-        const leftMaps=document.createElement("div");leftMaps.className="vortex-veto-side";
-        const preview=document.createElement("div");preview.className="vortex-veto-preview";
-        const mark=document.createElement("div");mark.className="vortex-veto-preview-mark";mark.textContent="V";
-        const previewTitle=document.createElement("strong");previewTitle.textContent="MAP VETO";
-        const previewHint=document.createElement("small");previewHint.textContent="ВЫБОР КАРТЫ · VORTEX FACEIT";
-        preview.append(mark,previewTitle,previewHint);
-        const rightMaps=document.createElement("div");rightMaps.className="vortex-veto-side";
-        const mapNodes=[];
-        maps.forEach((name,index)=>{
-          const card=document.createElement("div");card.className="vortex-veto-map";
-          const label=document.createElement("span");label.textContent=name;card.append(label);
-          const action=document.createElement("button");action.type="button";action.setAttribute("aria-label","Забанить "+name);
-          action.addEventListener("click",()=>{
-            if(finished||bans.some(b=>b.name===name))return;
-            bans.push({name,team:currentTeam});
-            if(maps.length-bans.length<=1){finished=true;selectedMap=maps.find(item=>!bans.some(b=>b.name===item));}
-            else currentTeam=currentTeam===1?2:1;
-            render();
-          });
-          card.append(action);mapNodes.push({card,label,action,name});
-          (index<4?leftMaps:rightMaps).append(card);
-        });
-        const teams=document.createElement("div");teams.className="vortex-veto-teams";
-        const teamPanels=[];
+        const leftTeam=document.createElement("section");leftTeam.className="vortex-veto-team";
+        const rightTeam=document.createElement("section");rightTeam.className="vortex-veto-team";
+        const teamPanels=[leftTeam,rightTeam];
         sampleTeams.forEach((players,index)=>{
-          const panel=document.createElement("section");panel.className="vortex-veto-team";
+          const panel=teamPanels[index];
           const teamHead=document.createElement("div");teamHead.className="vortex-veto-team-head";
           const teamName=document.createElement("strong");teamName.textContent="Команда ("+(index===0?"VORTEX A":"VORTEX B")+")";
           const count=document.createElement("small");count.textContent="5 игроков";teamHead.append(teamName,count);
@@ -4613,8 +4600,33 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
             const elo=document.createElement("small");elo.textContent=player.elo.toLocaleString("ru-RU")+" ELO";
             slot.append(avatar,name,elo);playerList.append(slot);
           });
-          panel.append(teamHead,playerList);teams.append(panel);teamPanels.push(panel);
+          panel.append(teamHead,playerList);
         });
+        const center=document.createElement("div");center.className="vortex-veto-center";
+        const mapGrid=document.createElement("div");mapGrid.className="vortex-veto-map-grid";
+        const preview=document.createElement("div");preview.className="vortex-veto-preview";
+        const mark=document.createElement("div");mark.className="vortex-veto-preview-mark";mark.textContent="V";
+        const previewTitle=document.createElement("strong");previewTitle.textContent="MAP VETO";
+        const previewHint=document.createElement("small");previewHint.textContent="ВЫБОР КАРТЫ · VORTEX FACEIT";
+        preview.append(mark,previewTitle,previewHint);
+        const mapNodes=[];
+        maps.forEach((name,index)=>{
+          const card=document.createElement("div");card.className="vortex-veto-map";
+          const label=document.createElement("span");label.textContent=name;card.append(label);
+          const action=document.createElement("button");action.type="button";action.setAttribute("aria-label","Забанить "+name);
+          action.addEventListener("click",()=>{
+            if(finished||bans.some(b=>b.name===name))return;
+            bans.push({name,team:currentTeam});
+            if(maps.length-bans.length<=1){finished=true;selectedMap=maps.find(item=>!bans.some(b=>b.name===item));}
+            else currentTeam=currentTeam===1?2:1;
+            render();
+          });
+          card.append(action);mapNodes.push({card,label,action,name});mapGrid.append(card);
+        });
+        center.append(mapGrid,preview);
+        mapLayout.append(leftTeam,center,rightTeam);
+        const teams=document.createElement("div");teams.className="vortex-veto-teams";
+        teams.append(leftTeam,rightTeam);
         const foot=document.createElement("div");foot.className="vortex-veto-foot";
         const footText=document.createElement("span");
         const history=document.createElement("span");
