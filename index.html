@@ -4663,7 +4663,8 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         if(!item){$("vortex-store-note").textContent="Не удалось найти предмет фона.";return;}
         document.querySelector(".vortex-background-preview")?.remove();
         const overlay=document.createElement("div");overlay.className="vortex-background-preview";
-        const panel=document.createElement("section");panel.className="vortex-background-preview-panel";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label","Предпросмотр фона");
+        const panel=document.createElement("section");panel.className="vortex-background-preview-panel";
+        panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label","Предпросмотр фона");
         const head=document.createElement("div");head.className="vortex-background-preview-head";
         const heading=document.createElement("strong");heading.textContent="ПРЕДПРОСМОТР ФОНА";
         const headClose=document.createElement("button");headClose.type="button";headClose.setAttribute("aria-label","Закрыть");headClose.textContent="✕";head.append(heading,headClose);
@@ -4672,7 +4673,8 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         const details=document.createElement("div");details.className="vortex-background-preview-details";
         const name=document.createElement("strong");name.textContent=item.name||"Фон профиля";
         const meta=document.createElement("small");meta.textContent=(rarityNames[item.rarity]||"ОБЫЧНЫЙ")+" · "+(Number(item.price)===0?"БЕСПЛАТНО":Number(item.price).toLocaleString("ru-RU")+" ◈");
-        const description=document.createElement("p");description.textContent=item.description||"Анимированный фон профиля VORTEX.";details.append(name,meta,description);
+        const description=document.createElement("p");description.textContent=item.description||"Анимированный фон профиля VORTEX.";
+        details.append(name,meta,description);
         const controls=document.createElement("div");controls.className="vortex-background-preview-controls";
         const paletteButton=document.createElement("button");paletteButton.type="button";paletteButton.className="vortex-preview-palette";paletteButton.textContent="СМЕНИТЬ ПАЛИТРУ";
         const action=document.createElement("button");action.type="button";action.className="vortex-preview-action";
@@ -4681,17 +4683,25 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         if(owned){action.textContent=equipped?"НАДЕТО":"НАДЕТЬ";action.disabled=equipped;}
         else{action.textContent="КУПИТЬ · "+Number(item.price).toLocaleString("ru-RU")+" ◈";action.disabled=Number(item.price)>balance;}
         controls.append(paletteButton,action,closeButton);
-        const note=document.createElement("small");note.className="vortex-background-preview-note";note.textContent="Это временный просмотр. Покупка и экипировка не изменяются, пока ты не нажмёшь кнопку действия.";
+        const note=document.createElement("small");note.className="vortex-background-preview-note";
+        note.textContent="Это временный просмотр. Покупка и экипировка не изменяются, пока ты не нажмёшь кнопку действия.";
         panel.append(head,cardWrap,details,controls,note);overlay.append(panel);
         let palette=0;applyVortexBackgroundEffect(clone,itemId,palette);
         const close=()=>overlay.remove();
         headClose.addEventListener("click",close);closeButton.addEventListener("click",close);
-        paletteButton.addEventListener("click",()=>{const cfg=vortexBackgroundConfigs[itemId];palette=(palette+1)%Math.max(1,cfg?.palettes?.length||1);applyVortexBackgroundEffect(clone,itemId,palette);});
+        paletteButton.addEventListener("click",()=>{
+          const cfg=vortexBackgroundConfigs[itemId];
+          palette=(palette+1)%Math.max(1,cfg?.palettes?.length||1);
+          applyVortexBackgroundEffect(clone,itemId,palette);
+        });
         action.addEventListener("click",async()=>{
           if(owned){
             action.disabled=true;action.textContent="НАДЕВАЕМ…";
-            try{await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});close();await loadProfile();await loadVortexStore();$("vortex-store-note").textContent="Фон надет и сохранён в профиле.";}
-            catch(error){action.disabled=false;action.textContent="НАДЕТЬ";$("vortex-store-note").textContent=formatApiError(error);}
+            try{
+              await api("/api/v1/coins/equip",{method:"POST",body:{item_id:itemId}});
+              close();await loadProfile();await loadVortexStore();
+              $("vortex-store-note").textContent="Фон надет и сохранён в профиле.";
+            }catch(error){action.disabled=false;action.textContent="НАДЕТЬ";$("vortex-store-note").textContent=formatApiError(error);}
           }else{
             await buyVortexItem(item,action);
             if(Number(item.owned)||$("vortex-store-note").textContent==="Предмет добавлен в коллекцию.")close();
