@@ -5378,13 +5378,13 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
           activeVortexVictoryEffect=cosmetics.victory_effect?.item_id||null;
           const activeBadge=$("profile-active-badge");
           if(activeBadge){
-            activeBadge.textContent=cosmetics.title?.icon||cosmetics.badge?.icon||"";
+            activeBadge.textContent=(cosmetics.badge?.item_id==="badge_crown"||/👑|♛|crown/i.test(String(cosmetics.title?.icon||cosmetics.badge?.icon||""))?"":(cosmetics.title?.icon||cosmetics.badge?.icon||""));
             activeBadge.title=cosmetics.title?.name||cosmetics.badge?.name||"Значок профиля";
             activeBadge.classList.remove("badge-flame","badge-crown");
             const badgeClass=({"badge_flame":"badge-flame","badge_crown":"badge-crown"})[cosmetics.badge?.item_id];
             if(badgeClass)activeBadge.classList.add(badgeClass);
             const showCrownBadge=cosmetics.badge?.item_id!=="badge_crown";
-            activeBadge.hidden=!cosmetics.title&&(!cosmetics.badge||!showCrownBadge);
+            activeBadge.hidden=(!cosmetics.title&&!cosmetics.badge)||cosmetics.badge?.item_id==="badge_crown"||/👑|♛|crown/i.test(String(cosmetics.title?.icon||cosmetics.badge?.icon||""));
             if(!showCrownBadge&&!cosmetics.title)activeBadge.textContent="";
           }
           const avatarNode=document.querySelector("#view-profile .avatar");
@@ -7399,9 +7399,9 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
         }
         const activeBadge = field("profile-active-badge");
         if (activeBadge) {
-          activeBadge.textContent = cosmetics.title?.icon || cosmetics.badge?.icon || "";
+          activeBadge.textContent = (cosmetics.badge?.item_id === "badge_crown" || /👑|♛|crown/i.test(String(cosmetics.title?.icon || cosmetics.badge?.icon || ""))) ? "" : (cosmetics.title?.icon || cosmetics.badge?.icon || "");
           activeBadge.title = cosmetics.title?.name || cosmetics.badge?.name || "Значок профиля";
-          activeBadge.hidden = !cosmetics.title && !cosmetics.badge;
+          activeBadge.hidden = (!cosmetics.title && !cosmetics.badge) || cosmetics.badge?.item_id === "badge_crown" || /👑|♛|crown/i.test(String(cosmetics.title?.icon || cosmetics.badge?.icon || ""));
           activeBadge.classList.remove("badge-flame","badge-crown");
           const badgeClass = ({badge_flame:"badge-flame",badge_crown:"badge-crown"})[cosmetics.badge?.item_id];
           if (badgeClass) activeBadge.classList.add(badgeClass);
