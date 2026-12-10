@@ -32,7 +32,7 @@
     #vortex-mm-room button{width:100%;border:1px solid #9a79ed;border-radius:11px;padding:14px 20px;background:linear-gradient(110deg,#6541b4,#267f9b);color:white;font-size:10px;font-weight:900;letter-spacing:.08em}
     #vortex-mm-room button:disabled{opacity:.7;cursor:wait}
     /* The real server-bound ready buttons are moved into the visible lobby slot. */
-    #match-acceptance-panel:not([hidden]){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+    #match-acceptance-panel:not([hidden]){visibility:hidden!important;opacity:0!important;pointer-events:none!important}\n    #vortex-mm-room #match-acceptance-panel:not([hidden]){visibility:visible!important;opacity:1!important;pointer-events:auto!important}\n    #vortex-mm-room .mm-ready-slot[hidden],#vortex-mm-room .mm-room-details[hidden]{display:none!important}
     #vortex-mm-room .mm-ready-slot:empty{display:none}
     #vortex-mm-room .mm-ready-slot{margin-top:14px;padding:11px;border:1px solid #9a79ed66;border-radius:14px;background:linear-gradient(135deg,#211b38,#121d2b)}\n    #vortex-mm-room .mm-room-details{margin-top:14px;padding:14px;border:1px solid #55b99b66;border-radius:14px;background:linear-gradient(135deg,#142c2a,#121d2b)}\n    #vortex-mm-room .mm-room-details:empty{display:none}\n    #vortex-mm-room .mm-room-details>strong{display:block;margin-bottom:10px;color:#8ce0bd;font-size:11px;letter-spacing:.12em}\n    #vortex-mm-room .mm-room-row{display:grid;grid-template-columns:75px minmax(0,1fr) auto;align-items:center;gap:7px;padding:8px 0;border-top:1px solid #ffffff18}\n    #vortex-mm-room .mm-room-row span{color:#a7b9b2;font-size:9px}\n    #vortex-mm-room .mm-room-row b{font-size:13px;overflow-wrap:anywhere}\n    #vortex-mm-room .mm-room-row button{width:auto;padding:8px;border:1px solid #55b99b66;background:#24594b;font-size:8px}
     #vortex-mm-room .mm-ready-slot .match-acceptance-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0!important}
@@ -72,55 +72,53 @@
   function sync(){
     if(!opened)return;
     const offerPanel=$("match-acceptance-panel"),readySlot=$("mm-ready-slot"),roomSlot=$("mm-room-details");
-    const activeRoom=document.querySelector("#matches-active .active-match-room");
+    const activeCard=document.querySelector("#matches-active .active-match-card");
+    const activeRoom=activeCard?.querySelector(".active-match-room");
     const roomRows=activeRoom?[...activeRoom.querySelectorAll(".active-match-room-row")].map(row=>({
       label:row.querySelector("span")?.textContent?.trim()||"ДАННЫЕ",
       value:row.querySelector("strong")?.textContent?.trim()||""
     })).filter(row=>row.value):[];
-    const roomSignature=JSON.stringify(roomRows);
+    const roomCreated=roomRows.length>0;
+    const offerActive=Boolean(offerPanel&&!offerPanel.hidden);
+    if(readySlot&&offerPanel){
+      if(offerPanel.parentElement!==readySlot)readySlot.replaceChildren(offerPanel);
+      readySlot.hidden=!offerActive||roomCreated;
+    }
     if(roomSlot){
-      if(roomRows.length){
-        readySlot.hidden=true;
-        roomSlot.hidden=false;
-        if(roomSignature!==roomDetailsSignature){
-          roomDetailsSignature=roomSignature;
-          roomSlot.replaceChildren();
-          const heading=document.createElement("strong");heading.textContent="КОМНАТА СОЗДАНА · МОЖНО ЗАХОДИТЬ";roomSlot.append(heading);
-          roomRows.forEach(row=>{
-            const line=document.createElement("div");line.className="mm-room-row";
-            const label=document.createElement("span");label.textContent=row.label;
-            const value=document.createElement("b");value.textContent=row.value;
-            const copy=document.createElement("button");copy.type="button";copy.textContent="КОПИРОВАТЬ";
-            copy.addEventListener("click",async()=>{
-              try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(row.value);else if(window.Telegram?.WebApp?.Clipboard?.writeText)window.Telegram.WebApp.Clipboard.writeText(row.value);else throw new Error("CLIPBOARD_UNAVAILABLE");copy.textContent="ГОТОВО";}catch(_){copy.textContent="ОШИБКА";}
-              setTimeout(()=>{if(copy.isConnected)copy.textContent="КОПИРОВАТЬ";},1400);
-            });
-            line.append(label,value,copy);roomSlot.append(line);
+      roomSlot.hidden=false;
+      roomSlot.replaceChildren();
+      if(roomCreated){
+        const heading=document.createElement("strong");heading.textContent="КОМНАТА СОЗДАНА · МОЖНО ЗАХОДИТЬ";roomSlot.append(heading);
+        roomRows.forEach(row=>{
+          const line=document.createElement("div");line.className="mm-room-row";
+          const label=document.createElement("span");label.textContent=row.label;
+          const value=document.createElement("b");value.textContent=row.value;
+          const copy=document.createElement("button");copy.type="button";copy.textContent="КОПИРОВАТЬ";
+          copy.addEventListener("click",async()=>{
+            try{
+              if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(row.value);
+              else if(window.Telegram?.WebApp?.Clipboard?.writeText)window.Telegram.WebApp.Clipboard.writeText(row.value);
+              else throw new Error("CLIPBOARD_UNAVAILABLE");
+              copy.textContent="ГОТОВО";
+            }catch(_){copy.textContent="ОШИБКА";}
+            setTimeout(()=>{if(copy.isConnected)copy.textContent="КОПИРОВАТЬ";},1400);
           });
-        }
+          line.append(label,value,copy);roomSlot.append(line);
+        });
+      }else if(activeCard&&!offerActive){
+        const heading=document.createElement("strong");heading.textContent="МАТЧ ПОДТВЕРЖДЁН";roomSlot.append(heading);
+        const note=document.createElement("p");note.textContent="Все участники подтвердили матч. Ожидаем, пока администратор добавит название комнаты и пароль.";roomSlot.append(note);
       }else{
         roomSlot.hidden=true;
-        roomSlot.replaceChildren();
-        roomDetailsSignature="";
-        readySlot.hidden=false;
       }
-    }
-    // Keep the real server-bound buttons in the lobby until the server removes the offer.
-    const readyActions=offerPanel?.querySelector(".match-acceptance-actions")
-      ||readySlot?.querySelector(".match-acceptance-actions");
-    if(readySlot&&!roomRows.length){
-      if(offerPanel?.hidden){readySlot.replaceChildren();}
-      else if(readyActions&&readyActions.parentElement!==readySlot){readySlot.replaceChildren(readyActions);}
     }
     $("mm-title").textContent=currentMode();
     const countText=$("match-search-count")?.textContent?.trim()||"0 / 2";
     const bits=countText.split("/");
     const found=Math.max(0,Number(bits[0])||0);
     const required=Math.max(2,Number(bits[1])||({"1v1":2,"4v4":8,"5v5":10,"melee1v1":2,"melee2v2":4})[modeKey()]||2);
-    const mode=modeKey(), perTeam=({"1v1":1,"4v4":4,"5v5":5,"melee1v1":1,"melee2v2":2})[mode]||1;
+    const mode=modeKey(),perTeam=({"1v1":1,"4v4":4,"5v5":5,"melee1v1":1,"melee2v2":2})[mode]||1;
     const pct=Math.min(100,Math.round(found/required*100));
-    const offerActive=Boolean(offerPanel&&!offerPanel.hidden);
-    const roomCreated=roomRows.length>0;
     const foundPending=$("match-search-start")?.textContent?.includes("МАТЧ НАЙДЕН");
     if(roomCreated){
       $("mm-state").textContent="КОМНАТА СОЗДАНА";
@@ -130,9 +128,13 @@
       $("mm-state").textContent="ПОДТВЕРДИ УЧАСТИЕ";
       $("mm-sub").textContent=$("match-acceptance-sub")?.textContent?.trim()||"Состав собран. Ожидаем подтверждения игроков.";
       $("mm-progress-fill").style.width="100%";
+    }else if(activeCard){
+      $("mm-state").textContent="МАТЧ ПОДТВЕРЖДЁН";
+      $("mm-sub").textContent="Все участники готовы. Ожидаем данные игровой комнаты.";
+      $("mm-progress-fill").style.width="100%";
     }else if(foundPending){
       $("mm-state").textContent="МАТЧ НАЙДЕН · ПОДГОТОВКА";
-      $("mm-sub").textContent="Состав собран. Загружаем подтверждение и комнату.";
+      $("mm-sub").textContent="Состав собран. Загружаем подтверждение.";
       $("mm-progress-fill").style.width="100%";
     }else{
       $("mm-state").textContent=found>=required?"СОСТАВ СОБРАН · ФОРМИРУЕМ МАТЧ":"ПОИСК СОПЕРНИКОВ";
