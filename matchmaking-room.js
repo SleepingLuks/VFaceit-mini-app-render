@@ -103,13 +103,18 @@
     if(syncTimer)clearInterval(syncTimer);syncTimer=setInterval(sync,1000);
   }
   function close(){opened=false;layer.classList.remove("open");observer?.disconnect();if(syncTimer)clearInterval(syncTimer);syncTimer=null;}
-  window.addEventListener("vortex:match-search-started",()=>{
-    open();
-  });
-  window.addEventListener("vortex:match-search-cancelled",close);
+  document.addEventListener("click",event=>{
+    const target=event.target.closest?.("#match-search-start");
+    if(!target)return;
+    if(target.textContent==="НАЧАТЬ ПОИСК"||target.textContent==="ОТМЕНИТЬ ПОИСК"&&target.disabled===false){
+      if(target.textContent==="НАЧАТЬ ПОИСК")open();
+      else if(opened)close();
+    }
+  },true);
   layer.querySelector("#mm-cancel").addEventListener("click",()=>{
     const button=$("match-search-start");
     if(button&&!button.disabled&&button.textContent==="ОТМЕНИТЬ ПОИСК")button.click();
+    close();
   });
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync();});
 })();
