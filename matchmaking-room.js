@@ -2,7 +2,7 @@
   if (window.__vortexMatchmakingRoomBridge) return;
   window.__vortexMatchmakingRoomBridge = true;
   const $ = id => document.getElementById(id);
-  let opened = false, observer = null, syncTimer = null;
+  let opened = false, syncTimer = null;
   const style = document.createElement("style");
   style.textContent = `
     #vortex-mm-room{position:fixed;z-index:99999;inset:0;overflow:auto;background:rgba(8,7,19,.98);color:#f1eff9;font-family:Inter,system-ui,sans-serif;display:none;padding:calc(16px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}
@@ -97,12 +97,10 @@
   }
   function open(){
     opened=true;layer.classList.add("open");sync();
-    if(observer)observer.disconnect();
-    observer=new MutationObserver(sync);
-    ["match-search-count","match-search-found","match-acceptance-panel","match-search-start"].forEach(id=>{const node=$(id);if(node)observer.observe(node,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class"]});});
-    if(syncTimer)clearInterval(syncTimer);syncTimer=setInterval(sync,1000);
+    if(syncTimer)clearInterval(syncTimer);
+    syncTimer=setInterval(()=>{if(opened)sync();},900);
   }
-  function close(){opened=false;layer.classList.remove("open");observer?.disconnect();if(syncTimer)clearInterval(syncTimer);syncTimer=null;}
+  function close(){opened=false;layer.classList.remove("open");if(syncTimer)clearInterval(syncTimer);syncTimer=null;}
   document.addEventListener("click",event=>{
     const target=event.target.closest?.("#match-search-start");
     if(!target)return;
@@ -110,7 +108,7 @@
       if(target.textContent==="НАЧАТЬ ПОИСК")open();
       else if(opened)close();
     }
-  },true);
+  },false);
   layer.querySelector("#mm-cancel").addEventListener("click",()=>{
     const button=$("match-search-start");
     if(button&&!button.disabled&&button.textContent==="ОТМЕНИТЬ ПОИСК")button.click();
