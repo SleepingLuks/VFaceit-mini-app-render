@@ -6994,7 +6994,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const count=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members.length:1;
         target.textContent=count>1?"БЫСТРАЯ СИНХРОНИЗАЦИЯ · АКТИВНА":"СИНХРОНИЗАЦИЯ · АКТИВНА";
       }
-      setInterval(()=>{updateMatchSearchStatus();updatePartySyncTimer();},1000);
+      setInterval(()=>{if(document.hidden)return;updateMatchSearchStatus();updatePartySyncTimer();},1000);
       function syncMatchSearchButton(){
         const button=$("match-search-start");if(!button)return;
         const party=matchPartyState?.party;
@@ -10453,6 +10453,24 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 @keyframes vx-live-texture-drift{0%{background-position:0 0;transform:scale(1)}100%{background-position:130px -90px;transform:scale(1.08)}}
 @keyframes vx-live-light-pulse{0%,100%{opacity:.15;transform:scale(.92) rotate(-4deg)}50%{opacity:.85;transform:scale(1.12) rotate(4deg)}}
 @keyframes vx-live-event-flare{0%,84%,100%{opacity:0;transform:scale(.8)}87%{opacity:.9;transform:scale(1.12)}91%{opacity:.2;transform:scale(1.35)}}
+
+
+/* Runtime performance: stop decorative CSS animation work while the Mini App is backgrounded. */
+body.vx-page-hidden *,
+body.vx-page-hidden *::before,
+body.vx-page-hidden *::after {
+  animation-play-state: paused !important;
+}
 </style>
+
+<script>
+(() => {
+  const syncPageVisibility = () => {
+    if (document.body) document.body.classList.toggle("vx-page-hidden", document.hidden);
+  };
+  syncPageVisibility();
+  document.addEventListener("visibilitychange", syncPageVisibility, { passive: true });
+})();
+</script>
 </body>
 </html>
