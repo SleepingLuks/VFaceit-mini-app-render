@@ -1,16 +1,16 @@
-import {createScene} from "./scene-core.js?v=18";
-import cosmos from "./cosmos.js?v=18";
-import singularity from "./singularity.js?v=18";
-import vortex from "./vortex.js?v=18";
-import rift from "./rift.js?v=18";
-import city from "./neon-city.js?v=18";
-import lava from "./lava.js?v=18";
-import aurora from "./aurora.js?v=18";
-import storm from "./thunderstorm.js?v=18";
-import forest from "./magic-forest.js?v=18";
-import desert from "./desert.js?v=18";
-import ocean from "./ocean.js?v=18";
-import digital from "./digital-rain.js?v=18";
+import {createScene} from "./scene-core.js?v=19";
+import cosmos from "./cosmos.js?v=19";
+import singularity from "./singularity.js?v=19";
+import vortex from "./vortex.js?v=19";
+import rift from "./rift.js?v=19";
+import city from "./neon-city.js?v=19";
+import lava from "./lava.js?v=19";
+import aurora from "./aurora.js?v=19";
+import storm from "./thunderstorm.js?v=19";
+import forest from "./magic-forest.js?v=19";
+import desert from "./desert.js?v=19";
+import ocean from "./ocean.js?v=19";
+import digital from "./digital-rain.js?v=19";
 const electric={id:"electric-network",name:"Электрическая сеть",rarity:"epic",create:()=>createScene("electric-network","Электрическая сеть","epic"),renderer:"2d"};
 const synth={id:"synthwave",name:"Синтвейв-закат",rarity:"epic",create:()=>createScene("synthwave","Синтвейв-закат","epic"),renderer:"2d"};
 const violet={id:"violet",name:"Фиолетовый импульс",rarity:"epic",create:()=>createScene("violet","Фиолетовый импульс","epic"),renderer:"2d"};
@@ -19,7 +19,7 @@ const cyber={id:"cyber-glitch",name:"Кибер-глитч",rarity:"epic",create
 const ice={id:"ice-storm",name:"Ледяной шторм",rarity:"legendary",create:()=>createScene("ice-storm","Ледяной шторм","legendary"),renderer:"2d"};
 const emerald={id:"emerald-fog",name:"Изумрудный туман",rarity:"legendary",create:()=>createScene("emerald-fog","Изумрудный туман","legendary"),renderer:"2d"};
 const abyss={id:"abyss",name:"Тёмная бездна",rarity:"legendary",create:()=>createScene("abyss","Тёмная бездна","legendary"),renderer:"2d"};
-import {createEventScheduler} from "./events.js?v=18";
+import {createEventScheduler} from "./events.js?v=19";
 
 export const backgrounds=[cosmos,singularity,vortex,rift,city,lava,aurora,storm,forest,desert,ocean,digital,electric,synth,violet,gold,cyber,ice,emerald,abyss],registry=Object.fromEntries(backgrounds.map(x=>[x.id,x]));
 const aliases={background_nebula:"cosmos",background_singularity:"singularity",background_vortex_funnel:"vortex",background_vortex:"vortex",background_rift:"rift",background_night_city:"neon-city",background_cyber_glitch:"cyber-glitch",background_cyber:"cyber-glitch",background_lava:"lava",background_aurora:"aurora",background_ice_storm:"ice-storm",background_thunderstorm:"thunderstorm",background_storm:"thunderstorm",background_emerald_fog:"emerald-fog",background_desert:"desert",background_abyss:"abyss",background_matrix_rain:"digital-rain",background_electric_network:"electric-network",background_synthwave:"synthwave",background_violet:"violet",background_golden_champion:"golden-champion",achievement_season_champion:"cosmos",achievement_streak_10:"lava",achievement_veteran:"emerald-fog"};
