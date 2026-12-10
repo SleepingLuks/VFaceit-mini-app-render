@@ -5605,6 +5605,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       let lastMatchOfferSignalId=null;
       let lastMatchOfferRenderKey=null;
       let matchOfferActionInFlight=false;
+      let matchOfferRequestInFlight=false;
       const vortexSoundStorageKey="vortex-match-sound-enabled";
       const vortexSoundVolumeKey="vortex-match-sound-volume";
       const vortexSoundToggle=$("vortex-sound-enabled");
@@ -5713,8 +5714,9 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         else updateVortexSoundStatus("Звук уведомления воспроизведён");
       }
       async function loadMatchOffer(){
-        if(matchOfferActionInFlight)return;
+        if(matchOfferActionInFlight||matchOfferRequestInFlight)return;
         const panel=$("match-acceptance-panel");if(!panel)return;
+        matchOfferRequestInFlight=true;
         try{
           const data=await api("/api/v1/competitive/matches/offer"),offer=data.offer;
           if(!offer){panel.hidden=true;panel.replaceChildren();lastMatchOfferSignalId=null;lastMatchOfferRenderKey=null;syncMatchSearchButton();return;}
@@ -5725,6 +5727,9 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const deadlineMs=Date.parse(rawDeadline&&!deadlineHasZone?rawDeadline+"Z":rawDeadline);
           const remaining=Number.isFinite(deadlineMs)?Math.max(0,Math.ceil((deadlineMs-Date.now())/1000)):0;
           if(renderKey===lastMatchOfferRenderKey){
+            // A poll may have hidden the shell while the same offer remained active.
+            // Restore visibility without rebuilding or replacing the live action buttons.
+            panel.hidden=false;
             const clock=panel.querySelector(".match-acceptance-clock");
             if(clock)clock.textContent="00:"+String(remaining).padStart(2,"0");
             const readyButtons=[panel.querySelector(".match-accept-btn"),panel.querySelector(".match-decline-btn"),document.querySelector("#mm-ready-slot .match-accept-btn"),document.querySelector("#mm-ready-slot .match-decline-btn")].filter(Boolean);
@@ -5777,6 +5782,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           if(remaining<=0){accept.textContent="ВРЕМЯ ИСТЕКЛО";accept.disabled=true;decline.disabled=true;}
           actions.append(accept,decline);panel.append(actions);
         }catch(error){/* transient network failures are retried by the next poll */}
+        finally{matchOfferRequestInFlight=false;}
       }
 
       async function loadProfile() {
