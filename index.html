@@ -2959,6 +2959,14 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
 @keyframes vx-rise{0%{transform:translate(0,22px) scale(.5);opacity:0}18%{opacity:1}100%{transform:translate(var(--particle-drift),-125px) scale(.15);opacity:0}}
 @keyframes vx-confetti{0%{transform:translate(0,-10px) rotate(0);opacity:0}12%{opacity:1}100%{transform:translate(var(--particle-drift),135%) rotate(540deg);opacity:0}}
 @keyframes vx-glitch-piece{0%,88%,100%{transform:translateX(0);opacity:0}90%{transform:translateX(18px);opacity:1}93%{transform:translateX(-16px);opacity:.8}96%{opacity:0}}
+.profile>.vortex-profile-effects[data-effect="violet"]::before{inset:-35%;background:radial-gradient(ellipse at 22% 70%,rgba(178,92,255,.38),transparent 42%),radial-gradient(ellipse at 80% 18%,rgba(116,85,255,.3),transparent 46%);filter:blur(12px);animation:vx-violet-wave 8s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="violet"]::after{inset:0;background:linear-gradient(115deg,transparent 20%,rgba(211,160,255,.2) 48%,transparent 72%);background-size:220% 100%;animation:vx-aurora-glow 7s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="storm"]::before{inset:-20%;background:radial-gradient(ellipse at 72% 15%,rgba(120,145,255,.28),transparent 38%),linear-gradient(145deg,transparent 25%,rgba(115,135,255,.09) 50%,transparent 70%);filter:blur(9px);animation:vx-storm 7s ease-in-out infinite alternate}
+.profile>.vortex-profile-effects[data-effect="storm"]::after{inset:-25%;background:repeating-linear-gradient(125deg,transparent 0 38px,rgba(190,205,255,.28) 39px,transparent 41px 75px);opacity:.65;animation:vx-meteor-shower 3.2s linear infinite}
+.profile>.vortex-profile-effects[data-effect="storm"] .vortex-profile-particle{top:-18%;width:2px!important;height:25px!important;border-radius:99px!important;background:linear-gradient(180deg,transparent,#fff,rgba(170,190,255,.5),transparent)!important;box-shadow:0 0 9px rgba(170,190,255,.8)!important;animation-name:vx-meteor!important;animation-timing-function:linear}
+@keyframes vx-violet-wave{to{transform:translate(12%,-8%) scale(1.15)}}
+@keyframes vx-meteor-shower{to{background-position:90px 180px}}
+@keyframes vx-meteor{0%{transform:translate3d(0,-25px,0) rotate(22deg);opacity:0}12%{opacity:1}100%{transform:translate3d(var(--particle-drift),145%,0) rotate(22deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.profile>.vortex-profile-effects[data-effect]::before,.profile>.vortex-profile-effects[data-effect]::after{animation:none!important}}
 </style>
 <style id="vortex-background-preview-ui">
