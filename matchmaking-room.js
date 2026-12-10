@@ -71,9 +71,16 @@
   }
   function sync(){
     if(!opened)return;
-    const offerPanel=$("match-acceptance-panel"),readyActions=offerPanel?.querySelector(".match-acceptance-actions"),readySlot=$("mm-ready-slot");
-    if(readyActions&&readySlot){if(readyActions.parentElement!==readySlot)readySlot.replaceChildren(readyActions);}
-    else if(readySlot)readySlot.replaceChildren();
+    const offerPanel=$("match-acceptance-panel"),readySlot=$("mm-ready-slot");
+    // Keep the real server-bound actions in the lobby slot. Once moved, they
+    // are no longer descendants of offerPanel; never clear them just because
+    // the original panel no longer contains them.
+    const readyActions=offerPanel?.querySelector(".match-acceptance-actions")
+      ||readySlot?.querySelector(".match-acceptance-actions");
+    if(readySlot){
+      if(offerPanel?.hidden){readySlot.replaceChildren();}
+      else if(readyActions&&readyActions.parentElement!==readySlot){readySlot.replaceChildren(readyActions);}
+    }
     $("mm-title").textContent=currentMode();
     const countText=$("match-search-count")?.textContent?.trim()||"0 / 2";
     const bits=countText.split("/");
