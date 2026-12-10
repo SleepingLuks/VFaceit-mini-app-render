@@ -5776,7 +5776,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             clanButton.setAttribute("aria-label","Открыть клан "+String(player.clan.name||player.clan.tag||""));
             clanButton.addEventListener("click",()=>openClanCard(player.clan.id));
             clanBadge.append(clanButton);
-            const playerRole=$("faceit-id");if(playerRole)playerRole.insertAdjacentElement("afterend",clanBadge);else playerName.insertAdjacentElement("afterend",clanBadge);
+            // Keep the clan tag beside the nickname inside .profile-name-row; PLAYER stays above it.
           }else playerName.parentNode.insertBefore(playerName,clanBadge);
           $("faceit-id").textContent = isAdminUser ? "ADMIN" : "PLAYER";
           $("wins").textContent = p.wins;
@@ -7710,7 +7710,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         if (ownClanBadge) {
           ownClanBadge.replaceChildren();ownClanBadge.hidden=!p.clan;
           if(p.clan){const clanButton=document.createElement("button");clanButton.type="button";clanButton.className="social-btn";clanButton.textContent="["+p.clan.tag+"]";clanButton.addEventListener("click",()=>openClanCard(p.clan.id));ownClanBadge.append(clanButton);}
-          const publicRole=field("faceit-id");if(publicRole)publicRole.insertAdjacentElement("afterend",ownClanBadge);
+          // Keep the public clan tag beside the nickname inside .profile-name-row.
         }
         const ratings = Array.isArray(data.ratings) ? data.ratings : [];
         const primary = ratings.find(x => x.mode === "1v1") || ratings[0] || {};
