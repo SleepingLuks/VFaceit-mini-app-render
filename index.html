@@ -9383,33 +9383,67 @@ body.admin-theme .player-profile-window .profile.profile-bg-nebula{
       motionInput?.addEventListener("change",()=>setVortexBackgroundMotion(motionInput.checked));
       const parallaxInput=$("vortex-background-parallax");
       let parallaxEnabled=false;
+      let parallaxBase=null;
       try{parallaxEnabled=localStorage.getItem("vortex-background-parallax")==="on";}catch(_){}
       if(parallaxInput)parallaxInput.checked=parallaxEnabled;
-      const onProfileOrientation=event=>{
+      const paintProfileParallax=(gamma,beta)=>{
         if(!parallaxEnabled||!backgroundMotionEnabled)return;
-        const x=Math.max(-14,Math.min(14,Number(event.gamma)||0))*0.7;
-        const y=Math.max(-14,Math.min(14,(Number(event.beta)||0)-35))*0.45;
+        if(!Number.isFinite(gamma)||!Number.isFinite(beta))return;
+        if(!parallaxBase)parallaxBase={gamma,beta};
+        const x=Math.max(-18,Math.min(18,(gamma-parallaxBase.gamma)*0.85));
+        const y=Math.max(-14,Math.min(14,(beta-parallaxBase.beta)*0.65));
         document.querySelectorAll(".profile[data-vortex-background]").forEach(card=>{
           card.style.setProperty("--vortex-parallax-x",x.toFixed(1)+"px");
           card.style.setProperty("--vortex-parallax-y",y.toFixed(1)+"px");
         });
       };
+      const onProfileOrientation=event=>{
+        if(event.gamma==null||event.beta==null)return;
+        paintProfileParallax(Number(event.gamma),Number(event.beta));
+      };
+      const onProfileMotion=event=>{
+        const g=event.accelerationIncludingGravity;
+        if(!g||g.x==null||g.y==null||g.z==null)return;
+        const gamma=Math.atan2(Number(g.x),Math.sqrt(Number(g.y)**2+Number(g.z)**2))*180/Math.PI;
+        const beta=Math.atan2(Number(g.y),Math.sqrt(Number(g.x)**2+Number(g.z)**2))*180/Math.PI;
+        paintProfileParallax(gamma,beta);
+      };
+      function clearProfileParallax(){
+        parallaxBase=null;
+        document.querySelectorAll(".profile[data-vortex-background]").forEach(card=>{
+          card.style.removeProperty("--vortex-parallax-x");
+          card.style.removeProperty("--vortex-parallax-y");
+        });
+      }
       async function setVortexParallax(enabled){
-        if(!("DeviceOrientationEvent" in window)){if(parallaxInput)parallaxInput.checked=false;return;}
-        if(enabled&&typeof DeviceOrientationEvent.requestPermission==="function"){
-          try{const permission=await DeviceOrientationEvent.requestPermission();if(permission!=="granted")enabled=false;}catch(_){enabled=false;}
+        if(enabled){
+          let permissionGranted=true;
+          try{
+            if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
+              permissionGranted=(await DeviceOrientationEvent.requestPermission())==="granted";
+            }else if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
+              permissionGranted=(await DeviceMotionEvent.requestPermission())==="granted";
+            }
+          }catch(_){permissionGranted=false;}
+          if(!permissionGranted)enabled=false;
         }
         parallaxEnabled=!!enabled;
         if(parallaxInput)parallaxInput.checked=parallaxEnabled;
         try{localStorage.setItem("vortex-background-parallax",parallaxEnabled?"on":"off");}catch(_){}
         window.removeEventListener("deviceorientation",onProfileOrientation);
-        if(parallaxEnabled)window.addEventListener("deviceorientation",onProfileOrientation,{passive:true});
-        else document.querySelectorAll(".profile[data-vortex-background]").forEach(card=>{card.style.removeProperty("--vortex-parallax-x");card.style.removeProperty("--vortex-parallax-y");});
+        window.removeEventListener("devicemotion",onProfileMotion);
+        if(parallaxEnabled){
+          parallaxBase=null;
+          window.addEventListener("deviceorientation",onProfileOrientation,{passive:true});
+          window.addEventListener("devicemotion",onProfileMotion,{passive:true});
+        }else clearProfileParallax();
       }
       if(parallaxInput&&!parallaxInput.checked)parallaxEnabled=false;
       parallaxInput?.addEventListener("change",()=>setVortexParallax(parallaxInput.checked));
-      if(parallaxEnabled&&typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission!=="function")setVortexParallax(true);
-      else if(parallaxEnabled){parallaxEnabled=false;if(parallaxInput)parallaxInput.checked=false;}
+      if(parallaxEnabled){
+        window.addEventListener("deviceorientation",onProfileOrientation,{passive:true});
+        window.addEventListener("devicemotion",onProfileMotion,{passive:true});
+      }
       document.addEventListener("pointerdown",event=>{
         const card=event.target.closest?.(".profile[data-vortex-background]");
         if(!card||event.target.closest("button,a"))return;
