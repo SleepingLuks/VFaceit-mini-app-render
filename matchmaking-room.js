@@ -2,7 +2,7 @@
   if (window.__vortexMatchmakingRoomBridge) return;
   window.__vortexMatchmakingRoomBridge = true;
   const $ = id => document.getElementById(id);
-  let opened = false, syncTimer = null, cancelPoll = null, cancelRequested = false;
+  let opened = false, syncTimer = null, cancelPoll = null, cancelRequested = false, roomDetailsSignature = "";
   const style = document.createElement("style");
   style.textContent = `
     #vortex-mm-room{position:fixed;z-index:99999;inset:0;overflow:auto;background:rgba(8,7,19,.98);color:#f1eff9;font-family:Inter,system-ui,sans-serif;display:none;padding:calc(16px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}
@@ -34,7 +34,7 @@
     /* The real server-bound ready buttons are moved into the visible lobby slot. */
     #match-acceptance-panel:not([hidden]){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
     #vortex-mm-room .mm-ready-slot:empty{display:none}
-    #vortex-mm-room .mm-ready-slot{margin-top:14px;padding:11px;border:1px solid #9a79ed66;border-radius:14px;background:linear-gradient(135deg,#211b38,#121d2b)}
+    #vortex-mm-room .mm-ready-slot{margin-top:14px;padding:11px;border:1px solid #9a79ed66;border-radius:14px;background:linear-gradient(135deg,#211b38,#121d2b)}\n    #vortex-mm-room .mm-room-details{margin-top:14px;padding:14px;border:1px solid #55b99b66;border-radius:14px;background:linear-gradient(135deg,#142c2a,#121d2b)}\n    #vortex-mm-room .mm-room-details:empty{display:none}\n    #vortex-mm-room .mm-room-details>strong{display:block;margin-bottom:10px;color:#8ce0bd;font-size:11px;letter-spacing:.12em}\n    #vortex-mm-room .mm-room-row{display:grid;grid-template-columns:75px minmax(0,1fr) auto;align-items:center;gap:7px;padding:8px 0;border-top:1px solid #ffffff18}\n    #vortex-mm-room .mm-room-row span{color:#a7b9b2;font-size:9px}\n    #vortex-mm-room .mm-room-row b{font-size:13px;overflow-wrap:anywhere}\n    #vortex-mm-room .mm-room-row button{width:auto;padding:8px;border:1px solid #55b99b66;background:#24594b;font-size:8px}
     #vortex-mm-room .mm-ready-slot .match-acceptance-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0!important}
     #vortex-mm-room .mm-ready-slot .match-acceptance-actions button{min-height:52px!important;margin:0!important;padding:12px 8px!important;border-radius:11px!important;font-size:10px!important;font-weight:900!important;letter-spacing:.04em!important;pointer-events:auto!important;visibility:visible!important}
     #vortex-mm-room .mm-ready-slot .match-accept-btn{border:1px solid #9a79ed;background:linear-gradient(110deg,#6541b4,#267f9b)}
@@ -49,7 +49,7 @@
     <section class="mm-status"><b id="mm-state">ПОИСК СОПЕРНИКОВ</b><p id="mm-sub">Подбираем игроков с подходящим рейтингом. Карты откроются после формирования матча.</p><div class="mm-progress"><i id="mm-progress-fill"></i></div></section>
     <div class="mm-maps">${[1,2,3,4,5].map(n=>'<div class="mm-map"><b>ARENA-0'+n+'</b><small>ОТКРОЕТСЯ ПОЗЖЕ</small></div>').join("")}</div>
     <div class="mm-teams"><section class="mm-team"><div class="mm-team-head"><b>КОМАНДА A</b><small id="mm-a-count">0 / 1</small></div><div id="mm-a"></div></section><section class="mm-team"><div class="mm-team-head"><b>КОМАНДА B</b><small id="mm-b-count">0 / 1</small></div><div id="mm-b"></div></section></div>
-    <div class="mm-ready-slot" id="mm-ready-slot" aria-live="polite"></div>
+    <div class="mm-ready-slot" id="mm-ready-slot" aria-live="polite"></div>\n    <div class="mm-room-details" id="mm-room-details" aria-live="polite"></div>
     <div class="mm-actions"><button type="button" id="mm-cancel">ОТМЕНИТЬ ПОИСК</button></div>
   </main>`;
   document.body.appendChild(layer);
@@ -71,13 +71,44 @@
   }
   function sync(){
     if(!opened)return;
-    const offerPanel=$("match-acceptance-panel"),readySlot=$("mm-ready-slot");
-    // Keep the real server-bound actions in the lobby slot. Once moved, they
-    // are no longer descendants of offerPanel; never clear them just because
-    // the original panel no longer contains them.
+    const offerPanel=$("match-acceptance-panel"),readySlot=$("mm-ready-slot"),roomSlot=$("mm-room-details");
+    const activeRoom=document.querySelector("#matches-active .active-match-room");
+    const roomRows=activeRoom?[...activeRoom.querySelectorAll(".active-match-room-row")].map(row=>({
+      label:row.querySelector("span")?.textContent?.trim()||"ДАННЫЕ",
+      value:row.querySelector("strong")?.textContent?.trim()||""
+    })).filter(row=>row.value):[];
+    const roomSignature=JSON.stringify(roomRows);
+    if(roomSlot){
+      if(roomRows.length){
+        readySlot.hidden=true;
+        roomSlot.hidden=false;
+        if(roomSignature!==roomDetailsSignature){
+          roomDetailsSignature=roomSignature;
+          roomSlot.replaceChildren();
+          const heading=document.createElement("strong");heading.textContent="КОМНАТА СОЗДАНА · МОЖНО ЗАХОДИТЬ";roomSlot.append(heading);
+          roomRows.forEach(row=>{
+            const line=document.createElement("div");line.className="mm-room-row";
+            const label=document.createElement("span");label.textContent=row.label;
+            const value=document.createElement("b");value.textContent=row.value;
+            const copy=document.createElement("button");copy.type="button";copy.textContent="КОПИРОВАТЬ";
+            copy.addEventListener("click",async()=>{
+              try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(row.value);else if(window.Telegram?.WebApp?.Clipboard?.writeText)window.Telegram.WebApp.Clipboard.writeText(row.value);else throw new Error("CLIPBOARD_UNAVAILABLE");copy.textContent="ГОТОВО";}catch(_){copy.textContent="ОШИБКА";}
+              setTimeout(()=>{if(copy.isConnected)copy.textContent="КОПИРОВАТЬ";},1400);
+            });
+            line.append(label,value,copy);roomSlot.append(line);
+          });
+        }
+      }else{
+        roomSlot.hidden=true;
+        roomSlot.replaceChildren();
+        roomDetailsSignature="";
+        readySlot.hidden=false;
+      }
+    }
+    // Keep the real server-bound buttons in the lobby until the server removes the offer.
     const readyActions=offerPanel?.querySelector(".match-acceptance-actions")
       ||readySlot?.querySelector(".match-acceptance-actions");
-    if(readySlot){
+    if(readySlot&&!roomRows.length){
       if(offerPanel?.hidden){readySlot.replaceChildren();}
       else if(readyActions&&readyActions.parentElement!==readySlot){readySlot.replaceChildren(readyActions);}
     }
