@@ -12,7 +12,8 @@ import ocean from "./ocean.js?v=22";
 import digital from "./digital-rain.js?v=22";
 import quantum from "./quantum-crown.js?v=23";
 import mist from "./neon-mist.js?v=1";
-import phoenix from "./obsidian-phoenix.js?v=1";\nimport opal from "./opal-tide.js?v=1";
+import phoenix from "./obsidian-phoenix.js?v=1";
+import opal from "./opal-tide.js?v=2";
 import {createEventScheduler} from "./events.js?v=23";
 
 export const backgrounds=[cosmos,singularity,vortex,rift,city,lava,aurora,storm,forest,desert,ocean,digital,quantum,mist,phoenix,opal],registry=Object.fromEntries(backgrounds.map(x=>[x.id,x]));
