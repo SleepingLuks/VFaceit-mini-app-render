@@ -14,10 +14,25 @@ import quantum from "./quantum-crown.js?v=23";
 import mist from "./neon-mist.js?v=1";
 import phoenix from "./obsidian-phoenix.js?v=1";
 import opal from "./opal-tide.js?v=2";
+import electricNetwork from "./electric-network.js?v=1";
+import synthwave from "./synthwave.js?v=1";
+import violet from "./violet.js?v=1";
+import goldenChampion from "./golden-champion.js?v=1";
+import cyberGlitch from "./cyber-glitch.js?v=1";
+import iceStorm from "./ice-storm.js?v=1";
+import emeraldFog from "./emerald-fog.js?v=1";
+import abyss from "./abyss.js?v=1";
+import solarFlare from "./solar-flare.js?v=1";
+import crystalShards from "./crystal-shards.js?v=1";
+import plasmaArcs from "./plasma-arcs.js?v=1";
+import spectralWaves from "./spectral-waves.js?v=1";
+import voidPulse from "./void-pulse.js?v=1";
+import stardust from "./stardust.js?v=1";
+import infernoCore from "./inferno-core.js?v=1";
 import {createEventScheduler} from "./events.js?v=23";
 
-export const backgrounds=[cosmos,singularity,vortex,rift,city,lava,aurora,storm,forest,desert,ocean,digital,quantum,mist,phoenix,opal],registry=Object.fromEntries(backgrounds.map(x=>[x.id,x]));
-const aliases={background_nebula:"cosmos",background_singularity:"singularity",background_vortex_funnel:"vortex",background_vortex:"vortex",background_rift:"rift",background_night_city:"neon-city",background_cyber_glitch:"neon-city",background_cyber:"neon-city",background_lava:"lava",background_aurora:"aurora",background_ice_storm:"aurora",background_thunderstorm:"thunderstorm",background_storm:"cosmos",background_emerald_fog:"magic-forest",background_desert:"desert",background_abyss:"ocean",background_matrix_rain:"digital-rain",background_electric_network:"digital-rain",background_synthwave:"desert",background_violet:"desert",background_golden_champion:"desert",achievement_season_champion:"cosmos",achievement_streak_10:"lava",achievement_veteran:"magic-forest",background_quantum_crown:"quantum-crown",background_neon_mist:"neon-mist",background_obsidian_phoenix:"obsidian-phoenix",background_opal_tide:"opal-tide"};
+export const backgrounds=[cosmos,singularity,vortex,rift,city,lava,aurora,storm,forest,desert,ocean,digital,quantum,mist,phoenix,opal,electricNetwork,synthwave,violet,goldenChampion,cyberGlitch,iceStorm,emeraldFog,abyss,solarFlare,crystalShards,plasmaArcs,spectralWaves,voidPulse,stardust,infernoCore],registry=Object.fromEntries(backgrounds.map(x=>[x.id,x]));
+const aliases={background_nebula:"cosmos",background_singularity:"singularity",background_vortex_funnel:"vortex",background_vortex:"vortex",background_rift:"rift",background_night_city:"neon-city",background_cyber_glitch:"neon-city",background_cyber:"neon-city",background_lava:"lava",background_aurora:"aurora",background_ice_storm:"aurora",background_thunderstorm:"thunderstorm",background_storm:"cosmos",background_emerald_fog:"magic-forest",background_desert:"desert",background_abyss:"ocean",background_matrix_rain:"digital-rain",background_electric_network:"digital-rain",background_synthwave:"desert",background_violet:"desert",background_golden_champion:"desert",achievement_season_champion:"cosmos",achievement_streak_10:"lava",achievement_veteran:"magic-forest",background_quantum_crown:"quantum-crown",background_neon_mist:"neon-mist",background_obsidian_phoenix:"obsidian-phoenix",background_opal_tide:"opal-tide",background_electric_network:"electric-network",background_synthwave:"synthwave",background_violet:"violet",background_golden_champion:"golden-champion",background_cyber_glitch:"cyber-glitch",background_ice_storm:"ice-storm",background_emerald_fog:"emerald-fog",background_abyss:"abyss",background_solar_flare:"solar-flare",background_crystal_shards:"crystal-shards",background_plasma_arcs:"plasma-arcs",background_spectral_waves:"spectral-waves",background_void_pulse:"void-pulse",background_stardust:"stardust",background_inferno_core:"inferno-core"};
 const active=new Map(),mobile=matchMedia("(max-width: 700px), (pointer: coarse)");
 const motionKey="vortex-background-motion-enabled",qualityKey="vortex-background-quality-enabled";
 function read(key,fallback){try{const v=localStorage.getItem(key);return v===null?fallback:v==="1"}catch(_){return fallback}}
