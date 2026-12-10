@@ -6820,7 +6820,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         syncMatchSearchButton();
         updateMatchSearchStatus();
         if(wasQueued){closeMapVetoTest();}
-        else if(["4v4","5v5"].includes(selectedMatchMode)){showMapVetoTest(selectedMatchMode);}
         try{
           if(wasQueued){
             await api("/api/v1/matches/queue",{method:"DELETE"});
