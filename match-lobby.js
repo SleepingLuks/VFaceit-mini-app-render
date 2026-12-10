@@ -105,7 +105,7 @@
     ["A","B"].forEach((team,index)=>{const box=document.createElement("section");box.className="vml-team";const head=document.createElement("div");head.className="vml-team-head";const title=document.createElement("b");title.textContent="КОМАНДА "+team;const count=document.createElement("small");count.textContent="1 ИГРОК";head.append(title,count);box.append(head);const p=(s.players||[]).find(x=>x.team===team);if(p)box.append(playerCard(p));teams.append(box);});
     const actions=el("vml-actions");actions.replaceChildren();
     if(s.can_accept){const accept=document.createElement("button");accept.className="vml-btn";accept.textContent="ПРИНЯТЬ МАТЧ";accept.addEventListener("click",()=>act("/accept","POST",{}));actions.append(accept);}
-    if(s.status==="MAP_DECIDED"){const launch=document.createElement("button");launch.className="vml-btn";launch.textContent="КАРТА ОПРЕДЕЛЕНА · ГОТОВО";launch.disabled=true;actions.append(launch);}
+    if(s.status==="MAP_DECIDED"){const launch=document.createElement("button");launch.className="vml-btn";launch.textContent="ЗАПУСТИТЬ МАТЧ";launch.addEventListener("click",()=>act("/start","POST",{}));actions.append(launch);} if(s.status==="SEARCHING"||s.status==="WAITING_PLAYERS"){const cancel=document.createElement("button");cancel.className="vml-btn secondary";cancel.textContent="ОТМЕНА";cancel.addEventListener("click",()=>act("/cancel","POST",{}));actions.append(cancel);} if(s.status==="IN_GAME"){const done=document.createElement("button");done.className="vml-btn";done.textContent="МАТЧ ЗАПУЩЕН";done.disabled=true;actions.append(done);}
     el("vml-message").textContent=(s.ban_history||[]).map(x=>x.by+" забанил "+x.map_id).join(" · ");
   }
   async function refresh(){
