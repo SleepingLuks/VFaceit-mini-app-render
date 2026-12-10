@@ -71,14 +71,17 @@
 
   function el(id){return layer.querySelector("#"+id);}
   function showError(message){
+    const value=message||"Не удалось выполнить действие.";
     const box=el("vml-error");
-    if(!box)return;
-    box.textContent=message||"Не удалось выполнить действие.";
-    box.style.display="block";
+    if(box){box.textContent=value;box.style.display="block";}
+    const status=el("vml-message");
+    if(status)status.textContent=value;
   }
   function clearError(){
     const box=el("vml-error");
     if(box){box.textContent="";box.style.display="none";}
+    const status=el("vml-message");
+    if(status)status.textContent="";
   }
   async function request(path, method="GET", body=null) {
     if(!API) throw new Error("Не задан адрес API VORTEX.");
