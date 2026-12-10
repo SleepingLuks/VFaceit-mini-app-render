@@ -1,16 +1,16 @@
-import cosmos from "./cosmos.js?v=16";
-import singularity from "./singularity.js?v=16";
-import vortex from "./vortex.js?v=16";
-import rift from "./rift.js?v=16";
-import city from "./neon-city.js?v=16";
-import lava from "./lava.js?v=16";
-import aurora from "./aurora.js?v=16";
-import storm from "./thunderstorm.js?v=16";
-import forest from "./magic-forest.js?v=16";
-import desert from "./desert.js?v=16";
-import ocean from "./ocean.js?v=16";
-import digital from "./digital-rain.js?v=16";
-import {createEventScheduler} from "./events.js?v=16";
+import cosmos from "./cosmos.js?v=17";
+import singularity from "./singularity.js?v=17";
+import vortex from "./vortex.js?v=17";
+import rift from "./rift.js?v=17";
+import city from "./neon-city.js?v=17";
+import lava from "./lava.js?v=17";
+import aurora from "./aurora.js?v=17";
+import storm from "./thunderstorm.js?v=17";
+import forest from "./magic-forest.js?v=17";
+import desert from "./desert.js?v=17";
+import ocean from "./ocean.js?v=17";
+import digital from "./digital-rain.js?v=17";
+import {createEventScheduler} from "./events.js?v=17";
 
 export const backgrounds=[cosmos,singularity,vortex,rift,city,lava,aurora,storm,forest,desert,ocean,digital],registry=Object.fromEntries(backgrounds.map(x=>[x.id,x]));
 const aliases={background_nebula:"cosmos",background_singularity:"singularity",background_vortex_funnel:"vortex",background_vortex:"vortex",background_rift:"rift",background_night_city:"neon-city",background_cyber_glitch:"neon-city",background_cyber:"neon-city",background_lava:"lava",background_aurora:"aurora",background_ice_storm:"aurora",background_thunderstorm:"thunderstorm",background_storm:"cosmos",background_emerald_fog:"magic-forest",background_desert:"desert",background_abyss:"ocean",background_matrix_rain:"digital-rain",background_electric_network:"digital-rain",background_synthwave:"desert",background_violet:"desert",background_golden_champion:"desert",achievement_season_champion:"cosmos",achievement_streak_10:"lava",achievement_veteran:"magic-forest"};
@@ -18,12 +18,12 @@ const active=new Map(),mobile=matchMedia("(max-width: 700px), (pointer: coarse)"
 const motionKey="vortex-background-motion-enabled",qualityKey="vortex-background-quality-enabled";
 function read(key,fallback){try{const v=localStorage.getItem(key);return v===null?fallback:v==="1"}catch(_){return fallback}}
 let motionEnabled=read(motionKey,true),qualityEnabled=read(qualityKey,true),hidden=document.hidden,raf=0,last=0,lastFrame=0,frames=0,check=0;
-function fit(e){const r=e.card.getBoundingClientRect(),d=Math.min(mobile.matches?2:1.25,devicePixelRatio||1)*(qualityEnabled?e.scale:1),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(e.canvas.width!==w||e.canvas.height!==h){e.canvas.width=w;e.canvas.height=h}}
+function fit(e){const r=e.card.getBoundingClientRect(),d=Math.min(mobile.matches?2:1,devicePixelRatio||1)*(qualityEnabled?e.scale:1),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(e.canvas.width!==w||e.canvas.height!==h){e.canvas.width=w;e.canvas.height=h}}
 function remove(card){const e=active.get(card);if(!e)return;e.scene.destroy();e.canvas.remove();active.delete(card);card.removeAttribute("data-vortex-rarity")}
 function mount(card,id){const definition=registry[id],old=active.get(card);if(!definition)return;if(old?.id===id){fit(old);old.scene.update(0);return}if(old)remove(card);card.querySelectorAll(":scope > .vortex-background-canvas").forEach(node=>node.remove());card.classList.add("vortex-canvas-profile");const canvas=document.createElement("canvas");canvas.className="vortex-background-canvas";canvas.setAttribute("aria-hidden","true");card.prepend(canvas);const scene=typeof definition.create==="function"?definition.create():definition;const e={id,card,canvas,scene,visible:true,scale:1};active.set(card,e);card.dataset.vortexRarity=definition.rarity;try{fit(e);scene.init(canvas);scene.update(0)}catch(error){active.delete(card);canvas.remove();card.classList.remove("vortex-canvas-profile");card.removeAttribute("data-vortex-rarity");console.error("Vortex profile background failed:",error)}}
 function scan(){document.querySelectorAll(".profile[data-vortex-background-id]").forEach(card=>{const id=aliases[card.dataset.vortexBackgroundId]||card.dataset.vortexBackgroundId;if(registry[id])mount(card,id)});for(const card of active.keys())if(!card.isConnected||!card.dataset.vortexBackgroundId)remove(card)}
 function hasVisible(){for(const e of active.values())if(e.visible&&e.card.isConnected)return true;return false}
-function draw(now){raf=0;if(hidden||!motionEnabled||!hasVisible())return;const interval=1000/(mobile.matches?60:40);if(now-lastFrame<interval-1){raf=requestAnimationFrame(draw);return}const dt=Math.min(.05,(now-last)/1000||0);last=now;lastFrame=now;for(const e of active.values())if(e.visible&&e.card.isConnected){fit(e);e.scene.update(dt)}raf=requestAnimationFrame(draw)}
+function draw(now){raf=0;if(hidden||!motionEnabled||!hasVisible())return;const interval=1000/(mobile.matches?60:30);if(now-lastFrame<interval-1){raf=requestAnimationFrame(draw);return}const dt=Math.min(.05,(now-last)/1000||0);last=now;lastFrame=now;for(const e of active.values())if(e.visible&&e.card.isConnected)e.scene.update(dt)raf=requestAnimationFrame(draw)}
 function play(){if(!hidden&&motionEnabled&&hasVisible()&&!raf){last=performance.now();lastFrame=0;raf=requestAnimationFrame(draw)}}
 function renderStatic(){for(const e of active.values()){fit(e);e.scene.update(0)}}
 function setEnabled(value){motionEnabled=!!value;try{localStorage.setItem(motionKey,motionEnabled?"1":"0")}catch(_){}if(!motionEnabled){cancelAnimationFrame(raf);raf=0;renderStatic()}else play()}
