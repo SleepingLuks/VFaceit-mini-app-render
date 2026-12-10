@@ -7408,7 +7408,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       function makeActionButton(label, handler, danger = false) {
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = label;
+        button.textContent = String(label).replace(/^\\s*[\\p{Extended_Pictographic}\\uFE0F\\u200D]+\\s*/u,"").trim();
         if (danger) button.classList.add("danger");
         button.addEventListener("click", async () => { button.disabled = true; try { await handler(); } finally { button.disabled = false; } });
         return button;
@@ -9609,6 +9609,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         storeView.innerHTML='<div class="eyebrow">VORTEX ECONOMY</div><div class="section-title"><h2>МАГАЗИН</h2><span>КОСМЕТИКА И КОЛЛЕКЦИЯ</span></div>';
         storeSettings.parentNode.insertBefore(storeView,storeSettings);
         const panel=document.getElementById("vortex-store-panel");if(panel)storeView.append(panel);
+        document.querySelectorAll(".vortex-accordion-card").forEach(card=>storeView.append(card));
       }
       // Daily tasks and coin history are independent, collapsed panels below the shop.
       document.querySelectorAll(".vortex-accordion-card").forEach((card) => {
