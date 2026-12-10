@@ -2180,6 +2180,16 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 .match-acceptance-panel:not([hidden]) .match-acceptance-clock{font-size:clamp(32px,10vw,48px);white-space:nowrap}
 .match-acceptance-panel:not([hidden]) .match-acceptance-sub{font-size:11px;line-height:1.6}
 .match-acceptance-panel:not([hidden]) .match-acceptance-player{min-height:48px}
+.vortex-live-room-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}
+.vortex-live-room-side{min-width:0;padding:9px;border:1px solid rgba(180,145,235,.28);border-radius:13px;background:rgba(9,8,17,.34)}
+.vortex-live-room-side>strong{display:block;margin:0 0 8px;font-size:10px;letter-spacing:.12em;color:#c9b0f3}
+.vortex-live-room-side .match-acceptance-player{padding:6px 2px;min-width:0}
+.vortex-live-room-side .match-acceptance-player img{width:30px;height:30px;flex:none}
+.vortex-live-room-side .match-acceptance-player strong{font-size:10px;overflow-wrap:anywhere}
+.vortex-live-room-side .match-acceptance-player small{font-size:8px}
+.vortex-live-arenas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%}
+.vortex-live-arenas span{padding:9px 6px;border:1px solid rgba(170,155,195,.18);border-radius:9px;background:rgba(255,255,255,.025);font-size:8px;text-align:center;color:#8e879c;letter-spacing:.05em}
+@media(max-width:360px){.vortex-live-room-teams{gap:5px}.vortex-live-room-side{padding:6px}.vortex-live-room-side .match-acceptance-player img{width:25px;height:25px}}
 .match-acceptance-panel:not([hidden]) .match-acceptance-actions{margin-top:14px}
 .match-acceptance-panel:not([hidden]) .match-acceptance-actions button{min-height:54px;font-size:11px}
 @media(max-height:650px){.match-acceptance-panel:not([hidden]){justify-content:flex-start!important;padding-top:18px!important}.match-acceptance-panel:not([hidden]) .match-acceptance-player{min-height:40px;padding:5px}}
@@ -5695,34 +5705,47 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           if(String(lastMatchOfferSignalId)!==String(offer.match_id)){lastMatchOfferSignalId=offer.match_id;signalMatchFound();}
           panel.hidden=false;panel.replaceChildren();const searchButton=$("match-search-start");if(searchButton){searchButton.disabled=true;searchButton.textContent="ОЖИДАНИЕ ПОДТВЕРЖДЕНИЯ";}
           const head=document.createElement("div");head.className="match-acceptance-head";
-          const title=document.createElement("strong");title.textContent="МАТЧ НАЙДЕН · ПОДТВЕРДИ УЧАСТИЕ";
+          const title=document.createElement("strong");title.textContent="VORTEX MATCH ROOM · #"+offer.match_id;
           const clock=document.createElement("span");clock.className="match-acceptance-clock";
           const raw=String(offer.deadline_at||"").trim().replace(" ","T");const hasZone=/(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);const deadlineMs=Date.parse(raw&&!hasZone?raw+"Z":raw);
           const remaining=Number.isFinite(deadlineMs)?Math.max(0,Math.ceil((deadlineMs-Date.now())/1000)):0;clock.textContent="00:"+String(remaining).padStart(2,"0");
           head.append(title,clock);panel.append(head);
           const sub=document.createElement("p");sub.className="match-acceptance-sub";
           const accepted=(offer.players||[]).filter(p=>p.status==="accepted").length;
-          sub.textContent=(offer.mode||"RANKED")+" · ПОДТВЕРДИЛИ "+accepted+"/"+(offer.players||[]).length+" · ВСЕ ДОЛЖНЫ ПРИНЯТЬ ЗА 30 СЕКУНД";
+          sub.textContent=(offer.mode||"RANKED")+" · ГОТОВЫ "+accepted+"/"+(offer.players||[]).length;
           panel.append(sub);
-          const roster=document.createElement("div");roster.className="match-acceptance-roster";
-          (offer.players||[]).forEach(player=>{
-            const item=document.createElement("div");item.className="match-acceptance-player";
-            const avatar=document.createElement("img");avatar.alt="";avatar.loading="lazy";loadProtectedPlayerImage(avatar,player.avatar_url||"",()=>{avatar.removeAttribute("src");});
-            const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
-            name.textContent=player.nickname||("Игрок #"+player.user_id);
-            meta.className=player.status==="accepted"?"ready":player.status==="declined"?"declined":"waiting";
-            meta.textContent=(player.status==="accepted"?"✓ ГОТОВ":player.status==="declined"?"✕ ОТКАЗ":"ОЖИДАНИЕ")+" · "+Number(player.elo||0)+" ELO";
-            info.append(name,meta);item.append(avatar,info);roster.append(item);
-          });panel.append(roster);
+          const teams=document.createElement("div");teams.className="vortex-live-room-teams";
+          [1,2].forEach(team=>{
+            const side=document.createElement("section");side.className="vortex-live-room-side";
+            const sideTitle=document.createElement("strong");sideTitle.textContent=team===1?"КОМАНДА A":"КОМАНДА B";side.append(sideTitle);
+            (offer.players||[]).filter(player=>Number(player.team||1)===team).forEach(player=>{
+              const item=document.createElement("div");item.className="match-acceptance-player";
+              const avatar=document.createElement("img");avatar.alt="";avatar.loading="lazy";loadProtectedPlayerImage(avatar,player.avatar_url||"",()=>{avatar.removeAttribute("src");});
+              const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
+              name.textContent=player.nickname||("Игрок #"+player.user_id);
+              meta.className=player.status==="accepted"?"ready":player.status==="declined"?"declined":"waiting";
+              meta.textContent=(player.status==="accepted"?"✓ ГОТОВ":player.status==="declined"?"✕ ОТКАЗ":"ОЖИДАНИЕ")+" · "+Number(player.elo||0)+" ELO";
+              info.append(name,meta);item.append(avatar,info);side.append(item);
+            });
+            teams.append(side);
+          });
+          panel.append(teams);
+          if(["1v1","melee1v1"].includes(offer.mode)){
+            const arenas=document.createElement("div");arenas.className="vortex-live-arenas";
+            ["ARENA-01","ARENA-02","ARENA-03","ARENA-04","ARENA-05"].forEach(label=>{
+              const arena=document.createElement("span");arena.textContent=label+" · ЗАБЛОКИРОВАНО";arenas.append(arena);
+            });
+            panel.append(arenas);
+          }
           const actions=document.createElement("div");actions.className="match-acceptance-actions";
           const accept=document.createElement("button");accept.type="button";accept.className="match-accept-btn";
           const decline=document.createElement("button");decline.type="button";decline.className="match-decline-btn";
-          accept.textContent=offer.my_status==="accepted"?"ТЫ ГОТОВ":"ПРИНЯТЬ МАТЧ";
+          accept.textContent=offer.my_status==="accepted"?"ТЫ ГОТОВ":"ГОТОВ";
           decline.textContent="ОТКАЗАТЬСЯ";
           const locked=offer.my_status!=="waiting"||remaining<=0;accept.disabled=locked;decline.disabled=locked;
           accept.addEventListener("click",async()=>{if(matchOfferActionInFlight)return;matchOfferActionInFlight=true;accept.disabled=true;decline.disabled=true;try{const result=await api("/api/v1/competitive/matches/"+offer.match_id+"/accept",{method:"POST"});try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}status.textContent=result.all_accepted?"Все участники готовы. Создаём комнату…":"Готовность подтверждена. Ждём остальных.";}catch(e){status.textContent=e.message;}finally{matchOfferActionInFlight=false;}await loadMatchOffer();await loadMatches();});
           decline.addEventListener("click",async()=>{if(matchOfferActionInFlight)return;matchOfferActionInFlight=true;accept.disabled=true;decline.disabled=true;try{await api("/api/v1/competitive/matches/"+offer.match_id+"/decline",{method:"POST"});status.textContent="Ты отказался от матча. Остальные участники возвращены в подбор.";try{tg?.HapticFeedback?.notificationOccurred?.("warning");}catch(_){}}catch(e){status.textContent=e.message;}finally{matchOfferActionInFlight=false;}await loadMatchOffer();await loadMatches();});
-          if(offer.my_status==="accepted"){accept.textContent="ОЖИДАНИЕ УЧАСТНИКОВ";accept.disabled=true;}
+          if(offer.my_status==="accepted"){accept.textContent="ТЫ ГОТОВ · ЖДЁМ ОСТАЛЬНЫХ";accept.disabled=true;}
           if(remaining<=0){accept.textContent="ВРЕМЯ ИСТЕКЛО";accept.disabled=true;decline.disabled=true;}
           actions.append(accept,decline);panel.append(actions);
         }catch(error){/* transient network failures are retried by the next poll */}
