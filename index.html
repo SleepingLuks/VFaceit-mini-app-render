@@ -4051,6 +4051,27 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
     </section>
 
 
+    <section id="view-tournaments" class="view" hidden>
+      <div class="eyebrow">VORTEX COMPETITIVE</div>
+      <div class="section-title"><h2>ТУРНИРЫ</h2><span>BRACKET CENTER</span></div>
+      <div id="tournament-list" class="admin-list">Загрузка турниров…</div>
+      <section id="tournament-detail" class="admin-tool-view" hidden></section>
+      <section id="tournament-admin" class="admin-tool-view" hidden>
+        <h3>УПРАВЛЕНИЕ ТУРНИРАМИ</h3>
+        <input id="tournament-title" maxlength="80" placeholder="Название турнира">
+        <textarea id="tournament-description" maxlength="500" placeholder="Описание и правила"></textarea>
+        <div class="admin-add-row">
+          <select id="tournament-mode"><option value="1v1">1×1 BOMB</option><option value="4v4">4×4 BOMB</option><option value="5v5">5×5 BOMB</option><option value="melee1v1">РЕЗНЯ 1×1</option><option value="melee2v2">РЕЗНЯ 2×2</option></select>
+          <select id="tournament-capacity"><option value="4">4 участника</option><option value="8" selected>8 участников</option><option value="16">16 участников</option><option value="32">32 участника</option></select>
+        </div>
+        <button class="admin-toggle" id="tournament-create" type="button">СОЗДАТЬ ТУРНИР</button>
+        <div class="admin-tool-note" id="tournament-admin-note" role="status"></div>
+        <h3 style="margin-top:18px">АДМИНИСТРАТОРЫ</h3>
+        <div class="admin-add-row"><input id="tournament-admin-id" type="number" min="1" placeholder="Telegram ID"><button id="tournament-admin-add" type="button">НАЗНАЧИТЬ</button></div>
+        <div id="tournament-admin-list" class="admin-list"></div>
+      </section>
+    </section>
+
     <div class="api-note" id="api-status">Подключение к FACEIT API…</div>
     <div class="foot">VORTEX <span>FACEIT</span><small>UNOFFICIAL COMMUNITY PROJECT</small></div>
   </main>
@@ -4063,6 +4084,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       <button class="navitem store-navitem" type="button" data-tab="shop"><i aria-hidden="true">◈</i>Магазин</button>
       <button class="navitem support-navitem" type="button" data-tab="support"><i aria-hidden="true">✉</i>Жалобы</button>
       <button class="navitem" type="button" data-tab="rules"><i aria-hidden="true">§</i>Правила</button>
+      <button class="navitem" type="button" data-tab="tournaments"><i aria-hidden="true">⌑</i>Турниры</button>
       <button class="navitem" type="button" data-tab="settings"><i class="settings-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="url(#settings-gear-gradient)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="settings-gear-gradient" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><path d="M10.1 2.9h3.8l.55 2.05a7.4 7.4 0 0 1 1.65.96l2.02-.62 1.9 3.3-1.48 1.5a7.6 7.6 0 0 1 0 1.92l1.48 1.5-1.9 3.3-2.02-.62a7.4 7.4 0 0 1-1.65.96l-.55 2.05h-3.8l-.55-2.05a7.4 7.4 0 0 1-1.65-.96l-2.02.62-1.9-3.3 1.48-1.5a7.6 7.6 0 0 1 0-1.92l-1.48-1.5 1.9-3.3 2.02.62a7.4 7.4 0 0 1 1.65-.96l.55-2.05Z" transform="translate(0 0) scale(1)"/><circle cx="12" cy="11" r="3.15"/></svg></i>Ещё</button>
     </nav>
 
@@ -10048,6 +10070,92 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
     }).catch(() => {});
   }, { once: true });
 })();
+
+      // VORTEX TOURNAMENTS
+      const tournamentList=document.getElementById("tournament-list");
+      const tournamentDetail=document.getElementById("tournament-detail");
+      const tournamentAdmin=document.getElementById("tournament-admin");
+      let activeTournament=null;
+      async function loadTournaments(){
+        if(!tournamentList)return;
+        tournamentList.textContent="Загрузка турниров…";
+        try{
+          const data=await api("/api/v1/tournaments");
+          tournamentList.replaceChildren();
+          (data.tournaments||[]).forEach(t=>{
+            const card=document.createElement("div");card.className="admin-tool-row";
+            const title=document.createElement("strong");title.textContent=t.title+" · "+t.mode;
+            const info=document.createElement("span");info.textContent=(t.registered||0)+"/"+t.capacity+" участников · "+t.status;
+            const open=document.createElement("button");open.type="button";open.textContent="ОТКРЫТЬ";open.addEventListener("click",()=>openTournament(t.id));
+            card.append(title,info,open);tournamentList.append(card);
+          });
+          if(!data.tournaments?.length)tournamentList.textContent="Пока нет активных турниров.";
+          const status=await api("/api/v1/admin/status");
+          tournamentAdmin.hidden=!status.is_admin;
+          if(status.is_admin)loadTournamentAdmins();
+        }catch(e){tournamentList.textContent="Не удалось загрузить турниры: "+(e.message||e);}
+      }
+      function tournamentButton(label,action,id){
+        const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>action(id));return b;
+      }
+      async function openTournament(id){
+        try{
+          const t=await api("/api/v1/tournaments/"+id);activeTournament=t;tournamentDetail.hidden=false;tournamentDetail.replaceChildren();
+          const h=document.createElement("h3");h.textContent=t.title;const p=document.createElement("p");p.textContent=t.description||"Открытый турнир VORTEX";
+          const meta=document.createElement("p");meta.textContent=t.mode+" · "+t.registered+"/"+t.capacity+" · "+t.status;
+          tournamentDetail.append(h,p,meta);
+          if(t.status==="registration"){
+            tournamentDetail.append(tournamentButton("ЗАРЕГИСТРИРОВАТЬСЯ",async()=>{try{await api("/api/v1/tournaments/"+id+"/join",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
+            tournamentDetail.append(tournamentButton("ОТМЕНИТЬ РЕГИСТРАЦИЮ",async()=>{try{await api("/api/v1/tournaments/"+id+"/leave",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
+          }
+          const entrants=document.createElement("div");entrants.className="admin-list";
+          (t.players||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";row.textContent=x.nickname+" · #"+x.user_id;entrants.append(row);});
+          tournamentDetail.append(entrants);
+          if(t.matches?.length){
+            const zoom=document.createElement("input");zoom.type="range";zoom.min="60";zoom.max="130";zoom.value="100";zoom.setAttribute("aria-label","Масштаб сетки");
+            const wrap=document.createElement("div");wrap.style.cssText="overflow:auto;max-width:100%;touch-action:pan-x pan-y;cursor:grab";
+            const bracket=document.createElement("div");bracket.style.cssText="display:flex;gap:18px;align-items:stretch;min-width:max-content;padding:12px;transform-origin:left top";
+            const rounds={};t.matches.forEach(m=>(rounds[m.round_no]??=[]).push(m));
+            Object.keys(rounds).sort((a,b)=>+a-+b).forEach(r=>{
+              const col=document.createElement("div");col.style.cssText="width:190px;display:flex;flex-direction:column;justify-content:space-around;gap:12px";
+              const label=document.createElement("strong");label.textContent=(+r===Object.keys(rounds).length?"ФИНАЛ":"РАУНД "+r);col.append(label);
+              rounds[r].forEach(m=>{
+                const box=document.createElement("div");box.style.cssText="padding:10px;border:1px solid rgba(160,130,225,.35);border-radius:12px;background:rgba(75,55,112,.22);font-size:11px";
+                const name1=t.players.find(x=>x.user_id===m.player1_id)?.nickname||"ОЖИДАНИЕ";
+                const name2=t.players.find(x=>x.user_id===m.player2_id)?.nickname||"ОЖИДАНИЕ";
+                const one=document.createElement("div");one.textContent=name1+(m.winner_id===m.player1_id&&m.winner_id?" ✓":"");
+                const two=document.createElement("div");two.textContent=name2+(m.winner_id===m.player2_id&&m.winner_id?" ✓":"");
+                box.append(one,two);
+                if(m.status!=="completed"&&m.player1_id&&m.player2_id&&tournamentAdmin&&!tournamentAdmin.hidden){
+                  const result=tournamentButton("ВНЕСТИ РЕЗУЛЬТАТ",async()=>{const raw=prompt("Telegram ID победителя: "+m.player1_id+" или "+m.player2_id);if(!raw)return;try{await api("/api/v1/tournaments/"+id+"/matches/"+m.id+"/result",{method:"POST",body:JSON.stringify({winner_id:Number(raw),score1:0,score2:0})});openTournament(id);}catch(e){alert(e.message||e);}},id);box.append(result);
+                }
+                col.append(box);
+              });bracket.append(col);
+            });
+            zoom.addEventListener("input",()=>bracket.style.transform="scale("+Number(zoom.value)/100+")");
+            wrap.append(bracket);tournamentDetail.append(zoom,wrap);
+          }
+          if(tournamentAdmin&&!tournamentAdmin.hidden){
+            if(t.status==="registration"&&t.registered>=2)tournamentDetail.append(tournamentButton("ЗАПУСТИТЬ · СЛУЧАЙНАЯ СЕТКА",async()=>{if(!confirm("Закрыть регистрацию и случайно распределить участников?"))return;try{await api("/api/v1/tournaments/"+id+"/start",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
+            tournamentDetail.append(tournamentButton("УДАЛИТЬ ТУРНИР",async()=>{if(!confirm("Полностью удалить турнир и его сетку?"))return;try{await api("/api/v1/tournaments/"+id,{method:"DELETE"});tournamentDetail.hidden=true;loadTournaments();}catch(e){alert(e.message||e);}},id));
+          }
+        }catch(e){tournamentDetail.textContent="Ошибка турнира: "+(e.message||e);}
+      }
+      document.getElementById("tournament-create")?.addEventListener("click",async()=>{
+        const note=document.getElementById("tournament-admin-note");
+        try{const payload={title:document.getElementById("tournament-title").value,description:document.getElementById("tournament-description").value,mode:document.getElementById("tournament-mode").value,capacity:Number(document.getElementById("tournament-capacity").value)};
+          await api("/api/v1/tournaments",{method:"POST",body:JSON.stringify(payload)});note.textContent="Турнир создан.";document.getElementById("tournament-title").value="";loadTournaments();
+        }catch(e){note.textContent=e.message||String(e);}
+      });
+      async function loadTournamentAdmins(){
+        const box=document.getElementById("tournament-admin-list");if(!box)return;
+        try{const d=await api("/api/v1/admin/admins");box.replaceChildren();(d.admins||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";row.textContent=x.telegram_id+" · "+(x.source==="env"?"ГЛАВНЫЙ":"АДМИНИСТРАТОР");box.append(row);});}catch(e){box.textContent=e.message||String(e);}
+      }
+      document.getElementById("tournament-admin-add")?.addEventListener("click",async()=>{
+        const id=Number(document.getElementById("tournament-admin-id").value);if(!id)return;
+        try{await api("/api/v1/admin/admins",{method:"POST",body:JSON.stringify({telegram_id:id})});document.getElementById("tournament-admin-id").value="";loadTournamentAdmins();}catch(e){alert(e.message||e);}
+      });
+      document.querySelector('[data-tab="tournaments"]')?.addEventListener("click",loadTournaments);
 </script>
 
 </body>
