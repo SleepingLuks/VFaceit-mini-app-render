@@ -51,7 +51,7 @@
     #vortex-mm-room .mm-ready-slot .match-acceptance-actions button{min-height:52px!important;margin:0!important;padding:12px 8px!important;border-radius:11px!important;font-size:10px!important;font-weight:900!important;letter-spacing:.04em!important;pointer-events:auto!important;visibility:visible!important}
     #vortex-mm-room .mm-ready-slot .match-accept-btn{border:1px solid #9a79ed;background:linear-gradient(110deg,#6541b4,#267f9b)}
     #vortex-mm-room .mm-ready-slot .match-decline-btn{border:1px solid #a95d76;background:rgba(120,43,66,.45)}
-    @media(max-width:420px){#vortex-mm-room .mm-head{gap:8px}#vortex-mm-room .mm-heading b{font-size:11px}#vortex-mm-room .mm-phase{font-size:7px;padding:7px}#vortex-mm-room .mm-maps{gap:4px}#vortex-mm-room .mm-map{min-height:70px}#vortex-mm-room .mm-map b{font-size:8px}#vortex-mm-room .mm-team{padding:8px}#vortex-mm-room .mm-player{padding:7px;gap:6px}#vortex-mm-room .mm-avatar{width:26px;height:26px}}
+    @media(max-width:420px){#vortex-mm-room .mm-head{gap:8px}#vortex-mm-room .mm-heading b{font-size:11px}#vortex-mm-room .mm-phase{font-size:7px;padding:7px}#vortex-mm-room .mm-team{padding:8px}#vortex-mm-room .mm-player{padding:7px;gap:6px}#vortex-mm-room .mm-avatar{width:26px;height:26px}}
   `;
   document.head.appendChild(style);
   const layer = document.createElement("section");
@@ -59,7 +59,6 @@
   layer.innerHTML = `<main class="mm-shell">
     <header class="mm-head"><div class="mm-mark">V</div><div class="mm-heading"><b id="mm-title">СОРЕВНОВАТЕЛЬНЫЙ 1×1</b><small>VORTEX MATCH ROOM</small></div><span class="mm-phase">ОЖИДАНИЕ</span></header>
     <section class="mm-status"><b id="mm-state">ПОИСК СОПЕРНИКОВ</b><p id="mm-sub">Подбираем игроков с подходящим рейтингом. Карты откроются после формирования матча.</p><div class="mm-progress"><i id="mm-progress-fill"></i></div></section>
-    <div class="mm-maps">${[1,2,3,4,5].map(n=>'<div class="mm-map"><b>ARENA-0'+n+'</b><small>ОТКРОЕТСЯ ПОЗЖЕ</small></div>').join("")}</div>
     <div class="mm-teams"><section class="mm-team"><div class="mm-team-head"><b>КОМАНДА A</b><small id="mm-a-count">0 / 1</small></div><div id="mm-a"></div></section><section class="mm-team"><div class="mm-team-head"><b>КОМАНДА B</b><small id="mm-b-count">0 / 1</small></div><div id="mm-b"></div></section></div>
     <div class="mm-ready-slot" id="mm-ready-slot" aria-live="polite"></div>\n    <div class="mm-room-details" id="mm-room-details" aria-live="polite"></div>
     <section class="mm-chat" id="mm-chat" hidden>
