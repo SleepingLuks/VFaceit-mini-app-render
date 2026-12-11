@@ -261,7 +261,9 @@
     .match-report-head{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#e9ddff;font-size:10px;letter-spacing:.1em}
     .match-report-head span{color:#a9e6c8;font-size:9px}
     .match-report-panel p{font-size:10px;line-height:1.5;color:var(--muted)}
-    .match-report-panel input{width:100%;font-size:11px;color:#eee}
+    .match-report-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+    .match-report-stats label{display:grid;gap:5px;color:#aaa2c6;font-size:9px;font-weight:900;letter-spacing:.08em}
+    .match-report-panel input{width:100%;min-height:40px;padding:9px;border:1px solid rgba(160,130,225,.3);border-radius:9px;background:#171426;color:#eee;font-size:12px}
     .match-report-panel button,.admin-report-open{width:100%;min-height:40px;margin-top:9px;border:1px solid rgba(177,145,245,.4);border-radius:10px;background:rgba(112,78,170,.24);color:#f4edff;font-size:10px;font-weight:800}
     .match-report-panel button:disabled{opacity:.45}
     .match-report-note{margin-top:8px;color:#b9acd6;font-size:10px;line-height:1.5}
@@ -3441,9 +3443,15 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         <div class="list" id="matches-history"><div class="empty"><strong>Загрузка истории…</strong></div></div>
         <section class="match-report-panel" id="match-report-panel" hidden>
           <div class="match-report-head"><strong>ОТЧЁТ ПО МАТЧУ</strong><span id="match-report-status">ОЖИДАНИЕ</span></div>
-          <p>Капитан прикрепляет итоговый скриншот. VORTEX сам определит номер матча.</p>
+          <p>Каждый участник отправляет свой K/D, общий счёт и обычный скриншот итогового табло. После отчётов всех игроков данные комнаты удалятся автоматически.</p>
+          <div class="match-report-stats">
+            <label>УБИЙСТВА<input id="match-report-kills" type="number" min="0" max="5000" inputmode="numeric" placeholder="0"></label>
+            <label>СМЕРТИ<input id="match-report-deaths" type="number" min="0" max="5000" inputmode="numeric" placeholder="0"></label>
+            <label>СЧЁТ КОМАНДЫ A<input id="match-report-score-a" type="number" min="0" max="99" inputmode="numeric" placeholder="0"></label>
+            <label>СЧЁТ КОМАНДЫ B<input id="match-report-score-b" type="number" min="0" max="99" inputmode="numeric" placeholder="0"></label>
+          </div>
           <input id="match-report-file" type="file" accept="image/jpeg,image/png,image/webp">
-          <button id="match-report-submit" type="button" disabled>ОТПРАВИТЬ СКРИНШОТ</button>
+          <button id="match-report-submit" type="button" disabled>ОТПРАВИТЬ ОТЧЁТ</button>
           <div class="match-report-note" id="match-report-note" role="status"></div>
         </section>
       </div>
@@ -4764,7 +4772,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const reportButton = document.createElement("button");
         reportButton.type = "button";
         reportButton.className = "admin-report-open";
-        reportButton.textContent = "ОТЧЁТ ПО МАТЧУ";
+        reportButton.textContent = "ОТПРАВИТЬ РЕЗУЛЬТАТ";
         reportButton.addEventListener("click", async () => {
           showMatchesPage("history");
           await loadMatchReportPanel(match);
@@ -6335,6 +6343,17 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           if (target) { const count=Math.max(0,Number(item.players||0));target.hidden=count===0;target.textContent="В ОЧЕРЕДИ · "+count; }
         });
       }
+      function matchReportFormReady() {
+        const file = $("match-report-file")?.files?.[0];
+        const values = ["match-report-kills","match-report-deaths","match-report-score-a","match-report-score-b"]
+          .map(id => $(id)?.value);
+        const validFile = Boolean(file && file.size <= 10 * 1024 * 1024 && /^image\/(jpeg|png|webp)$/i.test(file.type));
+        const validNumbers = values.every(value => value !== "" && Number.isInteger(Number(value)) && Number(value) >= 0)
+          && Number(values[0]) <= 5000 && Number(values[1]) <= 5000
+          && Number(values[2]) <= 99 && Number(values[3]) <= 99
+          && Number(values[2]) !== Number(values[3]);
+        return validFile && validNumbers;
+      }
       async function loadMatchReportPanel(match) {
         const panel = $("match-report-panel");
         if (!panel) return;
@@ -6347,33 +6366,24 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const button = $("match-report-submit");
         const note = $("match-report-note");
         const label = $("match-report-status");
+        const matchId = Number(match.match_id);
+        panel.dataset.matchId = String(matchId);
         button.hidden = true;
         button.disabled = true;
         try {
-          const status = await api("/api/v1/matches/reports/auto/status");
-          if (!status.match_id) {
-            panel.dataset.matchId = "";
-            label.textContent = status.reason === "AMBIGUOUS" ? "НЕСКОЛЬКО МАТЧЕЙ" : "НЕТ ДОСТУПНОГО МАТЧА";
-            note.textContent = status.reason === "AMBIGUOUS"
-              ? "Не удалось однозначно определить матч. Обратись к администратору."
-              : "Отправлять скриншоты могут только капитаны завершённых матчей.";
-            return;
-          }
-          const resolvedMatchId = Number(status.match_id);
-          panel.dataset.matchId = String(resolvedMatchId);
-          const result = await api("/api/v1/matches/" + encodeURIComponent(resolvedMatchId) + "/reports");
-          const reports = result.reports || [];
+          const status = await api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports/status");
+          label.textContent = "MATCH #" + matchId + " · ОТЧЁТЫ " + status.submitted_count + "/" + status.participant_count;
           if (status.already_sent) {
-            label.textContent = "MATCH #" + resolvedMatchId + " · ОТПРАВЛЕНО";
-            note.textContent = "Скриншот уже получен. Повторная отправка не требуется.";
+            note.textContent = status.room_cleared
+              ? "Все отчёты получены. Данные комнаты удалены. Матч ожидает проверки администрации."
+              : "Твой отчёт принят. Ожидаем отчёты остальных игроков.";
             return;
           }
-          label.textContent = "MATCH #" + resolvedMatchId + " · ОЖИДАЕТ СКРИНШОТ";
-          note.textContent = reports.length
-            ? "Матч определён автоматически. Скриншот уже есть в отчёте."
-            : "Матч определён автоматически. Прикрепи итоговый скриншот.";
+          note.textContent = status.room_cleared
+            ? "Все отчёты получены. Матч ожидает проверки администрации."
+            : "Укажи свой K/D, общий счёт команд и приложи обычный скриншот итогового табло.";
           button.hidden = !status.can_submit;
-          button.disabled = !input.files || !input.files.length || !status.can_submit;
+          button.disabled = !status.can_submit || !matchReportFormReady();
         } catch (error) {
           label.textContent = "СТАТУС НЕ ДОСТУПЕН";
           note.textContent = formatApiError(error);
@@ -6381,41 +6391,55 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         }
       }
 
-      $("match-report-file")?.addEventListener("change", () => {
-        const input = $("match-report-file");
+      function updateMatchReportButton() {
         const button = $("match-report-submit");
+        if (button && !button.hidden) button.disabled = !matchReportFormReady();
+      }
+      ["match-report-file","match-report-kills","match-report-deaths","match-report-score-a","match-report-score-b"].forEach(id => {
+        $(id)?.addEventListener("change", updateMatchReportButton);
+        $(id)?.addEventListener("input", updateMatchReportButton);
+      });
+      $("match-report-file")?.addEventListener("change", () => {
+        const file = $("match-report-file")?.files?.[0];
         const note = $("match-report-note");
-        const files = [...(input.files || [])];
-        const valid = files.length > 0 && files.every(file => file.size <= 10 * 1024 * 1024 && /^image\/(jpeg|png|webp)$/i.test(file.type));
-        button.disabled = !valid || button.hidden;
-        if (files.length && !valid) note.textContent = "Выбери JPG, PNG или WEBP до 10 МБ каждый.";
+        if (file && (file.size > 10 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/i.test(file.type))) {
+          note.textContent = "Выбери JPG, PNG или WEBP размером до 10 МБ.";
+        }
+        updateMatchReportButton();
       });
       $("match-report-submit")?.addEventListener("click", async () => {
+        const panel = $("match-report-panel");
         const input = $("match-report-file");
         const button = $("match-report-submit");
         const note = $("match-report-note");
-        if (!input.files?.length || button.hidden) return;
+        const matchId = Number(panel?.dataset.matchId || 0);
+        if (!matchId || !matchReportFormReady() || button.hidden) return;
         button.disabled = true;
         button.textContent = "ОТПРАВКА…";
         try {
           const file = input.files[0];
           const formData = new FormData();
           formData.append("file", file, file.name);
-          await api("/api/v1/matches/reports/auto", {method:"POST", formData});
+          formData.append("kills", $("match-report-kills").value);
+          formData.append("deaths", $("match-report-deaths").value);
+          formData.append("score_team1", $("match-report-score-a").value);
+          formData.append("score_team2", $("match-report-score-b").value);
+          const result = await api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports", {method:"POST", formData});
           input.value = "";
-          note.textContent = "Скриншот отправлен. VORTEX автоматически определил номер матча.";
+          ["match-report-kills","match-report-deaths","match-report-score-a","match-report-score-b"].forEach(id => { $(id).value = ""; });
           try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
-          const status = await api("/api/v1/matches/reports/auto/status");
-          if (status.match_id) await loadMatchReportPanel({match_id:status.match_id});
-          else {
-            $("match-report-status").textContent = "ОТЧЁТ ПОЛУЧЕН";
-            button.hidden = true;
-          }
+          const status = await api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports/status");
+          $("match-report-status").textContent = "MATCH #" + matchId + " · ОТЧЁТЫ " + status.submitted_count + "/" + status.participant_count;
+          note.textContent = status.room_cleared
+            ? "Все отчёты получены. Данные комнаты очищены. Матч передан администрации на проверку."
+            : "Отчёт принят. Получено " + status.submitted_count + " из " + status.participant_count + ". Ждём остальных игроков.";
+          button.hidden = true;
+          if (result.room_cleared) await loadMatches();
         } catch (error) {
           note.textContent = formatApiError(error);
+          button.disabled = false;
         } finally {
-          button.textContent = "ОТПРАВИТЬ СКРИНШОТ";
-          button.disabled = !input.files?.length || button.hidden;
+          button.textContent = "ОТПРАВИТЬ ОТЧЁТ";
         }
       });
 
