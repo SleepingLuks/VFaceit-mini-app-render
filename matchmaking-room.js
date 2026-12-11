@@ -81,7 +81,7 @@
   }
   function currentMode(){
     const mode=modeKey();
-    return ({ "1v1":"1×1 BOMB","4v4":"4×4 BOMB","5v5":"5×5 BOMB","melee1v1":"РЕЗНЯ 1×1","melee2v2":"РЕЗНЯ 2×2" })[mode]||"СОРЕВНОВАТЕЛЬНЫЙ 1×1";
+    return ({ "1v1":"1×1 BOMB","4v4":"4×4 BOMB","5v5":"5×5 BOMB","melee1v1":"РЕЗНЯ 1×1","melee2v2":"РЕЗНЯ 2×2" })[mode]||"1×1 BOMB";
   }
   function makePlayer(name,meta,empty=false){
     const card=document.createElement("div");card.className="mm-player"+(empty?" empty":"");
