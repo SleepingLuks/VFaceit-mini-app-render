@@ -1,0 +1,36 @@
+name: Mini App JavaScript checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Extract inline scripts
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
+          inline = [script for script in scripts if script.strip()]
+          if not inline:
+              raise SystemExit("No inline JavaScript found in index.html")
+          Path("/tmp/vortex-miniapp.js").write_text("\n".join(inline), encoding="utf-8")
+          print(f"Extracted {len(inline)} inline script(s)")
+          PY
+      - name: Validate JavaScript syntax
+        run: node --check /tmp/vortex-miniapp.js

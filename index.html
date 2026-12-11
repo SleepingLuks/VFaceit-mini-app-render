@@ -6454,6 +6454,27 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       let matchesLoaded = false;
       let matchesLoading = false;
       let matchQueueRetryInFlight = false;
+      let activeNotificationRetryInFlight = false;
+      let activeNotificationRetryAt = 0;
+      let activeNotificationsCompleteFor = 0;
+      async function retryActiveMatchNotifications(matchId) {
+        const id = Number(matchId || 0);
+        if (!id || document.hidden || activeNotificationRetryInFlight ||
+            activeNotificationsCompleteFor === id ||
+            Date.now() - activeNotificationRetryAt < 20000) return;
+        activeNotificationRetryInFlight = true;
+        activeNotificationRetryAt = Date.now();
+        try {
+          const result = await api("/api/v1/matches/" + encodeURIComponent(id) + "/notifications/retry", {method:"POST"});
+          if (Number(result.sent || 0) >= Number(result.total || 0) && Number(result.total || 0) > 0) {
+            activeNotificationsCompleteFor = id;
+          }
+        } catch (error) {
+          console.warn("[VORTEX] Match notification retry:", error);
+        } finally {
+          activeNotificationRetryInFlight = false;
+        }
+      }
       async function retryFullMatchQueue() {
         if (matchQueueRetryInFlight || matchSearchInFlight || document.hidden) return;
         matchQueueRetryInFlight = true;
@@ -6541,6 +6562,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           renderLobbyCounts(data.lobbies);
           loadMatchOffer().catch(()=>{});
           renderActive($("matches-active"), data.active, data.queue);
+          if (data.active?.match_id) retryActiveMatchNotifications(data.active.match_id);
+          else activeNotificationsCompleteFor = 0;
           renderHistory($("matches-history"), data.history);
           renderHistory($("matches-history-preview"), data.history, 5);
           if (data.queue && Number(data.queue.players || 0) >= Number(data.queue.required || 2)) retryFullMatchQueue().catch(() => {});
