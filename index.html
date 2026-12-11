@@ -10645,7 +10645,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             renderVortexTournamentBracket(t,id);
           }
           if(isTournamentAdmin){
-            if(t.status==="registration"){
+            if(["registration","registration_closed","draft"].includes(t.status)){
               tournamentDetail.append(tournamentButton("РЕДАКТИРОВАТЬ ТУРНИР",async()=>{const title=prompt("Название турнира",t.title);if(title===null)return;const description=prompt("Описание",t.description||"");if(description===null)return;const capacity=Number(prompt(tournamentTeamSize(t.mode)>1?"Количество команд: 2, 4, 8, 16 или 32":"Количество участников: 2, 4, 8, 16 или 32",String(t.capacity)));if(![2,4,8,16,32].includes(capacity))return alert("Неверный лимит");try{await window.vortexApi("/api/v1/tournaments/"+id,{method:"PUT",body:{title,description,capacity,starts_at:t.starts_at||null,maps:t.maps||[],access_type:t.access_type||"public",password:null,prize_pool:t.prize_pool||"",rewards:t.rewards||"",rules:t.rules||"",status:t.status}});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
               const nextStatus=t.status==="registration"?"registration_closed":"registration";
               const statusLabel=t.status==="registration"?"ЗАКРЫТЬ РЕГИСТРАЦИЮ":t.status==="registration_closed"?"ВОЗОБНОВИТЬ РЕГИСТРАЦИЮ":"ОТКРЫТЬ РЕГИСТРАЦИЮ";
