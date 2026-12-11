@@ -5735,7 +5735,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             lastMatchOfferSignalId=offer.match_id;
             signalMatchFound();
           }
-          const renderKey=JSON.stringify({match_id:offer.match_id,mode:offer.mode,my_status:offer.my_status,players:offer.players||[]});
+          const renderKey=JSON.stringify({match_id:offer.match_id,mode:offer.mode,match_status:offer.match_status,room:offer.room||null,my_status:offer.my_status,players:offer.players||[]});
           if(renderKey===lastMatchOfferRenderKey){
             panel.hidden=false;
             syncMatchSearchButton();
