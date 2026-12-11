@@ -10227,6 +10227,17 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-match.is-final{box-shadow:0 0 18px rgba(156,73,255,.22)}
             .vx-bracket-round{position:absolute;top:-19px;left:0;color:#b78aff;font-size:9px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
             .vx-bracket-player{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;align-items:center;gap:7px;min-width:0;padding:9px 9px;border-bottom:1px solid rgba(168,137,218,.11);color:#e8e0f6;font-size:11px}
+            .vx-bracket-player{grid-template-columns:24px minmax(0,1fr) 28px;min-height:48px;border:1px solid rgba(153,111,215,.18);border-radius:9px;padding:8px 9px;background:rgba(13,10,24,.55)}
+            .vx-bracket-player.side-a{border-left:3px solid #a875ff;background:linear-gradient(100deg,rgba(132,78,207,.2),rgba(16,12,27,.4))}
+            .vx-bracket-player.side-b{border-left:3px solid #7152b0;background:linear-gradient(100deg,rgba(87,65,137,.22),rgba(16,12,27,.4))}
+            .vx-bracket-player .vx-seed{display:grid}
+            .vx-bracket-versus{display:flex;align-items:center;justify-content:center;gap:8px;height:22px;color:#a88bcf;font-size:8px;font-weight:950;letter-spacing:.22em}
+            .vx-bracket-versus:before,.vx-bracket-versus:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(160,119,218,.45))}
+            .vx-bracket-versus:after{transform:scaleX(-1)}
+            .vx-bracket-player .vx-score{display:grid;place-items:center;min-width:27px;min-height:27px;border:1px solid rgba(166,123,235,.22);border-radius:8px;background:rgba(112,72,168,.16)}
+            .vx-bracket-player.winner{border-color:rgba(170,119,255,.58);box-shadow:inset 0 0 18px rgba(135,78,220,.13)}
+            .vx-bracket-player.loser{opacity:.55}
+
             .vx-bracket-player:last-child{border-bottom:0}
             .vx-bracket-player.winner{background:linear-gradient(90deg,rgba(126,65,220,.3),rgba(94,48,150,.08));color:#fff}
             .vx-bracket-player.loser{color:#827991;opacity:.72}
@@ -10305,7 +10316,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const side1=readRoster(m.team1_ids,m.player1_id),side2=readRoster(m.team2_ids,m.player2_id);
           const teamMode=Number(t.mode==="4v4"?4:t.mode==="5v5"?5:t.mode==="melee2v2"?2:1)>1;
           const row=(ids,score,side)=>{
-            const line=document.createElement("div");line.className="vx-bracket-player vx-bracket-side";
+            const line=document.createElement("div");line.className="vx-bracket-player vx-bracket-side "+(side==="1"?"side-a":"side-b");
             const won=teamMode?Number(m.winner_team)===Number(side):!!m.winner_id&&Number(m.winner_id)===Number(ids[0]);
             if(won)line.classList.add("winner");else if(m.winner_id&&ids.length)line.classList.add("loser");
             const seed=document.createElement("span");seed.className="vx-seed";seed.textContent=won?"♛":(side==="1"?"A":"B");
@@ -10327,7 +10338,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             line.append(seed,roster,points);line.dataset.side=side;return line;
           };
           const first=row(side1,m.score1,"1"),second=row(side2,m.score2,"2");
-          card.append(rlabel,first,second);
+          const versus=document.createElement("div");versus.className="vx-bracket-versus";versus.textContent="VS";
+          card.append(rlabel,first,versus,second);
           card.style.gridColumn=String(Number(m.round_no));
           const span=2**Number(m.round_no);card.style.gridRow=(Number(m.match_no)-1)*span+1+" / span "+span;
           if(tournamentAdmin&&!tournamentAdmin.hidden&&m.player1_id&&m.player2_id){
