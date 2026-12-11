@@ -10241,6 +10241,13 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-player:last-child{border-bottom:0}
             .vx-bracket-player.winner{background:linear-gradient(90deg,rgba(126,65,220,.3),rgba(94,48,150,.08));color:#fff}
             .vx-bracket-player.loser{color:#827991;opacity:.72}
+            .vx-bracket-winner-slot{position:relative;z-index:2;display:flex;min-width:0;min-height:62px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 5px;border:1px solid rgba(177,130,255,.55);border-radius:10px;background:radial-gradient(ellipse at 50% 0%,rgba(151,87,235,.3),transparent 72%),linear-gradient(155deg,rgba(54,35,83,.94),rgba(17,13,29,.98));box-shadow:inset 0 0 16px rgba(137,83,220,.12),0 0 12px rgba(137,83,220,.1);text-align:center;overflow:hidden}
+            .vx-bracket-winner-slot.is-decided{border-color:rgba(216,179,104,.72);background:radial-gradient(ellipse at 50% 0%,rgba(181,132,62,.24),transparent 72%),linear-gradient(155deg,rgba(58,42,54,.96),rgba(20,14,29,.98));box-shadow:inset 0 0 16px rgba(181,132,62,.12),0 0 14px rgba(181,132,62,.12)}
+            .vx-bracket-winner-crown{font-size:13px;line-height:1;color:#d9b66f;text-shadow:0 0 10px rgba(217,182,111,.45)}
+            .vx-bracket-winner-label{color:#b99ae9;font-size:7px;font-weight:950;letter-spacing:.09em;line-height:1.15}
+            .vx-bracket-winner-name{display:grid;gap:2px;max-width:100%;color:#fff;font-size:9px;font-weight:950;line-height:1.2;overflow-wrap:anywhere}
+            .vx-bracket-winner-name span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+            .vx-bracket-winner-pending{color:#9284a8;font-size:7px;font-weight:800;line-height:1.25}
             .vx-bracket-player .vx-seed{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(132,88,194,.2);color:#c9a8ff;font-size:10px;font-weight:950}
             .vx-team-roster{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
             .vx-team-member{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;border:1px solid rgba(167,126,228,.17);border-radius:6px;background:rgba(116,77,171,.12);font-size:9px;font-weight:800}
@@ -10265,7 +10272,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-champion b{display:block;margin-top:4px;color:#fff;font-size:15px}
             /* Symmetrical VORTEX bracket: each duel is left-vs-right and both branches meet at the center. */
             .vx-bracket-board{grid-auto-flow:row;grid-auto-columns:unset;grid-template-columns:repeat(var(--vx-bracket-columns,1),340px);grid-template-rows:repeat(var(--vx-bracket-rows,1),84px);column-gap:58px;row-gap:0;align-items:center;padding:30px 18px 34px}
-            .vx-bracket-match{width:340px;min-height:78px;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:center;gap:5px;padding:9px;overflow:visible}
+            .vx-bracket-match{width:390px;min-height:84px;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);align-items:center;gap:6px;padding:9px;overflow:visible}
             .vx-bracket-player{min-width:0;min-height:54px;box-sizing:border-box;grid-template-columns:18px minmax(0,1fr) 25px;gap:4px;padding:5px;border-radius:8px;border-bottom:0}
             .vx-bracket-player.side-a{border-left:3px solid #a875ff;border-right:1px solid rgba(153,111,215,.18)}
             .vx-bracket-player.side-b{border-right:3px solid #7152b0;border-left:1px solid rgba(153,111,215,.18);text-align:right}
@@ -10281,7 +10288,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-versus:after{transform:none}
             .vx-bracket-round{top:-17px;left:8px}
             .vx-bracket-editor{grid-column:1/-1}
-            @media(max-width:560px){.vx-bracket-board{grid-template-columns:repeat(var(--vx-bracket-columns,1),300px);column-gap:38px;padding-left:12px;padding-right:12px}.vx-bracket-match{width:300px;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:3px;padding:7px}.vx-bracket-player{grid-template-columns:16px minmax(0,1fr) 22px;gap:3px;padding:4px}.vx-bracket-player .vx-score{min-width:21px;font-size:11px}.vx-bracket-viewport{padding:16px 10px}.vx-bracket-tools{gap:7px}.vx-bracket-tools input{width:90px}}
+            @media(max-width:560px){.vx-bracket-board{grid-template-columns:repeat(var(--vx-bracket-columns,1),350px);column-gap:34px;padding-left:12px;padding-right:12px}.vx-bracket-match{width:350px;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);gap:4px;padding:7px}.vx-bracket-player{grid-template-columns:16px minmax(0,1fr) 22px;gap:3px;padding:4px}.vx-bracket-player .vx-score{min-width:21px;font-size:11px}.vx-bracket-winner-slot{min-height:58px;padding:5px 3px}.vx-bracket-winner-name{font-size:8px}.vx-bracket-winner-label{font-size:6px}.vx-bracket-viewport{padding:16px 10px}.vx-bracket-tools{gap:7px}.vx-bracket-tools input{width:90px}}
           `;document.head.append(style);
         }
         const matches=[...t.matches].sort((a,b)=>a.round_no-b.round_no||a.match_no-b.match_no);
@@ -10360,8 +10367,22 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             line.append(seed,roster,points);line.dataset.side=side;return line;
           };
           const first=row(side1,m.score1,"1"),second=row(side2,m.score2,"2");
-          const versus=document.createElement("div");versus.className="vx-bracket-versus";versus.textContent="VS";
-          card.append(rlabel,first,versus,second);
+          const winnerSlot=document.createElement("div");winnerSlot.className="vx-bracket-winner-slot";
+          const winnerCrown=document.createElement("span");winnerCrown.className="vx-bracket-winner-crown";winnerCrown.textContent="♛";
+          const winnerLabel=document.createElement("span");winnerLabel.className="vx-bracket-winner-label";winnerLabel.textContent="ПОБЕДИТЕЛЬ";
+          const winnerName=document.createElement("div");winnerName.className="vx-bracket-winner-name";
+          let winningRoster=[];
+          if(teamMode&&Number(m.winner_team)===1)winningRoster=side1;
+          else if(teamMode&&Number(m.winner_team)===2)winningRoster=side2;
+          else if(!teamMode&&m.winner_id)winningRoster=[Number(m.winner_id)];
+          if(winningRoster.length){
+            winnerSlot.classList.add("is-decided");
+            winningRoster.forEach(uid=>{const name=document.createElement("span");name.textContent=playerMap.get(Number(uid))||"УЧАСТНИК";winnerName.append(name);});
+          }else{
+            const pending=document.createElement("span");pending.className="vx-bracket-winner-pending";pending.textContent="ОПРЕДЕЛИТСЯ ПОСЛЕ МАТЧА";winnerName.append(pending);
+          }
+          winnerSlot.append(winnerCrown,winnerLabel,winnerName);
+          card.append(rlabel,first,winnerSlot,second);
           const roundNo=Number(m.round_no);
           const roundMatches=matches.filter(x=>Number(x.round_no)===roundNo);
           const matchIndex=roundMatches.findIndex(x=>Number(x.id)===Number(m.id));
