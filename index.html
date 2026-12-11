@@ -10159,6 +10159,13 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const styleId="vortex-bracket-engine-style";
         if(!document.getElementById(styleId)){
           const style=document.createElement("style");style.id=styleId;style.textContent=`
+            .vx-tournament-heading{margin:4px 0 8px;color:#f4efff;font-size:20px;font-weight:950}
+            .vx-tournament-subtitle{margin:0 0 12px;color:#a99abf;font-size:10px}
+            .vx-tournament-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 14px}
+            .vx-tournament-stat{min-width:0;padding:10px 5px;border:1px solid rgba(164,119,255,.2);border-radius:11px;background:linear-gradient(145deg,rgba(42,29,67,.82),rgba(18,15,31,.94));text-align:center}
+            .vx-tournament-stat b{display:block;color:#fff;font-size:16px;font-weight:950;font-variant-numeric:tabular-nums}
+            .vx-tournament-stat span{display:block;margin-top:3px;color:#a99abf;font-size:8px;font-weight:800}
+            @media(max-width:420px){.vx-tournament-stats{gap:4px}.vx-tournament-stat{padding:8px 2px}.vx-tournament-stat b{font-size:14px}.vx-tournament-stat span{font-size:7px}}
             .vx-bracket-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0;padding:11px 13px;border:1px solid rgba(164,119,255,.24);border-radius:14px;background:linear-gradient(120deg,rgba(54,34,91,.58),rgba(20,16,35,.92))}
             .vx-bracket-tools label{display:flex;align-items:center;gap:8px;color:#bca9df;font-size:10px;font-weight:800}
             .vx-bracket-tools input{width:112px;accent-color:#a45cff}
@@ -10227,7 +10234,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         };
         viewport.addEventListener("pointerup",finishBracketDrag);
         viewport.addEventListener("pointercancel",finishBracketDrag);
-        viewport.addEventListener("click",ev=>{if(suppressBracketClick){ev.preventDefault();ev.stopPropagation();}},true);
+        viewport.addEventListener("click",ev=>{if(suppressBracketClick){ev.preventDefault();ev.stopImmediatePropagation();}},true);
         const stage=document.createElement("div");stage.className="vx-bracket-stage";
         const board=document.createElement("div");board.className="vx-bracket-board";
         board.style.gridTemplateRows="repeat("+(firstRound*2)+",42px)";
@@ -10298,14 +10305,14 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         };
         zoom.addEventListener("input",applyZoom);
         if(!isTournamentAdmin){
-          let touchGesture=null;
+          let touchGesture=null,touchMoved=false,touchStartPoint=null,touchSuppressTimer=null;
           const touchDistance=touches=>{
             const dx=touches[0].clientX-touches[1].clientX,dy=touches[0].clientY-touches[1].clientY;
             return Math.hypot(dx,dy);
           };
           viewport.addEventListener("touchstart",ev=>{
             if(ev.touches.length===1){
-              touchGesture={mode:"pan",x:ev.touches[0].clientX,y:ev.touches[0].clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+              touchGesture={mode:"pan",x:ev.touches[0].clientX,y:ev.touches[0].clientY,left:viewport.scrollLeft,top:viewport.scrollTop};touchStartPoint={x:ev.touches[0].clientX,y:ev.touches[0].clientY};touchMoved=false;
             }else if(ev.touches.length===2){
               touchGesture={mode:"pinch",distance:touchDistance(ev.touches),scale:bracketScale};
             }
@@ -10318,13 +10325,14 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
               if(Math.abs(next-bracketScale)>.005){bracketScale=next;applyZoom();}
             }else if(ev.touches.length===1&&touchGesture.mode==="pan"){
               ev.preventDefault();
+              if(touchStartPoint&&Math.hypot(ev.touches[0].clientX-touchStartPoint.x,ev.touches[0].clientY-touchStartPoint.y)>8)touchMoved=true;
               viewport.scrollLeft=touchGesture.left-(ev.touches[0].clientX-touchGesture.x);
               viewport.scrollTop=touchGesture.top-(ev.touches[0].clientY-touchGesture.y);
             }
           },{passive:false});
           ["touchend","touchcancel"].forEach(name=>viewport.addEventListener(name,ev=>{
-            if(ev.touches.length===0)touchGesture=null;
-            else if(ev.touches.length===1)touchGesture={mode:"pan",x:ev.touches[0].clientX,y:ev.touches[0].clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+            if(ev.touches.length===0){if(touchMoved){suppressBracketClick=true;clearTimeout(touchSuppressTimer);touchSuppressTimer=setTimeout(()=>{suppressBracketClick=false;},500);}touchGesture=null;touchStartPoint=null;touchMoved=false;}
+            else if(ev.touches.length===1){touchGesture={mode:"pan",x:ev.touches[0].clientX,y:ev.touches[0].clientY,left:viewport.scrollLeft,top:viewport.scrollTop};touchStartPoint={x:ev.touches[0].clientX,y:ev.touches[0].clientY};touchMoved=false;}
           },{passive:true}));
         }
         center.addEventListener("click",()=>{viewport.scrollTo({left:Math.max(0,(viewport.scrollWidth-viewport.clientWidth)/2),top:0,behavior:"smooth"});});
@@ -10339,16 +10347,28 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       async function openTournament(id){
         try{
           const t=await window.vortexApi("/api/v1/tournaments/"+id);activeTournament=t;tournamentDetail.hidden=false;tournamentDetail.replaceChildren();
-          const h=document.createElement("h3");h.textContent=t.title;const p=document.createElement("p");p.textContent=t.description||"Открытый турнир VORTEX";
-          const meta=document.createElement("p");meta.textContent=t.mode+" · "+t.registered+"/"+t.capacity+" · "+t.status;
-          tournamentDetail.append(h,p,meta);
-          if(t.status==="registration"){
+          const isTournamentAdminView=!!(tournamentAdmin&&!tournamentAdmin.hidden);
+          const hasBracket=Array.isArray(t.matches)&&t.matches.length>0;
+          const h=document.createElement("h3");h.className="vx-tournament-heading";h.textContent=t.title||"ТУРНИР VORTEX";
+          const meta=document.createElement("p");meta.className="vx-tournament-subtitle";meta.textContent=t.mode+" · "+(t.registered||0)+"/"+t.capacity+" УЧАСТНИКОВ · "+String(t.status||"").toUpperCase();
+          tournamentDetail.append(h,meta);
+          if(isTournamentAdminView||!hasBracket){const p=document.createElement("p");p.textContent=t.description||"Открытый турнир VORTEX";tournamentDetail.append(p);}
+          if(hasBracket){
+            const played=t.matches.filter(m=>m.status==="completed"||m.winner_id).length;
+            const total=t.matches.length,wins=t.matches.filter(m=>m.winner_id).length;
+            const stats=document.createElement("div");stats.className="vx-tournament-stats";
+            [[""+(t.players||[]).length,"УЧАСТНИКИ"],[played+"/"+total,"МАТЧИ"],[""+wins,"С РЕЗУЛЬТАТОМ"],[t.status==="completed"?"ФИНАЛ":"АКТИВЕН","СТАТУС"]].forEach(([value,label])=>{const item=document.createElement("div");item.className="vx-tournament-stat";const number=document.createElement("b");number.textContent=value;const caption=document.createElement("span");caption.textContent=label;item.append(number,caption);stats.append(item);});
+            tournamentDetail.append(stats);
+          }
+          if(t.status==="registration"&&!hasBracket){
             tournamentDetail.append(tournamentButton("ЗАРЕГИСТРИРОВАТЬСЯ",async()=>{try{await window.vortexApi("/api/v1/tournaments/"+id+"/join",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
             tournamentDetail.append(tournamentButton("ОТМЕНИТЬ РЕГИСТРАЦИЮ",async()=>{try{await window.vortexApi("/api/v1/tournaments/"+id+"/leave",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
           }
-          const entrants=document.createElement("div");entrants.className="admin-list";
-          (t.players||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";const label=document.createElement("span");label.textContent=x.nickname+" · #"+x.user_id;row.append(label);if(tournamentAdmin&&!tournamentAdmin.hidden&&t.status==="registration"){row.append(tournamentButton("УБРАТЬ",async()=>{if(!confirm("Убрать участника из турнира?"))return;try{await window.vortexApi("/api/v1/tournaments/"+id+"/players/"+x.user_id,{method:"DELETE"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));}entrants.append(row);});
-          tournamentDetail.append(entrants);
+          if(isTournamentAdminView||!hasBracket){
+            const entrants=document.createElement("div");entrants.className="admin-list";
+            (t.players||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";const label=document.createElement("span");label.textContent=x.nickname+" · #"+x.user_id;row.append(label);if(isTournamentAdminView&&t.status==="registration"){row.append(tournamentButton("УБРАТЬ",async()=>{if(!confirm("Убрать участника из турнира?"))return;try{await window.vortexApi("/api/v1/tournaments/"+id+"/players/"+x.user_id,{method:"DELETE"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));}entrants.append(row);});
+            tournamentDetail.append(entrants);
+          }
           if(tournamentAdmin&&!tournamentAdmin.hidden&&t.status==="registration"){
             const addPanel=document.createElement("div");addPanel.className="admin-tool-view";addPanel.style.margin="12px 0";
             const addTitle=document.createElement("h4");addTitle.textContent="ДОБАВИТЬ УЧАСТНИКА";
