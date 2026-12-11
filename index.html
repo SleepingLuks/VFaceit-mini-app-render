@@ -10109,7 +10109,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             tournamentDetail.append(tournamentButton("ОТМЕНИТЬ РЕГИСТРАЦИЮ",async()=>{try{await api("/api/v1/tournaments/"+id+"/leave",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
           }
           const entrants=document.createElement("div");entrants.className="admin-list";
-          (t.players||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";row.textContent=x.nickname+" · #"+x.user_id;entrants.append(row);});
+          (t.players||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";const label=document.createElement("span");label.textContent=x.nickname+" · #"+x.user_id;row.append(label);if(tournamentAdmin&&!tournamentAdmin.hidden&&t.status==="registration"){row.append(tournamentButton("УБРАТЬ",async()=>{if(!confirm("Убрать участника из турнира?"))return;try{await api("/api/v1/tournaments/"+id+"/players/"+x.user_id,{method:"DELETE"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));}entrants.append(row);});
           tournamentDetail.append(entrants);
           if(t.matches?.length){
             const zoom=document.createElement("input");zoom.type="range";zoom.min="60";zoom.max="130";zoom.value="100";zoom.setAttribute("aria-label","Масштаб сетки");
@@ -10136,7 +10136,10 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             wrap.append(bracket);tournamentDetail.append(zoom,wrap);
           }
           if(tournamentAdmin&&!tournamentAdmin.hidden){
-            if(t.status==="registration"&&t.registered>=2)tournamentDetail.append(tournamentButton("ЗАПУСТИТЬ · СЛУЧАЙНАЯ СЕТКА",async()=>{if(!confirm("Закрыть регистрацию и случайно распределить участников?"))return;try{await api("/api/v1/tournaments/"+id+"/start",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
+            if(t.status==="registration"){
+              tournamentDetail.append(tournamentButton("РЕДАКТИРОВАТЬ ТУРНИР",async()=>{const title=prompt("Название турнира",t.title);if(title===null)return;const description=prompt("Описание",t.description||"");if(description===null)return;const capacity=Number(prompt("Лимит участников: 4, 8, 16 или 32",String(t.capacity)));if(![4,8,16,32].includes(capacity))return alert("Неверный лимит");try{await api("/api/v1/tournaments/"+id,{method:"PUT",body:{title,description,capacity}});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
+              if(t.registered>=2)tournamentDetail.append(tournamentButton("ЗАПУСТИТЬ · СЛУЧАЙНАЯ СЕТКА",async()=>{if(!confirm("Закрыть регистрацию и случайно распределить участников?"))return;try{await api("/api/v1/tournaments/"+id+"/start",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
+            }
             tournamentDetail.append(tournamentButton("УДАЛИТЬ ТУРНИР",async()=>{if(!confirm("Полностью удалить турнир и его сетку?"))return;try{await api("/api/v1/tournaments/"+id,{method:"DELETE"});tournamentDetail.hidden=true;loadTournaments();}catch(e){alert(e.message||e);}},id));
           }
         }catch(e){tournamentDetail.textContent="Ошибка турнира: "+(e.message||e);}
@@ -10149,7 +10152,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       });
       async function loadTournamentAdmins(){
         const box=document.getElementById("tournament-admin-list");if(!box)return;
-        try{const d=await api("/api/v1/admin/admins");box.replaceChildren();(d.admins||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";row.textContent=x.telegram_id+" · "+(x.source==="env"?"ГЛАВНЫЙ":"АДМИНИСТРАТОР");box.append(row);});}catch(e){box.textContent=e.message||String(e);}
+        try{const d=await api("/api/v1/admin/admins");box.replaceChildren();(d.admins||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";const label=document.createElement("span");label.textContent=x.telegram_id+" · "+(x.source==="env"?"ГЛАВНЫЙ":"АДМИНИСТРАТОР");row.append(label);if(x.source!=="env"){const revoke=document.createElement("button");revoke.type="button";revoke.textContent="СНЯТЬ";revoke.addEventListener("click",async()=>{if(!confirm("Снять права администратора?"))return;try{await api("/api/v1/admin/admins/"+x.telegram_id,{method:"DELETE"});loadTournamentAdmins();}catch(e){alert(e.message||e);}});row.append(revoke);}box.append(row);});}catch(e){box.textContent=e.message||String(e);}
       }
       document.getElementById("tournament-admin-add")?.addEventListener("click",async()=>{
         const id=Number(document.getElementById("tournament-admin-id").value);if(!id)return;
