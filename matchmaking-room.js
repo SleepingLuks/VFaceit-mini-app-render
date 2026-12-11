@@ -16,9 +16,21 @@
     #vortex-mm-room .mm-status b{display:block;font-size:14px}#vortex-mm-room .mm-status p{margin:7px 0 0;color:#a7a1ba;font-size:10px;line-height:1.5}
     #vortex-mm-room .mm-progress{height:6px;margin-top:13px;overflow:hidden;border-radius:20px;background:#ffffff12}
     #vortex-mm-room .mm-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9566ef,#45b8c8);transition:width .25s}
-    #vortex-mm-room .mm-maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
-    #vortex-mm-room .mm-map{min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #ffffff20;border-radius:12px;background:linear-gradient(145deg,#282343,#142b3a)}
-    #vortex-mm-room .mm-map b{font-size:9px;letter-spacing:.06em}#vortex-mm-room .mm-map small{font-size:7px;color:#a7a1ba}
+    #vortex-mm-room .mm-chat{margin-top:14px;padding:13px;border:1px solid #8b72d855;border-radius:15px;background:linear-gradient(145deg,#211d36,#111a29)}
+    #vortex-mm-room .mm-chat[hidden]{display:none!important}
+    #vortex-mm-room .mm-chat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    #vortex-mm-room .mm-chat-head b{font-size:11px;letter-spacing:.1em}
+    #vortex-mm-room .mm-chat-head small{font-size:8px;color:#9c96b0}
+    #vortex-mm-room .mm-chat-messages{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto;padding:2px 1px 9px}
+    #vortex-mm-room .mm-chat-msg{max-width:92%;padding:8px 10px;border:1px solid #ffffff18;border-radius:11px;background:#ffffff09;overflow-wrap:anywhere}
+    #vortex-mm-room .mm-chat-msg.mine{align-self:flex-end;border-color:#9874e866;background:#7150a522}
+    #vortex-mm-room .mm-chat-msg b{display:block;font-size:8px;color:#c8b8f0;margin-bottom:4px}
+    #vortex-mm-room .mm-chat-msg p{margin:0;font-size:10px;line-height:1.45;white-space:pre-wrap}
+    #vortex-mm-room .mm-chat-msg img{display:block;max-width:100%;max-height:190px;margin-top:5px;border-radius:8px}
+    #vortex-mm-room .mm-chat-compose{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+    #vortex-mm-room .mm-chat-compose input[type=text]{min-width:0;padding:11px;border:1px solid #ffffff24;border-radius:10px;background:#0e0c19;color:#fff;font:inherit;font-size:10px}
+    #vortex-mm-room .mm-chat-compose button{width:auto;padding:10px 12px;font-size:8px}
+    #vortex-mm-room .mm-chat-note{min-height:13px;margin-top:6px;color:#a7a1ba;font-size:8px}
     #vortex-mm-room .mm-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
     #vortex-mm-room .mm-team{min-width:0;padding:12px;border:1px solid #ffffff22;border-radius:16px;background:linear-gradient(145deg,#211d36,#111a29)}
     #vortex-mm-room .mm-team-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
@@ -50,6 +62,17 @@
     <div class="mm-maps">${[1,2,3,4,5].map(n=>'<div class="mm-map"><b>ARENA-0'+n+'</b><small>ОТКРОЕТСЯ ПОЗЖЕ</small></div>').join("")}</div>
     <div class="mm-teams"><section class="mm-team"><div class="mm-team-head"><b>КОМАНДА A</b><small id="mm-a-count">0 / 1</small></div><div id="mm-a"></div></section><section class="mm-team"><div class="mm-team-head"><b>КОМАНДА B</b><small id="mm-b-count">0 / 1</small></div><div id="mm-b"></div></section></div>
     <div class="mm-ready-slot" id="mm-ready-slot" aria-live="polite"></div>\n    <div class="mm-room-details" id="mm-room-details" aria-live="polite"></div>
+    <section class="mm-chat" id="mm-chat" hidden>
+      <div class="mm-chat-head"><b>ЧАТ МАТЧА</b><small>ДО ОТПРАВКИ ИТОГОВОГО ОТЧЁТА</small></div>
+      <div class="mm-chat-messages" id="mm-chat-messages"><small>Загрузка сообщений…</small></div>
+      <form class="mm-chat-compose" id="mm-chat-form">
+        <input id="mm-chat-text" type="text" maxlength="1000" placeholder="Сообщение игрокам…" autocomplete="off">
+        <button type="submit">ОТПРАВИТЬ</button>
+        <button type="button" id="mm-chat-image">＋</button>
+        <input id="mm-chat-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      </form>
+      <div class="mm-chat-note" id="mm-chat-note"></div>
+    </section>
     <div class="mm-actions"><button type="button" id="mm-cancel">ОТМЕНИТЬ ПОИСК</button></div>
   </main>`;
   document.body.appendChild(layer);
@@ -69,12 +92,86 @@
     const note=document.createElement("small");note.textContent=meta;
     info.append(title,note);card.append(avatar,info);return card;
   }
+  let chatMatchId = null, chatPoll = null, chatLoading = false, chatLastSignature = "";
+  const apiBase = String(window.FACEIT_API_BASE || "").replace(/\/$/, "");
+  function chatHeaders(){
+    const initData = window.Telegram?.WebApp?.initData || "";
+    return {"X-Telegram-Init-Data":initData};
+  }
+  function matchIdFromCard(card){
+    const text = card?.innerText || "";
+    const m = text.match(/MATCH\s*#\s*(\d+)/i) || text.match(/МАТЧ\s*#\s*(\d+)/i);
+    return m ? Number(m[1]) : null;
+  }
+  function renderChatMessages(messages){
+    const host=$("mm-chat-messages");
+    const signature=JSON.stringify(messages.map(m=>[m.id,m.body,m.image_url]));
+    if(signature===chatLastSignature)return;
+    chatLastSignature=signature;
+    host.replaceChildren();
+    if(!messages.length){const empty=document.createElement("small");empty.textContent="Пока сообщений нет. Напишите первой командой.";host.append(empty);return;}
+    messages.forEach(message=>{
+      const item=document.createElement("article");item.className="mm-chat-msg";
+      const mine=String(message.user_id)===String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||"");
+      if(mine)item.classList.add("mine");
+      const name=document.createElement("b");name.textContent=message.nickname||"Игрок";
+      item.append(name);
+      if(message.body){const body=document.createElement("p");body.textContent=message.body;item.append(body);}
+      if(message.image_url){const img=document.createElement("img");img.loading="lazy";img.alt="Изображение из чата";img.src=apiBase+message.image_url;img.onerror=()=>img.remove();item.append(img);}
+      host.append(item);
+    });
+    host.scrollTop=host.scrollHeight;
+  }
+  async function loadChat(id){
+    if(chatLoading||!id||!apiBase)return;
+    chatLoading=true;
+    try{
+      const response=await fetch(apiBase+"/api/v1/matches/"+id+"/chat",{headers:chatHeaders(),cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.detail||"CHAT_LOAD_FAILED");
+      if(chatMatchId===id)renderChatMessages(data.messages||[]);
+    }catch(error){
+      $("mm-chat-note").textContent=String(error.message||"Чат временно недоступен");
+    }finally{chatLoading=false;}
+  }
+  function activateChat(id){
+    const panel=$("mm-chat");
+    if(!id){panel.hidden=true;chatMatchId=null;if(chatPoll)clearInterval(chatPoll);chatPoll=null;return;}
+    panel.hidden=false;
+    if(chatMatchId!==id){chatMatchId=id;chatLastSignature="";loadChat(id);}
+    if(!chatPoll)chatPoll=setInterval(()=>{if(opened&&chatMatchId)loadChat(chatMatchId);},1800);
+  }
+  $("mm-chat-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const input=$("mm-chat-text"),button=$("mm-chat-form").querySelector('button[type="submit"]');
+    const value=input.value.trim();if(!value||!chatMatchId)return;
+    button.disabled=true;
+    try{
+      const response=await fetch(apiBase+"/api/v1/matches/"+chatMatchId+"/chat",{method:"POST",headers:{...chatHeaders(),"Content-Type":"application/json"},body:JSON.stringify({text:value})});
+      const data=await response.json();if(!response.ok)throw new Error(data.detail||"CHAT_SEND_FAILED");
+      input.value="";chatLastSignature="";await loadChat(chatMatchId);$("mm-chat-note").textContent="";
+    }catch(error){$("mm-chat-note").textContent=String(error.message||"Не удалось отправить сообщение");}
+    finally{button.disabled=false;}
+  });
+  $("mm-chat-image").addEventListener("click",()=>$("mm-chat-file").click());
+  $("mm-chat-file").addEventListener("change",async()=>{
+    const file=$("mm-chat-file").files?.[0];if(!file||!chatMatchId)return;
+    const form=new FormData();form.append("file",file);
+    $("mm-chat-note").textContent="ОТПРАВКА ИЗОБРАЖЕНИЯ…";
+    try{
+      const response=await fetch(apiBase+"/api/v1/matches/"+chatMatchId+"/chat/image",{method:"POST",headers:chatHeaders(),body:form});
+      const data=await response.json();if(!response.ok)throw new Error(data.detail||"CHAT_IMAGE_FAILED");
+      chatLastSignature="";await loadChat(chatMatchId);$("mm-chat-note").textContent="";
+    }catch(error){$("mm-chat-note").textContent=String(error.message||"Не удалось отправить изображение");}
+    finally{$("mm-chat-file").value="";}
+  });
   function sync(){
     if(!opened)return;
     const offerPanel=$("match-acceptance-panel"),readySlot=$("mm-ready-slot"),roomSlot=$("mm-room-details");
     const activeNode=$("matches-active");
     const activeCard=activeNode&&!activeNode.hidden&&activeNode.classList.contains("active-match-card")?activeNode:null;
     const activeRoom=activeCard?.querySelector(".active-match-room");
+    activateChat(matchIdFromCard(activeCard));
     const roomRows=activeRoom?[...activeRoom.querySelectorAll(".active-match-room-row")].map(row=>({
       label:row.querySelector("span")?.textContent?.trim()||"ДАННЫЕ",
       value:row.querySelector("strong")?.textContent?.trim()||""
