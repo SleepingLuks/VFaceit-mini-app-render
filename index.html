@@ -5808,7 +5808,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
               const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
               name.textContent=player.nickname||("Игрок #"+player.user_id);
               meta.className=player.status==="accepted"?"ready":player.status==="declined"?"declined":"waiting";
-              meta.textContent=(player.status==="accepted"?"✓ ГОТОВ":player.status==="declined"?"✕ ОТКАЗ":"ОЖИДАНИЕ")+" · "+Number(player.elo||0)+" ELO";
+              meta.textContent=(player.status==="accepted"?"✓ ГОТОВ":player.status==="declined"?"✕ ОТКАЗ":"ОЖИДАНИЕ")+" · "+Number(player.elo||0)+" ELO"+(player.captain?" · КАПИТАН":"");
               info.append(name,meta);item.append(avatar,info);side.append(item);
             });
             teams.append(side);
@@ -6405,6 +6405,11 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         try {
           const status = await api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports/status");
           label.textContent = "MATCH #" + matchId + " · ОТЧЁТЫ " + status.submitted_count + "/" + status.participant_count;
+          if (status.is_captain === false) {
+            note.textContent = "Скриншот и результат отправляет только автоматически назначенный капитан твоей команды.";
+            button.hidden = true;
+            return;
+          }
           if (status.already_sent) {
             note.textContent = status.status === "finished"
               ? "Результат подтверждён администрацией. ELO обновлён, скриншоты отчётов удалены."
