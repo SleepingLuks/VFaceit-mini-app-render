@@ -4794,12 +4794,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           addCopyRow("ПАРОЛЬ", match.room.password);
           target.append(room);
         }
-        const reportButton = document.createElement("button");
-        reportButton.type = "button";
-        reportButton.className = "admin-report-open";
-        reportButton.textContent = "ОТПРАВИТЬ РЕЗУЛЬТАТ";
-        reportButton.addEventListener("click", () => openMatchReportDialog(match));
-        target.append(reportButton);
         const actions=document.createElement("div");actions.className="active-match-actions";
         const copyAll=document.createElement("button");copyAll.type="button";copyAll.textContent="КОПИРОВАТЬ ВСЁ";
         copyAll.addEventListener("click",async()=>{
@@ -4807,7 +4801,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);else if(tg?.Clipboard?.writeText)tg.Clipboard.writeText(text);else throw new Error("CLIPBOARD_UNAVAILABLE");copyAll.textContent="СКОПИРОВАНО";try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}}
           catch(_){copyAll.textContent="НЕ УДАЛОСЬ";}setTimeout(()=>{if(copyAll.isConnected)copyAll.textContent="КОПИРОВАТЬ ВСЁ";},1500);
         });
-        const reportAction=document.createElement("button");reportAction.type="button";reportAction.textContent="ОТЧЁТ / СКРИНШОТ";reportAction.addEventListener("click",()=>reportButton.click());
+        const reportAction=document.createElement("button");reportAction.type="button";reportAction.className="admin-report-open";reportAction.textContent="ОТПРАВИТЬ РЕЗУЛЬТАТ";reportAction.addEventListener("click",()=>openMatchReportDialog(match));
         const leaveMatch=document.createElement("button");leaveMatch.type="button";leaveMatch.textContent="ПОКИНУТЬ МАТЧ · −10 REP";leaveMatch.className="social-btn";leaveMatch.addEventListener("click",async()=>{if(!confirm("Покинуть матч? Репутация уменьшится на 10."))return;leaveMatch.disabled=true;try{await api("/api/v1/competitive/matches/"+match.match_id+"/leave",{method:"POST"});leaveMatch.textContent="ШТРАФ ЗАФИКСИРОВАН";}catch(e){leaveMatch.disabled=false;status.textContent=e.message;}});actions.append(copyAll,reportAction,leaveMatch);target.append(actions);
         renderSiteMapVeto(match,target);
       }
@@ -6385,7 +6379,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         close.setAttribute("aria-label", "Закрыть");
         const note = document.createElement("p");
         note.className = "match-report-note";
-        note.textContent = "Выбери обычный скриншот итогового табло. Никакие цифры вводить не нужно.";
+        note.textContent = "Капитан отправляет один обычный скриншот итогового табло за команду. Результат вместе со скриншотом поступит администрации на проверку.";
         const statusLine = document.createElement("div");
         statusLine.className = "match-report-status-line";
         statusLine.textContent = "ПРОВЕРЯЕМ ДОСТУП…";
@@ -6415,6 +6409,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             return "Не удалось связаться с сервером. Проверь подключение и попробуй ещё раз — выбранный файл не отправлен.";
           if(message.includes("TEAM_CAPTAIN_ONLY")) return "Отправлять скриншот может только капитан команды.";
           if(message.includes("MATCH_NOT_ACCEPTING_REPORTS")) return "Этот матч уже закрыт для отчётов.";
+          if(message.includes("DUPLICATE_SCREENSHOT")) return "Этот скриншот уже использован в другом матче. Выбери оригинальный скриншот итогового табло.";
+          if(message.includes("REPORT_ALREADY_SUBMITTED")) return "Результат этого матча уже отправлен. Повторная отправка не требуется.";
           return formatApiError(error);
         };
         picker.addEventListener("change", async () => {
@@ -6451,9 +6447,25 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
             if(result.room_cleared) await loadMatches();
           }catch(error){
-            note.textContent=friendlyError(error);
-            statusLine.textContent="ОТПРАВКА НЕ ЗАВЕРШЕНА";
-            picker.value="";
+            // A timeout or retry can happen after the server has already saved
+            // the report. Reconcile with the match status before showing failure.
+            let accepted=false;
+            try{
+              const current=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/reports/status");
+              if(current?.already_sent || Number(current?.submitted_count||0)>0){
+                accepted=true;
+                statusLine.textContent="MATCH #"+matchId+" · РЕЗУЛЬТАТ ПРИНЯТ";
+                note.textContent="Результат уже принят сервером и передан администрации на проверку. Повторная отправка не нужна.";
+                choose.hidden=true;
+                try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+                await loadMatches();
+              }
+            }catch(_){}
+            if(!accepted){
+              note.textContent=friendlyError(error);
+              statusLine.textContent="ОТПРАВКА НЕ ЗАВЕРШЕНА";
+              picker.value="";
+            }
           }finally{
             setBusy(false);
           }
