@@ -7,7 +7,10 @@ export function create(){
  function resize(){
   const r=canvas.getBoundingClientRect(),d=Math.min(1.25,window.devicePixelRatio||1);
   const nw=Math.max(1,Math.round(r.width*d)),nh=Math.max(1,Math.round(r.height*d));
-  if(nw!==canvas.width||nh!==canvas.height){canvas.width=nw;canvas.height=nh;ctx.setTransform(d,0,0,d,0,0);w=r.width;h=r.height;
+  if(nw!==canvas.width||nh!==canvas.height){canvas.width=nw;canvas.height=nh}
+  ctx.setTransform(d,0,0,d,0,0);
+  if(r.width!==w||r.height!==h){
+   w=r.width;h=r.height;
    particles=Array.from({length:Math.max(28,Math.min(70,Math.round(w*h/3500)))},()=>({a:rand(0,TAU),r:rand(.12,.48),v:rand(.12,.5),s:rand(.5,2),p:rand(0,TAU)}));
    bits=Array.from({length:Math.max(24,Math.min(65,Math.round(w/7)))},()=>({x:rand(0,w),y:rand(0,h),v:rand(8,34),s:rand(1,3),a:rand(.2,.8),c:Math.floor(rand(0,4)),char:"01アイウエオカキクケコ"[Math.floor(rand(0,14))]}));
   }
