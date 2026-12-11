@@ -10127,7 +10127,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
                 const two=document.createElement("div");two.textContent=name2+(m.winner_id===m.player2_id&&m.winner_id?" ✓":"");
                 box.append(one,two);
                 if(m.status!=="completed"&&m.player1_id&&m.player2_id&&tournamentAdmin&&!tournamentAdmin.hidden){
-                  const result=tournamentButton("ВНЕСТИ РЕЗУЛЬТАТ",async()=>{const raw=prompt("Telegram ID победителя: "+m.player1_id+" или "+m.player2_id);if(!raw)return;try{await api("/api/v1/tournaments/"+id+"/matches/"+m.id+"/result",{method:"POST",body:JSON.stringify({winner_id:Number(raw),score1:0,score2:0})});openTournament(id);}catch(e){alert(e.message||e);}},id);box.append(result);
+                  const result=tournamentButton("ВНЕСТИ РЕЗУЛЬТАТ",async()=>{const raw=prompt("Telegram ID победителя: "+m.player1_id+" или "+m.player2_id);if(!raw)return;try{await api("/api/v1/tournaments/"+id+"/matches/"+m.id+"/result",{method:"POST",body:{winner_id:Number(raw),score1:0,score2:0}});openTournament(id);}catch(e){alert(e.message||e);}},id);box.append(result);
                 }
                 col.append(box);
               });bracket.append(col);
@@ -10144,7 +10144,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       document.getElementById("tournament-create")?.addEventListener("click",async()=>{
         const note=document.getElementById("tournament-admin-note");
         try{const payload={title:document.getElementById("tournament-title").value,description:document.getElementById("tournament-description").value,mode:document.getElementById("tournament-mode").value,capacity:Number(document.getElementById("tournament-capacity").value)};
-          await api("/api/v1/tournaments",{method:"POST",body:JSON.stringify(payload)});note.textContent="Турнир создан.";document.getElementById("tournament-title").value="";loadTournaments();
+          await api("/api/v1/tournaments",{method:"POST",body:payload});note.textContent="Турнир создан.";document.getElementById("tournament-title").value="";loadTournaments();
         }catch(e){note.textContent=e.message||String(e);}
       });
       async function loadTournamentAdmins(){
@@ -10153,7 +10153,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       }
       document.getElementById("tournament-admin-add")?.addEventListener("click",async()=>{
         const id=Number(document.getElementById("tournament-admin-id").value);if(!id)return;
-        try{await api("/api/v1/admin/admins",{method:"POST",body:JSON.stringify({telegram_id:id})});document.getElementById("tournament-admin-id").value="";loadTournamentAdmins();}catch(e){alert(e.message||e);}
+        try{await api("/api/v1/admin/admins",{method:"POST",body:{telegram_id:id}});document.getElementById("tournament-admin-id").value="";loadTournamentAdmins();}catch(e){alert(e.message||e);}
       });
       document.querySelector('[data-tab="tournaments"]')?.addEventListener("click",loadTournaments);
 </script>
