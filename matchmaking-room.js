@@ -81,7 +81,7 @@
   }
   function currentMode(){
     const mode=modeKey();
-    return ({ "1v1":"СОРЕВНОВАТЕЛЬНЫЙ 1×1","4v4":"СОРЕВНОВАТЕЛЬНЫЙ 4×4","5v5":"СОРЕВНОВАТЕЛЬНЫЙ 5×5","melee1v1":"РЕЗНЯ 1×1","melee2v2":"РЕЗНЯ 2×2" })[mode]||"СОРЕВНОВАТЕЛЬНЫЙ 1×1";
+    return ({ "1v1":"1×1 BOMB","4v4":"4×4 BOMB","5v5":"5×5 BOMB","melee1v1":"РЕЗНЯ 1×1","melee2v2":"РЕЗНЯ 2×2" })[mode]||"СОРЕВНОВАТЕЛЬНЫЙ 1×1";
   }
   function makePlayer(name,meta,empty=false){
     const card=document.createElement("div");card.className="mm-player"+(empty?" empty":"");
@@ -146,9 +146,18 @@
       return true;
     }catch(error){
       const reason=String(error.message||"");
-      if((target.kind==="queue"&&chatKey(chatTarget)==="queue")||reason==="MATCH_CHAT_CLOSED"){
+      if(reason==="MATCH_CHAT_CLOSED"){
         $("mm-chat").hidden=true;
-        if(reason==="MATCH_CHAT_CLOSED"){chatClosedMatchId=target.id;chatTarget=null;if(chatPoll){clearInterval(chatPoll);chatPoll=null;}}
+        chatClosedMatchId=target.id;chatTarget=null;
+        if(chatPoll){clearInterval(chatPoll);chatPoll=null;}
+      }else if(target.kind==="queue"&&chatKey(chatTarget)==="queue"){
+        // Keep the chat visible from the instant matchmaking starts. The queue
+        // row can appear a moment after the UI opens, so retry without hiding it.
+        $("mm-chat").hidden=false;
+        $("mm-chat-note").textContent=reason==="QUEUE_CHAT_NOT_AVAILABLE"?"Подключаем чат поиска…":(reason||"Подключаем чат поиска…");
+        if(!$("mm-chat-messages").children.length){
+          const waiting=document.createElement("small");waiting.textContent="Чат появится сразу после подключения к очереди."; $("mm-chat-messages").replaceChildren(waiting);
+        }
       }else if(!quiet){
         $("mm-chat-note").textContent=reason||"Чат временно недоступен";
       }
@@ -165,6 +174,10 @@
   function activateQueueChat(){
     const target={kind:"queue"};
     if(chatKey(chatTarget)!=="queue"){chatTarget=target;chatLastSignature="";}
+    $("mm-chat").hidden=false;
+    if(!$("mm-chat-messages").children.length){
+      const waiting=document.createElement("small");waiting.textContent="Подключаем чат поиска…";$("mm-chat-messages").replaceChildren(waiting);
+    }
     loadChat(target,true);
     if(!chatPoll)chatPoll=setInterval(()=>{if(opened&&chatTarget)loadChat(chatTarget,true);},1800);
   }
