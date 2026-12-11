@@ -10538,6 +10538,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const t=await window.vortexApi("/api/v1/tournaments/"+id);activeTournament=t;tournamentDetail.hidden=false;tournamentDetail.replaceChildren();
           const isTournamentAdminView=!!(tournamentAdmin&&!tournamentAdmin.hidden);
           const hasBracket=Array.isArray(t.matches)&&t.matches.length>0;
+          if(!bracketOnly)tournamentDetail.classList.remove("vx-bracket-screen");
           if(!isTournamentAdminView&&hasBracket&&bracketOnly){
             tournamentList.hidden=true;
             tournamentDetail.classList.add("vx-bracket-screen");
