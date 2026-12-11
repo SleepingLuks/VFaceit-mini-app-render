@@ -4883,7 +4883,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           }else timer.textContent="МАТЧ ИДЁТ · ВРЕМЯ СТАРТА НЕ ПЕРЕДАНО";
         }
 
-        if (match.room && match.room.name && match.room.password) {
+        if (match.room && match.room.password) {
           const room = document.createElement("div");
           room.className = "active-match-room";
           const heading = document.createElement("strong");
@@ -4914,7 +4914,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             row.append(caption, data, copy);
             room.append(row);
           };
-          addCopyRow("НАЗВАНИЕ", match.room.name);
           addCopyRow("ПАРОЛЬ", match.room.password);
           target.append(room);
         }
@@ -4924,7 +4923,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const actions=document.createElement("div");actions.className="active-match-actions";
         const copyAll=document.createElement("button");copyAll.type="button";copyAll.textContent="КОПИРОВАТЬ ВСЁ";
         copyAll.addEventListener("click",async()=>{
-          const text=[match.room?.name?"КОМНАТА: "+match.room.name:"",match.room?.password?"ПАРОЛЬ: "+match.room.password:""].filter(Boolean).join("\n");if(!text)return;
+          const text=match.room?.password?"ПАРОЛЬ: "+match.room.password:"";if(!text)return;
           try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);else if(tg?.Clipboard?.writeText)tg.Clipboard.writeText(text);else throw new Error("CLIPBOARD_UNAVAILABLE");copyAll.textContent="СКОПИРОВАНО";try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}}
           catch(_){copyAll.textContent="НЕ УДАЛОСЬ";}setTimeout(()=>{if(copyAll.isConnected)copyAll.textContent="КОПИРОВАТЬ ВСЁ";},1500);
         });
@@ -5932,7 +5931,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             roomTitle.textContent=room?"ДАННЫЕ ИГРОВОЙ КОМНАТЫ":"МАТЧ ПОДТВЕРЖДЁН · ОЖИДАЕМ КОМНАТУ";
             roomBox.append(roomTitle);
             if(room){
-              [["КОМНАТА",room.name],["ПАРОЛЬ",room.password],...(room.map?[["КАРТА",room.map]]:[])].forEach(([label,value])=>{
+              [["ПАРОЛЬ",room.password],...(room.map?[["КАРТА",room.map]]:[])].forEach(([label,value])=>{
                 const row=document.createElement("div");row.className="active-match-room-row";
                 const caption=document.createElement("span");caption.textContent=label;
                 const valueNode=document.createElement("strong");valueNode.textContent=String(value);
