@@ -10289,7 +10289,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         center.addEventListener("click",()=>{viewport.scrollTo({left:Math.max(0,(viewport.scrollWidth-viewport.clientWidth)/2),top:0,behavior:"smooth"});});
         reset.addEventListener("click",()=>openTournament(tournamentId));
         requestAnimationFrame(()=>{drawLines();applyZoom();});
-        if(Number(t.status)==="completed"||t.status==="completed"){
+        if(t.status==="completed"){
           const final=matches.find(m=>Number(m.round_no)===roundCount&&m.winner_id);
           if(final){const winner=playerMap.get(Number(final.winner_id))||"ЧЕМПИОН";const champion=document.createElement("div");champion.className="vx-bracket-champion";champion.textContent="♛ ЧЕМПИОН ТУРНИРА";const name=document.createElement("b");name.textContent=winner;champion.append(name);tournamentDetail.append(champion);}
         }
