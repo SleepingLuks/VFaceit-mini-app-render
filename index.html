@@ -257,6 +257,11 @@
     .admin-tool-view [data-admin-match-filter]{max-width:none!important;min-height:38px;padding:8px 6px;font-size:8px;letter-spacing:.02em}
     .admin-selected-player{margin:9px 0;padding:10px;border:1px solid rgba(85,220,167,.3);border-radius:10px;color:#9ce8c9;font-size:11px}
     .admin-tool-note{min-height:18px;margin-top:9px;color:#b9acd6;font-size:11px;line-height:1.45}
+
+    .match-report-dialog{max-width:430px}
+    .match-report-status-line{margin:14px 0 8px;padding:10px 12px;border:1px solid rgba(177,145,245,.24);border-radius:10px;background:rgba(112,78,170,.12);color:#d9c9f5;font-size:10px;font-weight:900;letter-spacing:.08em}
+    .match-report-dialog .match-report-note{min-height:36px;color:#c7bddb;font-size:11px;line-height:1.6}
+    .match-report-dialog .match-report-choose{margin-top:14px}
     .match-report-panel{margin:12px 0;padding:14px;border:1px solid rgba(177,145,245,.3);border-radius:14px;background:rgba(30,23,48,.72)}
     .match-report-head{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#e9ddff;font-size:10px;letter-spacing:.1em}
     .match-report-head span{color:#a9e6c8;font-size:9px}
@@ -3441,19 +3446,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         <div class="eyebrow">MATCH CENTER</div>
         <div class="section-title"><h2>ИСТОРИЯ МАТЧЕЙ</h2><span>LAST 20</span></div>
         <div class="list" id="matches-history"><div class="empty"><strong>Загрузка истории…</strong></div></div>
-        <section class="match-report-panel" id="match-report-panel" hidden>
-          <div class="match-report-head"><strong>ОТЧЁТ ПО МАТЧУ</strong><span id="match-report-status">ОЖИДАНИЕ</span></div>
-          <p>Каждый участник отправляет свой K/D, общий счёт и обычный скриншот итогового табло. После отчётов всех игроков данные комнаты удалятся автоматически.</p>
-          <div class="match-report-stats">
-            <label>УБИЙСТВА<input id="match-report-kills" type="number" min="0" max="5000" inputmode="numeric" placeholder="0"></label>
-            <label>СМЕРТИ<input id="match-report-deaths" type="number" min="0" max="5000" inputmode="numeric" placeholder="0"></label>
-            <label>СЧЁТ КОМАНДЫ A<input id="match-report-score-a" type="number" min="0" max="99" inputmode="numeric" placeholder="0"></label>
-            <label>СЧЁТ КОМАНДЫ B<input id="match-report-score-b" type="number" min="0" max="99" inputmode="numeric" placeholder="0"></label>
-          </div>
-          <input id="match-report-file" type="file" accept="image/jpeg,image/png,image/webp">
-          <button id="match-report-submit" type="button" disabled>ОТПРАВИТЬ ОТЧЁТ</button>
-          <div class="match-report-note" id="match-report-note" role="status"></div>
-        </section>
+        <div id="match-report-dialog-root"></div>
       </div>
     </section>
 
@@ -4422,7 +4415,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const reports=document.createElement("div");reports.className="match-detail-reports";reports.textContent="Загружаем отчёты…";
         const actions=document.createElement("div");actions.className="match-detail-actions";
         const reportButton=document.createElement("button");reportButton.type="button";reportButton.textContent="ОТПРАВИТЬ СКРИНШОТ";
-        reportButton.addEventListener("click",async()=>{closeModal();showMatchesPage("history");await loadMatchReportPanel(item);$("match-report-panel")?.scrollIntoView({behavior:"smooth",block:"start"});});
+        reportButton.addEventListener("click",()=>{closeModal();openMatchReportDialog(item);});
         actions.append(reportButton);
         panel.append(head,resultLine,versus,stats,reportHead,reports,actions);
         overlay.append(panel);
@@ -4805,11 +4798,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         reportButton.type = "button";
         reportButton.className = "admin-report-open";
         reportButton.textContent = "ОТПРАВИТЬ РЕЗУЛЬТАТ";
-        reportButton.addEventListener("click", async () => {
-          showMatchesPage("history");
-          await loadMatchReportPanel(match);
-          $("match-report-panel")?.scrollIntoView({behavior:"smooth", block:"start"});
-        });
+        reportButton.addEventListener("click", () => openMatchReportDialog(match));
         target.append(reportButton);
         const actions=document.createElement("div");actions.className="active-match-actions";
         const copyAll=document.createElement("button");copyAll.type="button";copyAll.textContent="КОПИРОВАТЬ ВСЁ";
@@ -6375,118 +6364,104 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           if (target) { const count=Math.max(0,Number(item.players||0));target.hidden=count===0;target.textContent="В ОЧЕРЕДИ · "+count; }
         });
       }
-      function matchReportFormReady() {
-        const file = $("match-report-file")?.files?.[0];
-        const values = ["match-report-kills","match-report-deaths","match-report-score-a","match-report-score-b"]
-          .map(id => $(id)?.value);
-        const validFile = Boolean(file && file.size <= 10 * 1024 * 1024 && /^image\/(jpeg|png|webp)$/i.test(file.type));
-        const validNumbers = values.every(value => value !== "" && Number.isInteger(Number(value)) && Number(value) >= 0)
-          && Number(values[0]) <= 5000 && Number(values[1]) <= 5000
-          && Number(values[2]) <= 99 && Number(values[3]) <= 99
-          && Number(values[2]) !== Number(values[3]);
-        return validFile && validNumbers;
-      }
-      async function loadMatchReportPanel(match) {
-        const panel = $("match-report-panel");
-        if (!panel) return;
-        if (!match || !match.match_id) {
-          panel.hidden = true;
-          return;
-        }
-        panel.hidden = false;
-        const input = $("match-report-file");
-        const button = $("match-report-submit");
-        const note = $("match-report-note");
-        const label = $("match-report-status");
-        const matchId = Number(match.match_id);
-        panel.dataset.matchId = String(matchId);
-        button.hidden = true;
-        button.disabled = true;
-        try {
-          const status = await api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports/status");
-          label.textContent = "MATCH #" + matchId + " · ОТЧЁТЫ " + status.submitted_count + "/" + status.participant_count;
-          if (status.is_captain === false) {
-            note.textContent = "Скриншот и результат отправляет только автоматически назначенный капитан твоей команды.";
-            button.hidden = true;
+      let activeMatchReportDialog = null;
+      function openMatchReportDialog(match) {
+        const matchId = Number(match?.match_id || 0);
+        if (!matchId) return;
+        document.querySelector(".match-report-overlay")?.remove();
+        const overlay = document.createElement("div");
+        overlay.className = "match-detail-backdrop match-report-overlay";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.setAttribute("aria-label", "Отправка скриншота матча #" + matchId);
+        const card = document.createElement("section");
+        card.className = "match-detail-card match-report-dialog";
+        const head = document.createElement("div");
+        head.className = "match-detail-head";
+        const brand = document.createElement("div");
+        brand.innerHTML = '<span class="match-detail-kicker">VORTEX FACEIT · MATCH REPORT</span><strong>СКРИНШОТ МАТЧА #' + matchId + '</strong>';
+        const close = document.createElement("button");
+        close.type = "button"; close.className = "match-detail-close"; close.textContent = "×";
+        close.setAttribute("aria-label", "Закрыть");
+        const note = document.createElement("p");
+        note.className = "match-report-note";
+        note.textContent = "Выбери обычный скриншот итогового табло. Никакие цифры вводить не нужно.";
+        const statusLine = document.createElement("div");
+        statusLine.className = "match-report-status-line";
+        statusLine.textContent = "ПРОВЕРЯЕМ ДОСТУП…";
+        const picker = document.createElement("input");
+        picker.type = "file";
+        picker.accept = "image/jpeg,image/png,image/webp";
+        picker.hidden = true;
+        const choose = document.createElement("button");
+        choose.type = "button";
+        choose.className = "admin-report-open match-report-choose";
+        choose.textContent = "ВЫБРАТЬ СКРИНШОТ";
+        const closeDialog = () => { overlay.remove(); if(activeMatchReportDialog===overlay)activeMatchReportDialog=null; document.removeEventListener("keydown",onKey); };
+        const onKey = e => { if(e.key==="Escape")closeDialog(); };
+        close.addEventListener("click", closeDialog);
+        choose.addEventListener("click", () => picker.click());
+        overlay.addEventListener("click", e => { if(e.target===overlay)closeDialog(); });
+        head.append(brand,close);
+        card.append(head,statusLine,note,choose,picker);
+        overlay.append(card);
+        document.body.append(overlay);
+        activeMatchReportDialog=overlay;
+        document.addEventListener("keydown",onKey);
+        const setBusy = busy => { choose.disabled=busy; choose.textContent=busy?"ОТПРАВКА…":"ВЫБРАТЬ СКРИНШОТ"; };
+        const friendlyError = error => {
+          const message=String(error?.message||error||"");
+          if(message==="Failed to fetch" || /NetworkError|Load failed/i.test(message))
+            return "Не удалось связаться с сервером. Проверь подключение и попробуй ещё раз — выбранный файл не отправлен.";
+          if(message.includes("TEAM_CAPTAIN_ONLY")) return "Отправлять скриншот может только капитан команды.";
+          if(message.includes("MATCH_NOT_ACCEPTING_REPORTS")) return "Этот матч уже закрыт для отчётов.";
+          return formatApiError(error);
+        };
+        picker.addEventListener("change", async () => {
+          const file=picker.files?.[0];
+          if(!file)return;
+          if(file.size>10*1024*1024 || !/^image\/(jpeg|png|webp)$/i.test(file.type)){
+            note.textContent="Выбери JPG, PNG или WEBP размером до 10 МБ.";
+            picker.value="";
             return;
           }
-          if (status.already_sent) {
-            note.textContent = status.status === "finished"
-              ? "Результат подтверждён администрацией. ELO обновлён, скриншоты отчётов удалены."
-              : status.room_cleared && !status.scores_consistent
-                ? "Отчёты содержат разный счёт. Данные комнаты удалены, результат проверит администрация."
-                : status.room_cleared
-                  ? "Все отчёты получены. Данные комнаты удалены. Матч ожидает проверки администрации."
-                  : "Твой отчёт принят. Ожидаем отчёты остальных игроков.";
-            return;
+          setBusy(true);
+          statusLine.textContent="ПРОВЕРКА ПРАВ ДОСТУПА…";
+          try{
+            const access=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/reports/status");
+            statusLine.textContent="MATCH #"+matchId+" · ОТЧЁТЫ "+access.submitted_count+"/"+access.participant_count;
+            if(access.is_captain===false || !access.can_submit){
+              note.textContent=access.is_captain===false
+                ?"Скриншот отправляет только автоматически назначенный капитан твоей команды."
+                :access.already_sent?"Отчёт уже принят. Ожидаем вторую команду или проверку администрации.":"Сейчас этот матч не принимает отчёты.";
+              choose.hidden=true;
+              return;
+            }
+            note.textContent="Загружаем скриншот…";
+            const formData=new FormData();
+            formData.append("file",file,file.name);
+            const result=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/reports",{method:"POST",formData});
+            const count=Number(result.submitted_count||0);
+            const total=Number(result.participant_count||0);
+            statusLine.textContent="MATCH #"+matchId+" · ОТЧЁТЫ "+count+"/"+total;
+            note.textContent=result.room_cleared
+              ?"Скриншот принят. Отчёты капитанов обеих команд получены. Матч передан администрации; данные комнаты очищены."
+              :"Скриншот принят. Ожидаем отчёт капитана второй команды.";
+            choose.hidden=true;
+            try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+            if(result.room_cleared) await loadMatches();
+          }catch(error){
+            note.textContent=friendlyError(error);
+            statusLine.textContent="ОТПРАВКА НЕ ЗАВЕРШЕНА";
+            picker.value="";
+          }finally{
+            setBusy(false);
           }
-          note.textContent = status.room_cleared
-            ? "Все отчёты получены. Матч ожидает проверки администрации."
-            : "Укажи свой K/D, общий счёт команд и приложи обычный скриншот итогового табло.";
-          button.hidden = !status.can_submit;
-          button.disabled = !status.can_submit || !matchReportFormReady();
-        } catch (error) {
-          label.textContent = "СТАТУС НЕ ДОСТУПЕН";
-          note.textContent = formatApiError(error);
-          button.hidden = true;
-        }
+        });
+        // Open the phone gallery directly from the player's tap, without navigating
+        // to the bottom of match history or requiring a second screen.
+        picker.click();
       }
-
-      function updateMatchReportButton() {
-        const button = $("match-report-submit");
-        if (button && !button.hidden) button.disabled = !matchReportFormReady();
-      }
-      ["match-report-file","match-report-kills","match-report-deaths","match-report-score-a","match-report-score-b"].forEach(id => {
-        $(id)?.addEventListener("change", updateMatchReportButton);
-        $(id)?.addEventListener("input", updateMatchReportButton);
-      });
-      $("match-report-file")?.addEventListener("change", () => {
-        const file = $("match-report-file")?.files?.[0];
-        const note = $("match-report-note");
-        if (file && (file.size > 10 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/i.test(file.type))) {
-          note.textContent = "Выбери JPG, PNG или WEBP размером до 10 МБ.";
-        }
-        updateMatchReportButton();
-      });
-      $("match-report-submit")?.addEventListener("click", async () => {
-        const panel = $("match-report-panel");
-        const input = $("match-report-file");
-        const button = $("match-report-submit");
-        const note = $("match-report-note");
-        const matchId = Number(panel?.dataset.matchId || 0);
-        if (!matchId || !matchReportFormReady() || button.hidden) return;
-        button.disabled = true;
-        button.textContent = "ОТПРАВКА…";
-        try {
-          const file = input.files[0];
-          const formData = new FormData();
-          formData.append("file", file, file.name);
-          formData.append("kills", $("match-report-kills").value);
-          formData.append("deaths", $("match-report-deaths").value);
-          formData.append("score_team1", $("match-report-score-a").value);
-          formData.append("score_team2", $("match-report-score-b").value);
-          const result = await api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports", {method:"POST", formData});
-          input.value = "";
-          ["match-report-kills","match-report-deaths","match-report-score-a","match-report-score-b"].forEach(id => { $(id).value = ""; });
-          try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
-          const status = await api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports/status");
-          $("match-report-status").textContent = "MATCH #" + matchId + " · ОТЧЁТЫ " + status.submitted_count + "/" + status.participant_count;
-          note.textContent = result.result_confirmed
-            ? "Все отчёты совпали. Результат подтверждён автоматически, ELO обновлён. Данные комнаты удалены."
-            : status.room_cleared && !status.scores_consistent
-              ? "Отчёты содержат разный счёт. Данные комнаты удалены, результат передан администрации."
-              : status.room_cleared
-                ? "Все отчёты получены. Данные комнаты удалены. Матч ожидает проверки администрации."
-                : "Отчёт принят. Получено " + status.submitted_count + " из " + status.participant_count + ". Ждём остальных игроков.";
-          button.hidden = true;
-          if (result.room_cleared) await loadMatches();
-        } catch (error) {
-          note.textContent = formatApiError(error);
-          button.disabled = false;
-        } finally {
-          button.textContent = "ОТПРАВИТЬ ОТЧЁТ";
-        }
-      });
 
       let matchesLoaded = false;
       let matchesLoading = false;
