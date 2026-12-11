@@ -5752,7 +5752,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const head=document.createElement("div");head.className="match-acceptance-head";
           const title=document.createElement("strong");title.textContent="VORTEX MATCH ROOM · #"+offer.match_id;
           const state=document.createElement("span");state.className="match-acceptance-state";
-          state.textContent="ПОДТВЕРЖДЕНИЕ";
+          state.textContent=offer.match_status==="pending"?"МАТЧ ПОДТВЕРЖДЁН":"ПОДТВЕРЖДЕНИЕ";
           head.append(title,state);panel.append(head);
           const sub=document.createElement("p");sub.className="match-acceptance-sub";
           const accepted=(offer.players||[]).filter(p=>p.status==="accepted").length;
