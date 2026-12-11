@@ -91,7 +91,7 @@
     const note=document.createElement("small");note.textContent=meta;
     info.append(title,note);card.append(avatar,info);return card;
   }
-  let chatTarget = null, chatPoll = null, chatLoading = false, chatLastSignature = "";
+  let chatTarget = null, chatPoll = null, chatLoading = false, chatLastSignature = "", chatClosedMatchId = null;
   const apiBase = String(window.FACEIT_API_BASE || "").replace(/\/$/, "");
   function chatHeaders(){
     const initData = window.Telegram?.WebApp?.initData || "";
@@ -148,7 +148,7 @@
       const reason=String(error.message||"");
       if((target.kind==="queue"&&chatKey(chatTarget)==="queue")||reason==="MATCH_CHAT_CLOSED"){
         $("mm-chat").hidden=true;
-        if(reason==="MATCH_CHAT_CLOSED"){chatTarget=null;if(chatPoll){clearInterval(chatPoll);chatPoll=null;}}
+        if(reason==="MATCH_CHAT_CLOSED"){chatClosedMatchId=target.id;chatTarget=null;if(chatPoll){clearInterval(chatPoll);chatPoll=null;}}
       }else if(!quiet){
         $("mm-chat-note").textContent=reason||"Чат временно недоступен";
       }
@@ -156,6 +156,7 @@
     }finally{chatLoading=false;}
   }
   function activateMatchChat(id){
+    if(chatClosedMatchId===Number(id)){$("mm-chat").hidden=true;return;}
     const target={kind:"match",id:Number(id)};
     $("mm-chat").hidden=false;
     if(chatKey(chatTarget)!==chatKey(target)){chatTarget=target;chatLastSignature="";loadChat(target);}
