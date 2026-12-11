@@ -4767,7 +4767,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
               const name=document.createElement("strong");name.textContent=message.nickname||("Игрок #"+message.user_id);
               const time=document.createElement("time");
               const rawTime=String(message.created_at||"").trim();
-              const isoTime=/^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?$/.test(rawTime)?rawTime.replace(" ","T")+"Z":rawTime.replace(" ","T");
+              const isoTime=/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(rawTime)?rawTime.replace(" ","T")+"Z":rawTime.replace(" ","T");
               const date=new Date(isoTime);
               time.textContent=Number.isNaN(date.getTime())?"":date.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
               meta.append(name,time);item.append(meta);
