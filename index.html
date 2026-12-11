@@ -4062,7 +4062,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         <textarea id="tournament-description" maxlength="500" placeholder="Описание и правила"></textarea>
         <div class="admin-add-row">
           <select id="tournament-mode"><option value="1v1">1×1 BOMB</option><option value="4v4">4×4 BOMB</option><option value="5v5">5×5 BOMB</option><option value="melee1v1">РЕЗНЯ 1×1</option><option value="melee2v2">РЕЗНЯ 2×2</option></select>
-          <select id="tournament-capacity"><option value="4">4 участника</option><option value="8" selected>8 участников</option><option value="16">16 участников</option><option value="32">32 участника</option></select>
+          <select id="tournament-capacity"><option value="2" selected>2 участника · ТЕСТ 1×1</option><option value="4">4 участника</option><option value="8">8 участников</option><option value="16">16 участников</option><option value="32">32 участника</option></select>
         </div>
         <button class="admin-toggle" id="tournament-create" type="button">СОЗДАТЬ ТУРНИР</button>
         <div class="admin-tool-note" id="tournament-admin-note" role="status"></div>
@@ -10161,7 +10161,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           }
           if(tournamentAdmin&&!tournamentAdmin.hidden){
             if(t.status==="registration"){
-              tournamentDetail.append(tournamentButton("РЕДАКТИРОВАТЬ ТУРНИР",async()=>{const title=prompt("Название турнира",t.title);if(title===null)return;const description=prompt("Описание",t.description||"");if(description===null)return;const capacity=Number(prompt("Лимит участников: 4, 8, 16 или 32",String(t.capacity)));if(![4,8,16,32].includes(capacity))return alert("Неверный лимит");try{await window.vortexApi("/api/v1/tournaments/"+id,{method:"PUT",body:{title,description,capacity}});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
+              tournamentDetail.append(tournamentButton("РЕДАКТИРОВАТЬ ТУРНИР",async()=>{const title=prompt("Название турнира",t.title);if(title===null)return;const description=prompt("Описание",t.description||"");if(description===null)return;const capacity=Number(prompt("Лимит участников: 2, 4, 8, 16 или 32",String(t.capacity)));if(![2,4,8,16,32].includes(capacity))return alert("Неверный лимит");try{await window.vortexApi("/api/v1/tournaments/"+id,{method:"PUT",body:{title,description,capacity}});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
               if(t.registered>=2)tournamentDetail.append(tournamentButton("ЗАПУСТИТЬ · СЛУЧАЙНАЯ СЕТКА",async()=>{if(!confirm("Закрыть регистрацию и случайно распределить участников?"))return;try{await window.vortexApi("/api/v1/tournaments/"+id+"/start",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
             }
             tournamentDetail.append(tournamentButton("УДАЛИТЬ ТУРНИР",async()=>{if(!confirm("Полностью удалить турнир и его сетку?"))return;try{await window.vortexApi("/api/v1/tournaments/"+id,{method:"DELETE"});tournamentDetail.hidden=true;loadTournaments();}catch(e){alert(e.message||e);}},id));
