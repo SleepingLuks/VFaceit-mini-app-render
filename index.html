@@ -4736,7 +4736,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           });
           target.append(roster);
         }
-        if(["1v1","melee1v1"].includes(match.mode)){
+        if(match.mode==="melee1v1"){
           const arenas=document.createElement("div");
           arenas.className="vortex-live-arenas "+(mapBanActive?"is-enabled":"is-locked");
           ["ARENA-01","ARENA-02","ARENA-03","ARENA-04","ARENA-05"].forEach(label=>{
