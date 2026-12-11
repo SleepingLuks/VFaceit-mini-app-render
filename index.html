@@ -6374,9 +6374,13 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const status = await api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports/status");
           label.textContent = "MATCH #" + matchId + " · ОТЧЁТЫ " + status.submitted_count + "/" + status.participant_count;
           if (status.already_sent) {
-            note.textContent = status.room_cleared
-              ? "Все отчёты получены. Данные комнаты удалены. Матч ожидает проверки администрации."
-              : "Твой отчёт принят. Ожидаем отчёты остальных игроков.";
+            note.textContent = status.status === "finished"
+              ? "Все отчёты совпали. Результат подтверждён, ELO обновлён. Данные комнаты удалены."
+              : status.room_cleared && !status.scores_consistent
+                ? "Отчёты содержат разный счёт. Данные комнаты удалены, результат проверит администрация."
+                : status.room_cleared
+                  ? "Все отчёты получены. Данные комнаты удалены. Матч ожидает проверки администрации."
+                  : "Твой отчёт принят. Ожидаем отчёты остальных игроков.";
             return;
           }
           note.textContent = status.room_cleared
@@ -6430,9 +6434,13 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
           const status = await api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports/status");
           $("match-report-status").textContent = "MATCH #" + matchId + " · ОТЧЁТЫ " + status.submitted_count + "/" + status.participant_count;
-          note.textContent = status.room_cleared
-            ? "Все отчёты получены. Данные комнаты очищены. Матч передан администрации на проверку."
-            : "Отчёт принят. Получено " + status.submitted_count + " из " + status.participant_count + ". Ждём остальных игроков.";
+          note.textContent = result.result_confirmed
+            ? "Все отчёты совпали. Результат подтверждён автоматически, ELO обновлён. Данные комнаты удалены."
+            : status.room_cleared && !status.scores_consistent
+              ? "Отчёты содержат разный счёт. Данные комнаты удалены, результат передан администрации."
+              : status.room_cleared
+                ? "Все отчёты получены. Данные комнаты удалены. Матч ожидает проверки администрации."
+                : "Отчёт принят. Получено " + status.submitted_count + " из " + status.participant_count + ". Ждём остальных игроков.";
           button.hidden = true;
           if (result.room_cleared) await loadMatches();
         } catch (error) {
