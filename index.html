@@ -10155,6 +10155,127 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       function tournamentButton(label,action,id){
         const b=document.createElement("button");b.type="button";b.className="tournament-btn"+(/УДАЛИТЬ|УБРАТЬ|ОТМЕНИТЬ|СНЯТЬ/.test(label)?" danger":/РЕДАКТИРОВАТЬ|ОТКРЫТЬ/.test(label)?" secondary":"");b.textContent=label;b.addEventListener("click",()=>action(id));return b;
       }
+      function renderVortexTournamentBracket(t,tournamentId){
+        const styleId="vortex-bracket-engine-style";
+        if(!document.getElementById(styleId)){
+          const style=document.createElement("style");style.id=styleId;style.textContent=`
+            .vx-bracket-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0;padding:11px 13px;border:1px solid rgba(164,119,255,.24);border-radius:14px;background:linear-gradient(120deg,rgba(54,34,91,.58),rgba(20,16,35,.92))}
+            .vx-bracket-tools label{display:flex;align-items:center;gap:8px;color:#bca9df;font-size:10px;font-weight:800}
+            .vx-bracket-tools input{width:112px;accent-color:#a45cff}
+            .vx-bracket-viewport{position:relative;overflow:auto;max-width:100%;min-height:230px;padding:18px 14px;border:1px solid rgba(160,112,255,.2);border-radius:18px;background:radial-gradient(ellipse at 50% 45%,rgba(105,44,178,.2),transparent 58%),linear-gradient(145deg,rgba(20,15,36,.97),rgba(13,11,25,.98));touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-color:#7543bb #171125}
+            .vx-bracket-stage{position:relative;transform-origin:top left}
+            .vx-bracket-board{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:196px;column-gap:72px;align-items:stretch;width:max-content;min-width:100%;padding:24px 12px 28px}
+            .vx-bracket-lines{position:absolute;inset:0;overflow:visible;pointer-events:none;z-index:0}
+            .vx-bracket-lines path{fill:none;stroke:rgba(160,83,255,.75);stroke-width:2.5;filter:drop-shadow(0 0 4px rgba(151,65,255,.8))}
+            .vx-bracket-match{position:relative;z-index:1;align-self:center;display:grid;gap:0;min-height:84px;overflow:hidden;border:1px solid rgba(149,99,231,.38);border-radius:13px;background:linear-gradient(135deg,rgba(40,29,65,.97),rgba(18,15,31,.98));box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;transition:border-color .16s,box-shadow .16s}
+            .vx-bracket-match:active{border-color:#bd83ff;box-shadow:0 0 18px rgba(146,69,255,.25)}
+            .vx-bracket-match.is-completed{border-color:rgba(143,94,255,.62)}
+            .vx-bracket-match.is-final{box-shadow:0 0 18px rgba(156,73,255,.22)}
+            .vx-bracket-round{position:absolute;top:-19px;left:0;color:#b78aff;font-size:9px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
+            .vx-bracket-player{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;align-items:center;gap:7px;min-width:0;padding:9px 9px;border-bottom:1px solid rgba(168,137,218,.11);color:#e8e0f6;font-size:11px}
+            .vx-bracket-player:last-child{border-bottom:0}
+            .vx-bracket-player.winner{background:linear-gradient(90deg,rgba(126,65,220,.26),transparent);color:#fff}
+            .vx-bracket-player.loser{color:#827991;opacity:.72}
+            .vx-bracket-player .vx-seed{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(132,88,194,.2);color:#c9a8ff;font-size:10px}
+            .vx-bracket-player .vx-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}
+            .vx-bracket-player .vx-score{font-size:14px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+            .vx-bracket-empty{color:#827994;font-style:italic;font-weight:500}
+            .vx-bracket-editor{display:grid;gap:9px;margin-top:8px;padding:11px;border-top:1px solid rgba(174,135,242,.18);background:rgba(8,6,17,.5)}
+            .vx-bracket-editor strong{font-size:10px;color:#c8a8ff;letter-spacing:.08em}
+            .vx-bracket-score-row{display:grid;grid-template-columns:minmax(0,1fr) 65px;align-items:center;gap:8px;color:#cfc4e3;font-size:10px}
+            .vx-bracket-score-row input{width:100%;min-height:34px;padding:6px 8px;border:1px solid rgba(165,122,230,.32);border-radius:8px;background:#171126;color:#fff;font-weight:800;text-align:center}
+            .vx-bracket-actions{display:flex;gap:7px}
+            .vx-bracket-actions button{flex:1;min-height:36px;border-radius:9px;font-size:9px}
+            .vx-bracket-note{margin:9px 2px 0;color:#9385aa;font-size:9px}
+            .vx-bracket-champion{margin:14px auto 0;max-width:310px;padding:13px;text-align:center;border:1px solid rgba(214,174,95,.48);border-radius:14px;background:linear-gradient(135deg,rgba(91,60,30,.28),rgba(41,24,60,.72));color:#f3d18b;box-shadow:0 0 24px rgba(176,123,49,.12)}
+            .vx-bracket-champion b{display:block;margin-top:4px;color:#fff;font-size:15px}
+            @media(max-width:560px){.vx-bracket-board{grid-auto-columns:176px;column-gap:54px}.vx-bracket-viewport{padding:16px 10px}.vx-bracket-tools{gap:7px}.vx-bracket-tools input{width:90px}}
+          `;document.head.append(style);
+        }
+        const matches=[...t.matches].sort((a,b)=>a.round_no-b.round_no||a.match_no-b.match_no);
+        const firstRound=matches.filter(m=>Number(m.round_no)===1).length;
+        if(!firstRound)return;
+        const roundCount=Math.max(...matches.map(m=>Number(m.round_no)));
+        const playerMap=new Map((t.players||[]).map(p=>[Number(p.user_id),p.nickname]));
+        const tools=document.createElement("div");tools.className="vx-bracket-tools";
+        const zoomLabel=document.createElement("label");zoomLabel.textContent="МАСШТАБ";
+        const zoom=document.createElement("input");zoom.type="range";zoom.min="65";zoom.max="125";zoom.value="100";zoomLabel.append(zoom);
+        const center=document.createElement("button");center.type="button";center.className="tournament-btn secondary";center.textContent="В ЦЕНТР";
+        const reset=document.createElement("button");reset.type="button";reset.className="tournament-btn secondary";reset.textContent="ОБНОВИТЬ";
+        tools.append(zoomLabel,center,reset);
+        const viewport=document.createElement("div");viewport.className="vx-bracket-viewport";
+        const stage=document.createElement("div");stage.className="vx-bracket-stage";
+        const board=document.createElement("div");board.className="vx-bracket-board";
+        board.style.gridTemplateRows="repeat("+(firstRound*2)+",42px)";
+        board.style.minHeight=(firstRound*84+24)+"px";
+        const cards=new Map();
+        matches.forEach(m=>{
+          const card=document.createElement("div");card.className="vx-bracket-match"+(m.status==="completed"?" is-completed":"")+(Number(m.round_no)===roundCount?" is-final":"");
+          card.dataset.round=String(m.round_no);card.dataset.match=String(m.match_no);
+          const rlabel=document.createElement("div");rlabel.className="vx-bracket-round";rlabel.textContent=Number(m.round_no)===roundCount?"ФИНАЛ":(roundCount===3&&Number(m.round_no)===2?"ПОЛУФИНАЛ":"РАУНД "+m.round_no);
+          const row=(uid,score,side)=>{
+            const line=document.createElement("div");line.className="vx-bracket-player";
+            if(m.winner_id&&Number(m.winner_id)===Number(uid))line.classList.add("winner");
+            else if(m.winner_id&&uid)line.classList.add("loser");
+            const seed=document.createElement("span");seed.className="vx-seed";seed.textContent=uid&&Number(m.winner_id)===Number(uid)?"♛":"✦";
+            const name=document.createElement("span");name.className="vx-name"+(!uid?" vx-bracket-empty":"");name.textContent=uid?(playerMap.get(Number(uid))||"УЧАСТНИК"):"ОЖИДАНИЕ";
+            const points=document.createElement("span");points.className="vx-score";points.textContent=score===null||score===undefined?"—":String(score);
+            line.append(seed,name,points);line.dataset.side=side;return line;
+          };
+          const first=row(m.player1_id,m.score1,"1"),second=row(m.player2_id,m.score2,"2");
+          card.append(rlabel,first,second);
+          card.style.gridColumn=String(Number(m.round_no));
+          const span=2**Number(m.round_no);card.style.gridRow=(Number(m.match_no)-1)*span+1+" / span "+span;
+          if(tournamentAdmin&&!tournamentAdmin.hidden&&m.player1_id&&m.player2_id){
+            card.addEventListener("click",()=>{
+              const old=card.querySelector(".vx-bracket-editor");if(old){old.remove();return;}
+              board.querySelectorAll(".vx-bracket-editor").forEach(x=>x.remove());
+              const editor=document.createElement("div");editor.className="vx-bracket-editor";
+              const heading=document.createElement("strong");heading.textContent="РЕЗУЛЬТАТ МАТЧА";
+              const input1=document.createElement("input");input1.type="number";input1.min="0";input1.max="99";input1.value=m.score1??"";
+              const input2=document.createElement("input");input2.type="number";input2.min="0";input2.max="99";input2.value=m.score2??"";
+              const scoreRow=(name,input)=>{const line=document.createElement("label");line.className="vx-bracket-score-row";const caption=document.createElement("span");caption.textContent=name;line.append(caption,input);return line;};
+              const save=document.createElement("button");save.type="button";save.className="tournament-btn";save.textContent="СОХРАНИТЬ СЧЁТ";
+              const cancel=document.createElement("button");cancel.type="button";cancel.className="tournament-btn secondary";cancel.textContent="ОТМЕНА";
+              save.addEventListener("click",async ev=>{
+                ev.stopPropagation();const a=Number(input1.value),b=Number(input2.value);
+                if(input1.value===""||input2.value===""||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a===b||a>99||b>99){alert("Введи корректный счёт. Ничья невозможна.");return;}
+                const winner=a>b?Number(m.player1_id):Number(m.player2_id);
+                save.disabled=true;
+                try{await window.vortexApi("/api/v1/tournaments/"+tournamentId+"/matches/"+m.id+"/result",{method:"POST",body:{winner_id:winner,score1:a,score2:b}});await openTournament(tournamentId);}
+                catch(e){save.disabled=false;alert(e.message||e);}
+              });
+              cancel.addEventListener("click",ev=>{ev.stopPropagation();editor.remove();});
+              editor.append(heading,scoreRow(playerMap.get(Number(m.player1_id))||"Игрок 1",input1),scoreRow(playerMap.get(Number(m.player2_id))||"Игрок 2",input2));
+              const actions=document.createElement("div");actions.className="vx-bracket-actions";actions.append(save,cancel);editor.append(actions);card.append(editor);
+            });
+          }
+          cards.set(Number(m.round_no)+":"+Number(m.match_no),card);board.append(card);
+        });
+        const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","vx-bracket-lines");board.prepend(svg);
+        const drawLines=()=>{
+          const width=board.scrollWidth,height=board.scrollHeight;svg.setAttribute("width",width);svg.setAttribute("height",height);svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.replaceChildren();
+          for(let r=1;r<roundCount;r++){
+            const sources=matches.filter(m=>Number(m.round_no)===r);
+            sources.forEach(m=>{
+              const from=cards.get(r+":"+m.match_no),to=cards.get((r+1)+":"+Math.ceil(Number(m.match_no)/2));if(!from||!to)return;
+              const sx=from.offsetLeft+from.offsetWidth,sy=from.offsetTop+from.offsetHeight/2,dx=to.offsetLeft,dy=to.offsetTop+to.offsetHeight/2,mx=sx+(dx-sx)*.52;
+              const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M "+sx+" "+sy+" H "+mx+" V "+dy+" H "+dx);svg.append(path);
+            });
+          }
+        };
+        stage.append(board);viewport.append(stage);tournamentDetail.append(tools,viewport);
+        const applyZoom=()=>{const scale=Number(zoom.value)/100;stage.style.transform="scale("+scale+")";stage.style.width=(board.scrollWidth*scale)+"px";stage.style.height=(board.scrollHeight*scale)+"px";};
+        zoom.addEventListener("input",applyZoom);
+        center.addEventListener("click",()=>{viewport.scrollTo({left:Math.max(0,(viewport.scrollWidth-viewport.clientWidth)/2),top:0,behavior:"smooth"});});
+        reset.addEventListener("click",()=>openTournament(tournamentId));
+        requestAnimationFrame(()=>{drawLines();applyZoom();});
+        if(Number(t.status)==="completed"||t.status==="completed"){
+          const final=matches.find(m=>Number(m.round_no)===roundCount&&m.winner_id);
+          if(final){const winner=playerMap.get(Number(final.winner_id))||"ЧЕМПИОН";const champion=document.createElement("div");champion.className="vx-bracket-champion";champion.textContent="♛ ЧЕМПИОН ТУРНИРА";const name=document.createElement("b");name.textContent=winner;champion.append(name);tournamentDetail.append(champion);}
+        }
+        const note=document.createElement("p");note.className="vx-bracket-note";note.textContent="Нажми на матч, чтобы внести или изменить счёт. Победитель автоматически проходит дальше.";tournamentDetail.append(note);
+      }
       async function openTournament(id){
         try{
           const t=await window.vortexApi("/api/v1/tournaments/"+id);activeTournament=t;tournamentDetail.hidden=false;tournamentDetail.replaceChildren();
@@ -10169,28 +10290,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           (t.players||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";const label=document.createElement("span");label.textContent=x.nickname+" · #"+x.user_id;row.append(label);if(tournamentAdmin&&!tournamentAdmin.hidden&&t.status==="registration"){row.append(tournamentButton("УБРАТЬ",async()=>{if(!confirm("Убрать участника из турнира?"))return;try{await window.vortexApi("/api/v1/tournaments/"+id+"/players/"+x.user_id,{method:"DELETE"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));}entrants.append(row);});
           tournamentDetail.append(entrants);
           if(t.matches?.length){
-            const zoom=document.createElement("input");zoom.type="range";zoom.min="60";zoom.max="130";zoom.value="100";zoom.setAttribute("aria-label","Масштаб сетки");
-            const wrap=document.createElement("div");wrap.style.cssText="overflow:auto;max-width:100%;touch-action:pan-x pan-y;cursor:grab";
-            const bracket=document.createElement("div");bracket.style.cssText="display:flex;gap:18px;align-items:stretch;min-width:max-content;padding:12px;transform-origin:left top";
-            const rounds={};t.matches.forEach(m=>(rounds[m.round_no]??=[]).push(m));
-            Object.keys(rounds).sort((a,b)=>+a-+b).forEach(r=>{
-              const col=document.createElement("div");col.style.cssText="width:190px;display:flex;flex-direction:column;justify-content:space-around;gap:12px";
-              const label=document.createElement("strong");label.textContent=(+r===Object.keys(rounds).length?"ФИНАЛ":"РАУНД "+r);col.append(label);
-              rounds[r].forEach(m=>{
-                const box=document.createElement("div");box.style.cssText="padding:10px;border:1px solid rgba(160,130,225,.35);border-radius:12px;background:rgba(75,55,112,.22);font-size:11px";
-                const name1=t.players.find(x=>x.user_id===m.player1_id)?.nickname||"ОЖИДАНИЕ";
-                const name2=t.players.find(x=>x.user_id===m.player2_id)?.nickname||"ОЖИДАНИЕ";
-                const one=document.createElement("div");one.textContent=name1+(m.winner_id===m.player1_id&&m.winner_id?" ✓":"");
-                const two=document.createElement("div");two.textContent=name2+(m.winner_id===m.player2_id&&m.winner_id?" ✓":"");
-                box.append(one,two);
-                if(m.status!=="completed"&&m.player1_id&&m.player2_id&&tournamentAdmin&&!tournamentAdmin.hidden){
-                  const result=tournamentButton("ВНЕСТИ РЕЗУЛЬТАТ",async()=>{const raw=prompt("Telegram ID победителя: "+m.player1_id+" или "+m.player2_id);if(!raw)return;try{await window.vortexApi("/api/v1/tournaments/"+id+"/matches/"+m.id+"/result",{method:"POST",body:{winner_id:Number(raw),score1:0,score2:0}});openTournament(id);}catch(e){alert(e.message||e);}},id);box.append(result);
-                }
-                col.append(box);
-              });bracket.append(col);
-            });
-            zoom.addEventListener("input",()=>bracket.style.transform="scale("+Number(zoom.value)/100+")");
-            wrap.append(bracket);tournamentDetail.append(zoom,wrap);
+            renderVortexTournamentBracket(t,id);
           }
           if(tournamentAdmin&&!tournamentAdmin.hidden){
             if(t.status==="registration"){
