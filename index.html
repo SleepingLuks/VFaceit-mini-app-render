@@ -3421,7 +3421,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           <div class="match-mode-wrap" id="match-mode-wrap">
             <div class="match-mode-heading">ВЫБЕРИ РЕЖИМ</div>
             <div class="match-mode-menu" id="match-mode-menu">
-              <button type="button" data-match-mode="1v1"><span>1×1 · DUEL</span><small class="match-mode-queue-count" data-lobby-count="1v1">В ОЧЕРЕДИ · —</small></button>
+              <button type="button" data-match-mode="1v1"><span>1×1 · BOMB</span><small class="match-mode-queue-count" data-lobby-count="1v1">В ОЧЕРЕДИ · —</small></button>
               <button type="button" data-match-mode="4v4"><span>4×4 · BOMB</span><small class="match-mode-queue-count" data-lobby-count="4v4">В ОЧЕРЕДИ · —</small></button>
               <button type="button" data-match-mode="5v5"><span>5×5 · BOMB</span><small class="match-mode-queue-count" data-lobby-count="5v5">В ОЧЕРЕДИ · —</small></button>
               <button type="button" data-match-mode="melee1v1"><span>РЕЗНЯ · 1×1</span><small class="match-mode-queue-count" data-lobby-count="melee1v1">В ОЧЕРЕДИ · —</small></button>
@@ -3431,7 +3431,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         </div>
         <div class="match-search-status" id="match-search-status" hidden>
           <div class="match-search-status-top">
-            <div><small id="match-search-state">VORTEX MATCHMAKING · ПОИСК АКТИВЕН</small><strong id="match-search-mode">1×1 · DUEL</strong></div>
+            <div><small id="match-search-state">VORTEX MATCHMAKING · ПОИСК АКТИВЕН</small><strong id="match-search-mode">1×1 · BOMB</strong></div>
             <span class="match-search-timer" id="match-search-timer">00:00</span>
           </div>
           <div class="match-search-count"><span>НАЙДЕНО ИГРОКОВ</span><strong id="match-search-count">0 / 2</strong></div>
@@ -4470,7 +4470,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const title = document.createElement("strong");
         title.textContent = "#" + item.match_id + " · " + resultText(item.result);
         const detail = document.createElement("small");
-        const modeName=({"1v1":"1×1 DUEL","4v4":"4×4 BOMB","5v5":"5×5 BOMB","melee1v1":"РЕЗНЯ 1×1","melee2v2":"РЕЗНЯ 2×2"})[item.mode]||item.mode||"RANKED";
+        const modeName=({"1v1":"1×1 BOMB","4v4":"4×4 BOMB","5v5":"5×5 BOMB","melee1v1":"РЕЗНЯ 1×1","melee2v2":"РЕЗНЯ 2×2"})[item.mode]||item.mode||"RANKED";
         const playedAt=item.date?new Date(item.date).toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit",year:"2-digit"}):"Дата неизвестна";
         detail.textContent=modeName+" · "+(item.map||"Карта не указана")+" · "+playedAt+" · "+(item.opponent||"Игрок")+" · "+(item.score||"Счёт —")+(Number(item.coins)>0?" · +"+Number(item.coins)+" COINS":"");
         left.append(title, detail);
@@ -5478,7 +5478,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       $("vortex-season-card-open")?.addEventListener("click",()=>showVortexArchive("seasons"));
 
       const MATCH_RECAP_MODE_LABELS = {
-        "1v1":"1×1 DUEL", "4v4":"4×4 BOMB", "5v5":"5×5 BOMB",
+        "1v1":"1×1 BOMB", "4v4":"4×4 BOMB", "5v5":"5×5 BOMB",
         "melee1v1":"РЕЗНЯ 1×1", "melee2v2":"РЕЗНЯ 2×2"
       };
 
@@ -6096,7 +6096,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       let vortexProfileEloHistory = [];
       let vortexCurrentRatings = [];
       const PROFILE_MODE_LABELS = {
-        "1v1":"1×1 DUEL", "4v4":"4×4 BOMB", "5v5":"5×5 BOMB",
+        "1v1":"1×1 BOMB", "4v4":"4×4 BOMB", "5v5":"5×5 BOMB",
         "melee1v1":"РЕЗНЯ 1×1", "melee2v2":"РЕЗНЯ 2×2"
       };
       function createProfileRatingRow(label, rating) {
@@ -6807,7 +6807,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       }
       let matchTeamRenderBusy = false;
       let matchTeamRenderSignature = "";
-      const matchModeLabels = { "1v1":"1×1 · DUEL", "4v4":"4×4 · BOMB", "5v5":"5×5 · BOMB", "melee1v1":"РЕЗНЯ · 1×1", "melee2v2":"РЕЗНЯ · 2×2" };
+      const matchModeLabels = { "1v1":"1×1 · BOMB", "4v4":"4×4 · BOMB", "5v5":"5×5 · BOMB", "melee1v1":"РЕЗНЯ · 1×1", "melee2v2":"РЕЗНЯ · 2×2" };
       function matchTeamSize() { return ({ "1v1":1, "4v4":4, "5v5":5, "melee1v1":1, "melee2v2":2 })[selectedMatchMode] || 1; }
       let matchModeSaving = false;
       function syncMatchModeTiles(){
