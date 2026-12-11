@@ -4701,7 +4701,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const statusCode=String(match.status||"").toLowerCase();
         const vetoCode=String(match.veto_status||match.map_veto_status||match.veto?.status||"").toLowerCase();
         const matchIsRunning=["active","in_progress","running","started","playing","in_game"].includes(statusCode);
-        const mapBanActive=["banning","map_ban","map_veto"].includes(statusCode)||["banning","map_ban","map_veto"].includes(vetoCode);
+        const mapBanActive=["banning","map_ban","map_veto","map_banning","veto"].includes(statusCode)||["banning","map_ban","map_veto","map_banning","veto"].includes(vetoCode);
         const phaseLabel=matchIsRunning?"МАТЧ ИДЁТ":mapBanActive?"БАН КАРТ":(match.map?"КАРТА ОПРЕДЕЛЕНА":"ОЖИДАНИЕ ИГРОКОВ");
         title.textContent="VORTEX MATCH ROOM · #"+match.match_id;
         detail.textContent=(match.mode_name||match.mode||"RANKED")+" · "+(match.map||"Карта не выбрана")+" · "+(match.opponent||"Состав матча");
@@ -4728,7 +4728,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
               avatar.className="active-match-avatar";
               const info=document.createElement("div");info.className="active-match-player-info";
               const name=document.createElement("strong"),meta=document.createElement("small");
-              name.textContent=(p.is_captain||p.captain?"♛ ":"")+(p.nickname||("Игрок #"+p.user_id))+(p.is_self?" · ВЫ":"");
+              name.textContent=(p.is_captain||p.captain||p.is_commander||p.role==="captain"?"♛ ":"")+(p.nickname||("Игрок #"+p.user_id))+(p.is_self?" · ВЫ":"");
               meta.textContent="ELO "+Number(p.elo||0)+" · "+(p.is_self?"ТВОЙ ПРОФИЛЬ":"УЧАСТНИК МАТЧА");
               info.append(name,meta);item.append(avatar,info);side.append(item);
             });
