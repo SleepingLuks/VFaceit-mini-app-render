@@ -108,7 +108,7 @@
         });
       }else if(activeCard&&!offerActive){
         const heading=document.createElement("strong");heading.textContent="МАТЧ ПОДТВЕРЖДЁН";roomSlot.append(heading);
-        const note=document.createElement("p");note.textContent="Все участники подтвердили матч. Ожидаем, пока администратор добавит название комнаты и пароль.";roomSlot.append(note);
+        const note=document.createElement("p");note.textContent="Все участники подтвердили матч. Ожидаем пароль игровой комнаты.";roomSlot.append(note);
       }else{
         roomSlot.hidden=true;
       }
@@ -123,7 +123,7 @@
     const foundPending=$("match-search-start")?.textContent?.includes("МАТЧ НАЙДЕН");
     if(roomCreated){
       $("mm-state").textContent="КОМНАТА СОЗДАНА";
-      $("mm-sub").textContent="Матч подтверждён. Название комнаты и пароль доступны ниже.";
+      $("mm-sub").textContent="Матч подтверждён. Пароль игровой комнаты доступен ниже.";
       $("mm-progress-fill").style.width="100%";
     }else if(offerActive){
       $("mm-state").textContent="ПОДТВЕРДИ УЧАСТИЕ";
