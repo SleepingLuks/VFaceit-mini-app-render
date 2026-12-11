@@ -6446,7 +6446,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             statusLine.textContent="MATCH #"+matchId+" · ОТЧЁТЫ "+count+"/"+total;
             note.textContent=result.room_cleared
               ?"Скриншот принят. Отчёты капитанов обеих команд получены. Матч передан администрации; данные комнаты очищены."
-              :"Скриншот принят. Ожидаем отчёт капитана второй команды.";
+              :"Скриншот принят. Матч передан администрации на проверку; данные комнаты очищены.";
             choose.hidden=true;
             try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
             if(result.room_cleared) await loadMatches();
