@@ -4364,7 +4364,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
       const resultText = (result) => ({
         win: "ПОБЕДА", loss: "ПОРАЖЕНИЕ", draw: "НИЧЬЯ",
-        cancelled: "ОТМЕНЁН", unknown: "МАТЧ"
+        cancelled: "ОТМЕНЁН", awaiting_review: "ОЖИДАЕТ ПРОВЕРКИ", unknown: "МАТЧ"
       }[result] || "МАТЧ");
 
       function showEmpty(element, heading, description) {
