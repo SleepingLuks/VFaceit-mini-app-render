@@ -11,7 +11,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <script src="./api-config.js?v=20261206-8"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="./matchmaking-room.js?v=20261211-19" defer></script>
+  <script src="./matchmaking-room.js?v=20261211-20" defer></script>
   <style>
     :root{color-scheme:dark;--bg:#16142a;--panel:rgba(31,28,52,.66);--line:rgba(125,105,195,.28);--muted:#8f8bad;--white:#f1eff9;--violet:#7a4fc0;--lc:#8f86b8;--lcr:143,134,184;--a:0deg;--f:0deg}
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -4853,16 +4853,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           });
           target.append(roster);
         }
-        if(match.mode==="melee1v1"){
-          const arenas=document.createElement("div");
-          arenas.className="vortex-live-arenas "+(mapBanActive?"is-enabled":"is-locked");
-          ["ARENA-01","ARENA-02","ARENA-03","ARENA-04","ARENA-05"].forEach(label=>{
-            const arena=document.createElement("span");
-            arena.textContent=label+(mapBanActive?" · ДОСТУПНА ДЛЯ БАНА":" · ЗАБЛОКИРОВАНО");
-            arenas.append(arena);
-          });
-          target.append(arenas);
-        }
+
         const meta=document.createElement("div");meta.className="active-match-meta";
         const parseUtcTimestamp=value=>{
           if(!value)return NaN;
@@ -5949,13 +5940,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             }
             panel.append(roomBox);
           }
-          if(["1v1","melee1v1"].includes(offer.mode)&&offer.match_status!=="pending"){
-            const arenas=document.createElement("div");arenas.className="vortex-live-arenas";
-            ["ARENA-01","ARENA-02","ARENA-03","ARENA-04","ARENA-05"].forEach(label=>{
-              const arena=document.createElement("span");arena.textContent=label+" · ЗАБЛОКИРОВАНО";arenas.append(arena);
-            });
-            panel.append(arenas);
-          }
+
           if(offer.match_status==="pending"){
             const actions=document.createElement("div");actions.className="match-acceptance-actions";
             const leave=document.createElement("button");leave.type="button";leave.className="match-decline-btn";leave.textContent="ПОКИНУТЬ МАТЧ";
