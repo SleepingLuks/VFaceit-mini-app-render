@@ -72,7 +72,8 @@
   function sync(){
     if(!opened)return;
     const offerPanel=$("match-acceptance-panel"),readySlot=$("mm-ready-slot"),roomSlot=$("mm-room-details");
-    const activeCard=document.querySelector("#matches-active .active-match-card");
+    const activeNode=$("matches-active");
+    const activeCard=activeNode&&!activeNode.hidden&&activeNode.classList.contains("active-match-card")?activeNode:null;
     const activeRoom=activeCard?.querySelector(".active-match-room");
     const roomRows=activeRoom?[...activeRoom.querySelectorAll(".active-match-room-row")].map(row=>({
       label:row.querySelector("span")?.textContent?.trim()||"ДАННЫЕ",
@@ -183,7 +184,8 @@
   }
   function requestCancel(){
     if(cancelRequested)return;
-    if(document.querySelector("#matches-active .active-match-card")){
+    const activeNode=$("matches-active");
+    if(activeNode&&!activeNode.hidden&&activeNode.classList.contains("active-match-card")){
       close();
       document.querySelector('.navitem[data-tab="matches"]')?.click();
       return;
