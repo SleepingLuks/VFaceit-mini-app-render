@@ -10204,6 +10204,25 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const reset=document.createElement("button");reset.type="button";reset.className="tournament-btn secondary";reset.textContent="ОБНОВИТЬ";
         tools.append(zoomLabel,center,reset);
         const viewport=document.createElement("div");viewport.className="vx-bracket-viewport";
+        let dragState=null,suppressBracketClick=false;
+        viewport.addEventListener("pointerdown",ev=>{
+          if(ev.pointerType!=="mouse")return;
+          dragState={x:ev.clientX,y:ev.clientY,left:viewport.scrollLeft,top:viewport.scrollTop,moved:false};
+          viewport.setPointerCapture(ev.pointerId);
+        });
+        viewport.addEventListener("pointermove",ev=>{
+          if(!dragState)return;
+          const dx=ev.clientX-dragState.x,dy=ev.clientY-dragState.y;
+          if(Math.abs(dx)+Math.abs(dy)>5)dragState.moved=true;
+          if(dragState.moved){viewport.scrollLeft=dragState.left-dx;viewport.scrollTop=dragState.top-dy;viewport.style.cursor="grabbing";}
+        });
+        const finishBracketDrag=()=>{
+          if(dragState?.moved){suppressBracketClick=true;requestAnimationFrame(()=>{suppressBracketClick=false;});}
+          dragState=null;viewport.style.cursor="";
+        };
+        viewport.addEventListener("pointerup",finishBracketDrag);
+        viewport.addEventListener("pointercancel",finishBracketDrag);
+        viewport.addEventListener("click",ev=>{if(suppressBracketClick){ev.preventDefault();ev.stopPropagation();}},true);
         const stage=document.createElement("div");stage.className="vx-bracket-stage";
         const board=document.createElement("div");board.className="vx-bracket-board";
         board.style.gridTemplateRows="repeat("+(firstRound*2)+",42px)";
@@ -10289,6 +10308,36 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const entrants=document.createElement("div");entrants.className="admin-list";
           (t.players||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";const label=document.createElement("span");label.textContent=x.nickname+" · #"+x.user_id;row.append(label);if(tournamentAdmin&&!tournamentAdmin.hidden&&t.status==="registration"){row.append(tournamentButton("УБРАТЬ",async()=>{if(!confirm("Убрать участника из турнира?"))return;try{await window.vortexApi("/api/v1/tournaments/"+id+"/players/"+x.user_id,{method:"DELETE"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));}entrants.append(row);});
           tournamentDetail.append(entrants);
+          if(tournamentAdmin&&!tournamentAdmin.hidden&&t.status==="registration"){
+            const addPanel=document.createElement("div");addPanel.className="admin-tool-view";addPanel.style.margin="12px 0";
+            const addTitle=document.createElement("h4");addTitle.textContent="ДОБАВИТЬ УЧАСТНИКА";
+            const searchRow=document.createElement("div");searchRow.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px";
+            const searchInput=document.createElement("input");searchInput.type="search";searchInput.placeholder="Никнейм игрока";searchInput.maxLength=40;
+            const searchButton=document.createElement("button");searchButton.type="button";searchButton.className="tournament-btn";searchButton.textContent="НАЙТИ";
+            const results=document.createElement("div");results.className="admin-list";
+            searchButton.addEventListener("click",async()=>{
+              const q=searchInput.value.trim();if(q.length<2){results.textContent="Введи минимум 2 символа никнейма.";return;}
+              searchButton.disabled=true;results.textContent="ПОИСК ИГРОКОВ…";
+              try{
+                const found=await window.vortexApi("/api/v1/tournaments/admin/players/search?q="+encodeURIComponent(q));
+                results.replaceChildren();
+                (found.players||[]).forEach(player=>{
+                  const row=document.createElement("div");row.className="admin-tool-row";
+                  const name=document.createElement("strong");name.textContent=player.nickname;
+                  const add=document.createElement("button");add.type="button";add.className="tournament-btn";add.textContent="ДОБАВИТЬ";
+                  add.addEventListener("click",async()=>{
+                    add.disabled=true;
+                    try{await window.vortexApi("/api/v1/tournaments/"+id+"/players",{method:"POST",body:{user_id:Number(player.user_id)}});await openTournament(id);loadTournaments();}
+                    catch(e){add.disabled=false;alert(e.message||e);}
+                  });
+                  row.append(name,add);results.append(row);
+                });
+                if(!found.players?.length)results.textContent="Игроки не найдены.";
+              }catch(e){results.textContent="Ошибка поиска: "+(e.message||e);}
+              finally{searchButton.disabled=false;}
+            });
+            searchRow.append(searchInput,searchButton);addPanel.append(addTitle,searchRow,results);tournamentDetail.append(addPanel);
+          }
           if(t.matches?.length){
             renderVortexTournamentBracket(t,id);
           }
