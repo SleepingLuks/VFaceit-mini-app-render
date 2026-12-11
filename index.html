@@ -10215,7 +10215,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         tools.classList.toggle("vx-bracket-tools-player",!isTournamentAdmin);
         if(isTournamentAdmin)tools.append(zoomLabel,center,reset);
         else tools.append(reset);
-        const viewport=document.createElement("div");viewport.className="vx-bracket-viewport";
+        const viewport=document.createElement("div");viewport.className="vx-bracket-viewport";viewport.dataset.noPageSwipe="true";
         let dragState=null,suppressBracketClick=false;
         viewport.addEventListener("pointerdown",ev=>{
           if(ev.pointerType!=="mouse")return;
