@@ -10164,7 +10164,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-tools input{width:112px;accent-color:#a45cff}
             .vx-bracket-tools-player{justify-content:flex-end;margin:8px 0;padding:0;border:0;background:transparent}
             .vx-bracket-tools-player button{min-width:112px;min-height:34px;padding:7px 13px;font-size:9px}
-            .vx-bracket-viewport{position:relative;overflow:auto;max-width:100%;min-height:230px;padding:18px 14px;border:1px solid rgba(160,112,255,.2);border-radius:18px;background:radial-gradient(ellipse at 50% 45%,rgba(105,44,178,.2),transparent 58%),linear-gradient(145deg,rgba(20,15,36,.97),rgba(13,11,25,.98));touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-color:#7543bb #171125}
+            .vx-bracket-viewport{position:relative;overflow:auto;max-width:100%;min-height:230px;padding:18px 14px;border:1px solid rgba(160,112,255,.2);border-radius:18px;background:radial-gradient(ellipse at 50% 45%,rgba(105,44,178,.2),transparent 58%),linear-gradient(145deg,rgba(20,15,36,.97),rgba(13,11,25,.98));touch-action:none;overscroll-behavior:contain;scrollbar-color:#7543bb #171125}
             .vx-bracket-stage{position:relative;transform-origin:top left}
             .vx-bracket-board{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:196px;column-gap:72px;align-items:stretch;width:max-content;min-width:100%;padding:24px 12px 28px}
             .vx-bracket-lines{position:absolute;inset:0;overflow:visible;pointer-events:none;z-index:0}
@@ -10289,8 +10289,44 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           }
         };
         stage.append(board);viewport.append(stage);tournamentDetail.append(tools,viewport);
-        const applyZoom=()=>{const scale=Number(zoom.value)/100;stage.style.transform="scale("+scale+")";stage.style.width=(board.scrollWidth*scale)+"px";stage.style.height=(board.scrollHeight*scale)+"px";};
+        let bracketScale=1;
+        const applyZoom=()=>{
+          bracketScale=isTournamentAdmin?Number(zoom.value)/100:bracketScale;
+          stage.style.transform="scale("+bracketScale+")";
+          stage.style.width=(board.scrollWidth*bracketScale)+"px";
+          stage.style.height=(board.scrollHeight*bracketScale)+"px";
+        };
         zoom.addEventListener("input",applyZoom);
+        if(!isTournamentAdmin){
+          let touchGesture=null;
+          const touchDistance=touches=>{
+            const dx=touches[0].clientX-touches[1].clientX,dy=touches[0].clientY-touches[1].clientY;
+            return Math.hypot(dx,dy);
+          };
+          viewport.addEventListener("touchstart",ev=>{
+            if(ev.touches.length===1){
+              touchGesture={mode:"pan",x:ev.touches[0].clientX,y:ev.touches[0].clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+            }else if(ev.touches.length===2){
+              touchGesture={mode:"pinch",distance:touchDistance(ev.touches),scale:bracketScale};
+            }
+          },{passive:true});
+          viewport.addEventListener("touchmove",ev=>{
+            if(!touchGesture)return;
+            if(ev.touches.length===2&&touchGesture.mode==="pinch"){
+              ev.preventDefault();
+              const next=Math.max(.65,Math.min(1.25,touchGesture.scale*touchDistance(ev.touches)/Math.max(1,touchGesture.distance)));
+              if(Math.abs(next-bracketScale)>.005){bracketScale=next;applyZoom();}
+            }else if(ev.touches.length===1&&touchGesture.mode==="pan"){
+              ev.preventDefault();
+              viewport.scrollLeft=touchGesture.left-(ev.touches[0].clientX-touchGesture.x);
+              viewport.scrollTop=touchGesture.top-(ev.touches[0].clientY-touchGesture.y);
+            }
+          },{passive:false});
+          ["touchend","touchcancel"].forEach(name=>viewport.addEventListener(name,ev=>{
+            if(ev.touches.length===0)touchGesture=null;
+            else if(ev.touches.length===1)touchGesture={mode:"pan",x:ev.touches[0].clientX,y:ev.touches[0].clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+          },{passive:true}));
+        }
         center.addEventListener("click",()=>{viewport.scrollTo({left:Math.max(0,(viewport.scrollWidth-viewport.clientWidth)/2),top:0,behavior:"smooth"});});
         reset.addEventListener("click",()=>openTournament(tournamentId));
         requestAnimationFrame(()=>{drawLines();applyZoom();});
