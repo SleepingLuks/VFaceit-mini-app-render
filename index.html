@@ -10139,12 +10139,55 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         try{
           const data=await window.vortexApi("/api/v1/tournaments");
           tournamentList.replaceChildren();
+          if(!document.getElementById("vx-tournament-player-style")){
+            const css=document.createElement("style");css.id="vx-tournament-player-style";css.textContent=`
+              #view-tournaments .vx-tour-hero{position:relative;overflow:hidden;margin:4px 0 16px;padding:22px 18px;border:1px solid rgba(176,139,255,.3);border-radius:22px;background:radial-gradient(ellipse at 88% 10%,rgba(151,91,255,.34),transparent 48%),linear-gradient(135deg,#292044 0%,#171326 62%,#100e1b 100%);box-shadow:0 16px 38px rgba(0,0,0,.28)}
+              #view-tournaments .vx-tour-hero:after{content:"V";position:absolute;right:10px;top:-28px;font-size:150px;font-weight:1000;line-height:1;color:rgba(204,174,255,.055);pointer-events:none}
+              #view-tournaments .vx-tour-kicker{color:#c5a6ff;font-size:9px;font-weight:950;letter-spacing:.2em}
+              #view-tournaments .vx-tour-hero h3{position:relative;z-index:1;margin:9px 0 6px;color:#fff;font-size:23px;line-height:1.05;font-weight:1000;letter-spacing:-.04em}
+              #view-tournaments .vx-tour-hero p{position:relative;z-index:1;max-width:280px;margin:0;color:#bcb2d0;font-size:11px;line-height:1.55}
+              #view-tournaments .vx-tour-hero .vx-tour-count{display:inline-flex;margin-top:14px;padding:7px 10px;border:1px solid rgba(194,163,255,.22);border-radius:9px;background:rgba(11,8,21,.35);color:#e8dcff;font-size:9px;font-weight:900;letter-spacing:.1em}
+              #view-tournaments .vx-tour-card{position:relative;overflow:hidden;display:grid;gap:11px;margin:10px 0;padding:15px;border:1px solid rgba(159,125,216,.24);border-radius:18px;background:linear-gradient(145deg,rgba(39,31,59,.96),rgba(18,16,29,.98));box-shadow:0 10px 25px rgba(0,0,0,.16)}
+              #view-tournaments .vx-tour-card:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:4px;background:linear-gradient(#c7a2ff,#7650c4)}
+              #view-tournaments .vx-tour-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+              #view-tournaments .vx-tour-tag{color:#bfa0f4;font-size:9px;font-weight:950;letter-spacing:.15em}
+              #view-tournaments .vx-tour-status{padding:5px 8px;border:1px solid rgba(177,151,235,.22);border-radius:20px;background:rgba(132,91,195,.12);color:#d9c5ff;font-size:8px;font-weight:900;white-space:nowrap}
+              #view-tournaments .vx-tour-card h3{margin:0;color:#fff;font-size:18px;font-weight:950;letter-spacing:-.02em}
+              #view-tournaments .vx-tour-card-meta{display:flex;flex-wrap:wrap;gap:7px;color:#aaa0bf;font-size:9px;font-weight:750}
+              #view-tournaments .vx-tour-card-meta span{padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.045)}
+              #view-tournaments .vx-tour-progress{height:5px;overflow:hidden;border-radius:8px;background:rgba(255,255,255,.08)}
+              #view-tournaments .vx-tour-progress i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#8056c9,#d0adff)}
+              #view-tournaments .vx-tour-open{width:100%;min-height:44px;margin:0!important;border-radius:12px!important;font-size:10px!important;letter-spacing:.1em!important}
+              #view-tournaments .vx-tour-detail-hero{position:relative;overflow:hidden;margin:-2px -2px 14px;padding:16px;border:1px solid rgba(180,145,255,.23);border-radius:16px;background:radial-gradient(ellipse at 100% 0,rgba(146,89,224,.23),transparent 55%),rgba(12,10,22,.45)}
+              #view-tournaments .vx-tour-detail-hero .vx-tour-kicker{display:block;margin-bottom:8px}
+              #view-tournaments .vx-tour-detail-hero h3{font-size:22px!important;line-height:1.1}
+              #view-tournaments .vx-tour-detail-hero p{margin-top:8px!important}
+              #view-tournaments .vx-tour-join{min-height:50px!important;font-size:11px!important;letter-spacing:.12em!important;box-shadow:0 8px 24px rgba(119,76,190,.3)!important}
+              #view-tournaments .vx-tour-section-label{margin:15px 0 8px;color:#bda7e8;font-size:9px;font-weight:950;letter-spacing:.17em}
+              @media(max-width:390px){#view-tournaments .vx-tour-hero{padding:19px 15px}#view-tournaments .vx-tour-hero h3{font-size:21px}}
+            `;document.head.append(css);
+          }
+          const hero=document.createElement("div");hero.className="vx-tour-hero";
+          const kicker=document.createElement("div");kicker.className="vx-tour-kicker";kicker.textContent="VORTEX · COMPETITIVE SERIES";
+          const headline=document.createElement("h3");headline.textContent="ТВОЙ ПУТЬ К ЧЕМПИОНСТВУ";
+          const copy=document.createElement("p");copy.textContent="Сражайся за место в сетке, проходи раунды и забирай титул. Здесь решает только результат.";
+          const count=document.createElement("span");count.className="vx-tour-count";count.textContent=(data.tournaments||[]).length+" · ТУРНИРОВ В ЦЕНТРЕ";
+          hero.append(kicker,headline,copy,count);tournamentList.append(hero);
           (data.tournaments||[]).forEach(t=>{
-            const card=document.createElement("div");card.className="admin-tool-row";
-            const title=document.createElement("strong");title.textContent=t.title+" · "+t.mode;
-            const info=document.createElement("span");info.textContent=(t.registered||0)+"/"+t.capacity+" участников · "+t.status;
-            const open=document.createElement("button");open.type="button";open.className="tournament-btn secondary";open.textContent="ОТКРЫТЬ";open.addEventListener("click",()=>openTournament(t.id));
-            card.append(title,info,open);tournamentList.append(card);
+            const card=document.createElement("article");card.className="vx-tour-card";
+            const top=document.createElement("div");top.className="vx-tour-card-top";
+            const tag=document.createElement("span");tag.className="vx-tour-tag";tag.textContent="VORTEX SERIES / "+String(t.mode||"").toUpperCase();
+            const status=document.createElement("span");status.className="vx-tour-status";status.textContent=t.status==="registration"?"● РЕГИСТРАЦИЯ":t.status==="completed"?"ЗАВЕРШЁН":"● ИДЁТ ТУРНИР";
+            top.append(tag,status);
+            const title=document.createElement("h3");title.textContent=t.title||"ТУРНИР VORTEX";
+            const meta=document.createElement("div");meta.className="vx-tour-card-meta";
+            const people=document.createElement("span");people.textContent=(t.registered||0)+" / "+t.capacity+" ИГРОКОВ";
+            const mode=document.createElement("span");mode.textContent=String(t.mode||"").toUpperCase();
+            meta.append(people,mode);
+            const progress=document.createElement("div");progress.className="vx-tour-progress";
+            const fill=document.createElement("i");fill.style.width=Math.min(100,Math.max(0,100*(Number(t.registered||0)/Math.max(1,Number(t.capacity||1)))))+"%";progress.append(fill);
+            const open=document.createElement("button");open.type="button";open.className="tournament-btn vx-tour-open";open.textContent=t.status==="registration"?"УЧАСТВОВАТЬ / ОТКРЫТЬ":"СМОТРЕТЬ ТУРНИР";open.addEventListener("click",()=>openTournament(t.id));
+            card.append(top,title,meta,progress,open);tournamentList.append(card);
           });
           if(!data.tournaments?.length)tournamentList.textContent="Пока нет активных турниров.";
           const status=await window.vortexApi("/api/v1/admin/status");
@@ -10349,9 +10392,13 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const t=await window.vortexApi("/api/v1/tournaments/"+id);activeTournament=t;tournamentDetail.hidden=false;tournamentDetail.replaceChildren();
           const isTournamentAdminView=!!(tournamentAdmin&&!tournamentAdmin.hidden);
           const hasBracket=Array.isArray(t.matches)&&t.matches.length>0;
+          const detailHero=document.createElement("div");detailHero.className="vx-tour-detail-hero";
+          const detailKicker=document.createElement("span");detailKicker.className="vx-tour-kicker";detailKicker.textContent="VORTEX CHAMPIONSHIP · "+String(t.mode||"").toUpperCase();
           const h=document.createElement("h3");h.className="vx-tournament-heading";h.textContent=t.title||"ТУРНИР VORTEX";
-          const meta=document.createElement("p");meta.className="vx-tournament-subtitle";meta.textContent=t.mode+" · "+(t.registered||0)+"/"+t.capacity+" УЧАСТНИКОВ · "+String(t.status||"").toUpperCase();
-          tournamentDetail.append(h,meta);
+          const meta=document.createElement("p");meta.className="vx-tournament-subtitle";meta.textContent=(t.registered||0)+" / "+t.capacity+" УЧАСТНИКОВ  ·  "+(t.status==="registration"?"НАБОР УЧАСТНИКОВ":t.status==="completed"?"ТУРНИР ЗАВЕРШЁН":"СОРЕВНОВАНИЕ ИДЁТ");
+          detailHero.append(detailKicker,h,meta);
+          if(t.description){const desc=document.createElement("p");desc.textContent=t.description;detailHero.append(desc);}
+          tournamentDetail.append(detailHero);
           if(isTournamentAdminView||!hasBracket){const p=document.createElement("p");p.textContent=t.description||"Открытый турнир VORTEX";tournamentDetail.append(p);}
           if(hasBracket){
             const played=t.matches.filter(m=>m.status==="completed"||m.winner_id).length;
@@ -10359,9 +10406,10 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             const stats=document.createElement("div");stats.className="vx-tournament-stats";
             [[""+(t.players||[]).length,"УЧАСТНИКИ"],[played+"/"+total,"МАТЧИ"],[""+wins,"С РЕЗУЛЬТАТОМ"],[t.status==="completed"?"ФИНАЛ":"АКТИВЕН","СТАТУС"]].forEach(([value,label])=>{const item=document.createElement("div");item.className="vx-tournament-stat";const number=document.createElement("b");number.textContent=value;const caption=document.createElement("span");caption.textContent=label;item.append(number,caption);stats.append(item);});
             tournamentDetail.append(stats);
+            const progressLabel=document.createElement("div");progressLabel.className="vx-tour-section-label";progressLabel.textContent="ПУТЬ К ФИНАЛУ · ТУРНИРНАЯ СЕТКА";tournamentDetail.append(progressLabel);
           }
           if(t.status==="registration"&&!hasBracket){
-            tournamentDetail.append(tournamentButton("ЗАРЕГИСТРИРОВАТЬСЯ",async()=>{try{await window.vortexApi("/api/v1/tournaments/"+id+"/join",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
+            const join=tournamentButton("ЗАНЯТЬ МЕСТО В ТУРНИРЕ",async()=>{try{await window.vortexApi("/api/v1/tournaments/"+id+"/join",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id);join.classList.add("vx-tour-join");tournamentDetail.append(join);
             tournamentDetail.append(tournamentButton("ОТМЕНИТЬ РЕГИСТРАЦИЮ",async()=>{try{await window.vortexApi("/api/v1/tournaments/"+id+"/leave",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
           }
           if(isTournamentAdminView||!hasBracket){
