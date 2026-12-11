@@ -5774,14 +5774,57 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             teams.append(side);
           });
           panel.append(teams);
-          if(["1v1","melee1v1"].includes(offer.mode)){
+          if(offer.match_status==="pending"){
+            const room=offer.room||null;
+            const roomBox=document.createElement("section");
+            roomBox.className="active-match-room";
+            const roomTitle=document.createElement("strong");
+            roomTitle.textContent=room?"ДАННЫЕ ИГРОВОЙ КОМНАТЫ":"МАТЧ ПОДТВЕРЖДЁН · ОЖИДАЕМ КОМНАТУ";
+            roomBox.append(roomTitle);
+            if(room){
+              [["КОМНАТА",room.name],["ПАРОЛЬ",room.password],...(room.map?[["КАРТА",room.map]]:[])].forEach(([label,value])=>{
+                const row=document.createElement("div");row.className="active-match-room-row";
+                const caption=document.createElement("span");caption.textContent=label;
+                const valueNode=document.createElement("strong");valueNode.textContent=String(value);
+                const copy=document.createElement("button");copy.type="button";copy.textContent="КОПИРОВАТЬ";
+                copy.addEventListener("click",async()=>{
+                  try{await navigator.clipboard.writeText(String(value));copy.textContent="ГОТОВО";}
+                  catch(_){copy.textContent="СКОПИРУЙ ВРУЧНУЮ";}
+                });
+                row.append(caption,valueNode,copy);roomBox.append(row);
+              });
+            }else{
+              const wait=document.createElement("p");wait.className="match-acceptance-sub";
+              wait.textContent="Для этого режима комната появится после завершения выбора карты и подготовки матча.";
+              roomBox.append(wait);
+            }
+            panel.append(roomBox);
+          }
+          if(["1v1","melee1v1"].includes(offer.mode)&&offer.match_status!=="pending"){
             const arenas=document.createElement("div");arenas.className="vortex-live-arenas";
             ["ARENA-01","ARENA-02","ARENA-03","ARENA-04","ARENA-05"].forEach(label=>{
               const arena=document.createElement("span");arena.textContent=label+" · ЗАБЛОКИРОВАНО";arenas.append(arena);
             });
             panel.append(arenas);
           }
-          if(reusableActions){
+          if(offer.match_status==="pending"){
+            const actions=document.createElement("div");actions.className="match-acceptance-actions";
+            const leave=document.createElement("button");leave.type="button";leave.className="match-decline-btn";leave.textContent="ПОКИНУТЬ МАТЧ";
+            leave.addEventListener("click",async()=>{
+              if(matchOfferActionInFlight)return;
+              if(!confirm("Покинуть подтверждённый матч? Может примениться штраф за выход."))return;
+              matchOfferActionInFlight=true;leave.disabled=true;
+              try{
+                await api("/api/v1/competitive/matches/"+offer.match_id+"/leave",{method:"POST"});
+                status.textContent="Ты покинул матч.";
+                matchOfferSnapshot=null;lastMatchOfferRenderKey=null;lastMatchOfferActionKey=null;
+                await loadMatchOffer();await loadMatches();
+              }catch(e){status.textContent=e.message;leave.disabled=false;}
+              finally{matchOfferActionInFlight=false;}
+            });
+            actions.append(leave);panel.append(actions);
+            lastMatchOfferActionKey=String(offer.match_id)+":pending";
+          }else if(reusableActions){
             panel.append(reusableActions);
           }else{
             const actions=document.createElement("div");actions.className="match-acceptance-actions";
@@ -5797,7 +5840,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
               try{
                 const result=await api("/api/v1/competitive/matches/"+offer.match_id+"/accept",{method:"POST"});
                 try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
-                status.textContent=result.all_accepted?"Все участники готовы. Матч сформирован; ожидаем данные комнаты.":"Готовность подтверждена. Ждём остальных.";
+                status.textContent=result.all_accepted?"Все участники готовы. Загружаем общую комнату.":"Готовность подтверждена. Ждём остальных.";
               }catch(e){status.textContent=e.message;}
               finally{matchOfferActionInFlight=false;}
               await loadMatchOffer();await loadMatches();
@@ -5814,7 +5857,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
               await loadMatchOffer();await loadMatches();
             });
             actions.append(accept,decline);panel.append(actions);
-            lastMatchOfferActionKey=actionKey;
+            lastMatchOfferActionKey=String(offer.match_id)+":"+String(offer.my_status);
           }
         }catch(error){/* transient network failures are retried by the next poll */}
         finally{matchOfferRequestInFlight=false;}
