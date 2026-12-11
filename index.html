@@ -4708,7 +4708,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         right.textContent=phaseLabel;
         left.append(title,right,detail);target.append(left);
         document.querySelectorAll("button,[role='button'],a").forEach(node=>{
-          const label=(node.textContent||"").replace(/\\s+/g," ").trim();
+          const label=(node.textContent||"").replace(/\s+/g," ").trim();
           if(/^МАТЧ 1V1 · ТЕСТ$/i.test(label)&&getComputedStyle(node).position==="fixed")node.hidden=true;
         });
         const home=target.parentElement;if(home&&target!==home.firstElementChild)home.insertBefore(target,home.firstElementChild);
@@ -4747,7 +4747,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const parseUtcTimestamp=value=>{
           if(!value)return NaN;
           let raw=String(value).trim();
-          if(/^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?$/.test(raw))raw=raw.replace(" ","T")+"Z";
+          if(/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(raw))raw=raw.replace(" ","T")+"Z";
           const parsed=Date.parse(raw);
           return Number.isFinite(parsed)?parsed:NaN;
         };
