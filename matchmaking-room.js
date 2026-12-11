@@ -78,7 +78,7 @@
     const roomRows=activeRoom?[...activeRoom.querySelectorAll(".active-match-room-row")].map(row=>({
       label:row.querySelector("span")?.textContent?.trim()||"ДАННЫЕ",
       value:row.querySelector("strong")?.textContent?.trim()||""
-    })).filter(row=>row.value):[];
+    })).filter(row=>row.value&&/ПАРОЛЬ/i.test(row.label)):[];
     const roomCreated=roomRows.length>0;
     const offerActive=Boolean(offerPanel&&!offerPanel.hidden);
     if(readySlot&&offerPanel){
