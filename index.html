@@ -6543,6 +6543,27 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           renderActive($("matches-active"), data.active, data.queue);
           renderHistory($("matches-history"), data.history);
           renderHistory($("matches-history-preview"), data.history, 5);
+          if (data.active?.match_id) {
+            const activeMatchId = Number(data.active.match_id);
+            if (activeMatchId !== lastMatchNotificationRetryId) {
+              lastMatchNotificationRetryId = activeMatchId;
+              lastMatchNotificationRetryAt = 0;
+              lastMatchNotificationRetryCompleteId = 0;
+            }
+            if (lastMatchNotificationRetryCompleteId !== activeMatchId &&
+                Date.now() - lastMatchNotificationRetryAt >= 30000) {
+              lastMatchNotificationRetryAt = Date.now();
+              api("/api/v1/matches/" + encodeURIComponent(activeMatchId) + "/notifications/retry", {method:"POST"})
+                .then(result => {
+                  if (result?.retryable === false) lastMatchNotificationRetryCompleteId = activeMatchId;
+                })
+                .catch(() => {});
+            }
+          } else {
+            lastMatchNotificationRetryId = 0;
+            lastMatchNotificationRetryAt = 0;
+            lastMatchNotificationRetryCompleteId = 0;
+          }
           if (data.queue && Number(data.queue.players || 0) >= Number(data.queue.required || 2)) retryFullMatchQueue().catch(() => {});
           // Не перезаписываем оптимистичное состояние, пока запрос поиска/отмены выполняется.
           if(!matchSearchInFlight){
@@ -6567,6 +6588,9 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       }
       setInterval(()=>{if(!document.hidden&&!$("view-matches").hidden)loadMatchOffer();},1000);
       let lastMatchesPollAt=0;
+      let lastMatchNotificationRetryAt=0;
+      let lastMatchNotificationRetryId=0;
+      let lastMatchNotificationRetryCompleteId=0;
       // Match history/queue data is heavier and does not need to block party synchronization.
       setInterval(()=>{
         if(document.hidden || $("view-matches").hidden || matchesLoading)return;
