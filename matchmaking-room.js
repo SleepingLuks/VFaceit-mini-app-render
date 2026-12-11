@@ -62,7 +62,7 @@
     <div class="mm-teams"><section class="mm-team"><div class="mm-team-head"><b>КОМАНДА A</b><small id="mm-a-count">0 / 1</small></div><div id="mm-a"></div></section><section class="mm-team"><div class="mm-team-head"><b>КОМАНДА B</b><small id="mm-b-count">0 / 1</small></div><div id="mm-b"></div></section></div>
     <div class="mm-ready-slot" id="mm-ready-slot" aria-live="polite"></div>\n    <div class="mm-room-details" id="mm-room-details" aria-live="polite"></div>
     <section class="mm-chat" id="mm-chat" hidden>
-      <div class="mm-chat-head"><b>ЧАТ МАТЧА</b><small>ДО ОТПРАВКИ ИТОГОВОГО ОТЧЁТА</small></div>
+      <div class="mm-chat-head"><b>ЧАТ ИГРОКОВ</b><small>ДО ИТОГОВОГО ОТЧЁТА КАПИТАНА</small></div>
       <div class="mm-chat-messages" id="mm-chat-messages"><small>Загрузка сообщений…</small></div>
       <form class="mm-chat-compose" id="mm-chat-form">
         <input id="mm-chat-text" type="text" maxlength="1000" placeholder="Сообщение игрокам…" autocomplete="off">
@@ -91,7 +91,7 @@
     const note=document.createElement("small");note.textContent=meta;
     info.append(title,note);card.append(avatar,info);return card;
   }
-  let chatMatchId = null, chatPoll = null, chatLoading = false, chatLastSignature = "";
+  let chatTarget = null, chatPoll = null, chatLoading = false, chatLastSignature = "";
   const apiBase = String(window.FACEIT_API_BASE || "").replace(/\/$/, "");
   function chatHeaders(){
     const initData = window.Telegram?.WebApp?.initData || "";
@@ -99,8 +99,14 @@
   }
   function matchIdFromCard(card){
     const text = card?.innerText || "";
-    const m = text.match(/MATCH(?:\s+ROOM)?\s*[·#]*\s*#?\s*(\d+)/i) || text.match(/МАТЧ\s*#\s*(\d+)/i) || text.match(/#(\d+)/);
+    const m = text.match(/MATCH(?:\\s+ROOM)?\\s*[·#]*\\s*#?\\s*(\\d+)/i) || text.match(/МАТЧ\\s*#\\s*(\\d+)/i) || text.match(/#(\\d+)/);
     return m ? Number(m[1]) : null;
+  }
+  function chatKey(target){return target?.kind==="match"?"match:"+target.id:target?.kind==="queue"?"queue":"";}
+  function chatPath(target,suffix=""){
+    return target.kind==="match"
+      ? "/api/v1/matches/"+target.id+"/chat"+suffix
+      : "/api/v1/matches/queue/chat"+suffix;
   }
   async function renderChatMessages(messages){
     const host=$("mm-chat-messages");
@@ -108,7 +114,7 @@
     if(signature===chatLastSignature)return;
     chatLastSignature=signature;
     host.replaceChildren();
-    if(!messages.length){const empty=document.createElement("small");empty.textContent="Пока сообщений нет. Напишите первой командой.";host.append(empty);return;}
+    if(!messages.length){const empty=document.createElement("small");empty.textContent="Пока сообщений нет. Напишите первым.";host.append(empty);return;}
     for(const message of messages){
       const item=document.createElement("article");item.className="mm-chat-msg";
       const mine=String(message.user_id)===String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||"");
@@ -125,46 +131,61 @@
     }
     host.scrollTop=host.scrollHeight;
   }
-  async function loadChat(id){
-    if(chatLoading||!id||!apiBase)return;
+  async function loadChat(target,quiet=false){
+    if(chatLoading||!target||!apiBase)return false;
     chatLoading=true;
     try{
-      const response=await fetch(apiBase+"/api/v1/matches/"+id+"/chat",{headers:chatHeaders(),cache:"no-store"});
+      const response=await fetch(apiBase+chatPath(target),{headers:chatHeaders(),cache:"no-store"});
       const data=await response.json();
       if(!response.ok)throw new Error(data.detail||"CHAT_LOAD_FAILED");
-      if(chatMatchId===id)renderChatMessages(data.messages||[]);
+      if(chatKey(chatTarget)===chatKey(target)){
+        $("mm-chat").hidden=false;
+        await renderChatMessages(data.messages||[]);
+        $("mm-chat-note").textContent="";
+      }
+      return true;
     }catch(error){
-      $("mm-chat-note").textContent=String(error.message||"Чат временно недоступен");
+      if(target.kind==="queue"&&chatKey(chatTarget)==="queue"){
+        $("mm-chat").hidden=true;
+      }else if(!quiet){
+        $("mm-chat-note").textContent=String(error.message||"Чат временно недоступен");
+      }
+      return false;
     }finally{chatLoading=false;}
   }
-  function activateChat(id){
-    const panel=$("mm-chat");
-    if(!id){panel.hidden=true;chatMatchId=null;if(chatPoll)clearInterval(chatPoll);chatPoll=null;return;}
-    panel.hidden=false;
-    if(chatMatchId!==id){chatMatchId=id;chatLastSignature="";loadChat(id);}
-    if(!chatPoll)chatPoll=setInterval(()=>{if(opened&&chatMatchId)loadChat(chatMatchId);},1800);
+  function activateMatchChat(id){
+    const target={kind:"match",id:Number(id)};
+    $("mm-chat").hidden=false;
+    if(chatKey(chatTarget)!==chatKey(target)){chatTarget=target;chatLastSignature="";loadChat(target);}
+    if(!chatPoll)chatPoll=setInterval(()=>{if(opened&&chatTarget)loadChat(chatTarget,true);},1800);
+  }
+  function activateQueueChat(){
+    const target={kind:"queue"};
+    if(chatKey(chatTarget)!=="queue"){chatTarget=target;chatLastSignature="";}
+    loadChat(target,true);
+    if(!chatPoll)chatPoll=setInterval(()=>{if(opened&&chatTarget)loadChat(chatTarget,true);},1800);
   }
   $("mm-chat-form").addEventListener("submit",async event=>{
     event.preventDefault();
-    const input=$("mm-chat-text"),button=$("mm-chat-form").querySelector('button[type="submit"]');
-    const value=input.value.trim();if(!value||!chatMatchId)return;
+    const target=chatTarget,input=$("mm-chat-text"),button=$("mm-chat-form").querySelector('button[type="submit"]');
+    const value=input.value.trim();if(!value||!target)return;
     button.disabled=true;
     try{
-      const response=await fetch(apiBase+"/api/v1/matches/"+chatMatchId+"/chat",{method:"POST",headers:{...chatHeaders(),"Content-Type":"application/json"},body:JSON.stringify({text:value})});
+      const response=await fetch(apiBase+chatPath(target),{method:"POST",headers:{...chatHeaders(),"Content-Type":"application/json"},body:JSON.stringify({text:value})});
       const data=await response.json();if(!response.ok)throw new Error(data.detail||"CHAT_SEND_FAILED");
-      input.value="";chatLastSignature="";await loadChat(chatMatchId);$("mm-chat-note").textContent="";
+      input.value="";chatLastSignature="";await loadChat(target);$("mm-chat-note").textContent="";
     }catch(error){$("mm-chat-note").textContent=String(error.message||"Не удалось отправить сообщение");}
     finally{button.disabled=false;}
   });
   $("mm-chat-image").addEventListener("click",()=>$("mm-chat-file").click());
   $("mm-chat-file").addEventListener("change",async()=>{
-    const file=$("mm-chat-file").files?.[0];if(!file||!chatMatchId)return;
+    const target=chatTarget,file=$("mm-chat-file").files?.[0];if(!file||!target)return;
     const form=new FormData();form.append("file",file);
     $("mm-chat-note").textContent="ОТПРАВКА ИЗОБРАЖЕНИЯ…";
     try{
-      const response=await fetch(apiBase+"/api/v1/matches/"+chatMatchId+"/chat/image",{method:"POST",headers:chatHeaders(),body:form});
+      const response=await fetch(apiBase+chatPath(target,"/image"),{method:"POST",headers:chatHeaders(),body:form});
       const data=await response.json();if(!response.ok)throw new Error(data.detail||"CHAT_IMAGE_FAILED");
-      chatLastSignature="";await loadChat(chatMatchId);$("mm-chat-note").textContent="";
+      chatLastSignature="";await loadChat(target);$("mm-chat-note").textContent="";
     }catch(error){$("mm-chat-note").textContent=String(error.message||"Не удалось отправить изображение");}
     finally{$("mm-chat-file").value="";}
   });
@@ -175,7 +196,7 @@
     const activeCard=activeNode&&!activeNode.hidden&&activeNode.classList.contains("active-match-card")?activeNode:null;
     const activeRoom=activeCard?.querySelector(".active-match-room");
     const chatOffer=offerPanel&&!offerPanel.hidden?offerPanel:null;
-    activateChat(matchIdFromCard(activeCard)||matchIdFromCard(chatOffer));
+    const currentMatchId=matchIdFromCard(activeCard)||matchIdFromCard(chatOffer);\n    if(currentMatchId)activateMatchChat(currentMatchId);else activateQueueChat();
     const roomRows=activeRoom?[...activeRoom.querySelectorAll(".active-match-room-row")].map(row=>({
       label:row.querySelector("span")?.textContent?.trim()||"ДАННЫЕ",
       value:row.querySelector("strong")?.textContent?.trim()||""
