@@ -167,7 +167,7 @@
     $("mm-a-count").textContent=teamA.length+" / "+perTeam;
     $("mm-b-count").textContent=teamB.length+" / "+perTeam;
     const cancelling=cancelRequested;
-    const confirmedMatch=Boolean(activeCard&&!offerActive);
+    const confirmedMatch=Boolean(activeCard);
     $("mm-cancel").textContent=cancelling?"ОТМЕНЯЕМ ПОИСК…":confirmedMatch?"ПЕРЕЙТИ К МАТЧАМ":"ОТМЕНИТЬ ПОИСК";
     $("mm-cancel").disabled=cancelling;
   }
