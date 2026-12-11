@@ -10162,6 +10162,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0;padding:11px 13px;border:1px solid rgba(164,119,255,.24);border-radius:14px;background:linear-gradient(120deg,rgba(54,34,91,.58),rgba(20,16,35,.92))}
             .vx-bracket-tools label{display:flex;align-items:center;gap:8px;color:#bca9df;font-size:10px;font-weight:800}
             .vx-bracket-tools input{width:112px;accent-color:#a45cff}
+            .vx-bracket-tools-player{justify-content:flex-end;margin:8px 0;padding:0;border:0;background:transparent}
+            .vx-bracket-tools-player button{min-width:112px;min-height:34px;padding:7px 13px;font-size:9px}
             .vx-bracket-viewport{position:relative;overflow:auto;max-width:100%;min-height:230px;padding:18px 14px;border:1px solid rgba(160,112,255,.2);border-radius:18px;background:radial-gradient(ellipse at 50% 45%,rgba(105,44,178,.2),transparent 58%),linear-gradient(145deg,rgba(20,15,36,.97),rgba(13,11,25,.98));touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-color:#7543bb #171125}
             .vx-bracket-stage{position:relative;transform-origin:top left}
             .vx-bracket-board{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:196px;column-gap:72px;align-items:stretch;width:max-content;min-width:100%;padding:24px 12px 28px}
@@ -10202,7 +10204,10 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const zoom=document.createElement("input");zoom.type="range";zoom.min="65";zoom.max="125";zoom.value="100";zoomLabel.append(zoom);
         const center=document.createElement("button");center.type="button";center.className="tournament-btn secondary";center.textContent="В ЦЕНТР";
         const reset=document.createElement("button");reset.type="button";reset.className="tournament-btn secondary";reset.textContent="ОБНОВИТЬ";
-        tools.append(zoomLabel,center,reset);
+        const isTournamentAdmin=!!(tournamentAdmin&&!tournamentAdmin.hidden);
+        tools.classList.toggle("vx-bracket-tools-player",!isTournamentAdmin);
+        if(isTournamentAdmin)tools.append(zoomLabel,center,reset);
+        else tools.append(reset);
         const viewport=document.createElement("div");viewport.className="vx-bracket-viewport";
         let dragState=null,suppressBracketClick=false;
         viewport.addEventListener("pointerdown",ev=>{
