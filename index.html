@@ -10273,6 +10273,21 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-note{margin:9px 2px 0;color:#9385aa;font-size:9px}
             .vx-bracket-champion{margin:14px auto 0;max-width:310px;padding:13px;text-align:center;border:1px solid rgba(214,174,95,.48);border-radius:14px;background:linear-gradient(135deg,rgba(91,60,30,.28),rgba(41,24,60,.72));color:#f3d18b;box-shadow:0 0 24px rgba(176,123,49,.12)}
             .vx-bracket-champion b{display:block;margin-top:4px;color:#fff;font-size:15px}
+            .vx-bracket-visual-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px;padding:14px 16px;border:1px solid rgba(139,67,255,.34);border-radius:16px;background:radial-gradient(ellipse at 20% 0%,rgba(112,42,212,.28),transparent 55%),linear-gradient(110deg,#171027,#090711);box-shadow:0 0 28px rgba(105,43,190,.12)}
+            .vx-bracket-visual-title{display:flex;align-items:center;gap:12px;min-width:0}
+            .vx-bracket-visual-trophy{font-size:30px;filter:drop-shadow(0 0 9px rgba(255,190,71,.7))}
+            .vx-bracket-visual-title strong{display:block;color:#fff;font-size:clamp(15px,3vw,23px);font-weight:1000;letter-spacing:.025em}
+            .vx-bracket-visual-title span{display:block;margin-top:3px;color:#b8a8d2;font-size:10px}
+            .vx-bracket-visual-mode{flex:none;padding:9px 13px;border:1px solid rgba(152,75,255,.55);border-radius:11px;background:linear-gradient(135deg,#6420cb,#32106f);color:#fff;font-weight:950}
+            .vx-bracket-column-labels{display:flex;justify-content:space-between;gap:10px;margin:0 4px 8px;color:#c5b5e6;font-size:9px;font-weight:950;letter-spacing:.12em}
+            .vx-bracket-column-labels span{flex:1;text-align:center}
+            .vx-bracket-champion-card{grid-column:var(--vx-champion-column);grid-row:var(--vx-champion-row);align-self:center;justify-self:center;width:250px;max-width:250px;box-sizing:border-box;padding:18px 14px;border:1px solid rgba(224,177,79,.72);border-radius:20px;background:radial-gradient(ellipse at 50% 12%,rgba(255,187,66,.2),transparent 58%),linear-gradient(160deg,rgba(43,29,57,.98),rgba(12,9,22,.99));text-align:center;box-shadow:0 0 34px rgba(214,158,55,.2),inset 0 0 24px rgba(156,96,255,.13)}
+            .vx-bracket-champion-card .crown{font-size:48px;line-height:1.1;filter:drop-shadow(0 0 12px rgba(255,193,73,.8))}
+            .vx-bracket-champion-card .laurel{color:#e9bd61;font-size:22px;letter-spacing:.18em}
+            .vx-bracket-champion-card .champ-label{margin-top:7px;color:#f1c65e;font-size:17px;font-weight:1000;letter-spacing:.08em}
+            .vx-bracket-champion-card .champ-name{margin-top:8px;color:#fff;font-size:19px;font-weight:1000;overflow-wrap:anywhere}
+            .vx-bracket-champion-card .champ-sub{margin-top:7px;color:#b99bdf;font-size:9px;font-weight:850;letter-spacing:.1em}
+            @media(max-width:560px){.vx-bracket-visual-head{padding:11px}.vx-bracket-visual-trophy{font-size:24px}.vx-bracket-visual-title span{font-size:8px}.vx-bracket-champion-card{width:210px;max-width:210px;padding:13px 9px}.vx-bracket-champion-card .crown{font-size:38px}.vx-bracket-champion-card .champ-label{font-size:14px}}
             /* Symmetrical VORTEX bracket: each duel is left-vs-right and both branches meet at the center. */
             .vx-bracket-board{--vx-bracket-card-width:390px;grid-auto-flow:row;grid-auto-columns:unset;grid-template-columns:repeat(var(--vx-bracket-columns,1),var(--vx-bracket-card-width));grid-template-rows:repeat(var(--vx-bracket-rows,1),84px);column-gap:58px;row-gap:0;align-items:center;padding:30px 18px 34px}
             .vx-bracket-match{width:390px;min-height:84px;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);align-items:center;gap:6px;padding:9px;overflow:visible}
@@ -10331,12 +10346,15 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const stage=document.createElement("div");stage.className="vx-bracket-stage";
         const board=document.createElement("div");board.className="vx-bracket-board";
         const bracketRows=Math.max(1,(2**roundCount)-1);
-        board.style.setProperty("--vx-bracket-columns",String(Math.max(1,2*roundCount-1)));
+        board.style.setProperty("--vx-bracket-columns",String(Math.max(2,2*roundCount)));
         board.style.setProperty("--vx-bracket-rows",String(bracketRows));
         board.style.gridTemplateRows="repeat("+bracketRows+",84px)";
         
         board.style.minHeight=(bracketRows*84+60)+"px";
         const cards=new Map();
+        const championColumn=Math.max(2,2*roundCount);
+        board.style.setProperty("--vx-champion-column",String(championColumn));
+        board.style.setProperty("--vx-champion-row",String(Math.ceil(bracketRows/2)));
         matches.forEach(m=>{
           const card=document.createElement("div");card.className="vx-bracket-match"+(m.status==="completed"?" is-completed":"")+(Number(m.round_no)===roundCount?" is-final":"");
           card.dataset.round=String(m.round_no);card.dataset.match=String(m.match_no);
@@ -10424,6 +10442,17 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           }
           cards.set(Number(m.round_no)+":"+Number(m.match_no),card);board.append(card);
         });
+        const finalMatch=matches.find(m=>Number(m.round_no)===roundCount);
+        const championCard=document.createElement("div");championCard.className="vx-bracket-champion-card";
+        const crown=document.createElement("div");crown.className="crown";crown.textContent="♛";
+        const laurel=document.createElement("div");laurel.className="laurel";laurel.textContent="❧  VORTEX  ❧";
+        const champLabel=document.createElement("div");champLabel.className="champ-label";champLabel.textContent=finalMatch&&finalMatch.winner_id?"ЧЕМПИОН":"ПУТЬ К ТИТУЛУ";
+        const champName=document.createElement("div");champName.className="champ-name";
+        let championIds=[];
+        if(finalMatch&&finalMatch.winner_id){const raw=finalMatch.winner_team===1?finalMatch.team1_ids:finalMatch.winner_team===2?finalMatch.team2_ids:null;try{const parsed=raw?JSON.parse(raw):null;if(Array.isArray(parsed))championIds=parsed;}catch(_){}if(!championIds.length)championIds=[Number(finalMatch.winner_id)];}
+        champName.textContent=championIds.length?championIds.map(uid=>playerMap.get(Number(uid))||"ЧЕМПИОН").join(" · "):"Один победитель. Один титул.";
+        const champSub=document.createElement("div");champSub.className="champ-sub";champSub.textContent=t.title||"VORTEX CHAMPIONSHIP";
+        championCard.append(crown,laurel,champLabel,champName,champSub);board.append(championCard);
         const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","vx-bracket-lines");board.prepend(svg);
         const drawLines=()=>{
           const width=board.scrollWidth,height=board.scrollHeight;svg.setAttribute("width",width);svg.setAttribute("height",height);svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.replaceChildren();
@@ -10440,7 +10469,13 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             });
           }
         };
-        stage.append(board);viewport.append(stage);tournamentDetail.append(tools,viewport);
+        const visualHead=document.createElement("div");visualHead.className="vx-bracket-visual-head";
+        const visualTitle=document.createElement("div");visualTitle.className="vx-bracket-visual-title";
+        const trophy=document.createElement("span");trophy.className="vx-bracket-visual-trophy";trophy.textContent="🏆";
+        const titleWrap=document.createElement("div");const visualTitleText=document.createElement("strong");visualTitleText.textContent="VORTEX CHAMPIONSHIP";const visualSubtitle=document.createElement("span");visualSubtitle.textContent="ЛУЧШИЕ ИГРОКИ. ОДИН ЧЕМПИОН.";titleWrap.append(visualTitleText,visualSubtitle);visualTitle.append(trophy,titleWrap);
+        const modeBadge=document.createElement("span");modeBadge.className="vx-bracket-visual-mode";modeBadge.textContent=String(t.mode||"1v1").toUpperCase();visualHead.append(visualTitle,modeBadge);
+        const columnLabels=document.createElement("div");columnLabels.className="vx-bracket-column-labels";["ЛЕВАЯ ВЕТКА","ПОЛУФИНАЛЫ","ГРАНД-ФИНАЛ","ПРАВАЯ ВЕТКА","ЧЕМПИОН"].forEach(label=>{const span=document.createElement("span");span.textContent=label;columnLabels.append(span);});
+        stage.append(board);viewport.append(stage);tournamentDetail.append(visualHead,columnLabels,tools,viewport);
         let bracketScale=1;
         const applyZoom=()=>{
           bracketScale=isTournamentAdmin?Number(zoom.value)/100:bracketScale;
