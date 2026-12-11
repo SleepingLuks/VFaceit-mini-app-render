@@ -4090,21 +4090,31 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
     <section id="view-tournaments" class="view" hidden>
       <div class="eyebrow">VORTEX COMPETITIVE</div>
       <div class="section-title"><h2>ТУРНИРЫ</h2><span>BRACKET CENTER</span></div>
+      <button id="tournament-create-open" class="vx-tour-create-fab" type="button" aria-label="Создать турнир" hidden>+</button>
       <div id="tournament-list" class="admin-list">Загрузка турниров…</div>
       <section id="tournament-detail" class="admin-tool-view" hidden></section>
-      <section id="tournament-admin" class="admin-tool-view" hidden>
-        <h3>УПРАВЛЕНИЕ ТУРНИРАМИ</h3>
-        <input id="tournament-title" maxlength="80" placeholder="Название турнира">
-        <textarea id="tournament-description" maxlength="500" placeholder="Описание и правила"></textarea>
-        <div class="admin-add-row">
-          <select id="tournament-mode"><option value="1v1">1×1 BOMB</option><option value="4v4">4×4 BOMB</option><option value="5v5">5×5 BOMB</option><option value="melee1v1">РЕЗНЯ 1×1</option><option value="melee2v2">РЕЗНЯ 2×2</option></select>
-          <select id="tournament-capacity"><option value="2" selected>2 участника · ТЕСТ 1×1</option><option value="4">4 участника</option><option value="8">8 участников</option><option value="16">16 участников</option><option value="32">32 участника</option></select>
+      <section id="tournament-admin" class="vx-tour-create-modal" hidden>
+        <div class="vx-tour-create-panel">
+          <div class="vx-tour-create-head"><div><span>VORTEX · ADMIN</span><h3>СОЗДАТЬ ТУРНИР</h3></div><button id="tournament-create-close" type="button" aria-label="Закрыть">×</button></div>
+          <label>Название<input id="tournament-title" maxlength="80" placeholder="Например, VORTEX CUP #1"></label>
+          <label>Описание<textarea id="tournament-description" maxlength="500" placeholder="Краткое описание турнира"></textarea></label>
+          <div class="vx-tour-form-grid">
+            <label>Режим<select id="tournament-mode"><option value="1v1">1×1 BOMB</option><option value="4v4">4×4 BOMB</option><option value="5v5">5×5 BOMB</option><option value="melee1v1">РЕЗНЯ 1×1</option><option value="melee2v2">РЕЗНЯ 2×2</option></select></label>
+            <label>Команд / участников<select id="tournament-capacity"><option value="2">2</option><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option><option value="32">32</option></select></label>
+          </div>
+          <label>Дата и время начала<input id="tournament-starts-at" type="datetime-local"></label>
+          <label>Карты (через запятую)<input id="tournament-maps" maxlength="500" placeholder="Casta, 3000"></label>
+          <div class="vx-tour-form-grid">
+            <label>Доступ<select id="tournament-access"><option value="public">Открытый</option><option value="private">По паролю</option></select></label>
+            <label>Пароль<input id="tournament-password" minlength="4" maxlength="64" placeholder="Необязательно" disabled></label>
+          </div>
+          <label>Призовой фонд<input id="tournament-prize" maxlength="120" placeholder="Например, 5 000 Vortex Coins"></label>
+          <label>Награды<textarea id="tournament-rewards" maxlength="500" placeholder="1 место — …"></textarea></label>
+          <label>Правила<textarea id="tournament-rules" maxlength="3000" placeholder="Правила участия и проведения"></textarea></label>
+          <label>Статус<select id="tournament-status"><option value="registration">Регистрация открыта</option><option value="draft">Черновик</option><option value="registration_closed">Регистрация закрыта</option><option value="cancelled">Отменён</option></select></label>
+          <button class="tournament-btn" id="tournament-create" type="button">СОЗДАТЬ ТУРНИР</button>
+          <div class="admin-tool-note" id="tournament-admin-note" role="status"></div>
         </div>
-        <button class="admin-toggle" id="tournament-create" type="button">СОЗДАТЬ ТУРНИР</button>
-        <div class="admin-tool-note" id="tournament-admin-note" role="status"></div>
-        <h3 style="margin-top:18px">АДМИНИСТРАТОРЫ</h3>
-        <div class="admin-add-row"><input id="tournament-admin-id" type="number" min="1" placeholder="Telegram ID"><button id="tournament-admin-add" type="button">НАЗНАЧИТЬ</button></div>
-        <div id="tournament-admin-list" class="admin-list"></div>
       </section>
     </section>
 
@@ -10180,7 +10190,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             const card=document.createElement("article");card.className="vx-tour-card";
             const top=document.createElement("div");top.className="vx-tour-card-top";
             const tag=document.createElement("span");tag.className="vx-tour-tag";tag.textContent="VORTEX SERIES / "+String(t.mode||"").toUpperCase();
-            const status=document.createElement("span");status.className="vx-tour-status";status.textContent=t.status==="registration"?"● РЕГИСТРАЦИЯ":t.status==="completed"?"ЗАВЕРШЁН":"● ИДЁТ ТУРНИР";
+            const status=document.createElement("span");status.className="vx-tour-status";status.textContent=({registration:"● РЕГИСТРАЦИЯ",draft:"ЧЕРНОВИК",registration_closed:"РЕГИСТРАЦИЯ ЗАКРЫТА",in_progress:"● ИДЁТ ТУРНИР",completed:"ЗАВЕРШЁН",cancelled:"ОТМЕНЁН"})[t.status]||t.status;
             top.append(tag,status);
             const title=document.createElement("h3");title.textContent=t.title||"ТУРНИР VORTEX";
             const meta=document.createElement("div");meta.className="vx-tour-card-meta";
@@ -10195,8 +10205,9 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           });
           if(!data.tournaments?.length)tournamentList.textContent="Пока нет активных турниров.";
           const status=await window.vortexApi("/api/v1/admin/status");
-          tournamentAdmin.hidden=!status.is_admin;
-          if(status.is_admin)loadTournamentAdmins();
+          tournamentAdmin.hidden=true;
+          const createOpen=document.getElementById("tournament-create-open");
+          if(createOpen)createOpen.hidden=!status.is_admin;
         }catch(e){tournamentList.textContent="Не удалось загрузить турниры: "+(e.message||e);}
       }
       function tournamentTeamSize(mode){return ({ "4v4":4,"5v5":5,"melee2v2":2 })[String(mode||"").toLowerCase()]||1;}
