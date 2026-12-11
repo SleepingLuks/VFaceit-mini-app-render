@@ -174,7 +174,8 @@
     const activeNode=$("matches-active");
     const activeCard=activeNode&&!activeNode.hidden&&activeNode.classList.contains("active-match-card")?activeNode:null;
     const activeRoom=activeCard?.querySelector(".active-match-room");
-    activateChat(matchIdFromCard(activeCard));
+    const chatOffer=offerPanel&&!offerPanel.hidden?offerPanel:null;
+    activateChat(matchIdFromCard(activeCard)||matchIdFromCard(chatOffer));
     const roomRows=activeRoom?[...activeRoom.querySelectorAll(".active-match-room-row")].map(row=>({
       label:row.querySelector("span")?.textContent?.trim()||"ДАННЫЕ",
       value:row.querySelector("strong")?.textContent?.trim()||""
