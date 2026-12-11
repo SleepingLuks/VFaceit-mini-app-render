@@ -10230,7 +10230,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             card.addEventListener("click",()=>{
               const old=card.querySelector(".vx-bracket-editor");if(old){old.remove();return;}
               board.querySelectorAll(".vx-bracket-editor").forEach(x=>x.remove());
-              const editor=document.createElement("div");editor.className="vx-bracket-editor";
+              const editor=document.createElement("div");editor.className="vx-bracket-editor";editor.addEventListener("click",ev=>ev.stopPropagation());
               const heading=document.createElement("strong");heading.textContent="РЕЗУЛЬТАТ МАТЧА";
               const input1=document.createElement("input");input1.type="number";input1.min="0";input1.max="99";input1.value=m.score1??"";
               const input2=document.createElement("input");input2.type="number";input2.min="0";input2.max="99";input2.value=m.score2??"";
