@@ -100,7 +100,7 @@
   }
   function matchIdFromCard(card){
     const text = card?.innerText || "";
-    const m = text.match(/MATCH\s*#\s*(\d+)/i) || text.match(/МАТЧ\s*#\s*(\d+)/i);
+    const m = text.match(/MATCH(?:\s+ROOM)?\s*[·#]*\s*#?\s*(\d+)/i) || text.match(/МАТЧ\s*#\s*(\d+)/i) || text.match(/#(\d+)/);
     return m ? Number(m[1]) : null;
   }
   function renderChatMessages(messages){
