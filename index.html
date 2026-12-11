@@ -10219,6 +10219,15 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-tools input{width:112px;accent-color:#a45cff}
             .vx-bracket-tools-player{justify-content:flex-end;margin:8px 0;padding:0;border:0;background:transparent}
             .vx-bracket-tools-player button{min-width:112px;min-height:34px;padding:7px 13px;font-size:9px}
+            .vx-bracket-screen{position:fixed!important;inset:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));z-index:120;display:flex!important;flex-direction:column;gap:8px;box-sizing:border-box;margin:0!important;padding:10px 10px 12px!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:#100d1c!important}
+            .vx-bracket-screen[hidden]{display:none!important}
+            .vx-bracket-back{flex:none;align-self:flex-start;min-height:40px;margin:0 0 2px;padding:9px 15px}
+            .vx-bracket-screen .vx-bracket-visual-head{flex:none;margin:0;padding:10px 12px}
+            .vx-bracket-screen .vx-bracket-column-labels{flex:none;margin:0 2px}
+            .vx-bracket-screen .vx-bracket-tools{flex:none;margin:0;padding:7px 9px}
+            .vx-bracket-screen .vx-bracket-viewport{flex:1;min-height:0;height:100%;width:100%;box-sizing:border-box}
+            .vx-bracket-screen .vx-bracket-note,.vx-bracket-screen .vx-bracket-champion{flex:none;margin:0}
+            @media(max-width:560px){.vx-bracket-screen{padding:8px 7px 10px!important}.vx-bracket-screen .vx-bracket-visual-head{padding:8px}.vx-bracket-screen .vx-bracket-column-labels{font-size:7px}}
             .vx-bracket-viewport{position:relative;overflow:auto;max-width:100%;min-height:230px;padding:18px 14px;border:1px solid rgba(160,112,255,.2);border-radius:18px;background:radial-gradient(ellipse at 50% 45%,rgba(105,44,178,.2),transparent 58%),linear-gradient(145deg,rgba(20,15,36,.97),rgba(13,11,25,.98));touch-action:none;overscroll-behavior:contain;scrollbar-color:#7543bb #171125}
             .vx-bracket-stage{position:relative;transform-origin:top left}
             .vx-bracket-board{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:196px;column-gap:72px;align-items:stretch;width:max-content;min-width:100%;padding:24px 12px 28px}
@@ -10529,6 +10538,22 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const t=await window.vortexApi("/api/v1/tournaments/"+id);activeTournament=t;tournamentDetail.hidden=false;tournamentDetail.replaceChildren();
           const isTournamentAdminView=!!(tournamentAdmin&&!tournamentAdmin.hidden);
           const hasBracket=Array.isArray(t.matches)&&t.matches.length>0;
+          if(!isTournamentAdminView&&hasBracket){
+            tournamentList.hidden=true;
+            tournamentDetail.classList.add("vx-bracket-screen");
+            const back=document.createElement("button");
+            back.type="button";back.className="tournament-btn secondary vx-bracket-back";
+            back.textContent="← НАЗАД В ТУРНИР";
+            back.addEventListener("click",()=>{
+              tournamentDetail.hidden=true;
+              tournamentDetail.classList.remove("vx-bracket-screen");
+              tournamentList.hidden=false;
+              tournamentList.scrollIntoView({block:"start",behavior:"instant"});
+            });
+            tournamentDetail.append(back);
+            renderVortexTournamentBracket(t,id);
+            return;
+          }
           const detailHero=document.createElement("div");detailHero.className="vx-tour-detail-hero";
           const detailKicker=document.createElement("span");detailKicker.className="vx-tour-kicker";detailKicker.textContent="VORTEX CHAMPIONSHIP · "+String(t.mode||"").toUpperCase();
           const h=document.createElement("h3");h.className="vx-tournament-heading";h.textContent=t.title||"ТУРНИР VORTEX";
