@@ -10190,7 +10190,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             meta.append(people,mode);
             const progress=document.createElement("div");progress.className="vx-tour-progress";
             const fill=document.createElement("i");fill.style.width=Math.min(100,Math.max(0,100*(Number(t.registered||0)/Math.max(1,slots))))+"%";progress.append(fill);
-            const open=document.createElement("button");open.type="button";open.className="tournament-btn vx-tour-open";open.textContent=t.status==="registration"?"УЧАСТВОВАТЬ / ОТКРЫТЬ":"СМОТРЕТЬ ТУРНИР";open.addEventListener("click",()=>openTournament(t.id));
+            const open=document.createElement("button");open.type="button";open.className="tournament-btn vx-tour-open";open.textContent=t.status==="registration"?"УЧАСТВОВАТЬ / ОТКРЫТЬ":"СМОТРЕТЬ ТУРНИР";open.addEventListener("click",()=>openTournament(t.id,true));
             card.append(top,title,meta,progress,open);tournamentList.append(card);
           });
           if(!data.tournaments?.length)tournamentList.textContent="Пока нет активных турниров.";
@@ -10533,22 +10533,19 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         }
         const note=document.createElement("p");note.className="vx-bracket-note";note.textContent="Нажми на матч, чтобы внести или изменить счёт. Победитель автоматически проходит дальше.";tournamentDetail.append(note);
       }
-      async function openTournament(id){
+      async function openTournament(id,bracketOnly=false){
         try{
           const t=await window.vortexApi("/api/v1/tournaments/"+id);activeTournament=t;tournamentDetail.hidden=false;tournamentDetail.replaceChildren();
           const isTournamentAdminView=!!(tournamentAdmin&&!tournamentAdmin.hidden);
           const hasBracket=Array.isArray(t.matches)&&t.matches.length>0;
-          if(!isTournamentAdminView&&hasBracket){
+          if(!isTournamentAdminView&&hasBracket&&bracketOnly){
             tournamentList.hidden=true;
             tournamentDetail.classList.add("vx-bracket-screen");
             const back=document.createElement("button");
             back.type="button";back.className="tournament-btn secondary vx-bracket-back";
             back.textContent="← НАЗАД В ТУРНИР";
             back.addEventListener("click",()=>{
-              tournamentDetail.hidden=true;
-              tournamentDetail.classList.remove("vx-bracket-screen");
-              tournamentList.hidden=false;
-              tournamentList.scrollIntoView({block:"start",behavior:"instant"});
+              openTournament(id,false);
             });
             tournamentDetail.append(back);
             renderVortexTournamentBracket(t,id);
@@ -10611,6 +10608,10 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             searchRow.append(searchInput,searchButton);addPanel.append(addTitle,searchRow,results);tournamentDetail.append(addPanel);
           }
           if(t.matches?.length){
+            if(!isTournamentAdminView){
+              const viewBracket=tournamentButton("СМОТРЕТЬ СЕТКУ",()=>openTournament(id,true),id);
+              viewBracket.classList.add("vx-tour-join");tournamentDetail.append(viewBracket);
+            }
             renderVortexTournamentBracket(t,id);
           }
           if(tournamentAdmin&&!tournamentAdmin.hidden){
