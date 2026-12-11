@@ -10237,6 +10237,12 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-player .vx-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}
             .vx-bracket-player .vx-score{font-size:14px;font-weight:950;text-align:right;font-variant-numeric:tabular-nums}
             .vx-bracket-empty{color:#827994;font-style:italic;font-weight:500}
+            .vx-bracket-empty-slot{position:relative;display:grid;gap:4px;min-width:0;padding:9px 8px;border:1px dashed rgba(166,116,244,.42);border-radius:9px;background:radial-gradient(ellipse at 0 50%,rgba(137,77,220,.16),transparent 70%),linear-gradient(100deg,rgba(74,48,111,.16),rgba(19,15,31,.22));overflow:hidden}
+            .vx-bracket-empty-slot:before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:2px;border-radius:2px;background:linear-gradient(180deg,transparent,#9c64ed,transparent);opacity:.8}
+            .vx-bracket-empty-kicker{display:flex;align-items:center;gap:5px;color:#b58bea;font-size:8px;font-weight:950;letter-spacing:.1em}
+            .vx-bracket-empty-kicker:before{content:"";width:5px;height:5px;border:1px solid #b58bea;border-radius:50%;box-shadow:0 0 8px rgba(181,139,234,.65)}
+            .vx-bracket-empty-source{padding-left:10px;color:#817493;font-size:8px;font-weight:750;letter-spacing:.035em;line-height:1.35}
+            .vx-bracket-empty-slot.is-feeder{border-color:rgba(166,116,244,.5);background:linear-gradient(105deg,rgba(100,62,151,.22),rgba(19,15,31,.35))}
             .vx-bracket-editor{display:grid;gap:9px;margin-top:8px;padding:11px;border-top:1px solid rgba(174,135,242,.18);background:rgba(8,6,17,.5)}
             .vx-bracket-editor strong{font-size:10px;color:#c8a8ff;letter-spacing:.08em}
             .vx-bracket-score-row{display:grid;grid-template-columns:minmax(0,1fr) 65px;align-items:center;gap:8px;color:#cfc4e3;font-size:10px}
@@ -10306,7 +10312,17 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             const roster=document.createElement("div");roster.className="vx-team-roster";
             if(ids.length){
               ids.forEach(uid=>{const member=document.createElement("span");member.className="vx-team-member";member.textContent=playerMap.get(Number(uid))||"УЧАСТНИК";roster.append(member);});
-            }else{const empty=document.createElement("span");empty.className="vx-name vx-bracket-empty";empty.textContent="ОЖИДАНИЕ СОПЕРНИКА";roster.append(empty);}
+            }else{
+              const empty=document.createElement("div");empty.className="vx-bracket-empty-slot";
+              const feederRound=Number(m.round_no)-1;
+              const feederMatchNo=(Number(m.match_no)-1)*2+Number(side);
+              const feeder=feederRound>0?matches.find(x=>Number(x.round_no)===feederRound&&Number(x.match_no)===feederMatchNo):null;
+              if(feeder)empty.classList.add("is-feeder");
+              const kicker=document.createElement("span");kicker.className="vx-bracket-empty-kicker";kicker.textContent="ОЖИДАЕТСЯ СОПЕРНИК";
+              const source=document.createElement("span");source.className="vx-bracket-empty-source";
+              source.textContent=feeder?"ПОБЕДИТЕЛЬ МАТЧА #"+Number(feeder.id):"СЛОТ ОЖИДАЕТ УЧАСТНИКА";
+              empty.append(kicker,source);roster.append(empty);
+            }
             const points=document.createElement("span");points.className="vx-score";points.textContent=score===null||score===undefined?"—":String(score);
             line.append(seed,roster,points);line.dataset.side=side;return line;
           };
