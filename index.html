@@ -2339,6 +2339,26 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 
   
 
+
+    .active-match-chat{grid-column:1/-1;min-width:0;margin-top:5px;padding:13px;border:1px solid rgba(174,145,230,.28);border-radius:15px;background:linear-gradient(145deg,rgba(13,11,25,.82),rgba(25,20,40,.78));}
+    .active-match-chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+    .active-match-chat-head strong{font-size:10px;font-weight:950;letter-spacing:.13em;color:#ded0fa}
+    .active-match-chat-head small{font-size:8px;color:#9c91b7;letter-spacing:.08em}
+    .active-match-chat-messages{display:flex;flex-direction:column;gap:8px;max-height:300px;min-height:54px;overflow:auto;padding:3px 2px 9px;}
+    .active-match-chat-empty{padding:16px 8px;text-align:center;color:#8f88a3;font-size:10px}
+    .active-match-chat-message{align-self:flex-start;max-width:88%;min-width:0;padding:9px 11px;border:1px solid rgba(255,255,255,.09);border-radius:12px 12px 12px 4px;background:rgba(255,255,255,.045);overflow-wrap:anywhere}
+    .active-match-chat-message.is-self{align-self:flex-end;border-color:rgba(160,123,225,.28);border-radius:12px 12px 4px 12px;background:rgba(117,79,175,.16)}
+    .active-match-chat-message-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:5px}
+    .active-match-chat-message-head strong{font-size:9px;color:#d8c5ff}
+    .active-match-chat-message-head time{font-size:8px;color:#89839b;white-space:nowrap}
+    .active-match-chat-message p{margin:0;color:#eeeaf7;font-size:11px;line-height:1.45;white-space:pre-wrap}
+    .active-match-chat-message img{display:block;width:min(100%,320px);max-height:230px;object-fit:contain;margin-top:7px;border-radius:9px;background:#090811}
+    .active-match-chat-compose{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center;border-top:1px solid rgba(177,145,245,.12);padding-top:10px}
+    .active-match-chat-compose input[type=text]{width:100%;min-width:0;border:1px solid rgba(177,145,245,.22);border-radius:10px;background:rgba(5,7,14,.5);color:#f4efff;padding:11px;font:inherit;font-size:11px;outline:none}
+    .active-match-chat-compose button{min-height:37px;padding:0 10px;border:1px solid rgba(177,145,245,.32);border-radius:9px;background:rgba(112,78,170,.22);color:#eee5ff;font-size:8px;font-weight:900;letter-spacing:.04em}
+    .active-match-chat-compose button:disabled{opacity:.45}
+    .active-match-chat-error{min-height:12px;margin-top:6px;color:#ff9cae;font-size:9px}
+    @media(max-width:560px){.active-match-chat{padding:10px}.active-match-chat-compose{grid-template-columns:minmax(0,1fr) auto}.active-match-chat-compose button[type=submit]{grid-column:1/-1}.active-match-chat-messages{max-height:250px}}
 </style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
@@ -4675,6 +4695,108 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         }
       }
 
+      function buildActiveMatchChat(matchId) {
+        const section=document.createElement("section");
+        section.className="active-match-chat";
+        section.dataset.matchChatId=String(matchId);
+        const head=document.createElement("div");head.className="active-match-chat-head";
+        const title=document.createElement("strong");title.textContent="MATCH CHAT";
+        const state=document.createElement("small");state.textContent="ТОЛЬКО УЧАСТНИКИ МАТЧА";
+        head.append(title,state);
+        const messages=document.createElement("div");messages.className="active-match-chat-messages";messages.setAttribute("aria-live","polite");
+        const form=document.createElement("form");form.className="active-match-chat-compose";
+        const input=document.createElement("input");input.type="text";input.maxLength=1000;input.autocomplete="off";input.placeholder="Написать сообщение…";
+        const imageButton=document.createElement("button");imageButton.type="button";imageButton.textContent="СКРИН";
+        const send=document.createElement("button");send.type="submit";send.textContent="ОТПРАВИТЬ";
+        const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";picker.hidden=true;
+        const error=document.createElement("div");error.className="active-match-chat-error";error.setAttribute("aria-live","polite");
+        form.append(input,imageButton,send,picker);
+        section.append(head,messages,form,error);
+        imageButton.addEventListener("click",()=>picker.click());
+        form.addEventListener("submit",async event=>{
+          event.preventDefault();
+          const textValue=input.value.trim();
+          if(!textValue)return;
+          send.disabled=true;error.textContent="";
+          try{
+            await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/chat",{method:"POST",body:{text:textValue}});
+            input.value="";
+            await loadActiveMatchChat(matchId,section,true);
+          }catch(e){error.textContent=friendlyError(e);}
+          finally{send.disabled=false;}
+        });
+        picker.addEventListener("change",async()=>{
+          const file=picker.files?.[0];if(!file)return;
+          if(file.size>8*1024*1024){error.textContent="Скриншот должен быть не больше 8 МБ.";picker.value="";return;}
+          if(!["image/jpeg","image/png","image/webp"].includes(file.type)){error.textContent="Поддерживаются JPG, PNG и WEBP.";picker.value="";return;}
+          imageButton.disabled=true;error.textContent="ОТПРАВЛЯЕМ СКРИНШОТ…";
+          try{
+            const formData=new FormData();formData.append("file",file,file.name);
+            await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/chat/image",{method:"POST",formData});
+            error.textContent="";
+            await loadActiveMatchChat(matchId,section,true);
+          }catch(e){error.textContent=friendlyError(e);}
+          finally{imageButton.disabled=false;picker.value="";}
+        });
+        return section;
+      }
+
+      async function loadActiveMatchChat(matchId,panel,force=false) {
+        if(!panel?.isConnected)return;
+        const list=panel.querySelector(".active-match-chat-messages");
+        const error=panel.querySelector(".active-match-chat-error");
+        try{
+          const data=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/chat");
+          if(!panel.isConnected)return;
+          const messages=Array.isArray(data.messages)?data.messages:[];
+          const signature=JSON.stringify(messages.map(m=>[m.id,m.body,m.image_url,m.created_at]));
+          if(!force&&panel.dataset.chatSignature===signature)return;
+          panel.dataset.chatSignature=signature;
+          const wasNearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<48;
+          list.querySelectorAll("img[data-chat-object-url]").forEach(img=>{try{URL.revokeObjectURL(img.dataset.chatObjectUrl);}catch(_){}});
+          list.replaceChildren();
+          if(!messages.length){
+            const empty=document.createElement("div");empty.className="active-match-chat-empty";empty.textContent="Сообщений пока нет. Отправь название комнаты или скриншот.";
+            list.append(empty);
+          }else{
+            const myId=Number(tg?.initDataUnsafe?.user?.id||0);
+            messages.forEach(message=>{
+              const item=document.createElement("article");
+              item.className="active-match-chat-message"+(myId&&Number(message.user_id)===myId?" is-self":"");
+              const meta=document.createElement("div");meta.className="active-match-chat-message-head";
+              const name=document.createElement("strong");name.textContent=message.nickname||("Игрок #"+message.user_id);
+              const time=document.createElement("time");
+              const date=new Date(String(message.created_at||"").replace(" ","T")+"Z");
+              time.textContent=Number.isNaN(date.getTime())?"":date.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+              meta.append(name,time);item.append(meta);
+              if(message.body){const body=document.createElement("p");body.textContent=message.body;item.append(body);}
+              if(message.image_url){
+                const image=document.createElement("img");image.alt="Скриншот комнаты Block Strike";image.loading="lazy";image.style.cursor="zoom-in";
+                image.addEventListener("click",()=>{if(image.src)window.open(image.src,"_blank","noopener");});
+                item.append(image);
+                fetch(apiBase+message.image_url,{headers:{"X-Telegram-Init-Data":tg?.initData||""},cache:"no-store"})
+                  .then(response=>{if(!response.ok)throw new Error("IMAGE_LOAD_FAILED");return response.blob();})
+                  .then(blob=>{if(!image.isConnected)return;const objectUrl=URL.createObjectURL(blob);image.dataset.chatObjectUrl=objectUrl;image.src=objectUrl;})
+                  .catch(()=>{if(image.isConnected)image.alt="Не удалось загрузить скриншот";});
+              }
+              list.append(item);
+            });
+          }
+          if(wasNearBottom||force)list.scrollTop=list.scrollHeight;
+          error.textContent="";
+        }catch(e){
+          if(panel.isConnected)error.textContent=friendlyError(e);
+        }
+      }
+
+      function refreshActiveMatchChat(){
+        if(document.hidden||$("view-matches")?.hidden)return;
+        const match=matchActiveSnapshot;
+        if(!match?.match_id)return;
+        const panel=document.querySelector('.active-match-chat[data-match-chat-id="'+String(match.match_id)+'"]');
+        if(panel)loadActiveMatchChat(match.match_id,panel);
+      }
+
       function renderActive(target, match, queue) {
         if (!match) {
           target.hidden = true;
@@ -4794,6 +4916,9 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           addCopyRow("ПАРОЛЬ", match.room.password);
           target.append(room);
         }
+        const matchChat=buildActiveMatchChat(match.match_id);
+        target.append(matchChat);
+        loadActiveMatchChat(match.match_id,matchChat,true);
         const actions=document.createElement("div");actions.className="active-match-actions";
         const copyAll=document.createElement("button");copyAll.type="button";copyAll.textContent="КОПИРОВАТЬ ВСЁ";
         copyAll.addEventListener("click",async()=>{
@@ -6607,6 +6732,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       let selectedLobbySlot = 1;
       let matchQueueSnapshot = null;
       let matchActiveSnapshot = null;
+      setInterval(refreshActiveMatchChat,2200);
       let matchOfferSnapshot = null;
       let matchSearchInFlight = false;
       let matchPartyLoaded = false;
