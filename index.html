@@ -9920,6 +9920,25 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       });
       $("store-sort")?.addEventListener("change",renderVortexStore);
 
+      // Перелистывание основных разделов свайпом/горизонтальным жестом.
+      const pageSwipeSurface = document.querySelector(".wrap");
+      let pageSwipeStart = null;
+      pageSwipeSurface?.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+        if (event.target.closest("button,a,input,textarea,select,[contenteditable='true'],[role='dialog'],.modal,.player-profile-modal,[data-no-page-swipe]")) return;
+        pageSwipeStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+      }, { passive: true });
+      pageSwipeSurface?.addEventListener("pointerup", event => {
+        if (!pageSwipeStart || event.pointerId !== pageSwipeStart.pointerId) return;
+        const dx = event.clientX - pageSwipeStart.x;
+        const dy = event.clientY - pageSwipeStart.y;
+        pageSwipeStart = null;
+        if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+        const nextIndex = Math.max(0, Math.min(navButtons.length - 1, activeNavIndex + (dx < 0 ? 1 : -1)));
+        if (nextIndex !== activeNavIndex) navButtons[nextIndex]?.click();
+      }, { passive: true });
+      pageSwipeSurface?.addEventListener("pointercancel", () => { pageSwipeStart = null; }, { passive: true });
+
       navButtons.forEach((button, index) => {
         button.addEventListener("click", () => {
           // Переключаем содержимое синхронно по нажатию; анимация индикатора идёт отдельно.
