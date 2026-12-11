@@ -10341,7 +10341,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const zoom=document.createElement("input");zoom.type="range";zoom.min="65";zoom.max="125";zoom.value="100";zoomLabel.append(zoom);
         const center=document.createElement("button");center.type="button";center.className="tournament-btn secondary";center.textContent="В ЦЕНТР";
         const reset=document.createElement("button");reset.type="button";reset.className="tournament-btn secondary";reset.textContent="ОБНОВИТЬ";
-        const isTournamentAdmin=!!(tournamentAdmin&&!tournamentAdmin.hidden);
+        const isTournamentAdmin=!!(isTournamentAdmin);
         tools.classList.toggle("vx-bracket-tools-player",!isTournamentAdmin);
         if(isTournamentAdmin)tools.append(zoomLabel,center,reset);
         else tools.append(reset);
@@ -10436,7 +10436,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const gridRow=roundNo===roundCount?Math.ceil((2**roundCount)/2):(branchIndex*(2**roundNo)+(2**(roundNo-1)));
           card.style.gridColumn=String(gridColumn);
           card.style.gridRow=String(gridRow);
-          if(tournamentAdmin&&!tournamentAdmin.hidden&&m.player1_id&&m.player2_id){
+          if(isTournamentAdmin&&m.player1_id&&m.player2_id){
             card.addEventListener("click",()=>{
               const old=card.querySelector(".vx-bracket-editor");if(old){old.remove();return;}
               board.querySelectorAll(".vx-bracket-editor").forEach(x=>x.remove());
@@ -10607,7 +10607,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             (t.players||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";const label=document.createElement("span");label.textContent=x.nickname+" · #"+x.user_id;row.append(label);if(isTournamentAdminView&&t.status==="registration"){row.append(tournamentButton("УБРАТЬ",async()=>{if(!confirm("Убрать участника из турнира?"))return;try{await window.vortexApi("/api/v1/tournaments/"+id+"/players/"+x.user_id,{method:"DELETE"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));}entrants.append(row);});
             tournamentDetail.append(entrants);
           }
-          if(tournamentAdmin&&!tournamentAdmin.hidden&&t.status==="registration"){
+          if(isTournamentAdmin&&t.status==="registration"){
             const addPanel=document.createElement("div");addPanel.className="admin-tool-view";addPanel.style.margin="12px 0";
             const addTitle=document.createElement("h4");addTitle.textContent="ДОБАВИТЬ УЧАСТНИКА";
             const searchRow=document.createElement("div");searchRow.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px";
@@ -10644,10 +10644,16 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             }
             renderVortexTournamentBracket(t,id);
           }
-          if(tournamentAdmin&&!tournamentAdmin.hidden){
+          if(isTournamentAdmin){
             if(t.status==="registration"){
-              tournamentDetail.append(tournamentButton("РЕДАКТИРОВАТЬ ТУРНИР",async()=>{const title=prompt("Название турнира",t.title);if(title===null)return;const description=prompt("Описание",t.description||"");if(description===null)return;const capacity=Number(prompt(tournamentTeamSize(t.mode)>1?"Количество команд: 2, 4, 8, 16 или 32":"Количество участников: 2, 4, 8, 16 или 32",String(t.capacity)));if(![2,4,8,16,32].includes(capacity))return alert("Неверный лимит");try{await window.vortexApi("/api/v1/tournaments/"+id,{method:"PUT",body:{title,description,capacity}});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
-              if(t.registered>=2*tournamentTeamSize(t.mode)&&t.registered%tournamentTeamSize(t.mode)===0)tournamentDetail.append(tournamentButton("ЗАПУСТИТЬ · СЛУЧАЙНАЯ СЕТКА",async()=>{if(!confirm("Закрыть регистрацию и случайно распределить участников?"))return;try{await window.vortexApi("/api/v1/tournaments/"+id+"/start",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
+              tournamentDetail.append(tournamentButton("РЕДАКТИРОВАТЬ ТУРНИР",async()=>{const title=prompt("Название турнира",t.title);if(title===null)return;const description=prompt("Описание",t.description||"");if(description===null)return;const capacity=Number(prompt(tournamentTeamSize(t.mode)>1?"Количество команд: 2, 4, 8, 16 или 32":"Количество участников: 2, 4, 8, 16 или 32",String(t.capacity)));if(![2,4,8,16,32].includes(capacity))return alert("Неверный лимит");try{await window.vortexApi("/api/v1/tournaments/"+id,{method:"PUT",body:{title,description,capacity,starts_at:t.starts_at||null,maps:t.maps||[],access_type:t.access_type||"public",password:null,prize_pool:t.prize_pool||"",rewards:t.rewards||"",rules:t.rules||"",status:t.status}});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
+              const nextStatus=t.status==="registration"?"registration_closed":"registration";
+              const statusLabel=t.status==="registration"?"ЗАКРЫТЬ РЕГИСТРАЦИЮ":t.status==="registration_closed"?"ВОЗОБНОВИТЬ РЕГИСТРАЦИЮ":"ОТКРЫТЬ РЕГИСТРАЦИЮ";
+              tournamentDetail.append(tournamentButton(statusLabel,async()=>{
+                const body={title:t.title,description:t.description||"",capacity:Number(t.capacity),starts_at:t.starts_at||null,maps:t.maps||[],access_type:t.access_type||"public",password:null,prize_pool:t.prize_pool||"",rewards:t.rewards||"",rules:t.rules||"",status:nextStatus};
+                try{await window.vortexApi("/api/v1/tournaments/"+id,{method:"PUT",body});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}
+              },id));
+              if(["registration","registration_closed"].includes(t.status)&&t.registered>=2*tournamentTeamSize(t.mode)&&t.registered%tournamentTeamSize(t.mode)===0)tournamentDetail.append(tournamentButton("ЗАПУСТИТЬ · СЛУЧАЙНАЯ СЕТКА",async()=>{if(!confirm("Закрыть регистрацию и случайно распределить участников?"))return;try{await window.vortexApi("/api/v1/tournaments/"+id+"/start",{method:"POST"});openTournament(id);loadTournaments();}catch(e){alert(e.message||e);}},id));
             }
             tournamentDetail.append(tournamentButton("УДАЛИТЬ ТУРНИР",async()=>{if(!confirm("Полностью удалить турнир и его сетку?"))return;try{await window.vortexApi("/api/v1/tournaments/"+id,{method:"DELETE"});tournamentDetail.hidden=true;loadTournaments();}catch(e){alert(e.message||e);}},id));
           }
