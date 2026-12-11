@@ -145,10 +145,12 @@
       }
       return true;
     }catch(error){
-      if(target.kind==="queue"&&chatKey(chatTarget)==="queue"){
+      const reason=String(error.message||"");
+      if((target.kind==="queue"&&chatKey(chatTarget)==="queue")||reason==="MATCH_CHAT_CLOSED"){
         $("mm-chat").hidden=true;
+        if(reason==="MATCH_CHAT_CLOSED"){chatTarget=null;if(chatPoll){clearInterval(chatPoll);chatPoll=null;}}
       }else if(!quiet){
-        $("mm-chat-note").textContent=String(error.message||"Чат временно недоступен");
+        $("mm-chat-note").textContent=reason||"Чат временно недоступен";
       }
       return false;
     }finally{chatLoading=false;}
