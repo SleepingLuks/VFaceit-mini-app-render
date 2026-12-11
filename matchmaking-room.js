@@ -103,23 +103,27 @@
     const m = text.match(/MATCH(?:\s+ROOM)?\s*[·#]*\s*#?\s*(\d+)/i) || text.match(/МАТЧ\s*#\s*(\d+)/i) || text.match(/#(\d+)/);
     return m ? Number(m[1]) : null;
   }
-  function renderChatMessages(messages){
+  async function renderChatMessages(messages){
     const host=$("mm-chat-messages");
     const signature=JSON.stringify(messages.map(m=>[m.id,m.body,m.image_url]));
     if(signature===chatLastSignature)return;
     chatLastSignature=signature;
     host.replaceChildren();
     if(!messages.length){const empty=document.createElement("small");empty.textContent="Пока сообщений нет. Напишите первой командой.";host.append(empty);return;}
-    messages.forEach(message=>{
+    for(const message of messages){
       const item=document.createElement("article");item.className="mm-chat-msg";
       const mine=String(message.user_id)===String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||"");
       if(mine)item.classList.add("mine");
       const name=document.createElement("b");name.textContent=message.nickname||"Игрок";
       item.append(name);
       if(message.body){const body=document.createElement("p");body.textContent=message.body;item.append(body);}
-      if(message.image_url){const img=document.createElement("img");img.loading="lazy";img.alt="Изображение из чата";img.src=apiBase+message.image_url;img.onerror=()=>img.remove();item.append(img);}
+      if(message.image_url){
+        const img=document.createElement("img");img.loading="lazy";img.alt="Изображение из чата";item.append(img);
+        try{const response=await fetch(apiBase+message.image_url,{headers:chatHeaders(),cache:"no-store"});if(!response.ok)throw new Error("IMAGE_LOAD_FAILED");img.src=URL.createObjectURL(await response.blob());}
+        catch(_){img.remove();}
+      }
       host.append(item);
-    });
+    }
     host.scrollTop=host.scrollHeight;
   }
   async function loadChat(id){
