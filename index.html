@@ -10617,6 +10617,29 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           await window.vortexApi("/api/v1/tournaments",{method:"POST",body:payload});note.textContent="Турнир создан.";document.getElementById("tournament-title").value="";loadTournaments();
         }catch(e){note.textContent=e.message||String(e);}
       });
+      const testPackButton=document.createElement("button");
+      testPackButton.type="button";testPackButton.className="tournament-btn secondary";
+      testPackButton.textContent="⚡ СОЗДАТЬ ТЕСТОВЫЕ ТУРНИРЫ · ВСЕ РЕЖИМЫ";
+      testPackButton.style.cssText="width:100%;margin:10px 0;border:1px solid rgba(176,119,255,.55);background:linear-gradient(110deg,rgba(95,43,159,.34),rgba(28,19,48,.92));";
+      const tournamentCreate=document.getElementById("tournament-create");
+      if(tournamentCreate?.parentElement)tournamentCreate.parentElement.append(testPackButton);
+      testPackButton.addEventListener("click",async()=>{
+        if(!confirm("Создать 5 тестовых турниров с реальными игроками из базы? Они появятся в общем списке и их можно будет удалить после проверки."))return;
+        testPackButton.disabled=true;testPackButton.textContent="СОЗДАЁМ ТЕСТОВЫЕ СЕТКИ…";
+        try{
+          const result=await window.vortexApi("/api/v1/tournaments/admin/test-pack",{method:"POST"});
+          await loadTournaments();
+          const summary=(result.tournaments||[]).map(x=>x.mode.toUpperCase()+" · "+x.players+" игроков").join("\\n");
+          const note=document.getElementById("tournament-admin-note");
+          if(note)note.textContent="Созданы тестовые турниры:\\n"+summary;
+          const first=result.tournaments?.[0];if(first)openTournament(first.id);
+          testPackButton.textContent="✓ ТЕСТОВЫЕ ТУРНИРЫ СОЗДАНЫ";
+        }catch(e){
+          const note=document.getElementById("tournament-admin-note");
+          if(note)note.textContent=e.message||String(e);
+          testPackButton.disabled=false;testPackButton.textContent="⚡ СОЗДАТЬ ТЕСТОВЫЕ ТУРНИРЫ · ВСЕ РЕЖИМЫ";
+        }
+      });
       async function loadTournamentAdmins(){
         const box=document.getElementById("tournament-admin-list");if(!box)return;
         try{const d=await window.vortexApi("/api/v1/admin/admins");box.replaceChildren();(d.admins||[]).forEach(x=>{const row=document.createElement("div");row.className="admin-tool-row";const label=document.createElement("span");label.textContent=x.telegram_id+" · "+(x.source==="env"?"ГЛАВНЫЙ":"АДМИНИСТРАТОР");row.append(label);if(x.source!=="env"){const revoke=document.createElement("button");revoke.type="button";revoke.textContent="СНЯТЬ";revoke.addEventListener("click",async()=>{if(!confirm("Снять права администратора?"))return;try{await window.vortexApi("/api/v1/admin/admins/"+x.telegram_id,{method:"DELETE"});loadTournamentAdmins();}catch(e){alert(e.message||e);}});row.append(revoke);}box.append(row);});}catch(e){box.textContent=e.message||String(e);}
