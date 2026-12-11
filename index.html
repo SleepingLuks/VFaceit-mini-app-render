@@ -5931,7 +5931,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             roomTitle.textContent=room?"ДАННЫЕ ИГРОВОЙ КОМНАТЫ":"МАТЧ ПОДТВЕРЖДЁН · ОЖИДАЕМ КОМНАТУ";
             roomBox.append(roomTitle);
             if(room){
-              [["ПАРОЛЬ",room.password],...(room.map?[["КАРТА",room.map]]:[])].forEach(([label,value])=>{
+              [["ПАРОЛЬ",room.password]].forEach(([label,value])=>{
                 const row=document.createElement("div");row.className="active-match-room-row";
                 const caption=document.createElement("span");caption.textContent=label;
                 const valueNode=document.createElement("strong");valueNode.textContent=String(value);
