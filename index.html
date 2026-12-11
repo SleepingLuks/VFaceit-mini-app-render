@@ -8912,7 +8912,9 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           img.loading = "lazy";
           loadProtectedPlayerImage(img, report.image_url, () => { img.alt = "Не удалось загрузить скриншот"; });
           const caption = document.createElement("small");
-          caption.textContent = report.nickname + " · " + (report.created_at || "") + " · " + (report.status || "получен");
+          const kdText = report.kills != null && report.deaths != null ? " · K/D " + report.kills + "/" + report.deaths : "";
+          const scoreText = report.score_team1 != null && report.score_team2 != null ? " · СЧЁТ " + report.score_team1 + ":" + report.score_team2 : "";
+          caption.textContent = report.nickname + " · " + (report.created_at || "") + kdText + scoreText + " · " + (report.status || "получен");
           const preview = document.createElement("button");
           preview.type = "button";
           preview.className = "admin-report-preview";
