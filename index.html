@@ -10271,7 +10271,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-champion{margin:14px auto 0;max-width:310px;padding:13px;text-align:center;border:1px solid rgba(214,174,95,.48);border-radius:14px;background:linear-gradient(135deg,rgba(91,60,30,.28),rgba(41,24,60,.72));color:#f3d18b;box-shadow:0 0 24px rgba(176,123,49,.12)}
             .vx-bracket-champion b{display:block;margin-top:4px;color:#fff;font-size:15px}
             /* Symmetrical VORTEX bracket: each duel is left-vs-right and both branches meet at the center. */
-            .vx-bracket-board{grid-auto-flow:row;grid-auto-columns:unset;grid-template-columns:repeat(var(--vx-bracket-columns,1),340px);grid-template-rows:repeat(var(--vx-bracket-rows,1),84px);column-gap:58px;row-gap:0;align-items:center;padding:30px 18px 34px}
+            .vx-bracket-board{--vx-bracket-card-width:390px;grid-auto-flow:row;grid-auto-columns:unset;grid-template-columns:repeat(var(--vx-bracket-columns,1),var(--vx-bracket-card-width));grid-template-rows:repeat(var(--vx-bracket-rows,1),84px);column-gap:58px;row-gap:0;align-items:center;padding:30px 18px 34px}
             .vx-bracket-match{width:390px;min-height:84px;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);align-items:center;gap:6px;padding:9px;overflow:visible}
             .vx-bracket-player{min-width:0;min-height:54px;box-sizing:border-box;grid-template-columns:18px minmax(0,1fr) 25px;gap:4px;padding:5px;border-radius:8px;border-bottom:0}
             .vx-bracket-player.side-a{border-left:3px solid #a875ff;border-right:1px solid rgba(153,111,215,.18)}
@@ -10288,7 +10288,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-versus:after{transform:none}
             .vx-bracket-round{top:-17px;left:8px}
             .vx-bracket-editor{grid-column:1/-1}
-            @media(max-width:560px){.vx-bracket-board{grid-template-columns:repeat(var(--vx-bracket-columns,1),350px);column-gap:34px;padding-left:12px;padding-right:12px}.vx-bracket-match{width:350px;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);gap:4px;padding:7px}.vx-bracket-player{grid-template-columns:16px minmax(0,1fr) 22px;gap:3px;padding:4px}.vx-bracket-player .vx-score{min-width:21px;font-size:11px}.vx-bracket-winner-slot{min-height:58px;padding:5px 3px}.vx-bracket-winner-name{font-size:8px}.vx-bracket-winner-label{font-size:6px}.vx-bracket-viewport{padding:16px 10px}.vx-bracket-tools{gap:7px}.vx-bracket-tools input{width:90px}}
+            @media(max-width:560px){.vx-bracket-board{--vx-bracket-card-width:350px;grid-template-columns:repeat(var(--vx-bracket-columns,1),350px);column-gap:34px;padding-left:12px;padding-right:12px}.vx-bracket-match{width:350px;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);gap:4px;padding:7px}.vx-bracket-player{grid-template-columns:16px minmax(0,1fr) 22px;gap:3px;padding:4px}.vx-bracket-player .vx-score{min-width:21px;font-size:11px}.vx-bracket-winner-slot{min-height:58px;padding:5px 3px}.vx-bracket-winner-name{font-size:8px}.vx-bracket-winner-label{font-size:6px}.vx-bracket-viewport{padding:16px 10px}.vx-bracket-tools{gap:7px}.vx-bracket-tools input{width:90px}}
           `;document.head.append(style);
         }
         const matches=[...t.matches].sort((a,b)=>a.round_no-b.round_no||a.match_no-b.match_no);
