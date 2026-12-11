@@ -10226,11 +10226,14 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-round{position:absolute;top:-19px;left:0;color:#b78aff;font-size:9px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
             .vx-bracket-player{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;align-items:center;gap:7px;min-width:0;padding:9px 9px;border-bottom:1px solid rgba(168,137,218,.11);color:#e8e0f6;font-size:11px}
             .vx-bracket-player:last-child{border-bottom:0}
-            .vx-bracket-player.winner{background:linear-gradient(90deg,rgba(126,65,220,.26),transparent);color:#fff}
+            .vx-bracket-player.winner{background:linear-gradient(90deg,rgba(126,65,220,.3),rgba(94,48,150,.08));color:#fff}
             .vx-bracket-player.loser{color:#827991;opacity:.72}
-            .vx-bracket-player .vx-seed{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(132,88,194,.2);color:#c9a8ff;font-size:10px}
+            .vx-bracket-player .vx-seed{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(132,88,194,.2);color:#c9a8ff;font-size:10px;font-weight:950}
+            .vx-team-roster{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+            .vx-team-member{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;border:1px solid rgba(167,126,228,.17);border-radius:6px;background:rgba(116,77,171,.12);font-size:9px;font-weight:800}
+            .vx-bracket-player.winner .vx-team-member{border-color:rgba(190,146,255,.34);background:rgba(139,83,225,.22)}
             .vx-bracket-player .vx-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}
-            .vx-bracket-player .vx-score{font-size:14px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+            .vx-bracket-player .vx-score{font-size:14px;font-weight:950;text-align:right;font-variant-numeric:tabular-nums}
             .vx-bracket-empty{color:#827994;font-style:italic;font-weight:500}
             .vx-bracket-editor{display:grid;gap:9px;margin-top:8px;padding:11px;border-top:1px solid rgba(174,135,242,.18);background:rgba(8,6,17,.5)}
             .vx-bracket-editor strong{font-size:10px;color:#c8a8ff;letter-spacing:.08em}
@@ -10287,16 +10290,25 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const card=document.createElement("div");card.className="vx-bracket-match"+(m.status==="completed"?" is-completed":"")+(Number(m.round_no)===roundCount?" is-final":"");
           card.dataset.round=String(m.round_no);card.dataset.match=String(m.match_no);
           const rlabel=document.createElement("div");rlabel.className="vx-bracket-round";rlabel.textContent=Number(m.round_no)===roundCount?"ФИНАЛ":(roundCount===3&&Number(m.round_no)===2?"ПОЛУФИНАЛ":"РАУНД "+m.round_no);
-          const row=(uid,score,side)=>{
-            const line=document.createElement("div");line.className="vx-bracket-player";
-            if(m.winner_id&&Number(m.winner_id)===Number(uid))line.classList.add("winner");
-            else if(m.winner_id&&uid)line.classList.add("loser");
-            const seed=document.createElement("span");seed.className="vx-seed";seed.textContent=uid&&Number(m.winner_id)===Number(uid)?"♛":"✦";
-            const name=document.createElement("span");name.className="vx-name"+(!uid?" vx-bracket-empty":"");name.textContent=uid?(playerMap.get(Number(uid))||"УЧАСТНИК"):"ОЖИДАНИЕ";
-            const points=document.createElement("span");points.className="vx-score";points.textContent=score===null||score===undefined?"—":String(score);
-            line.append(seed,name,points);line.dataset.side=side;return line;
+          const readRoster=(raw,fallback)=>{
+            try{const parsed=raw?JSON.parse(raw):null;if(Array.isArray(parsed))return parsed.map(Number).filter(Boolean);}catch(_){}
+            return fallback?[Number(fallback)]:[];
           };
-          const first=row(m.player1_id,m.score1,"1"),second=row(m.player2_id,m.score2,"2");
+          const side1=readRoster(m.team1_ids,m.player1_id),side2=readRoster(m.team2_ids,m.player2_id);
+          const teamMode=Number(t.mode==="4v4"?4:t.mode==="5v5"?5:t.mode==="melee2v2"?2:1)>1;
+          const row=(ids,score,side)=>{
+            const line=document.createElement("div");line.className="vx-bracket-player vx-bracket-side";
+            const won=teamMode?Number(m.winner_team)===Number(side):!!m.winner_id&&Number(m.winner_id)===Number(ids[0]);
+            if(won)line.classList.add("winner");else if(m.winner_id&&ids.length)line.classList.add("loser");
+            const seed=document.createElement("span");seed.className="vx-seed";seed.textContent=won?"♛":(side==="1"?"A":"B");
+            const roster=document.createElement("div");roster.className="vx-team-roster";
+            if(ids.length){
+              ids.forEach(uid=>{const member=document.createElement("span");member.className="vx-team-member";member.textContent=playerMap.get(Number(uid))||"УЧАСТНИК";roster.append(member);});
+            }else{const empty=document.createElement("span");empty.className="vx-name vx-bracket-empty";empty.textContent="ОЖИДАНИЕ СОПЕРНИКА";roster.append(empty);}
+            const points=document.createElement("span");points.className="vx-score";points.textContent=score===null||score===undefined?"—":String(score);
+            line.append(seed,roster,points);line.dataset.side=side;return line;
+          };
+          const first=row(side1,m.score1,"1"),second=row(side2,m.score2,"2");
           card.append(rlabel,first,second);
           card.style.gridColumn=String(Number(m.round_no));
           const span=2**Number(m.round_no);card.style.gridRow=(Number(m.match_no)-1)*span+1+" / span "+span;
@@ -10305,22 +10317,24 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
               const old=card.querySelector(".vx-bracket-editor");if(old){old.remove();return;}
               board.querySelectorAll(".vx-bracket-editor").forEach(x=>x.remove());
               const editor=document.createElement("div");editor.className="vx-bracket-editor";editor.addEventListener("click",ev=>ev.stopPropagation());
-              const heading=document.createElement("strong");heading.textContent="РЕЗУЛЬТАТ МАТЧА";
+              const heading=document.createElement("strong");heading.textContent=teamMode?"РЕЗУЛЬТАТ ПРОТИВОСТОЯНИЯ КОМАНД":"РЕЗУЛЬТАТ МАТЧА";
               const input1=document.createElement("input");input1.type="number";input1.min="0";input1.max="99";input1.value=m.score1??"";
               const input2=document.createElement("input");input2.type="number";input2.min="0";input2.max="99";input2.value=m.score2??"";
+              const sideLabel=ids=>ids.map(uid=>playerMap.get(Number(uid))||"УЧАСТНИК").join(" / ");
               const scoreRow=(name,input)=>{const line=document.createElement("label");line.className="vx-bracket-score-row";const caption=document.createElement("span");caption.textContent=name;line.append(caption,input);return line;};
               const save=document.createElement("button");save.type="button";save.className="tournament-btn";save.textContent="СОХРАНИТЬ СЧЁТ";
               const cancel=document.createElement("button");cancel.type="button";cancel.className="tournament-btn secondary";cancel.textContent="ОТМЕНА";
               save.addEventListener("click",async ev=>{
                 ev.stopPropagation();const a=Number(input1.value),b=Number(input2.value);
                 if(input1.value===""||input2.value===""||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a===b||a>99||b>99){alert("Введи корректный счёт. Ничья невозможна.");return;}
-                const winner=a>b?Number(m.player1_id):Number(m.player2_id);
+                const winnerTeam=a>b?1:2;
+                const winner=winnerTeam===1?Number(m.player1_id):Number(m.player2_id);
                 save.disabled=true;
-                try{await window.vortexApi("/api/v1/tournaments/"+tournamentId+"/matches/"+m.id+"/result",{method:"POST",body:{winner_id:winner,score1:a,score2:b}});await openTournament(tournamentId);}
+                try{await window.vortexApi("/api/v1/tournaments/"+tournamentId+"/matches/"+m.id+"/result",{method:"POST",body:teamMode?{winner_team:winnerTeam,score1:a,score2:b}:{winner_id:winner,score1:a,score2:b}});await openTournament(tournamentId);}
                 catch(e){save.disabled=false;alert(e.message||e);}
               });
               cancel.addEventListener("click",ev=>{ev.stopPropagation();editor.remove();});
-              editor.append(heading,scoreRow(playerMap.get(Number(m.player1_id))||"Игрок 1",input1),scoreRow(playerMap.get(Number(m.player2_id))||"Игрок 2",input2));
+              editor.append(heading,scoreRow(teamMode?"СТОРОНА A · "+sideLabel(side1):(playerMap.get(Number(m.player1_id))||"Игрок 1"),input1),scoreRow(teamMode?"СТОРОНА B · "+sideLabel(side2):(playerMap.get(Number(m.player2_id))||"Игрок 2"),input2));
               const actions=document.createElement("div");actions.className="vx-bracket-actions";actions.append(save,cancel);editor.append(actions);card.append(editor);
             });
           }
@@ -10383,7 +10397,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         requestAnimationFrame(()=>{drawLines();applyZoom();});
         if(t.status==="completed"){
           const final=matches.find(m=>Number(m.round_no)===roundCount&&m.winner_id);
-          if(final){const winner=playerMap.get(Number(final.winner_id))||"ЧЕМПИОН";const champion=document.createElement("div");champion.className="vx-bracket-champion";champion.textContent="♛ ЧЕМПИОН ТУРНИРА";const name=document.createElement("b");name.textContent=winner;champion.append(name);tournamentDetail.append(champion);}
+          if(final){const team=(()=>{const raw=final.winner_team===1?final.team1_ids:final.winner_team===2?final.team2_ids:null;try{const ids=raw?JSON.parse(raw):null;if(Array.isArray(ids)&&ids.length)return ids;}catch(_){}return [Number(final.winner_id)];})();const champion=document.createElement("div");champion.className="vx-bracket-champion";champion.textContent="♛ ЧЕМПИОН ТУРНИРА";const name=document.createElement("b");name.textContent=team.map(uid=>playerMap.get(Number(uid))||"ЧЕМПИОН").join(" · ");champion.append(name);tournamentDetail.append(champion);}
         }
         const note=document.createElement("p");note.className="vx-bracket-note";note.textContent="Нажми на матч, чтобы внести или изменить счёт. Победитель автоматически проходит дальше.";tournamentDetail.append(note);
       }
