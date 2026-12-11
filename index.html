@@ -6375,7 +6375,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           label.textContent = "MATCH #" + matchId + " · ОТЧЁТЫ " + status.submitted_count + "/" + status.participant_count;
           if (status.already_sent) {
             note.textContent = status.status === "finished"
-              ? "Все отчёты совпали. Результат подтверждён, ELO обновлён. Данные комнаты удалены."
+              ? "Результат подтверждён администрацией. ELO обновлён, скриншоты отчётов удалены."
               : status.room_cleared && !status.scores_consistent
                 ? "Отчёты содержат разный счёт. Данные комнаты удалены, результат проверит администрация."
                 : status.room_cleared
