@@ -199,7 +199,8 @@
     const activeCard=activeNode&&!activeNode.hidden&&activeNode.classList.contains("active-match-card")?activeNode:null;
     const activeRoom=activeCard?.querySelector(".active-match-room");
     const chatOffer=offerPanel&&!offerPanel.hidden?offerPanel:null;
-    const currentMatchId=matchIdFromCard(activeCard)||matchIdFromCard(chatOffer);\n    if(currentMatchId)activateMatchChat(currentMatchId);else activateQueueChat();
+    const currentMatchId=matchIdFromCard(activeCard)||matchIdFromCard(chatOffer);
+    if(currentMatchId)activateMatchChat(currentMatchId);else activateQueueChat();
     const roomRows=activeRoom?[...activeRoom.querySelectorAll(".active-match-room-row")].map(row=>({
       label:row.querySelector("span")?.textContent?.trim()||"ДАННЫЕ",
       value:row.querySelector("strong")?.textContent?.trim()||""
