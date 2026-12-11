@@ -173,12 +173,14 @@
   }
   function activateQueueChat(){
     const target={kind:"queue"};
-    if(chatKey(chatTarget)!=="queue"){chatTarget=target;chatLastSignature="";}
-    $("mm-chat").hidden=false;
-    if(!$("mm-chat-messages").children.length){
-      const waiting=document.createElement("small");waiting.textContent="Подключаем чат поиска…";$("mm-chat-messages").replaceChildren(waiting);
+    if(chatKey(chatTarget)!=="queue"){
+      chatTarget=target;chatLastSignature="";
+      $("mm-chat").hidden=false;
+      if(!$("mm-chat-messages").children.length){
+        const waiting=document.createElement("small");waiting.textContent="Подключаем чат поиска…";$("mm-chat-messages").replaceChildren(waiting);
+      }
+      loadChat(target,true);
     }
-    loadChat(target,true);
     if(!chatPoll)chatPoll=setInterval(()=>{if(opened&&chatTarget)loadChat(chatTarget,true);},1800);
   }
   $("mm-chat-form").addEventListener("submit",async event=>{
