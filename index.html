@@ -4756,7 +4756,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           list.querySelectorAll("img[data-chat-object-url]").forEach(img=>{try{URL.revokeObjectURL(img.dataset.chatObjectUrl);}catch(_){}});
           list.replaceChildren();
           if(!messages.length){
-            const empty=document.createElement("div");empty.className="active-match-chat-empty";empty.textContent="Сообщений пока нет. Отправь название комнаты или скриншот.";
+            const empty=document.createElement("div");empty.className="active-match-chat-empty";empty.textContent="Сообщений пока нет. Начни общение.";
             list.append(empty);
           }else{
             const myId=Number(tg?.initDataUnsafe?.user?.id||0);
@@ -8897,7 +8897,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             const roomInfo = document.createElement("div");
             roomInfo.className = "admin-room-info";
             const roomTitle = document.createElement("strong");
-            roomTitle.textContent = "КОМНАТА ГОТОВА · " + (match.room.name || "—");
+            roomTitle.textContent = "КОМНАТА ГОТОВА";
             const roomDetails = document.createElement("div");
             roomDetails.textContent = "ПАРОЛЬ: " + (match.room.password || "—") + " · HOST: " + (match.room.host || "—") + " · КАРТА: " + (match.room.map || match.map || "—");
             const hostHint = document.createElement("small");
