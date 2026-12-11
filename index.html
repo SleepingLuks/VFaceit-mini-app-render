@@ -10263,7 +10263,25 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             .vx-bracket-note{margin:9px 2px 0;color:#9385aa;font-size:9px}
             .vx-bracket-champion{margin:14px auto 0;max-width:310px;padding:13px;text-align:center;border:1px solid rgba(214,174,95,.48);border-radius:14px;background:linear-gradient(135deg,rgba(91,60,30,.28),rgba(41,24,60,.72));color:#f3d18b;box-shadow:0 0 24px rgba(176,123,49,.12)}
             .vx-bracket-champion b{display:block;margin-top:4px;color:#fff;font-size:15px}
-            @media(max-width:560px){.vx-bracket-board{grid-auto-columns:176px;column-gap:54px}.vx-bracket-viewport{padding:16px 10px}.vx-bracket-tools{gap:7px}.vx-bracket-tools input{width:90px}}
+            /* Symmetrical VORTEX bracket: each duel is left-vs-right and both branches meet at the center. */
+            .vx-bracket-board{grid-auto-flow:row;grid-auto-columns:unset;grid-template-columns:repeat(var(--vx-bracket-columns,1),340px);grid-template-rows:repeat(var(--vx-bracket-rows,1),64px);column-gap:58px;row-gap:0;align-items:center;padding:30px 18px 34px}
+            .vx-bracket-match{width:340px;min-height:78px;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:center;gap:5px;padding:9px;overflow:visible}
+            .vx-bracket-player{min-width:0;min-height:54px;box-sizing:border-box;grid-template-columns:18px minmax(0,1fr) 25px;gap:4px;padding:5px;border-radius:8px;border-bottom:0}
+            .vx-bracket-player.side-a{border-left:3px solid #a875ff;border-right:1px solid rgba(153,111,215,.18)}
+            .vx-bracket-player.side-b{border-right:3px solid #7152b0;border-left:1px solid rgba(153,111,215,.18);text-align:right}
+            .vx-bracket-player.side-b .vx-team-roster{justify-content:flex-end}
+            .vx-bracket-player.side-b .vx-seed{order:3}
+            .vx-bracket-player.side-b .vx-score{order:1}
+            .vx-bracket-player .vx-seed{width:18px;height:18px;font-size:8px}
+            .vx-team-roster{display:grid;gap:3px;min-width:0}
+            .vx-team-member{max-width:100%;font-size:9px}
+            .vx-bracket-player .vx-score{min-width:23px;min-height:25px;font-size:12px}
+            .vx-bracket-versus{height:auto;min-height:28px;flex-direction:column;gap:3px;font-size:8px}
+            .vx-bracket-versus:before,.vx-bracket-versus:after{width:1px;height:10px;flex:none;background:linear-gradient(180deg,transparent,rgba(160,119,218,.6))}
+            .vx-bracket-versus:after{transform:none}
+            .vx-bracket-round{top:-17px;left:8px}
+            .vx-bracket-editor{grid-column:1/-1}
+            @media(max-width:560px){.vx-bracket-board{grid-template-columns:repeat(var(--vx-bracket-columns,1),300px);column-gap:38px;padding-left:12px;padding-right:12px}.vx-bracket-match{width:300px;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:3px;padding:7px}.vx-bracket-player{grid-template-columns:16px minmax(0,1fr) 22px;gap:3px;padding:4px}.vx-bracket-player .vx-score{min-width:21px;font-size:11px}.vx-bracket-viewport{padding:16px 10px}.vx-bracket-tools{gap:7px}.vx-bracket-tools input{width:90px}}
           `;document.head.append(style);
         }
         const matches=[...t.matches].sort((a,b)=>a.round_no-b.round_no||a.match_no-b.match_no);
@@ -10302,8 +10320,12 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         viewport.addEventListener("click",ev=>{if(suppressBracketClick){ev.preventDefault();ev.stopImmediatePropagation();}},true);
         const stage=document.createElement("div");stage.className="vx-bracket-stage";
         const board=document.createElement("div");board.className="vx-bracket-board";
-        board.style.gridTemplateRows="repeat("+(firstRound*2)+",42px)";
-        board.style.minHeight=(firstRound*84+24)+"px";
+        const bracketRows=Math.max(1,(2**roundCount)-1);
+        board.style.setProperty("--vx-bracket-columns",String(Math.max(1,2*roundCount-1)));
+        board.style.setProperty("--vx-bracket-rows",String(bracketRows));
+        board.style.gridTemplateRows="repeat("+bracketRows+",64px)";
+        board.style.gridTemplateColumns="repeat("+Math.max(1,2*roundCount-1)+", minmax(300px,340px))";
+        board.style.minHeight=(bracketRows*64+60)+"px";
         const cards=new Map();
         matches.forEach(m=>{
           const card=document.createElement("div");card.className="vx-bracket-match"+(m.status==="completed"?" is-completed":"")+(Number(m.round_no)===roundCount?" is-final":"");
@@ -10340,8 +10362,16 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const first=row(side1,m.score1,"1"),second=row(side2,m.score2,"2");
           const versus=document.createElement("div");versus.className="vx-bracket-versus";versus.textContent="VS";
           card.append(rlabel,first,versus,second);
-          card.style.gridColumn=String(Number(m.round_no));
-          const span=2**Number(m.round_no);card.style.gridRow=(Number(m.match_no)-1)*span+1+" / span "+span;
+          const roundNo=Number(m.round_no);
+          const roundMatches=matches.filter(x=>Number(x.round_no)===roundNo);
+          const matchIndex=roundMatches.findIndex(x=>Number(x.id)===Number(m.id));
+          const half=Math.ceil(roundMatches.length/2);
+          const isRightBranch=roundNo<roundCount&&matchIndex>=half;
+          const branchIndex=isRightBranch?matchIndex-half:matchIndex;
+          const gridColumn=roundNo===roundCount?roundCount:(isRightBranch?2*roundCount-roundNo:roundNo);
+          const gridRow=roundNo===roundCount?Math.ceil((2**roundCount)/2):(branchIndex*(2**roundNo)+(2**(roundNo-1)));
+          card.style.gridColumn=String(gridColumn);
+          card.style.gridRow=String(gridRow);
           if(tournamentAdmin&&!tournamentAdmin.hidden&&m.player1_id&&m.player2_id){
             card.addEventListener("click",()=>{
               const old=card.querySelector(".vx-bracket-editor");if(old){old.remove();return;}
@@ -10377,7 +10407,11 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             const sources=matches.filter(m=>Number(m.round_no)===r);
             sources.forEach(m=>{
               const from=cards.get(r+":"+m.match_no),to=cards.get((r+1)+":"+Math.ceil(Number(m.match_no)/2));if(!from||!to)return;
-              const sx=from.offsetLeft+from.offsetWidth,sy=from.offsetTop+from.offsetHeight/2,dx=to.offsetLeft,dy=to.offsetTop+to.offsetHeight/2,mx=sx+(dx-sx)*.52;
+              const roundMatches=matches.filter(x=>Number(x.round_no)===r);
+              const sourceIndex=roundMatches.findIndex(x=>Number(x.id)===Number(m.id));
+              const sourceIsRight=sourceIndex>=Math.ceil(roundMatches.length/2);
+              const sx=sourceIsRight?from.offsetLeft:from.offsetLeft+from.offsetWidth,sy=from.offsetTop+from.offsetHeight/2;
+              const dx=sourceIsRight?to.offsetLeft+to.offsetWidth:to.offsetLeft,dy=to.offsetTop+to.offsetHeight/2,mx=sx+(dx-sx)*.52;
               const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M "+sx+" "+sy+" H "+mx+" V "+dy+" H "+dx);svg.append(path);
             });
           }
