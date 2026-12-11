@@ -9922,6 +9922,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
       // Перелистывание основных разделов свайпом/горизонтальным жестом.
       const pageSwipeSurface = document.querySelector(".wrap");
+      if (pageSwipeSurface) pageSwipeSurface.style.touchAction = "pan-y";
       let pageSwipeStart = null;
       pageSwipeSurface?.addEventListener("pointerdown", event => {
         if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
