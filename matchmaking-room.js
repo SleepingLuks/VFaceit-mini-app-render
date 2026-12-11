@@ -167,7 +167,8 @@
     $("mm-a-count").textContent=teamA.length+" / "+perTeam;
     $("mm-b-count").textContent=teamB.length+" / "+perTeam;
     const cancelling=cancelRequested;
-    $("mm-cancel").textContent=cancelling?"ОТМЕНЯЕМ ПОИСК…":"ОТМЕНИТЬ ПОИСК";
+    const confirmedMatch=Boolean(activeCard&&!offerActive);
+    $("mm-cancel").textContent=cancelling?"ОТМЕНЯЕМ ПОИСК…":confirmedMatch?"ПЕРЕЙТИ К МАТЧАМ":"ОТМЕНИТЬ ПОИСК";
     $("mm-cancel").disabled=cancelling;
   }
   function open(){
@@ -188,9 +189,9 @@
       $("mm-sub").textContent="Подтверди участие кнопкой «ГОТОВ» или откажись. Поиск уже завершён.";
       return;
     }
-    if(document.querySelector("#matches-active .active-match-room")){
-      $("mm-state").textContent="КОМНАТА СОЗДАНА";
-      $("mm-sub").textContent="Матч подтверждён. Данные комнаты показаны ниже.";
+    if(document.querySelector("#matches-active .active-match-card")){
+      close();
+      document.querySelector('.navitem[data-tab="matches"]')?.click();
       return;
     }
     cancelRequested=true;sync();
