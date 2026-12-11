@@ -2359,6 +2359,39 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
     .active-match-chat-compose button:disabled{opacity:.45}
     .active-match-chat-error{min-height:12px;margin-top:6px;color:#ff9cae;font-size:9px}
     @media(max-width:560px){.active-match-chat{padding:10px}.active-match-chat-compose{grid-template-columns:minmax(0,1fr) auto}.active-match-chat-compose button[type=submit]{grid-column:1/-1}.active-match-chat-messages{max-height:250px}}
+
+<style id="vortex-tournament-polish">
+#view-tournaments{--t-accent:#9b7be8;--t-accent2:#7653c7;--t-line:rgba(177,151,235,.2);--t-panel:rgba(35,29,54,.82)}
+#view-tournaments .section-title{margin-bottom:16px}
+#view-tournaments .admin-tool-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px;margin:9px 0;border:1px solid var(--t-line);border-radius:15px;background:linear-gradient(135deg,rgba(49,39,73,.72),rgba(25,22,39,.92));box-shadow:0 8px 24px rgba(0,0,0,.16)}
+#view-tournaments .admin-tool-row strong{font-size:13px;letter-spacing:.35px;color:#f5f1ff}
+#view-tournaments .admin-tool-row span{font-size:11px;color:#aaa2bf}
+#view-tournaments button,.tournament-btn{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 15px;border:1px solid rgba(177,151,235,.28);border-radius:12px;background:linear-gradient(135deg,#7655bd,#51378e);color:#fff;font:800 11px/1.2 inherit;letter-spacing:.55px;text-align:center;text-transform:uppercase;box-shadow:0 5px 15px rgba(80,52,137,.24);transition:transform .16s ease,filter .16s ease,border-color .16s ease;cursor:pointer}
+#view-tournaments button:active,.tournament-btn:active{transform:scale(.97);filter:brightness(1.12)}
+#view-tournaments button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+#view-tournaments .tournament-btn{width:100%;margin-top:9px}
+#view-tournaments .tournament-btn.danger{background:linear-gradient(135deg,#62364f,#41283d);border-color:rgba(224,126,160,.3);color:#ffdce8;box-shadow:0 5px 15px rgba(105,40,68,.16)}
+#view-tournaments .tournament-btn.secondary{background:linear-gradient(135deg,#38314d,#282337);border-color:rgba(177,151,235,.2);color:#ded5f4;box-shadow:none}
+#view-tournaments #tournament-create,#view-tournaments #tournament-admin-add{background:linear-gradient(135deg,#a184ed,#6849b4);border-color:rgba(205,185,255,.45);box-shadow:0 7px 20px rgba(104,73,180,.28)}
+#view-tournaments input:not([type=range]),#view-tournaments textarea,#view-tournaments select{width:100%;min-width:0;min-height:44px;padding:11px 13px;border:1px solid rgba(177,151,235,.23);border-radius:12px;background:#211c30;color:#f4efff;font:600 13px inherit;outline:none;box-sizing:border-box}
+#view-tournaments textarea{min-height:82px;resize:vertical}
+#view-tournaments input:focus,#view-tournaments textarea:focus,#view-tournaments select:focus{border-color:#a58ae8;box-shadow:0 0 0 3px rgba(153,120,220,.13)}
+#view-tournaments .admin-add-row{display:flex;gap:9px;align-items:center;margin:10px 0}
+#view-tournaments .admin-add-row>*{flex:1}
+#view-tournaments #tournament-detail{margin-top:14px;padding:15px;border:1px solid var(--t-line);border-radius:18px;background:linear-gradient(155deg,rgba(43,35,64,.88),rgba(22,20,34,.96));box-shadow:0 12px 32px rgba(0,0,0,.2)}
+#view-tournaments #tournament-detail h3{margin:2px 0 7px;font-size:18px;letter-spacing:.3px;color:#f5f1ff}
+#view-tournaments #tournament-detail>p{margin:6px 0;color:#aaa2bf;font-size:12px;line-height:1.5}
+#view-tournaments #tournament-detail .admin-list{margin:12px 0}
+#view-tournaments input[type=range]{width:100%;accent-color:#9b7be8;margin:14px 0 8px}
+#view-tournaments [style*="overflow:auto"]{border:1px solid var(--t-line);border-radius:14px;background:rgba(12,10,20,.38);scrollbar-width:thin;scrollbar-color:#7655bd transparent}
+#view-tournaments [style*="overflow:auto"]>div>div{color:#e9e2f8}
+#view-tournaments [style*="overflow:auto"]>div>div>div{line-height:1.65}
+#view-tournaments #tournament-admin{margin-top:16px;padding:15px;border:1px solid var(--t-line);border-radius:18px;background:var(--t-panel)}
+#view-tournaments #tournament-admin h3{font-size:12px;letter-spacing:1px;color:#c8b7f0}
+#view-tournaments .admin-tool-note{margin-top:10px;color:#c9b9ec;font-size:12px}
+@media(max-width:420px){#view-tournaments .admin-add-row{flex-direction:column;align-items:stretch}#view-tournaments .admin-tool-row{gap:8px}#view-tournaments .admin-tool-row button{width:100%}}
+@media(hover:hover){#view-tournaments button:hover{filter:brightness(1.12);border-color:rgba(205,185,255,.55)}}
+</style>
 </style>
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
@@ -10110,7 +10143,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             const card=document.createElement("div");card.className="admin-tool-row";
             const title=document.createElement("strong");title.textContent=t.title+" · "+t.mode;
             const info=document.createElement("span");info.textContent=(t.registered||0)+"/"+t.capacity+" участников · "+t.status;
-            const open=document.createElement("button");open.type="button";open.textContent="ОТКРЫТЬ";open.addEventListener("click",()=>openTournament(t.id));
+            const open=document.createElement("button");open.type="button";open.className="tournament-btn secondary";open.textContent="ОТКРЫТЬ";open.addEventListener("click",()=>openTournament(t.id));
             card.append(title,info,open);tournamentList.append(card);
           });
           if(!data.tournaments?.length)tournamentList.textContent="Пока нет активных турниров.";
@@ -10120,7 +10153,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         }catch(e){tournamentList.textContent="Не удалось загрузить турниры: "+(e.message||e);}
       }
       function tournamentButton(label,action,id){
-        const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>action(id));return b;
+        const b=document.createElement("button");b.type="button";b.className="tournament-btn"+(/УДАЛИТЬ|УБРАТЬ|ОТМЕНИТЬ|СНЯТЬ/.test(label)?" danger":/РЕДАКТИРОВАТЬ|ОТКРЫТЬ/.test(label)?" secondary":"");b.textContent=label;b.addEventListener("click",()=>action(id));return b;
       }
       async function openTournament(id){
         try{
@@ -10168,6 +10201,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           }
         }catch(e){tournamentDetail.textContent="Ошибка турнира: "+(e.message||e);}
       }
+      document.getElementById("tournament-create")?.classList.add("tournament-btn");
+      document.getElementById("tournament-admin-add")?.classList.add("tournament-btn","secondary");
       document.getElementById("tournament-create")?.addEventListener("click",async()=>{
         const note=document.getElementById("tournament-admin-note");
         try{const payload={title:document.getElementById("tournament-title").value,description:document.getElementById("tournament-description").value,mode:document.getElementById("tournament-mode").value,capacity:Number(document.getElementById("tournament-capacity").value)};
