@@ -10629,9 +10629,9 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         try{
           const result=await window.vortexApi("/api/v1/tournaments/admin/test-pack",{method:"POST"});
           await loadTournaments();
-          const summary=(result.tournaments||[]).map(x=>x.mode.toUpperCase()+" · "+x.players+" игроков").join("\\n");
+          const summary=(result.tournaments||[]).map(x=>x.mode.toUpperCase()+" · "+x.players+" игроков").join("\n");
           const note=document.getElementById("tournament-admin-note");
-          if(note)note.textContent="Созданы тестовые турниры:\\n"+summary;
+          if(note)note.textContent="Созданы тестовые турниры:\n"+summary;
           const first=result.tournaments?.[0];if(first)openTournament(first.id);
           testPackButton.textContent="✓ ТЕСТОВЫЕ ТУРНИРЫ СОЗДАНЫ";
         }catch(e){
