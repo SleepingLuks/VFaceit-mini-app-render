@@ -183,15 +183,15 @@
   }
   function requestCancel(){
     if(cancelRequested)return;
+    if(document.querySelector("#matches-active .active-match-card")){
+      close();
+      document.querySelector('.navitem[data-tab="matches"]')?.click();
+      return;
+    }
     const offerPanel=$("match-acceptance-panel");
     if((offerPanel&&!offerPanel.hidden)||$("match-search-start")?.textContent?.includes("МАТЧ НАЙДЕН")){
       $("mm-state").textContent="МАТЧ НАЙДЕН · ПОДТВЕРДИ ГОТОВНОСТЬ";
       $("mm-sub").textContent="Подтверди участие кнопкой «ГОТОВ» или откажись. Поиск уже завершён.";
-      return;
-    }
-    if(document.querySelector("#matches-active .active-match-card")){
-      close();
-      document.querySelector('.navitem[data-tab="matches"]')?.click();
       return;
     }
     cancelRequested=true;sync();
