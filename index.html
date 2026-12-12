@@ -9991,7 +9991,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       });
 
       if (navButtons[activeNavIndex]?.dataset.tab === "shop") loadVortexStore();
-      if (navButtons[activeNavIndex]?.dataset.tab === "tournaments") loadTournaments();
       requestAnimationFrame(() => {
         syncNavIndicator(activeNavIndex);
         requestAnimationFrame(() => nav.classList.add("indicator-ready"));
