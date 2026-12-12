@@ -3083,6 +3083,35 @@
       async function loadPartyShareInvite(target){
         if(partyShareStartParamHandled)return;
         const rawStart=String(tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("tgWebAppStartParam")||"");
+        if(rawStart.startsWith("queue_")){
+          const token=rawStart.slice(6);
+          if(!token||token.length>64)return;
+          try{
+            const preview=await api("/api/v1/matches/queue/share/"+encodeURIComponent(token));
+            partyShareStartParamHandled=true;
+            const card=document.createElement("div");card.className="match-invite-card party-share-invite-card";
+            const info=document.createElement("div");
+            const title=document.createElement("strong");title.textContent="ТЕБЯ ПРИГЛАШАЮТ В ПОИСК МАТЧА";
+            const detail=document.createElement("small");detail.textContent=(preview.leader_name||"Игрок VORTEX")+" · "+(matchModeLabels[preview.mode]||preview.mode)+" · "+preview.players+"/"+preview.required+" игроков";
+            info.append(title,detail);
+            const actions=document.createElement("div");actions.className="match-invite-actions";
+            actions.append(
+              makeActionButton("ПРИСОЕДИНИТЬСЯ К ПОИСКУ",async()=>{
+                const result=await api("/api/v1/matches/queue/share/"+encodeURIComponent(token)+"/accept",{method:"POST",body:{}});
+                card.remove();status.textContent=result.message||"Ты присоединился к поиску матча.";
+                try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+              }),
+              makeActionButton("НЕ СЕЙЧАС",()=>{partyShareStartParamHandled=true;card.remove();})
+            );
+            card.append(info,actions);target.prepend(card);
+          }catch(error){
+            if(error?.status===404||error?.status===410||error?.status===409){
+              partyShareStartParamHandled=true;
+              const note=document.createElement("div");note.className="empty";note.textContent=formatApiError(error);target.prepend(note);
+            }
+          }
+          return;
+        }
         if(!rawStart.startsWith("party_"))return;
         const token=rawStart.slice(6);
         if(!token||token.length>64)return;
