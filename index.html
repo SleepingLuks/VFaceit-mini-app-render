@@ -5186,11 +5186,40 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         requestAnimationFrame(render);
       }
 
+      const VORTEX_PROFILE_SCENE_ITEMS={
+        background_vortex_city:"city",background_vortex_neon:"neon",background_vortex_space:"space",
+        background_vortex_fire:"fire",background_vortex_snow:"snow",background_vortex_vortex:"vortex",
+        background_vortex_matrix:"matrix",background_vortex_sakura:"sakura",background_vortex_meteor:"meteor",
+        background_vortex_forest:"forest",background_vortex_gold:"gold"
+      };
+      function stopVortexProfileScene(profileCard){
+        const mounted=profileCard&&profileCard._vortexProfileScene;
+        if(mounted){mounted.stop();profileCard._vortexProfileScene=null;}
+        profileCard?.querySelectorAll(":scope > .vortex-profile-scene-host").forEach(node=>node.remove());
+      }
       function applyProfileCanvasBackground(profileCard,backgroundId){
         if(!profileCard)return;
         const id=String(backgroundId||"");
-        if(!id){profileCard.removeAttribute("data-vortex-background-id");window.VortexBackgrounds?.destroy(profileCard);return;}
+        stopVortexProfileScene(profileCard);
+        if(!id){
+          profileCard.removeAttribute("data-vortex-background-id");
+          profileCard.classList.remove("vortex-canvas-profile");
+          window.VortexBackgrounds?.destroy(profileCard);
+          return;
+        }
         profileCard.dataset.vortexBackgroundId=id;
+        const scene=VORTEX_PROFILE_SCENE_ITEMS[id];
+        if(scene&&window.VortexBG){
+          window.VortexBackgrounds?.destroy(profileCard);
+          profileCard.classList.add("vortex-canvas-profile");
+          const host=document.createElement("div");
+          host.className="vortex-profile-scene-host";
+          host.style.cssText="position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;border-radius:inherit";
+          profileCard.prepend(host);
+          profileCard._vortexProfileScene=window.VortexBG.mount(host,scene);
+          return;
+        }
+        profileCard.classList.remove("vortex-canvas-profile");
         window.VortexBackgrounds?.apply(profileCard,id);
       }
       function previewVortexBackground(itemId){
@@ -5238,8 +5267,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         panel.append(head,cardWrap,details,controls,note);overlay.append(panel);
         document.body.append(overlay);
         clone.dataset.vortexBackgroundId=itemId;
-        requestAnimationFrame(()=>window.VortexBackgrounds?.apply(clone,itemId));
-        const close=()=>{window.VortexBackgrounds?.destroy(clone);overlay.remove();};
+        requestAnimationFrame(()=>applyProfileCanvasBackground(clone,itemId));
+        const close=()=>{stopVortexProfileScene(clone);window.VortexBackgrounds?.destroy(clone);overlay.remove();};
         headClose.addEventListener("click",close);closeButton.addEventListener("click",close);
         action.addEventListener("click",async()=>{
           if(owned){
@@ -10115,6 +10144,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
 
 <!-- Legacy test-match overlay removed: the Match Center now uses the live matchmaking and match APIs. -->
+<script src="./vortex-profile-bg.js"></script>
 <script type="module" src="./backgrounds/index.js?v=33"></script>
 <script id="vortex-service-worker-registration">
 (() => {
