@@ -3075,6 +3075,10 @@
         tabs.append(friendTab,clanTab);search.addEventListener("input",renderRows);
         await showSource(localStorage.getItem("vortex-lobby-invite-source")==="clan"?"clan":"friends");
       }
+      document.addEventListener("vortex:open-lobby-invites",()=>{
+        if(!matchPartyLoaded){status.textContent="Загружаем лобби…";renderMatchTeam().then(()=>openLobbyInvitePicker()).catch(error=>{status.textContent=formatApiError(error);});return;}
+        openLobbyInvitePicker();
+      });
       let partyShareStartParamHandled=false;
       async function loadPartyShareInvite(target){
         if(partyShareStartParamHandled)return;
