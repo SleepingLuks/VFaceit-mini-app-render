@@ -362,16 +362,58 @@
         const eloValue=item.elo_change;
         addStat("ИЗМЕНЕНИЕ ELO",Number.isFinite(eloValue)?((eloValue>0?"+":"")+eloValue):"—");
         addStat("МАТЧ",item.created_at||item.finished_at||"Завершён");
+        const performanceHead=document.createElement("div");performanceHead.className="match-detail-section-title";performanceHead.textContent="СТАТИСТИКА ИГРОКОВ";
+        const performance=document.createElement("div");performance.className="match-detail-performance";performance.textContent="Загружаем статистику матча…";
         const reportHead=document.createElement("div");reportHead.className="match-detail-section-title";reportHead.textContent="ОТЧЁТ И TAB-СКРИНШОТЫ";
         const reports=document.createElement("div");reports.className="match-detail-reports";reports.textContent="Загружаем отчёты…";
         const actions=document.createElement("div");actions.className="match-detail-actions";
         const reportButton=document.createElement("button");reportButton.type="button";reportButton.textContent="ОТПРАВИТЬ СКРИНШОТ";
         reportButton.addEventListener("click",()=>{closeModal();openMatchReportDialog(item);});
         actions.append(reportButton);
-        panel.append(head,resultLine,versus,stats,reportHead,reports,actions);
+        panel.append(head,resultLine,versus,stats,performanceHead,performance,reportHead,reports,actions);
         overlay.append(panel);
         overlay.addEventListener("click",e=>{if(e.target===overlay)closeModal();});
         document.body.append(overlay);document.addEventListener("keydown",onKey);
+        try{
+          const detail=await api("/api/v1/history/matches/"+encodeURIComponent(item.match_id));
+          if(performance.isConnected){
+            performance.replaceChildren();
+            const personal=(detail.players||[]).find(player=>player.is_you);
+            if(personal){
+              const personalGrid=document.createElement("div");personalGrid.className="match-detail-personal";
+              const addPersonal=(label,value)=>{const cell=document.createElement("div");cell.className="match-detail-stat";const caption=document.createElement("small");caption.textContent=label;const number=document.createElement("strong");number.textContent=value;cell.append(caption,number);personalGrid.append(cell);};
+              addPersonal("УБИЙСТВА",personal.kills===null?"—":String(personal.kills));
+              addPersonal("СМЕРТИ",personal.deaths===null?"—":String(personal.deaths));
+              addPersonal("K/D",personal.kd===null?"—":Number(personal.kd).toFixed(2));
+              addPersonal("НАГРАДА",personal.award||"—");
+              performance.append(personalGrid);
+            }
+            if(detail.mvp){
+              const mvp=document.createElement("div");mvp.className="match-detail-mvp";
+              mvp.textContent="★ MVP МАТЧА · "+detail.mvp.nickname;
+              performance.append(mvp);
+            }else if(["1v1","4v4","5v5"].includes(String(detail.mode))){
+              const mvp=document.createElement("div");mvp.className="match-detail-mvp is-muted";
+              mvp.textContent="MVP · НЕТ ПОДТВЕРЖДЁННЫХ ДАННЫХ";
+              performance.append(mvp);
+            }
+            const table=document.createElement("div");table.className="match-detail-player-table";
+            const header=document.createElement("div");header.className="match-detail-player-row is-header";
+            ["ИГРОК","K","D","K/D","НАГРАДА"].forEach(label=>{const cell=document.createElement("span");cell.textContent=label;header.append(cell);});
+            table.append(header);
+            (detail.players||[]).forEach(player=>{
+              const row=document.createElement("div");row.className="match-detail-player-row"+(player.is_you?" is-you":"");
+              const values=[player.nickname,player.kills===null?"—":player.kills,player.deaths===null?"—":player.deaths,player.kd===null?"—":Number(player.kd).toFixed(2),player.is_mvp?"★ MVP":(player.award||"—")];
+              values.forEach((value,index)=>{const cell=document.createElement("span");cell.textContent=String(value);if(index===0)cell.title=String(value);row.append(cell);});
+              table.append(row);
+            });
+            performance.append(table);
+            if(!(detail.players||[]).some(player=>player.stats_available)){
+              const note=document.createElement("small");note.className="match-detail-no-stats";note.textContent="Для этого матча ещё нет подтверждённой статистики K/D. Старые результаты и скриншоты сохранены.";
+              performance.append(note);
+            }
+          }
+        }catch(error){if(performance.isConnected)performance.textContent="Подробная статистика временно недоступна.";}
         try{
           const data=await api("/api/v1/matches/"+encodeURIComponent(item.match_id)+"/reports");
           const rows=data.reports||[];reports.replaceChildren();
