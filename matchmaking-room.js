@@ -39,7 +39,7 @@
     #vortex-mm-room .mm-player+.mm-player{margin-top:7px}
     #vortex-mm-room .mm-avatar{width:31px;height:31px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#9566ef,#3bb7c9);font-size:12px;font-weight:900}
     #vortex-mm-room .mm-player-info{min-width:0;flex:1}#vortex-mm-room .mm-player-info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}#vortex-mm-room .mm-player-info small{display:block;margin-top:4px;color:#9c96b0;font-size:7px}
-    #vortex-mm-room .mm-player.empty{border-style:dashed;opacity:.55}
+    #vortex-mm-room .mm-player.empty{border-style:dashed;opacity:1;flex-wrap:wrap}#vortex-mm-room .mm-player.empty .mm-avatar{opacity:.7}#vortex-mm-room .mm-invite-player{width:auto;flex:1 0 100%;margin-top:4px;padding:9px 7px;border:1px solid #8d70d8;border-radius:9px;background:rgba(117,80,190,.2);color:#d9caff;font-size:8px;letter-spacing:.05em}#vortex-mm-room .mm-invite-player:active{transform:scale(.98)}
     #vortex-mm-room .mm-actions{display:flex;justify-content:center;margin-top:16px}
     #vortex-mm-room button{width:100%;border:1px solid #9a79ed;border-radius:11px;padding:14px 20px;background:linear-gradient(110deg,#6541b4,#267f9b);color:white;font-size:10px;font-weight:900;letter-spacing:.08em}
     #vortex-mm-room button:disabled{opacity:.7;cursor:wait}
@@ -89,7 +89,17 @@
     const info=document.createElement("div");info.className="mm-player-info";
     const title=document.createElement("b");title.textContent=empty?"СВОБОДНОЕ МЕСТО":name;
     const note=document.createElement("small");note.textContent=meta;
-    info.append(title,note);card.append(avatar,info);return card;
+    info.append(title,note);card.append(avatar,info);
+    if(empty){
+      const invite=document.createElement("button");invite.type="button";invite.className="mm-invite-player";
+      invite.textContent="ПРИГЛАСИТЬ";invite.setAttribute("aria-label","Пригласить игрока в комнату");
+      invite.addEventListener("click",event=>{
+        event.stopPropagation();
+        document.dispatchEvent(new CustomEvent("vortex:open-lobby-invites",{detail:{source:"match-room"}}));
+      });
+      card.append(invite);
+    }
+    return card;
   }
   let chatTarget = null, chatPoll = null, chatLoading = false, chatLastSignature = "", chatClosedMatchId = null;
   const apiBase = String(window.FACEIT_API_BASE || "").replace(/\/$/, "");
