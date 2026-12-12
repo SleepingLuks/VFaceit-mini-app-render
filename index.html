@@ -5163,8 +5163,10 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           fallback();
           if (typeof onError === "function") onError();
         };
-        img.src = url;
         box.append(img);
+        const protectedUrl = apiBase && url.startsWith(apiBase + "/") ? url.slice(apiBase.length) : url;
+        if (/^(https?:|blob:|data:)/i.test(protectedUrl)) img.src = protectedUrl;
+        else loadProtectedPlayerImage(img, protectedUrl, fallback);
       }
 
       function levelInfo(p) {
@@ -6123,7 +6125,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             matches: stats.games ?? 0,
             win_rate: stats.win_rate ?? 0,
             level: rank.level,
-            avatar: player.avatar_url ? (player.avatar_url.startsWith("http") ? player.avatar_url : apiBase + player.avatar_url) : data.telegram?.photo_url
+            avatar: player.avatar_url || data.telegram?.photo_url
           };
 
           updateVortexCoins(Number(player.coins || 0));
