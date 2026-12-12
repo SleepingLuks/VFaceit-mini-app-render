@@ -6125,7 +6125,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             matches: stats.games ?? 0,
             win_rate: stats.win_rate ?? 0,
             level: rank.level,
-            avatar: player.avatar_url || data.telegram?.photo_url
+            avatar: player.avatar_visible === false ? null : (player.avatar_url || data.telegram?.photo_url)
           };
 
           updateVortexCoins(Number(player.coins || 0));
