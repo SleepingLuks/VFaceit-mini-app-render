@@ -5359,7 +5359,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         const nextElo = Number(p.next_elo);
         const remainingElo = Number.isFinite(nextElo) ? Math.max(0, nextElo - Number(p.elo || 0)) : 0;
         const progressBar=$("profile-level-progress"),progressHint=$("profile-progress-hint");if(progressBar){progressBar.dataset.remaining=String(remainingElo);progressBar.dataset.nextLevel=String(lvl>=10?lvl:lvl+1);progressBar.setAttribute("aria-label",lvl>=10?"Достигнут максимальный уровень":"Прогресс до уровня "+(lvl+1));}if(progressHint)progressHint.textContent=lvl>=10?"Максимальный уровень":remainingElo+" ELO до уровня "+(lvl+1);const step=$("profile-level-step");if(step)step.textContent="";
-        setAvatar(p.avatar || p.avatar_url || tg?.initDataUnsafe?.user?.photo_url, p.nickname);
+        setAvatar(p.avatar_visible === false ? null : (p.avatar || p.avatar_url || tg?.initDataUnsafe?.user?.photo_url), p.nickname);
         requestAnimationFrame(() => requestAnimationFrame(() => {
           const fill = $("prog-fill");
           if (fill) fill.style.width = pct + "%";
@@ -8193,7 +8193,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           const initial = document.createElement("span");
           initial.textContent = nickname.trim().charAt(0).toUpperCase() || "V";
           avatar.append(initial);
-          if (p.avatar_url) {
+          if (p.avatar_visible !== false && p.avatar_url) {
             avatar.replaceChildren();
             const img = document.createElement("img"); img.alt = ""; img.referrerPolicy = "no-referrer";
             avatar.append(img);
