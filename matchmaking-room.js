@@ -92,10 +92,23 @@
     info.append(title,note);card.append(avatar,info);
     if(empty){
       const invite=document.createElement("button");invite.type="button";invite.className="mm-invite-player";
-      invite.textContent="ПРИГЛАСИТЬ";invite.setAttribute("aria-label","Пригласить игрока в комнату");
-      invite.addEventListener("click",event=>{
-        event.stopPropagation();
-        document.dispatchEvent(new CustomEvent("vortex:open-lobby-invites",{detail:{source:"match-room"}}));
+      invite.textContent="ПОДЕЛИТЬСЯ В TELEGRAM";invite.setAttribute("aria-label","Поделиться приглашением в матч через Telegram");
+      invite.addEventListener("click",async event=>{
+        event.stopPropagation();if(invite.disabled)return;
+        invite.disabled=true;invite.textContent="СОЗДАЁМ ССЫЛКУ…";
+        try{
+          const response=await fetch(apiBase+"/api/v1/matches/queue/share-link",{method:"POST",headers:{...chatHeaders(),"Accept":"application/json"}});
+          const data=await response.json().catch(()=>({}));
+          if(!response.ok)throw new Error(data.detail||"Не удалось создать приглашение.");
+          const message="⚡ Тебя приглашают в поиск матча VORTEX!\\nРежим: "+currentMode()+"\\nНажми, чтобы присоединиться к тому же поиску:";
+          const share="https://t.me/share/url?url="+encodeURIComponent(data.share_url)+"&text="+encodeURIComponent(message);
+          if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(share);
+          else if(navigator.share)await navigator.share({title:"Приглашение в матч VORTEX",text:message,url:data.share_url});
+          else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(data.share_url);$("mm-sub").textContent="Ссылка скопирована. Отправь её другу в Telegram.";}
+          else throw new Error("Не удалось открыть Telegram.");
+          invite.textContent="ССЫЛКА ГОТОВА · TELEGRAM";
+        }catch(error){$("mm-sub").textContent=String(error.message||"Не удалось создать приглашение.");invite.textContent="ПОВТОРИТЬ · TELEGRAM";}
+        finally{invite.disabled=false;}
       });
       card.append(invite);
     }
