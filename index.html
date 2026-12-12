@@ -6097,7 +6097,11 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
                   if(avatarVisibilityStatus)avatarVisibilityStatus.textContent=avatarVisibilityToggle.checked?"Аватар виден другим игрокам":"Аватар скрыт от других игроков";
                 }catch(error){
                   avatarVisibilityToggle.checked=previous;
-                  if(avatarVisibilityStatus)avatarVisibilityStatus.textContent="Не удалось сохранить настройку";
+                  console.error("[VORTEX avatar visibility] Save failed:",error);
+                  if(avatarVisibilityStatus){
+                    const reason=String(error?.message||"Неизвестная ошибка");
+                    avatarVisibilityStatus.textContent="Не сохранено: "+reason;
+                  }
                 }finally{avatarVisibilityToggle.disabled=false;}
               });
             }
