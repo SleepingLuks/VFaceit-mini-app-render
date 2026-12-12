@@ -3075,6 +3075,39 @@
         tabs.append(friendTab,clanTab);search.addEventListener("input",renderRows);
         await showSource(localStorage.getItem("vortex-lobby-invite-source")==="clan"?"clan":"friends");
       }
+      let partyShareStartParamHandled=false;
+      async function loadPartyShareInvite(target){
+        if(partyShareStartParamHandled)return;
+        const rawStart=String(tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("tgWebAppStartParam")||"");
+        if(!rawStart.startsWith("party_"))return;
+        const token=rawStart.slice(6);
+        if(!token||token.length>64)return;
+        try{
+          const preview=await socialCall("/party/share/"+encodeURIComponent(token),"GET");
+          partyShareStartParamHandled=true;
+          const card=document.createElement("div");card.className="match-invite-card party-share-invite-card";
+          const info=document.createElement("div");
+          const title=document.createElement("strong");title.textContent="ТЕБЯ ПРИГЛАШАЮТ В PARTY";
+          const detail=document.createElement("small");detail.textContent=(preview.leader_name||"Игрок VORTEX")+" · "+(matchModeLabels[preview.mode]||"VORTEX PARTY")+" · "+preview.members+"/"+preview.max_size;
+          info.append(title,detail);
+          const actions=document.createElement("div");actions.className="match-invite-actions";
+          actions.append(
+            makeActionButton("ПРИНЯТЬ ПРИГЛАШЕНИЕ",async()=>{
+              await socialCall("/party/share/"+encodeURIComponent(token)+"/accept","POST",{});
+              card.remove();await renderMatchTeam();await loadMatchInvites();
+              try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+              status.textContent="Ты присоединился к PARTY.";
+            }),
+            makeActionButton("НЕ СЕЙЧАС",()=>{partyShareStartParamHandled=true;card.remove();})
+          );
+          card.append(info,actions);target.prepend(card);
+        }catch(error){
+          if(error?.status===404||error?.status===410||error?.status===409){
+            partyShareStartParamHandled=true;
+            const note=document.createElement("div");note.className="empty";note.textContent=formatApiError(error);target.prepend(note);
+          }
+        }
+      }
       let matchInvitePollBusy=false;
       let matchInvitePollReady=false;
       let knownPartyInviteIds=new Set();
@@ -3082,7 +3115,7 @@
         const target=$("match-invites");if(!target||matchInvitePollBusy)return;
         matchInvitePollBusy=true;
         try{
-          const data=await socialCall("/party","GET");const incoming=Array.isArray(data.incoming)?data.incoming:[];
+          await loadPartyShareInvite(target);\n          const data=await socialCall("/party","GET");const incoming=Array.isArray(data.incoming)?data.incoming:[];
           const ids=new Set(incoming.map(invite=>Number(invite.id)));
           if(matchInvitePollReady){
             const arrived=incoming.filter(invite=>!knownPartyInviteIds.has(Number(invite.id)));
