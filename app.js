@@ -3115,7 +3115,8 @@
         const target=$("match-invites");if(!target||matchInvitePollBusy)return;
         matchInvitePollBusy=true;
         try{
-          await loadPartyShareInvite(target);\n          const data=await socialCall("/party","GET");const incoming=Array.isArray(data.incoming)?data.incoming:[];
+          await loadPartyShareInvite(target);
+          const data=await socialCall("/party","GET");const incoming=Array.isArray(data.incoming)?data.incoming:[];
           const ids=new Set(incoming.map(invite=>Number(invite.id)));
           if(matchInvitePollReady){
             const arrived=incoming.filter(invite=>!knownPartyInviteIds.has(Number(invite.id)));
