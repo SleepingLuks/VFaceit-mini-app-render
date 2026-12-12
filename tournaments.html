@@ -140,10 +140,13 @@ body.tv .top,body.tv .tabs,body.tv #nv,body.tv .meta,body.tv .champ{display:none
 </style></head><body>
 <div id="sp" onclick="skip()"><div class="tr">🏆</div><div class="lg">ТУРНИРЫ</div><div class="sb">Сетка. Счёт. Слава.</div></div>
 <div class="wrap" id="app"></div>
-<nav id="nv"><button class="a" onclick="location.hash='list'">🏆</button><button onclick="openForm()">＋</button></nav>
+<nav id="nv"><button class="a" onclick="location.hash='list'">🏆</button><button id="create-nav" onclick="openForm()" hidden>＋</button></nav>
 <div id="ov"></div>
 <script>
 var db=[];try{db=JSON.parse(localStorage.getItem('trn')||'[]')}catch(e){}
+var canEdit=false;
+async function checkTournamentAdmin(){try{var api=window.parent&&window.parent.vortexApi;if(typeof api!=='function')throw new Error('AUTH_UNAVAILABLE');await api('/api/v1/admin/admins');canEdit=true;}catch(e){canEdit=false;}var b=document.getElementById('create-nav');if(b)b.hidden=!canEdit;render();}
+function requireTournamentAdmin(){if(canEdit)return true;toast('Редактирование доступно только администраторам VORTEX');return false;}
 try{if(!db.length&&!localStorage.getItem('trn_seen')){var N=['Артём','Макс','Дима','Кирилл','Саша','Влад','Ромка','Женя'];db=[{id:'demo',name:'Кубок пятницы (пример)',game:'FIFA',prize:'Ужин за счёт проигравшего',players:N.map(function(n,i){return{id:'p'+(i+1),name:n}}),res:{'0-0':'p1','0-1':'p5','0-2':'p2','0-3':'p3','1-0':'p1'},det:{'0-0':{a:'p1',b:'p8',sa:3,sb:1,ka:12,da:5,kb:6,db:11},'1-0':{a:'p1',b:'p5',sa:2,sb:0,ka:9,da:2,kb:3,db:9}}}];localStorage.setItem('trn',JSON.stringify(db));localStorage.setItem('trn_seen','1')}}catch(e){}
 function save(){try{localStorage.setItem('trn',JSON.stringify(db))}catch(e){}}
 function uid(){return Math.random().toString(36).slice(2,9)}
@@ -204,7 +207,7 @@ function share(id){var t=db.find(function(x){return x.id==id}),c=champ(t),L=['�
 function cpy(){var e=$('#sx'),b=event.target;e.select();try{navigator.clipboard.writeText(e.value)}catch(x){}try{document.execCommand('copy')}catch(x){}b.textContent='Скопировано ✓'}
 var hist=[];
 function toast(m){var e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(function(){e.remove()},1700)}
-function undo(){var h=location.hash.slice(3),i=-1;hist.forEach(function(s,k){if(JSON.parse(s).id==h)i=k});if(i<0){toast('Нечего отменять');return}var o=JSON.parse(hist.splice(i,1)[0]);db=db.map(function(x){return x.id==o.id?o:x});save();keep=true;toast('Отменено ↩️');render()}
+function undo(){if(!requireTournamentAdmin())return;var h=location.hash.slice(3),i=-1;hist.forEach(function(s,k){if(JSON.parse(s).id==h)i=k});if(i<0){toast('Нечего отменять');return}var o=JSON.parse(hist.splice(i,1)[0]);db=db.map(function(x){return x.id==o.id?o:x});save();keep=true;toast('Отменено ↩️');render()}
 function chron(t,rs){var R=rs.length,L=[];rs.forEach(function(ms,r){ms.forEach(function(m){if(m.a&&m.b&&m.w){var d=getDet(t,m),w=m.w.id==m.a.id,l=w?m.b:m.a,sc=d&&d.sa!=null&&d.sb!=null?(w?d.sa+':'+d.sb:d.sb+':'+d.sa):'';L.push({r:rname(R,r),w:m.w.name,l:l.name,sc:sc})}})});
   return L.length?L.reverse().map(function(x){return'<div class="card" style="padding:12px;margin-bottom:8px"><div class="meta">'+x.r+'</div><b>'+esc(x.w)+'</b> <span class="tag w">'+(x.sc||'победа')+'</span> '+esc(x.l)+'</div>'}).join(''):'<div class="empty">Матчей ещё не было</div>'}
 function skip(){var e=$('#sp');if(!e||e.classList.contains('out'))return;e.classList.add('out');setTimeout(function(){e.remove()},700)}
@@ -226,14 +229,14 @@ function render(){
   t?view(t):list()
 }
 function list(){
-  var s='<h1>🏆 Турниры</h1><button class="btn big" onclick="openForm()">+ Создать турнир</button><div style="height:14px"></div>';
+  var s='<h1>🏆 Турниры</h1>'+(canEdit?'<button class="btn big" onclick="openForm()">+ Создать турнир</button>':'<div class="meta">Просмотр турниров открыт всем. Создание и изменение — только администраторам.</div>')+'<div style="height:14px"></div>';
   if(!db.length)s+='<div class="empty">Пока нет турниров.<br>Создай первый.</div>';
   db.forEach(function(t,ix){
     var c=champ(t);
     s+='<div class="card" style="--i:'+ix+'"><h2>'+esc(t.name)+'</h2>'+(t.game?'<div class="meta">🎮 '+esc(t.game)+(t.mode?' · <b style="color:#b79cf0">'+esc(t.mode)+'</b>':'')+'</div>':'')+(t.prize?'<div class="meta">🎯 На что: '+esc(t.prize)+'</div>':'')+
     av(t)+prog(t)+'<div class="meta" style="margin-top:6px"><span class="tag">'+t.players.length+' игроков</span>'+(c?'<span class="tag w">Победил: '+esc(c.name)+'</span>':'<span class="tag">Идёт</span>')+'</div>'+
     '<div class="row"><button class="btn" onclick="go(\''+t.id+'\')">Смотреть турнир</button></div>'+
-    '<div class="row"><button class="btn g s" onclick="openForm(\''+t.id+'\')">✏️ Изменить</button><button class="btn d s" onclick="delT(\''+t.id+'\')">Удалить</button></div></div>'
+    (canEdit?'<div class="row"><button class="btn g s" onclick="openForm(\''+t.id+'\')">✏️ Изменить</button><button class="btn d s" onclick="delT(\''+t.id+'\')">Удалить</button></div>':'')+'</div>'
   });
   $('#app').innerHTML=s
 }
@@ -241,7 +244,7 @@ function go(id){location.hash='t-'+id;tab='br'}
 function view(t){
   var oz=zoom,os=$('#sc')?[$('#sc').scrollLeft,$('#sc').scrollTop]:null;
   var rs=build(t),c=champ(t),R=rs.length;
-  var s='<div class="top"><button class="btn g s" onclick="location.hash=\'list\'">←</button><h1>'+esc(t.name)+'</h1><button class="btn g s" onclick="undo()">↩️</button><button class="btn g s" onclick="share(\''+t.id+'\')">📤</button><button class="btn g s" onclick="openForm(\''+t.id+'\')">✏️</button></div>';
+  var s='<div class="top"><button class="btn g s" onclick="location.hash=\'list\'">←</button><h1>'+esc(t.name)+'</h1>'+(canEdit?'<button class="btn g s" onclick="undo()">↩️</button>':'')+'<button class="btn g s" onclick="share(\''+t.id+'\')">📤</button>'+(canEdit?'<button class="btn g s" onclick="openForm(\''+t.id+'\')">✏️</button>':'')+'</div>';
   if(t.game||t.prize)s+='<div class="meta">'+(t.game?'🎮 '+esc(t.game)+(t.mode?' · '+esc(t.mode):''):'')+(t.game&&t.prize?' · ':'')+(t.prize?'🎯 '+esc(t.prize):'')+'</div>';
   if(c)s+='<div class="champ" style="margin-top:10px">🏆 Победитель: '+esc(c.name)+'</div>';
   s+='<div class="tabs"><button class="btn g s'+(tab=='br'?' on':'')+'" onclick="tab=\'br\';render()">Сетка</button><button class="btn g s'+(tab=='pl'?' on':'')+'" onclick="tab=\'pl\';render()">Игроки ('+t.players.length+')</button><button class="btn g s'+(tab=='lg'?' on':'')+'" onclick="tab=\'lg\';render()">Хроника</button></div>';
@@ -251,20 +254,20 @@ function view(t){
       s+='<div class="col"><div class="rt">'+rname(R,r)+'</div><div style="flex:1;display:flex;flex-direction:column;justify-content:space-around">';
       ms.forEach(function(m){
         var real=m.a&&m.b,d=(real&&getDet(t,m))||{};
-        s+='<div data-k="'+m.r+'-'+m.i+'" class="m'+(real?' k':'')+(real&&!m.w?' live':'')+(m.r==R-1?' fin':'')+'"'+(real?' onclick="pick(\''+t.id+'\','+m.r+','+m.i+')"':'')+'>'+pl(m.a,m.w,d.sa,kds(d.ka,d.da))+pl(m.b,m.w,d.sb,kds(d.kb,d.db))+'</div>'
+        s+='<div data-k="'+m.r+'-'+m.i+'" class="m'+(real?' k':'')+(real&&!m.w?' live':'')+(m.r==R-1?' fin':'')+'"'+(real&&canEdit?' onclick="pick(\''+t.id+'\','+m.r+','+m.i+')"':'')+'>'+pl(m.a,m.w,d.sa,kds(d.ka,d.da))+pl(m.b,m.w,d.sb,kds(d.kb,d.db))+'</div>'
       });
       s+='</div></div>'
     });
-    s+=champCol(c)+'</div></div><div class="zb"><button onclick="zm(.15)">+</button><button onclick="zm(-.15)">−</button><button onclick="fit()" style="font-size:13px">Вся</button><button onclick="tv()">📺</button></div></div><div class="meta" style="margin-top:8px">Нажми на матч: счёт, К/Д и победитель. Листай и щипком меняй масштаб.</div>'
+    s+=champCol(c)+'</div></div><div class="zb"><button onclick="zm(.15)">+</button><button onclick="zm(-.15)">−</button><button onclick="fit()" style="font-size:13px">Вся</button><button onclick="tv()">📺</button></div></div><div class="meta" style="margin-top:8px">' +(canEdit?'Нажми на матч: счёт, К/Д и победитель.':'Режим просмотра: результаты меняют только администраторы.')+' Листай и щипком меняй масштаб.</div>'
   }else if(tab=='lg'){s+=chron(t,rs)}else{
     var ST={};rs.forEach(function(ms){ms.forEach(function(m){var d=m.a&&m.b&&getDet(t,m);if(!d)return;[[m.a,d.ka,d.da],[m.b,d.kb,d.db]].forEach(function(x){var o=ST[x[0].id]||(ST[x[0].id]={k:0,d:0});o.k+=x[1]||0;o.d+=x[2]||0})})});
     var stx=function(id){var o=ST[id];return o&&(o.k||o.d)?'<div class="meta">К/Д '+o.k+'/'+o.d+' · '+(o.d?(o.k/o.d).toFixed(2):o.k)+'</div>':''};
     var out={};rs.forEach(function(ms){ms.forEach(function(m){if(m.a&&m.b&&m.w){var l=m.w===m.a?m.b:m.a;out[l.id]=1}})});
     s+='<div class="meta" style="margin-bottom:8px">🃏 Нажми на игрока — откроется его карта</div>'+awards(t)+'<div class="card">';
     t.players.forEach(function(p,i){
-      s+='<div class="pl" onclick="showCard(\''+t.id+'\',\''+p.id+'\')"><span class="n">'+(i+1)+'</span><span class="t">'+esc(p.name)+stx(p.id)+'</span>'+(c&&c.id==p.id?'<span class="tag w">🏆</span>':out[p.id]?'<span class="tag">выбыл</span>':'<span class="tag">в игре</span>')+'<button onclick="event.stopPropagation();rmp(\''+t.id+'\',\''+p.id+'\')">✕</button></div>'
+      s+='<div class="pl" onclick="showCard(\''+t.id+'\',\''+p.id+'\')"><span class="n">'+(i+1)+'</span><span class="t">'+esc(p.name)+stx(p.id)+'</span>'+(c&&c.id==p.id?'<span class="tag w">🏆</span>':out[p.id]?'<span class="tag">выбыл</span>':'<span class="tag">в игре</span>')+(canEdit?'<button onclick="event.stopPropagation();rmp(\''+t.id+'\',\''+p.id+'\')">✕</button>':'')+'</div>'
     });
-    s+='<div class="row"><input id="np" placeholder="Новый игрок" onkeydown="if(event.key==\'Enter\')addp(\''+t.id+'\')"><button class="btn" style="flex:0 0 auto" onclick="addp(\''+t.id+'\')">Добавить</button></div></div>'
+    s+=(canEdit?'<div class="row"><input id="np" placeholder="Новый игрок" onkeydown="if(event.key==\'Enter\')addp(\''+t.id+'\')"><button class="btn" style="flex:0 0 auto" onclick="addp(\''+t.id+'\')">Добавить</button></div>':'')+'</div>'
   }
   $('#app').innerHTML=s;
   if(tab=='br'){if(keep&&os){zoom=oz;$('#br').style.zoom=zoom;$('#sc').scrollLeft=os[0];$('#sc').scrollTop=os[1]}else{zoom=1;fit()}keep=false;pinch();lines()}if(c&&!cf[t.id]){cf[t.id]=1;boom()}
@@ -285,6 +288,7 @@ function pinch(){
 }
 var mw=null,ma='',mb='',keep=false;
 function pick(id,r,i){
+  if(!requireTournamentAdmin())return;
   var t=db.find(function(x){return x.id==id}),rs=build(t),m=rs[r][i],d=getDet(t,m)||{};
   mw=t.res[r+'-'+i]||null;ma=m.a.id;mb=m.b.id;vsIntro(m.a,m.b);
   var f=function(n,v){return `<input id="f_${n}" type="number" inputmode="numeric" min="0" placeholder="0" value="${v==null?'':v}"${n=='sa'||n=='sb'?' oninput="autoW()"':''}>`};
@@ -296,7 +300,7 @@ function pick(id,r,i){
 function hl(){$('#wa').classList.toggle('on',mw==ma);$('#wb').classList.toggle('on',mw==mb)}
 function setW(pid){mw=mw==pid?null:pid;hl()}
 function autoW(){var a=$('#f_sa').value,b=$('#f_sb').value;if(a!==''&&b!==''&&+a!=+b){mw=+a>+b?ma:mb;hl()}}
-function saveM(id,r,i){hist.push(JSON.stringify(db.find(function(x){return x.id==id})));
+function saveM(id,r,i){if(!requireTournamentAdmin())return;hist.push(JSON.stringify(db.find(function(x){return x.id==id})));
   var t=db.find(function(x){return x.id==id}),m=build(t)[r][i],k=r+'-'+i;
   var g=function(n){var v=$('#f_'+n).value;return v===''?null:Math.max(0,+v)};
   var d={a:m.a.id,b:m.b.id,sa:g('sa'),sb:g('sb'),ka:g('ka'),da:g('da'),kb:g('kb'),db:g('db')};
@@ -305,14 +309,15 @@ function saveM(id,r,i){hist.push(JSON.stringify(db.find(function(x){return x.id=
   if(mw)t.res[k]=mw;else delete t.res[k];
   prune(t);save();keep=true;closeM();render()
 }
-function clearM(id,r,i){hist.push(JSON.stringify(db.find(function(x){return x.id==id})));
+function clearM(id,r,i){if(!requireTournamentAdmin())return;hist.push(JSON.stringify(db.find(function(x){return x.id==id})));
   var t=db.find(function(x){return x.id==id}),k=r+'-'+i;
   delete t.res[k];if(t.det)delete t.det[k];
   prune(t);save();keep=true;closeM();render()
 }
-function addp(id){var t=db.find(function(x){return x.id==id}),v=$('#np').value.trim();if(!v)return;t.players.push({id:uid(),name:v});save();render()}
-function rmp(id,pid){var t=db.find(function(x){return x.id==id});if(t.players.length<=2)return;t.players=t.players.filter(function(p){return p.id!=pid});prune(t);save();render()}
+function addp(id){if(!requireTournamentAdmin())return;var t=db.find(function(x){return x.id==id}),v=$('#np').value.trim();if(!v)return;t.players.push({id:uid(),name:v});save();render()}
+function rmp(id,pid){if(!requireTournamentAdmin())return;var t=db.find(function(x){return x.id==id});if(t.players.length<=2)return;t.players=t.players.filter(function(p){return p.id!=pid});prune(t);save();render()}
 function openForm(id){
+  if(!requireTournamentAdmin())return;
   var t=id?db.find(function(x){return x.id==id}):null;
   modal('<div class="hero">'+(t?'✏️':'⚔️')+'</div><h3 style="text-align:center;font-size:22px">'+(t?'Изменить турнир':'Новый турнир')+'</h3>'+
   '<label>Название</label><input id="f1" placeholder="Например: Кубок пятницы" value="'+(t?esc(t.name):'')+'">'+
@@ -325,6 +330,7 @@ function openForm(id){
   (t?'<div class="meta" style="margin-top:8px">Результаты удалённых игроков сбросятся.</div>':''));cnt()
 }
 function saveF(id){
+  if(!requireTournamentAdmin())return;
   var name=$('#f1').value.trim(),names=$('#f4').value.split('\n').map(function(x){return x.trim()}).filter(Boolean);
   if(!name){$('#fe').textContent='Введи название';return}
   if(names.length<2){$('#fe').textContent='Нужно минимум 2 игрока';return}
@@ -335,11 +341,12 @@ function saveF(id){
   save();closeM();render()
 }
 function delT(id){
+  if(!requireTournamentAdmin())return;
   var t=db.find(function(x){return x.id==id});
   modal('<h3>Удалить турнир?</h3><div class="meta">«'+esc(t.name)+'» исчезнет вместе с сеткой.</div><div class="row"><button class="btn g" onclick="closeM()">Отмена</button><button class="btn d" onclick="db=db.filter(function(x){return x.id!=\''+id+'\'});save();closeM();location.hash=\'list\';render()">Удалить</button></div>')
 }
 function modal(h){$('#ov').innerHTML='<div class="ov" onclick="if(event.target==this)closeM()"><div class="sh">'+h+'</div></div>'}
 function closeM(){$('#ov').innerHTML=''}
 window.addEventListener('hashchange',function(){document.body.classList.remove('tv');closeM();render()});
-render();setTimeout(skip,2000);
+render();checkTournamentAdmin();setTimeout(skip,2000);
 </script></body></html>
