@@ -392,7 +392,7 @@
               const mvp=document.createElement("div");mvp.className="match-detail-mvp";
               mvp.textContent="★ MVP МАТЧА · "+detail.mvp.nickname;
               performance.append(mvp);
-            }else if(["1v1","4v4","5v5"].includes(String(detail.mode))){
+            }else if(["4v4","5v5"].includes(String(detail.mode))){
               const mvp=document.createElement("div");mvp.className="match-detail-mvp is-muted";
               mvp.textContent="MVP · НЕТ ПОДТВЕРЖДЁННЫХ ДАННЫХ";
               performance.append(mvp);
