@@ -3837,6 +3837,13 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           <button id="vortex-sound-test" type="button">ПРОВЕРИТЬ ЗВУК</button>
         </div>
       </div>
+      <div class="language-card vortex-avatar-privacy-card">
+        <div class="language-card-copy">
+          <strong>ВИДИМОСТЬ АВАТАРА</strong>
+          <small id="avatar-visibility-status" role="status">Аватар виден другим игрокам</small>
+        </div>
+        <label class="vortex-sound-toggle"><input id="avatar-visibility-toggle" type="checkbox" checked><span>ПОКАЗЫВАТЬ</span></label>
+      </div>
       <button id="profile-manage-open" class="profile-manage-entry" type="button">
         <span class="manage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 19.5c.5-3.2 2.7-5.2 6.2-5.2 1.1 0 2.1.2 2.9.7"/><path d="m18.4 13.5.7 1.1 1.3.3v1.5l-1.3.3-.7 1.1-1.4-.4-1.1.7-1.1-.7-1.4.4-.7-1.1-1.3-.3v-1.5l1.3-.3.7-1.1 1.4.4 1.1-.7 1.1.7z"/><circle cx="16.9" cy="15.7" r="1.4"/></svg></span>
         <span><strong>Управление профилем</strong><small>Игровой ник, BS ID и аватар</small></span>
@@ -6072,6 +6079,27 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         try {
           const data = await api("/api/v1/me");
           const player = data.player || {};
+          const avatarVisibilityToggle=$("avatar-visibility-toggle");
+          const avatarVisibilityStatus=$("avatar-visibility-status");
+          if(avatarVisibilityToggle){
+            avatarVisibilityToggle.checked=player.avatar_visible!==false;
+            if(avatarVisibilityStatus)avatarVisibilityStatus.textContent=avatarVisibilityToggle.checked?"Аватар виден другим игрокам":"Аватар скрыт от других игроков";
+            if(!avatarVisibilityToggle.dataset.bound){
+              avatarVisibilityToggle.dataset.bound="1";
+              avatarVisibilityToggle.addEventListener("change",async()=>{
+                const previous=!avatarVisibilityToggle.checked;
+                avatarVisibilityToggle.disabled=true;
+                try{
+                  const result=await api("/api/v1/players/me/avatar-visibility",{method:"PATCH",body:{visible:avatarVisibilityToggle.checked}});
+                  avatarVisibilityToggle.checked=!!result.avatar_visible;
+                  if(avatarVisibilityStatus)avatarVisibilityStatus.textContent=avatarVisibilityToggle.checked?"Аватар виден другим игрокам":"Аватар скрыт от других игроков";
+                }catch(error){
+                  avatarVisibilityToggle.checked=previous;
+                  if(avatarVisibilityStatus)avatarVisibilityStatus.textContent="Не удалось сохранить настройку";
+                }finally{avatarVisibilityToggle.disabled=false;}
+              });
+            }
+          }
           const rating = data.primary_rating || {};
           renderProfileRatings(data.ratings);
           const statsNode=document.querySelector("#view-profile .stats"),ratingsTitle=document.querySelector("#view-profile .profile-ratings-title"),ratingsNode=$("profile-ratings-list");
@@ -10901,4 +10929,10 @@ body.admin-theme nav:before{
 #view-tournaments .vx-tour-create-panel .tournament-btn{width:100%;min-height:46px;margin-top:12px;border:1px solid #f04b54;border-radius:10px;background:linear-gradient(110deg,#b91f2a,#681219);color:#fff;font-weight:950}
 #view-tournaments .vx-tour-create-panel .tournament-btn:disabled{opacity:.55}
 @media(max-width:440px){#view-tournaments .vx-tour-create-modal{padding:9px}#view-tournaments .vx-tour-create-panel{max-height:94vh;padding:14px}}
+</style>
+<style id="vortex-avatar-privacy-style">
+.vortex-avatar-privacy-card{margin-top:0;align-items:center}
+.vortex-avatar-privacy-card .vortex-sound-toggle{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.vortex-avatar-privacy-card .vortex-sound-toggle input{accent-color:#e44750;width:18px;height:18px}
+.vortex-avatar-privacy-card .language-card-copy small{display:block}
 </style>
