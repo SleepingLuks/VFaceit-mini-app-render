@@ -3408,6 +3408,26 @@
           ...(body === undefined ? {} : { body })
         });
       }
+      const partyShareButton=$("party-share-invite");
+      partyShareButton?.addEventListener("click",async()=>{
+        if(partyShareButton.disabled)return;
+        partyShareButton.disabled=true;
+        const oldText=partyShareButton.textContent;
+        partyShareButton.textContent="СОЗДАЁМ ПРИГЛАШЕНИЕ…";
+        try{
+          const result=await socialCall("/party/share-link","POST",{mode:selectedMatchMode||""});
+          const message="⚡ Тебя приглашают в команду VORTEX!\nНажми, чтобы посмотреть приглашение и присоединиться:";
+          const shareUrl="https://t.me/share/url?url="+encodeURIComponent(result.share_url)+"&text="+encodeURIComponent(message);
+          if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
+          else if(navigator.share)await navigator.share({title:"Приглашение в VORTEX PARTY",text:message,url:result.share_url});
+          else if(navigator.clipboard?.writeText){
+            await navigator.clipboard.writeText(result.share_url);
+            status.textContent="Ссылка-приглашение скопирована. Отправь её другу.";
+          }else throw new Error("Не удалось открыть отправку приглашения.");
+          status.textContent="Приглашение готово · ссылка действует 24 часа.";
+        }catch(error){status.textContent=formatApiError(error);}
+        finally{partyShareButton.disabled=false;partyShareButton.textContent=oldText;}
+      });
       let playerActionsModal = null;
       function closePlayerActions() { if (playerActionsModal) { playerActionsModal.remove(); playerActionsModal = null; } }
       document.addEventListener("pointerdown",event=>{
