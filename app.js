@@ -3025,6 +3025,7 @@ var loadMatches = null;
         if(!wasQueued && matchActiveSnapshot){showApiError(new Error("У тебя уже есть активный матч."));return;}
         matchSearchInFlight=true;
         matchSearchStartedAt=Date.now();
+        const queueLobbySlot=(selectedMatchMode==="4v4"||selectedMatchMode==="5v5")?Number(selectedLobbySlot??1):0;
         if(wasQueued){
           matchQueueSnapshot=null;
         }else{
@@ -3032,7 +3033,7 @@ var loadMatches = null;
           const currentName=$("player-name")?.textContent?.trim()||"Игрок";const myName=/^(Загрузка профиля|Игрок)$/i.test(currentName)?"Игрок":currentName;
           matchQueueSnapshot={
             mode:selectedMatchMode,
-            lobby_slot:selectedLobbySlot,
+            lobby_slot:queueLobbySlot,
             joined_at:new Date().toISOString(),
             players:1,
             required:({"1v1":2,"4v4":8,"5v5":10,"melee1v1":2,"melee2v2":4})[selectedMatchMode]||2,
@@ -3050,7 +3051,7 @@ var loadMatches = null;
           }else{
             const result=await api("/api/v1/matches/queue",{
               method:"POST",
-              body:{mode:selectedMatchMode,lobby_slot:selectedLobbySlot}
+              body:{mode:selectedMatchMode,lobby_slot:queueLobbySlot}
             });
             if(result.matched){
               matchOfferSnapshot={pending:true};
@@ -3061,7 +3062,7 @@ var loadMatches = null;
             }else{
               matchQueueSnapshot={
                 mode:result.mode||selectedMatchMode,
-                lobby_slot:selectedLobbySlot,
+                lobby_slot:queueLobbySlot,
                 joined_at:new Date().toISOString(),
                 players:Number(result.players||1),
                 required:Number(result.required||matchQueueSnapshot?.required||2),
