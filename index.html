@@ -12,6 +12,14 @@
   <script src="./api-config.js?v=20261206-8"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>
+    // VORTEX requires Telegram WebApp initData; redirect ordinary browsers to the bot entry point.
+    window.setTimeout(function(){
+      if (!window.Telegram?.WebApp?.initData) {
+        window.location.replace("https://t.me/VFaceitBot?start=vortex");
+      }
+    }, 0);
+  </script>
+  <script>
 (() => {
   const showBootError = (message) => {
     const status = document.getElementById("api-status");
