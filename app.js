@@ -2561,7 +2561,7 @@
         panel.hidden=!queued&&!offered;
         if(panel.hidden)return;
         const mode=queue?.mode||offer?.mode||selectedMatchMode||"1v1";
-        const labels={"1v1":"1×1 · BOMB","4v4":"4×4 · BOMB","5v5":"5×5 · BOMB","melee1v1":"РЕЗНЯ · 1×1","melee2v2":"РЕЗНЯ · 2×2"};
+        const labels={"1v1":"1×1 · COMPACT","4v4":"4×4 · BOMB","5v5":"5×5 · BOMB","melee1v1":"РЕЗНЯ · 1×1","melee2v2":"РЕЗНЯ · 2×2"};
         const required=Math.max(1,Number(queue?.required||({"1v1":2,"4v4":8,"5v5":10,"melee1v1":2,"melee2v2":4})[mode]||2));
         const found=Math.max(0,Number(queue?.players||queue?.found_players?.length||1));
         const started=Number(matchSearchStartedAt||Date.parse(queue?.joined_at||"")||Date.now());
