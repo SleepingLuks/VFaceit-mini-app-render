@@ -101,7 +101,7 @@
           const data=await response.json().catch(()=>({}));
           if(!response.ok)throw new Error(data.detail||"Не удалось создать приглашение.");
           const message="⚡ VORTEX · MATCH INVITATION\\n━━━━━━━━━━━━━━\\n🎮 РЕЖИМ: "+currentMode()+"\\n👑 КАПИТАН: "+(window.Telegram?.WebApp?.initDataUnsafe?.user?.username||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||"VORTEX PLAYER")+"\\n\\nТебя ждут в поиске соперников. Открой приглашение и присоединяйся к матчу.\\n━━━━━━━━━━━━━━";
-          const inviteUrl=String(data.share_url||"").replace(/https?:\\/\\/t\\.me\\/[^/?#]+/i,"https://t.me/BS_FACEI_BOT");
+          const inviteUrl=String(data.share_url||"").replace(/https?:\\/\\/t\\.me\\/[^/?#]+/i,"https://t.me/VFaceitBot");
           if(!inviteUrl)throw new Error("Сервер не вернул ссылку приглашения.");
           const share="https://t.me/share/url?url="+encodeURIComponent(inviteUrl)+"&text="+encodeURIComponent(message);
           if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(share);
