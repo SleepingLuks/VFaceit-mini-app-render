@@ -13,6 +13,9 @@ var loadMatches = null;
       let matchActiveSnapshot = null;
       let matchSearchInFlight = false;
       let matchSearchStartedAt = 0;
+      let matchQueueAttemptInFlight = false;
+      let siteVetoRequestInFlight = false;
+      let siteVetoRenderKey = "";
       let selectedLobbySlot = null;
       let lastPartySyncAt = 0;
       let selectedMatchMode = "1v1";
@@ -1945,6 +1948,79 @@ var loadMatches = null;
         if(!playVortexMatchTone())updateVortexSoundStatus("Матч найден, но звук заблокирован — нажми «Проверить звук»");
         else updateVortexSoundStatus("Звук уведомления воспроизведён");
       }
+      async function renderSiteMapVeto(offer,panel){
+        if(!offer||!panel||!["4v4","5v5"].includes(String(offer.mode)))return;
+        if(siteVetoRequestInFlight)return;
+        siteVetoRequestInFlight=true;
+        try{
+          const data=await api("/api/v1/matches/"+Number(offer.match_id)+"/veto");
+          let section=panel.querySelector("#vortex-site-veto");
+          if(!section){section=document.createElement("section");section.id="vortex-site-veto";section.className="vortex-site-veto";panel.append(section);}
+          const key=JSON.stringify({status:data.status,current_team:data.current_team,current_commander:data.current_commander,is_commander:data.is_commander,selected_map:data.selected_map,bans:data.bans,maps:data.maps});
+          if(key===siteVetoRenderKey)return;
+          siteVetoRenderKey=key;section.replaceChildren();
+          const heading=document.createElement("div");heading.className="vortex-site-veto-head";
+          const title=document.createElement("strong");title.textContent="BAN / PICK · "+(offer.mode==="5v5"?"5×5":"4×4");
+          const phase=document.createElement("span");phase.textContent=data.status==="finished"?"КАРТА ВЫБРАНА":data.status==="waiting"?"ПОДГОТОВКА":"БАН КАРТ";
+          heading.append(title,phase);section.append(heading);
+          const caption=document.createElement("p");caption.className="vortex-site-veto-caption";
+          if(data.status==="finished")caption.textContent="Финальная карта: "+(data.selected_map||"не определена");
+          else if(data.status==="waiting")caption.textContent="Ожидаем готовности состава и капитанов.";
+          else{
+            const captain=(offer.players||[]).find(p=>Number(p.user_id)===Number(data.current_commander));
+            caption.textContent=data.is_commander?"ТВОЯ ОЧЕРЕДЬ · выбери карту для бана.":"Ход команды "+(data.current_team===1?"A":"B")+" · капитан: "+(captain?.nickname||"назначенный капитан")+".";
+          }
+          section.append(caption);
+          if(Array.isArray(data.bans)&&data.bans.length){
+            const history=document.createElement("div");history.className="vortex-site-veto-history";
+            data.bans.forEach(item=>{const chip=document.createElement("span");chip.textContent="BAN "+item.ban_order+" · "+item.map_name;history.append(chip);});section.append(history);
+          }
+          if(data.status==="banning"&&Array.isArray(data.maps)){
+            const grid=document.createElement("div");grid.className="vortex-site-veto-grid";
+            data.maps.forEach(map=>{
+              const card=document.createElement("div");card.className="vortex-site-veto-map"+(map.banned?" is-banned":"");
+              const image=document.createElement("div");image.className="vortex-site-veto-map-placeholder";image.setAttribute("aria-hidden","true");
+              const name=document.createElement("strong");name.textContent=map.name;card.append(image,name);
+              if(map.banned){const banned=document.createElement("small");banned.textContent="ЗАБАНЕНА";card.append(banned);}
+              else if(data.is_commander){
+                const ban=document.createElement("button");ban.type="button";ban.textContent="BAN";
+                ban.addEventListener("click",async()=>{
+                  if(siteVetoRequestInFlight)return;siteVetoRequestInFlight=true;ban.disabled=true;
+                  try{await api("/api/v1/matches/"+Number(offer.match_id)+"/veto/ban",{method:"POST",body:{map_index:Number(map.index)}});siteVetoRenderKey="";await loadMatchOffer();}
+                  catch(error){caption.textContent=formatApiError(error);ban.disabled=false;}
+                  finally{siteVetoRequestInFlight=false;}
+                });card.append(ban);
+              }else{const wait=document.createElement("small");wait.textContent="ОЖИДАНИЕ КАПИТАНА";card.append(wait);}
+              grid.append(card);
+            });section.append(grid);
+          }
+        }catch(error){
+          let section=panel.querySelector("#vortex-site-veto");
+          if(!section){section=document.createElement("section");section.id="vortex-site-veto";section.className="vortex-site-veto";panel.append(section);}
+          section.textContent="Ban/Pick загружается: "+formatApiError(error);
+        }finally{siteVetoRequestInFlight=false;}
+      }
+
+      async function pollMiniAppMatchmaking(){
+        if(document.hidden||$("view-matches")?.hidden)return;
+        try{
+          await loadMatches();
+          if(matchQueueSnapshot&&!matchOfferSnapshot&&!matchQueueAttemptInFlight){
+            matchQueueAttemptInFlight=true;
+            try{
+              const result=await api("/api/v1/matches/queue/attempt",{method:"POST",body:{}});
+              if(result?.matched){matchQueueSnapshot=null;status.textContent="Матч найден. Открываем лобби VORTEX.";}
+              else if(result?.queued){matchQueueSnapshot={...matchQueueSnapshot,players:Number(result.players||matchQueueSnapshot.players||1),required:Number(result.required||matchQueueSnapshot.required||2)};}
+              else if(result?.queued===false){matchQueueSnapshot=null;}
+            }catch(error){console.warn("[VORTEX] matchmaking poll:",error);}
+            finally{matchQueueAttemptInFlight=false;}
+          }
+          await loadMatchOffer();
+        }catch(error){console.warn("[VORTEX] lobby poll:",error);}
+      }
+      setInterval(pollMiniAppMatchmaking,2500);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollMiniAppMatchmaking();});
+
       async function loadMatchOffer(){
         if(matchOfferActionInFlight||matchOfferRequestInFlight)return;
         const panel=$("match-acceptance-panel");if(!panel)return;
@@ -1962,6 +2038,11 @@ var loadMatches = null;
             return;
           }
           matchOfferSnapshot=offer;
+          // A found match is presented in the Mini App, not in a Telegram chat.
+          if($("view-matches")?.hidden){
+            document.querySelector('[data-tab="matches"]')?.click();
+          }
+          showMatchesPage("lobby");
           if(String(lastMatchOfferSignalId)!==String(offer.match_id)){
             lastMatchOfferSignalId=offer.match_id;
             signalMatchFound();
@@ -1969,6 +2050,7 @@ var loadMatches = null;
           const renderKey=JSON.stringify({match_id:offer.match_id,mode:offer.mode,match_status:offer.match_status,room:offer.room||null,my_status:offer.my_status,players:offer.players||[]});
           if(renderKey===lastMatchOfferRenderKey){
             panel.hidden=false;
+            if(offer.match_status==="pending") await renderSiteMapVeto(offer,panel);
             syncMatchSearchButton();
             return;
           }
@@ -2030,6 +2112,7 @@ var loadMatches = null;
               roomBox.append(wait);
             }
             panel.append(roomBox);
+            await renderSiteMapVeto(offer,panel);
           }
 
           if(offer.match_status==="pending"){
@@ -3085,9 +3168,10 @@ var loadMatches = null;
             if(result.matched){
               matchOfferSnapshot={pending:true};
               matchQueueSnapshot=null;
-              status.textContent=result.message||"Матч найден! Проверь сообщения от бота.";
+              status.textContent=result.message||"Матч найден. Открываем лобби VORTEX.";
               try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
               syncMatchSearchButton();
+              await loadMatchOffer();
             }else{
               matchQueueSnapshot={
                 mode:result.mode||selectedMatchMode,
