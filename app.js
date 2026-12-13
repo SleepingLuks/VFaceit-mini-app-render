@@ -1461,7 +1461,7 @@
                     const share=document.createElement("button");share.type="button";share.className="social-btn";share.textContent="ПОДЕЛИТЬСЯ ИТОГАМИ";
                     share.addEventListener("click",()=>{
                       const summary=card.season.name+" · VORTEX FACEIT\n"+(stats?("ELO "+stats.elo+" · "+stats.matches+" матчей · "+stats.wins+" побед · "+(card.place?"место #"+card.place:"")):"Первый сезонный матч впереди");
-                      const url="https://t.me/share/url?url="+encodeURIComponent("https://t.me/BS_FACEI_BOT")+"&text="+encodeURIComponent(summary);
+                      const url="https://t.me/share/url?url="+encodeURIComponent("https://t.me/VFaceitBot")+"&text="+encodeURIComponent(summary);
                       if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");
                     });
                     detail.append(share);
@@ -3395,7 +3395,7 @@
           const share=document.createElement("button");share.type="button";share.className="social-btn";share.textContent="ПОДЕЛИТЬСЯ ИТОГАМИ";
           share.addEventListener("click",()=>{
             const summary=(data.name||"Сезон")+" · VORTEX FACEIT\\n"+(champ?("Чемпион: "+champ.nickname+" · "+champ.elo+" ELO"):"Сыграй первый матч");
-            const url="https://t.me/share/url?url="+encodeURIComponent("https://t.me/BS_FACEI_BOT")+"&text="+encodeURIComponent(summary);
+            const url="https://t.me/share/url?url="+encodeURIComponent("https://t.me/VFaceitBot")+"&text="+encodeURIComponent(summary);
             if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");
           });box.append(share);
           renderSeasonBoard();
