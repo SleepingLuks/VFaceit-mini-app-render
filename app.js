@@ -3313,7 +3313,7 @@ var loadMatches = null;
           const inviter=$("player-name")?.textContent?.trim()||tg?.initDataUnsafe?.user?.first_name||"Игрок VORTEX";
           const modeLabel=matchModeLabels[selectedMatchMode]||selectedMatchMode||"СВОБОДНЫЙ РЕЖИМ";
           const rawInviteUrl=String(result.share_url||"");
-          const inviteUrl=new URL(rawInviteUrl);
+          const inviteUrl=new URL(rawInviteUrl,"https://t.me");
           const params=new URLSearchParams(inviteUrl.search);
           let startParam=params.get("startapp")||params.get("start")||"";
           if(!startParam){
@@ -3328,7 +3328,7 @@ var loadMatches = null;
           if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
           else if(navigator.share)await navigator.share({title:"VORTEX · Приглашение в команду",text:message});
           else if(navigator.clipboard?.writeText){
-            await navigator.clipboard.writeText(result.share_url);
+            await navigator.clipboard.writeText(directInviteUrl);
             status.textContent="Ссылка-приглашение скопирована. Отправь её другу.";
           }else throw new Error("Не удалось открыть отправку приглашения.");
           status.textContent="Приглашение готово · ссылка действует 24 часа.";
