@@ -2812,6 +2812,23 @@
             empty.append(mark,label);rosterTarget.append(empty);
           }
         }
+        let inviteButton=$("match-search-invite");
+        if(!inviteButton){
+          inviteButton=document.createElement("button");
+          inviteButton.id="match-search-invite";
+          inviteButton.type="button";
+          inviteButton.textContent="↗  ПРИГЛАСИТЬ ИГРОКА В TELEGRAM";
+          inviteButton.style.cssText="display:block;width:100%;margin-top:12px;padding:13px 14px;border:1px solid rgba(173,143,245,.55);border-radius:12px;background:linear-gradient(110deg,rgba(112,75,177,.42),rgba(38,112,137,.32));color:#eee5ff;font:900 10px Inter,system-ui,sans-serif;letter-spacing:.06em";
+          inviteButton.addEventListener("click",()=>{
+            const inviteMode=queue.mode||selectedMatchMode||"1v1";
+            const inviteLabel=matchModeLabels[inviteMode]||inviteMode;
+            const message="⚡ VORTEX · ПРИГЛАШЕНИЕ В МАТЧ\n━━━━━━━━━━━━━━\n🎮 РЕЖИМ: "+inviteLabel+"\n👥 Идёт поиск соперников. Заходи в VORTEX и выбирай этот же режим — найдём матч вместе!\n━━━━━━━━━━━━━━";
+            const shareUrl="https://t.me/share/url?url="+encodeURIComponent("https://t.me/VFaceitBot")+"&text="+encodeURIComponent(message);
+            if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
+            else window.open(shareUrl,"_blank","noopener");
+          });
+        }
+        if(inviteButton.parentElement!==panel)panel.append(inviteButton);
       }
       function updatePartySyncTimer(){
         const target=$("party-sync-indicator");if(!target)return;
