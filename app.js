@@ -2949,45 +2949,51 @@ var loadMatches = null;
         const isQueueInvite=rawStart.startsWith("queue_");
         const isPartyInvite=rawStart.startsWith("party_");
         if(!isQueueInvite&&!isPartyInvite)return;
-        const token=rawStart.slice(isQueueInvite?6:6);
+        const token=rawStart.slice(6);
         if(!token||token.length>64)return;
-        // Открываем именно раздел матчей, а не оставляем приглашённого на главной странице.
+        partyShareStartParamHandled=true;
         document.querySelector('[data-tab="matches"]')?.click();
-        showMatchesPage("home");
+        showMatchesPage("lobby");
         const card=document.createElement("div");
         card.className="match-invite-card party-share-invite-card";
         const info=document.createElement("div");
         const title=document.createElement("strong");
-        title.textContent=isQueueInvite?"ПОДКЛЮЧАЕМ К ПОИСКУ МАТЧА":"ОТКРЫВАЕМ ПРИГЛАШЕНИЕ В PARTY";
+        title.textContent="⚔️ ТЕБЯ ПРИГЛАШАЮТ В VORTEX";
         const detail=document.createElement("small");
-        detail.textContent="VORTEX · проверяем приглашение…";
-        info.append(title,detail);card.append(info);target.prepend(card);
-        try{
-          if(isQueueInvite){
-            const preview=await api("/api/v1/matches/queue/share/"+encodeURIComponent(token));
-            detail.textContent=(preview.leader_name||"Игрок VORTEX")+" · "+(matchModeLabels[preview.mode]||preview.mode)+" · "+preview.players+"/"+preview.required+" игроков";
-            const result=await api("/api/v1/matches/queue/share/"+encodeURIComponent(token)+"/accept",{method:"POST",body:{}});
+        detail.textContent="Проверяем приглашение…";
+        info.append(title,detail);
+        const actions=document.createElement("div");
+        actions.className="match-invite-actions";
+        card.append(info,actions);
+        target.prepend(card);
+        const accept=makeActionButton("ПРИНЯТЬ ПРИГЛАШЕНИЕ",async()=>{
+          accept.disabled=true;accept.textContent="ПОДКЛЮЧАЕМ…";
+          try{
+            if(isQueueInvite){
+              const result=await api("/api/v1/matches/queue/share/"+encodeURIComponent(token)+"/accept",{method:"POST",body:{}});
+              status.textContent=result.message||"Ты присоединился к поиску матча.";
+            }else{
+              await socialCall("/party/share/"+encodeURIComponent(token)+"/accept","POST",{});
+              await renderMatchTeam();await loadPartyChat();
+              status.textContent="Ты присоединился к PARTY. Лобби уже открыто.";
+            }
             card.remove();
-            status.textContent=result.message||"Ты присоединился к поиску матча.";
-          }else{
-            const preview=await socialCall("/party/share/"+encodeURIComponent(token),"GET");
-            detail.textContent=(preview.leader_name||"Игрок VORTEX")+" · "+(matchModeLabels[preview.mode]||"VORTEX PARTY")+" · "+preview.members+"/"+preview.max_size;
-            title.textContent="ПОДКЛЮЧАЕМ К ЛОББИ";
-            await socialCall("/party/share/"+encodeURIComponent(token)+"/accept","POST",{});
-            card.remove();
-            await renderMatchTeam();
-            await loadPartyChat();
-            status.textContent="Ты присоединился к PARTY. Лобби уже открыто.";
+            try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+          }catch(error){
+            accept.disabled=false;accept.textContent="ПОВТОРИТЬ ПРИНЯТИЕ";
+            detail.textContent=formatApiError(error);
           }
-          partyShareStartParamHandled=true;
-          try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+        });
+        const decline=makeActionButton("ОТКЛОНИТЬ",()=>{card.remove();status.textContent="Приглашение отклонено.";});
+        actions.append(accept,decline);
+        try{
+          const preview=isQueueInvite?await api("/api/v1/matches/queue/share/"+encodeURIComponent(token)):await socialCall("/party/share/"+encodeURIComponent(token),"GET");
+          const inviter=preview.leader_name||"Игрок VORTEX";
+          const mode=matchModeLabels[preview.mode]||preview.mode||"VORTEX PARTY";
+          detail.textContent=isQueueInvite?inviter+" · "+mode+" · "+preview.players+"/"+preview.required+" игроков":inviter+" · "+mode+" · "+preview.members+"/"+preview.max_size+" игроков";
         }catch(error){
-          partyShareStartParamHandled=true;
-          title.textContent="НЕ УДАЛОСЬ ВСТУПИТЬ";
           detail.textContent=formatApiError(error);
-          const retry=makeActionButton("ПОВТОРИТЬ",()=>{partyShareStartParamHandled=false;card.remove();loadPartyShareInvite(target);});
-          const close=makeActionButton("ЗАКРЫТЬ",()=>card.remove());
-          const actions=document.createElement("div");actions.className="match-invite-actions";actions.append(retry,close);card.append(actions);
+          accept.disabled=true;accept.textContent="ПРИГЛАШЕНИЕ НЕДЕЙСТВИТЕЛЬНО";
         }
       }
       let matchInvitePollBusy=false;
@@ -3306,9 +3312,19 @@ var loadMatches = null;
           const result=await socialCall("/party/share-link","POST",{mode:selectedMatchMode||""});
           const inviter=$("player-name")?.textContent?.trim()||tg?.initDataUnsafe?.user?.first_name||"Игрок VORTEX";
           const modeLabel=matchModeLabels[selectedMatchMode]||selectedMatchMode||"СВОБОДНЫЙ РЕЖИМ";
-          const message="⚡ VORTEX  /  PARTY INVITE\n\n🎮  "+modeLabel+"\n👤  "+inviter+"\n\nТебя зовут в команду. Присоединяйся — соберём состав и найдём матч вместе.\n\n━━━━━━━━━━━━━━━━\n🔗 ВСТУПИТЬ В PARTY\n"+result.share_url+"\n━━━━━━━━━━━━━━━━\nVORTEX FACEIT · PLAY TO WIN";
-          // Ссылка находится только внутри сообщения — без отдельного URL-блока сверху.
-          const shareUrl="https://t.me/share/url?text="+encodeURIComponent(message);
+          const rawInviteUrl=String(result.share_url||"");
+          const inviteUrl=new URL(rawInviteUrl);
+          const params=new URLSearchParams(inviteUrl.search);
+          let startParam=params.get("startapp")||params.get("start")||"";
+          if(!startParam){
+            const tokenMatch=rawInviteUrl.match(/(?:party_|\/)([A-Za-z0-9_-]{8,64})$/);
+            if(tokenMatch)startParam="party_"+tokenMatch[1];
+          }
+          if(startParam&&!startParam.startsWith("party_"))startParam="party_"+startParam;
+          if(!startParam||!/^party_[A-Za-z0-9_-]{8,64}$/.test(startParam))throw new Error("Сервер не вернул корректный токен приглашения.");
+          const directInviteUrl="https://t.me/VFaceitBot?startapp="+encodeURIComponent(startParam);
+          const message="⚔️ VORTEX FACEIT · ПРИГЛАШЕНИЕ\\n\\n"+inviter+" зовёт тебя в команду.\\nРежим: "+modeLabel+"\\n\\nНажми ссылку, чтобы сразу открыть VORTEX FACEIT в Telegram и принять приглашение:\\n"+directInviteUrl;
+          const shareUrl="https://t.me/share/url?url="+encodeURIComponent(directInviteUrl)+"&text="+encodeURIComponent("⚔️ Тебя приглашают в VORTEX FACEIT · "+modeLabel);
           if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
           else if(navigator.share)await navigator.share({title:"VORTEX · Приглашение в команду",text:message});
           else if(navigator.clipboard?.writeText){
