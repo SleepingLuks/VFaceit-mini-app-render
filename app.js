@@ -2551,6 +2551,7 @@
         document.addEventListener("keydown",onKey);
       }
       let selectedMatchMode = "1v1";
+      let matchPartyLoaded = false;
       function updatePartySyncTimer(){
         const target=$("party-sync-indicator");if(!target)return;
         const count=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members.length:1;
