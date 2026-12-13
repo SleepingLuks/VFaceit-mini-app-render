@@ -2641,22 +2641,44 @@ var loadMatches = null;
         const panel=$("match-search-status");if(!panel)return;
         const queue=typeof matchQueueSnapshot!=="undefined"?matchQueueSnapshot:null;
         const offer=typeof matchOfferSnapshot!=="undefined"?matchOfferSnapshot:null;
-        const active=typeof matchActiveSnapshot!=="undefined"?matchActiveSnapshot:null;
         const queued=Boolean(queue),offered=Boolean(offer);
         panel.hidden=!queued&&!offered;
         if(panel.hidden)return;
         const mode=queue?.mode||offer?.mode||selectedMatchMode||"1v1";
         const labels={"1v1":"1×1 · COMPACT","4v4":"4×4 · BOMB","5v5":"5×5 · BOMB","melee1v1":"РЕЗНЯ · 1×1","melee2v2":"РЕЗНЯ · 2×2"};
-        const required=Math.max(1,Number(queue?.required||({"1v1":2,"4v4":8,"5v5":10,"melee1v1":2,"melee2v2":4})[mode]||2));
-        const found=Math.max(0,Number(queue?.players||queue?.found_players?.length||1));
-        const started=Number(matchSearchStartedAt||Date.parse(queue?.joined_at||"")||Date.now());
-        const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
-        const timer=$("match-search-timer");if(timer)timer.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
-        const state=$("match-search-state");if(state)state.textContent=offered?"VORTEX MATCHMAKING · МАТЧ НАЙДЕН":"VORTEX MATCHMAKING · ПОИСК АКТИВЕН";
+        const teamSize=({"1v1":1,"4v4":4,"5v5":5,"melee1v1":1,"melee2v2":2})[mode]||1;
+        const required=Math.max(2,Number(queue?.required||({"1v1":2,"4v4":8,"5v5":10,"melee1v1":2,"melee2v2":4})[mode]||2));
+        const players=Array.isArray(queue?.found_players)?queue.found_players:[];
+        const found=Math.max(0,Number(queue?.players||players.length||1));
         const modeNode=$("match-search-mode");if(modeNode)modeNode.textContent=labels[mode]||mode;
-        const countNode=$("match-search-count");if(countNode)countNode.textContent=Math.min(found,required)+" / "+required;
-        const fill=$("match-search-progress-fill");if(fill)fill.style.width=(offered?100:Math.min(100,found/required*100))+"%";
-        const foundNode=$("match-search-found");if(foundNode){const players=Array.isArray(queue?.found_players)?queue.found_players:[];foundNode.textContent=players.map(p=>p?.nickname||"Игрок").join(" · ");}
+        const state=$("match-search-state");if(state)state.textContent=offered?"МАТЧ НАЙДЕН":"ПОИСК СОПЕРНИКОВ";
+        const count=$("match-search-count");if(count)count.textContent="Найдено "+Math.min(found,required)+" из "+required+" игроков";
+        const note=$("match-search-found");if(note)note.textContent=offered?"СОПЕРНИК НАЙДЕН":"ПОИСК ПРОДОЛЖАЕТСЯ";
+        const partyMembers=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members:[];
+        const myId=Number(tg?.initDataUnsafe?.user?.id||0);
+        const ownName=$("player-name")?.textContent?.trim()||"Игрок";
+        const ownMembers=partyMembers.length?partyMembers:[{user_id:myId,nickname:ownName}];
+        const ownIds=new Set(ownMembers.map(p=>Number(p.user_id)));
+        const opponents=players.filter(p=>!ownIds.has(Number(p?.user_id)));
+        const fillTeam=(id,items,size,emptyLabel)=>{
+          const target=$(id);if(!target)return;
+          target.replaceChildren();
+          items.slice(0,size).forEach(player=>{
+            const row=document.createElement("div");row.className="legacy-match-player";
+            const name=document.createElement("span");name.textContent=player?.nickname||"Игрок";
+            const status=document.createElement("small");status.textContent=player?.status==="accepted"?"ГОТОВ":"В ОЧЕРЕДИ";
+            row.append(name,status);target.append(row);
+          });
+          for(let i=Math.min(items.length,size);i<size;i++){
+            const row=document.createElement("div");row.className="legacy-match-player is-empty";
+            row.textContent=emptyLabel;target.append(row);
+          }
+        };
+        fillTeam("match-search-team-a",ownMembers,teamSize,"СВОБОДНОЕ МЕСТО");
+        fillTeam("match-search-team-b",opponents,teamSize,"СВОБОДНОЕ МЕСТО");
+        const aCount=$("match-team-a-count");if(aCount)aCount.textContent=Math.min(ownMembers.length,teamSize)+"/"+teamSize;
+        const bCount=$("match-team-b-count");if(bCount)bCount.textContent=Math.min(opponents.length,teamSize)+"/"+teamSize;
+        const wait=$("match-search-wait");if(wait)wait.textContent=offered?"МАТЧ НАЙДЕН · ПОДТВЕРДИ УЧАСТИЕ":"ОЖИДАНИЕ СОПЕРНИКА";
       }
       setInterval(()=>{updateMatchSearchStatus();updatePartySyncTimer();},1000);
       function syncMatchSearchButton(){
