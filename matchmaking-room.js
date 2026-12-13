@@ -81,7 +81,7 @@
   }
   function currentMode(){
     const mode=modeKey();
-    return ({ "1v1":"1×1 BOMB","4v4":"4×4 BOMB","5v5":"5×5 BOMB","melee1v1":"РЕЗНЯ 1×1","melee2v2":"РЕЗНЯ 2×2" })[mode]||"1×1 BOMB";
+    return ({ "1v1":"1×1 COMPACT","4v4":"4×4 BOMB","5v5":"5×5 BOMB","melee1v1":"РЕЗНЯ 1×1","melee2v2":"РЕЗНЯ 2×2" })[mode]||"1×1 COMPACT";
   }
   function makePlayer(name,meta,empty=false){
     const card=document.createElement("div");card.className="mm-player"+(empty?" empty":"");
@@ -96,7 +96,7 @@
       invite.setAttribute("aria-label","Поделиться приглашением в матч через Telegram");
       invite.addEventListener("click",event=>{
         event.stopPropagation();
-        const message="⚡ VORTEX · ПРИГЛАШЕНИЕ В МАТЧ\n━━━━━━━━━━━━━━━━━━\n🎮 РЕЖИМ: "+currentMode()+"\n👥 Заходи в VORTEX и выбирай этот же режим — найдём матч вместе!\n━━━━━━━━━━━━━━━━━━\n🚀 @VFaceitBot";
+        const message="⚡ VORTEX · ПРИГЛАШЕНИЕ В МАТЧ\n━━━━━━━━━━━━━━━━━━\n🎮 РЕЖИМ: "+currentMode()+"\n━━━━━━━━━━━━━━━━━━\n🚀 @VFaceitBot";
         const shareUrl="https://t.me/share/url?url="+encodeURIComponent("https://t.me/VFaceitBot")+"&text="+encodeURIComponent(message);
         if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(shareUrl);
         else window.open(shareUrl,"_blank","noopener");
