@@ -2362,3 +2362,6 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 .match-detail-player-row.is-you{border-color:rgba(174,137,238,.35);background:rgba(122,79,192,.12)}
 .match-detail-no-stats{color:#91869f;font-size:9px;line-height:1.5}
 @media(max-width:360px){.match-detail-player-row{font-size:8px;gap:3px;padding:8px 5px}.match-detail-player-row.is-header{font-size:7px}}
+/* Center the fallback initial when a player hides their avatar. */
+.player-list-avatar{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1!important;padding:0!important;box-sizing:border-box!important}
+.player-list-avatar>span{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;line-height:1!important;text-align:center!important;margin:0!important;padding:0!important}
