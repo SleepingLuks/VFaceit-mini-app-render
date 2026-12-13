@@ -5,6 +5,15 @@
       const $ = (id) => document.getElementById(id);
       // Доступность сайта нужна обработчикам инициализации; объявляем до любых вызовов bootstrap.
       let siteEnabled = true;
+      // Состояние matchmaking объявлено централизованно до обработчиков, которые читают его при запуске.
+      let matchQueueSnapshot = null;
+      let matchOfferSnapshot = null;
+      let matchActiveSnapshot = null;
+      let matchSearchInFlight = false;
+      let matchSearchStartedAt = 0;
+      let selectedLobbySlot = null;
+      let lastPartySyncAt = 0;
+      let selectedMatchMode = "1v1";
       // Язык интерфейса: ручной выбор сохраняется, автоматический берётся из Telegram.
       const languageSelect = $("vortex-language");
       const languageStorageKey = "vortex-language";
@@ -2550,7 +2559,6 @@
         activeMatchReportDialog=overlay;
         document.addEventListener("keydown",onKey);
       }
-      let selectedMatchMode = "1v1";
       let matchPartyLoaded = false;
       function updatePartySyncTimer(){
         const target=$("party-sync-indicator");if(!target)return;
