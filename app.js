@@ -2923,62 +2923,48 @@ var loadMatches = null;
       async function loadPartyShareInvite(target){
         if(partyShareStartParamHandled)return;
         const rawStart=String(tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("tgWebAppStartParam")||"");
-        if(rawStart.startsWith("queue_")){
-          const token=rawStart.slice(6);
-          if(!token||token.length>64)return;
-          try{
-            const preview=await api("/api/v1/matches/queue/share/"+encodeURIComponent(token));
-            partyShareStartParamHandled=true;
-            const card=document.createElement("div");card.className="match-invite-card party-share-invite-card";
-            const info=document.createElement("div");
-            const title=document.createElement("strong");title.textContent="ТЕБЯ ПРИГЛАШАЮТ В ПОИСК МАТЧА";
-            const detail=document.createElement("small");detail.textContent=(preview.leader_name||"Игрок VORTEX")+" · "+(matchModeLabels[preview.mode]||preview.mode)+" · "+preview.players+"/"+preview.required+" игроков";
-            info.append(title,detail);
-            const actions=document.createElement("div");actions.className="match-invite-actions";
-            actions.append(
-              makeActionButton("ПРИСОЕДИНИТЬСЯ К ПОИСКУ",async()=>{
-                const result=await api("/api/v1/matches/queue/share/"+encodeURIComponent(token)+"/accept",{method:"POST",body:{}});
-                card.remove();status.textContent=result.message||"Ты присоединился к поиску матча.";
-                try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
-              }),
-              makeActionButton("НЕ СЕЙЧАС",()=>{partyShareStartParamHandled=true;card.remove();})
-            );
-            card.append(info,actions);target.prepend(card);
-          }catch(error){
-            if(error?.status===404||error?.status===410||error?.status===409){
-              partyShareStartParamHandled=true;
-              const note=document.createElement("div");note.className="empty";note.textContent=formatApiError(error);target.prepend(note);
-            }
-          }
-          return;
-        }
-        if(!rawStart.startsWith("party_"))return;
-        const token=rawStart.slice(6);
+        const isQueueInvite=rawStart.startsWith("queue_");
+        const isPartyInvite=rawStart.startsWith("party_");
+        if(!isQueueInvite&&!isPartyInvite)return;
+        const token=rawStart.slice(isQueueInvite?6:6);
         if(!token||token.length>64)return;
+        // Открываем именно раздел матчей, а не оставляем приглашённого на главной странице.
+        document.querySelector('[data-tab="matches"]')?.click();
+        showMatchesPage("home");
+        const card=document.createElement("div");
+        card.className="match-invite-card party-share-invite-card";
+        const info=document.createElement("div");
+        const title=document.createElement("strong");
+        title.textContent=isQueueInvite?"ПОДКЛЮЧАЕМ К ПОИСКУ МАТЧА":"ОТКРЫВАЕМ ПРИГЛАШЕНИЕ В PARTY";
+        const detail=document.createElement("small");
+        detail.textContent="VORTEX · проверяем приглашение…";
+        info.append(title,detail);card.append(info);target.prepend(card);
         try{
-          const preview=await socialCall("/party/share/"+encodeURIComponent(token),"GET");
-          partyShareStartParamHandled=true;
-          const card=document.createElement("div");card.className="match-invite-card party-share-invite-card";
-          const info=document.createElement("div");
-          const title=document.createElement("strong");title.textContent="ТЕБЯ ПРИГЛАШАЮТ В PARTY";
-          const detail=document.createElement("small");detail.textContent=(preview.leader_name||"Игрок VORTEX")+" · "+(matchModeLabels[preview.mode]||"VORTEX PARTY")+" · "+preview.members+"/"+preview.max_size;
-          info.append(title,detail);
-          const actions=document.createElement("div");actions.className="match-invite-actions";
-          actions.append(
-            makeActionButton("ПРИНЯТЬ ПРИГЛАШЕНИЕ",async()=>{
-              await socialCall("/party/share/"+encodeURIComponent(token)+"/accept","POST",{});
-              card.remove();await renderMatchTeam();await loadMatchInvites();
-              try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
-              status.textContent="Ты присоединился к PARTY.";
-            }),
-            makeActionButton("НЕ СЕЙЧАС",()=>{partyShareStartParamHandled=true;card.remove();})
-          );
-          card.append(info,actions);target.prepend(card);
-        }catch(error){
-          if(error?.status===404||error?.status===410||error?.status===409){
-            partyShareStartParamHandled=true;
-            const note=document.createElement("div");note.className="empty";note.textContent=formatApiError(error);target.prepend(note);
+          if(isQueueInvite){
+            const preview=await api("/api/v1/matches/queue/share/"+encodeURIComponent(token));
+            detail.textContent=(preview.leader_name||"Игрок VORTEX")+" · "+(matchModeLabels[preview.mode]||preview.mode)+" · "+preview.players+"/"+preview.required+" игроков";
+            const result=await api("/api/v1/matches/queue/share/"+encodeURIComponent(token)+"/accept",{method:"POST",body:{}});
+            card.remove();
+            status.textContent=result.message||"Ты присоединился к поиску матча.";
+          }else{
+            const preview=await socialCall("/party/share/"+encodeURIComponent(token),"GET");
+            detail.textContent=(preview.leader_name||"Игрок VORTEX")+" · "+(matchModeLabels[preview.mode]||"VORTEX PARTY")+" · "+preview.members+"/"+preview.max_size;
+            title.textContent="ПОДКЛЮЧАЕМ К ЛОББИ";
+            await socialCall("/party/share/"+encodeURIComponent(token)+"/accept","POST",{});
+            card.remove();
+            await renderMatchTeam();
+            await loadPartyChat();
+            status.textContent="Ты присоединился к PARTY. Лобби уже открыто.";
           }
+          partyShareStartParamHandled=true;
+          try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+        }catch(error){
+          partyShareStartParamHandled=true;
+          title.textContent="НЕ УДАЛОСЬ ВСТУПИТЬ";
+          detail.textContent=formatApiError(error);
+          const retry=makeActionButton("ПОВТОРИТЬ",()=>{partyShareStartParamHandled=false;card.remove();loadPartyShareInvite(target);});
+          const close=makeActionButton("ЗАКРЫТЬ",()=>card.remove());
+          const actions=document.createElement("div");actions.className="match-invite-actions";actions.append(retry,close);card.append(actions);
         }
       }
       let matchInvitePollBusy=false;
