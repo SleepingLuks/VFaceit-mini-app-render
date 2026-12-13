@@ -39,7 +39,7 @@
     #vortex-mm-room .mm-player+.mm-player{margin-top:7px}
     #vortex-mm-room .mm-avatar{width:31px;height:31px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#9566ef,#3bb7c9);font-size:12px;font-weight:900}
     #vortex-mm-room .mm-player-info{min-width:0;flex:1}#vortex-mm-room .mm-player-info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}#vortex-mm-room .mm-player-info small{display:block;margin-top:4px;color:#9c96b0;font-size:7px}
-    #vortex-mm-room .mm-player.empty{border-style:dashed;opacity:1;flex-wrap:wrap}#vortex-mm-room .mm-player.empty .mm-avatar{opacity:.7}#vortex-mm-room .mm-invite-player{width:auto;flex:1 0 100%;margin-top:4px;padding:9px 7px;border:1px solid #8d70d8;border-radius:9px;background:rgba(117,80,190,.2);color:#d9caff;font-size:8px;letter-spacing:.05em}#vortex-mm-room .mm-invite-player:active{transform:scale(.98)}
+    #vortex-mm-room .mm-player.empty{border-style:dashed;border-color:rgba(151,124,202,.42);opacity:1;flex-wrap:wrap;background:linear-gradient(145deg,rgba(112,79,164,.10),rgba(255,255,255,.025))}#vortex-mm-room .mm-player.empty .mm-avatar{opacity:.85;background:linear-gradient(135deg,#57417e,#293b56)}#vortex-mm-room .mm-invite-player{width:auto;flex:1 0 100%;margin-top:5px;padding:12px 9px;border:1px solid rgba(176,145,245,.55);border-radius:11px;background:linear-gradient(110deg,rgba(113,75,177,.42),rgba(38,112,137,.32));color:#eee5ff;font-size:9px;font-weight:900;letter-spacing:.07em;box-shadow:0 5px 18px rgba(8,6,18,.2)}#vortex-mm-room .mm-invite-player:active{transform:scale(.98)}#vortex-mm-room .mm-invite-player:before{content:"↗";display:inline-block;margin-right:7px;font-size:12px}
     #vortex-mm-room .mm-actions{display:flex;justify-content:center;margin-top:16px}
     #vortex-mm-room button{width:100%;border:1px solid #9a79ed;border-radius:11px;padding:14px 20px;background:linear-gradient(110deg,#6541b4,#267f9b);color:white;font-size:10px;font-weight:900;letter-spacing:.08em}
     #vortex-mm-room button:disabled{opacity:.7;cursor:wait}
@@ -92,7 +92,7 @@
     info.append(title,note);card.append(avatar,info);
     if(empty){
       const invite=document.createElement("button");invite.type="button";invite.className="mm-invite-player";
-      invite.textContent="ПОДЕЛИТЬСЯ В TELEGRAM";invite.setAttribute("aria-label","Поделиться приглашением в матч через Telegram");
+      invite.textContent="ПРИГЛАСИТЬ В МАТЧ";invite.setAttribute("aria-label","Поделиться приглашением в матч через Telegram");
       invite.addEventListener("click",async event=>{
         event.stopPropagation();if(invite.disabled)return;
         invite.disabled=true;invite.textContent="СОЗДАЁМ ССЫЛКУ…";
@@ -100,8 +100,10 @@
           const response=await fetch(apiBase+"/api/v1/matches/queue/share-link",{method:"POST",headers:{...chatHeaders(),"Accept":"application/json"}});
           const data=await response.json().catch(()=>({}));
           if(!response.ok)throw new Error(data.detail||"Не удалось создать приглашение.");
-          const message="⚡ Тебя приглашают в поиск матча VORTEX!\\nРежим: "+currentMode()+"\\nНажми, чтобы присоединиться к тому же поиску:";
-          const share="https://t.me/share/url?url="+encodeURIComponent(data.share_url)+"&text="+encodeURIComponent(message);
+          const message="⚡ VORTEX · MATCH INVITATION\\n━━━━━━━━━━━━━━\\n🎮 РЕЖИМ: "+currentMode()+"\\n👑 КАПИТАН: "+(window.Telegram?.WebApp?.initDataUnsafe?.user?.username||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||"VORTEX PLAYER")+"\\n\\nТебя ждут в поиске соперников. Открой приглашение и присоединяйся к матчу.\\n━━━━━━━━━━━━━━";
+          const inviteUrl=String(data.share_url||"").replace(/https?:\\/\\/t\\.me\\/[^/?#]+/i,"https://t.me/BS_FACEI_BOT");
+          if(!inviteUrl)throw new Error("Сервер не вернул ссылку приглашения.");
+          const share="https://t.me/share/url?url="+encodeURIComponent(inviteUrl)+"&text="+encodeURIComponent(message);
           if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(share);
           else if(navigator.share)await navigator.share({title:"Приглашение в матч VORTEX",text:message,url:data.share_url});
           else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(data.share_url);$("mm-sub").textContent="Ссылка скопирована. Отправь её другу в Telegram.";}
