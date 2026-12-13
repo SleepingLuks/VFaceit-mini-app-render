@@ -96,7 +96,6 @@
       invite.setAttribute("aria-label","Поделиться приглашением в матч через Telegram");
       invite.addEventListener("click",event=>{
         event.stopPropagation();
-        const inviter=document.getElementById("player-name")?.textContent?.trim()||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||"Игрок VORTEX";
         const message="⚡ VORTEX · ПРИГЛАШЕНИЕ В МАТЧ\n━━━━━━━━━━━━━━━━━━\n🎮 РЕЖИМ: "+currentMode()+"\n👥 Заходи в VORTEX и выбирай этот же режим — найдём матч вместе!\n━━━━━━━━━━━━━━━━━━\n🚀 @VFaceitBot";
         const shareUrl="https://t.me/share/url?url="+encodeURIComponent("https://t.me/VFaceitBot")+"&text="+encodeURIComponent(message);
         if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(shareUrl);
