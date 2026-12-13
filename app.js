@@ -2577,6 +2577,7 @@ var loadMatches = null;
 
       function showMatchesPage(page) {
         $("matches-home").hidden = page !== "home";
+        $("matches-lobby-page").hidden = page !== "lobby";
         $("matches-history-page").hidden = page !== "history";
       }
       function renderLobbyCounts(lobbies) {
@@ -3107,9 +3108,13 @@ var loadMatches = null;
           loadMatches();
         }
       }
-      $("match-mode-menu").querySelectorAll("[data-match-mode]").forEach(button=>button.addEventListener("click",()=>setMatchMode(button.dataset.matchMode)));
+      $("match-mode-menu").querySelectorAll("[data-match-mode]").forEach(button=>button.addEventListener("click",async()=>{
+        await setMatchMode(button.dataset.matchMode);
+        showMatchesPage("lobby");
+      }));
+      $("matches-lobby-back").addEventListener("click", () => showMatchesPage("home"));
       $("match-history-open").addEventListener("click", () => showMatchesPage("history"));
-      $("match-history-back").addEventListener("click", () => showMatchesPage("home"));
+      $("match-history-back").addEventListener("click", () => showMatchesPage("lobby"));
       $("match-search-start").addEventListener("click",startMatchSearch);
       syncMatchModeTiles();
       setMatchMode(selectedMatchMode);
@@ -5922,7 +5927,10 @@ var loadMatches = null;
           document.querySelectorAll("[data-tab]").forEach(item => item.classList.toggle("active", item === button));
           document.querySelectorAll(".view").forEach(view => view.hidden = view.id !== "view-" + button.dataset.tab);
           try { localStorage.setItem("vortex-active-tab", button.dataset.tab); } catch (_) {}
-          if (button.dataset.tab === "matches") loadMatches();
+          if (button.dataset.tab === "matches") {
+            showMatchesPage((matchQueueSnapshot || matchOfferSnapshot) ? "lobby" : "home");
+            loadMatches();
+          }
           if (button.dataset.tab === "rating") { playersHub.hidden = false; playersSubpage.hidden = true; }
           if (button.dataset.tab === "support") loadMySupportReports();
           if (button.dataset.tab === "shop" || button.dataset.tab === "settings") { loadVortexStore(); }
