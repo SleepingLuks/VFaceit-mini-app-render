@@ -97,8 +97,8 @@
       invite.addEventListener("click",event=>{
         event.stopPropagation();
         const inviter=document.getElementById("player-name")?.textContent?.trim()||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||"Игрок VORTEX";
-        const message="⚡ V O R T E X  ·  MATCH INVITE\n━━━━━━━━━━━━━━━━━━\n🏆  ПРИГЛАШЕНИЕ В МАТЧ\n\n🎮  РЕЖИМ\n      "+currentMode()+"\n👤  ИГРОК\n      "+inviter+"\n\n🔎  ПОИСК СОПЕРНИКОВ\n      Присоединяйся, сыграем вместе!\n━━━━━━━━━━━━━━━━━━\n🚀  ОТКРОЙ VORTEX И ЗАХОДИ В ИГРУ\n@VFaceitBot";
-            const shareUrl="https://t.me/share/url?url="+encodeURIComponent("https://t.me/VFaceitBot")+"&text="+encodeURIComponent(message);
+        const message="⚡ VORTEX · ПРИГЛАШЕНИЕ В МАТЧ\n━━━━━━━━━━━━━━━━━━\n🎮 РЕЖИМ: "+currentMode()+"\n👥 Заходи в VORTEX и выбирай этот же режим — найдём матч вместе!\n━━━━━━━━━━━━━━━━━━\n🚀 @VFaceitBot";
+        const shareUrl="https://t.me/share/url?url="+encodeURIComponent("https://t.me/VFaceitBot")+"&text="+encodeURIComponent(message);
         if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(shareUrl);
         else window.open(shareUrl,"_blank","noopener");
       });
