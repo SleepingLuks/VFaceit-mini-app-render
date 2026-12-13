@@ -3292,10 +3292,11 @@ var loadMatches = null;
           const result=await socialCall("/party/share-link","POST",{mode:selectedMatchMode||""});
           const inviter=$("player-name")?.textContent?.trim()||tg?.initDataUnsafe?.user?.first_name||"Игрок VORTEX";
           const modeLabel=matchModeLabels[selectedMatchMode]||selectedMatchMode||"СВОБОДНЫЙ РЕЖИМ";
-          const message="⚡ VORTEX · ПРИГЛАШЕНИЕ В PARTY\n━━━━━━━━━━━━━━━━━━\n🎮 РЕЖИМ: "+modeLabel+"\n👤 ОТ ИГРОКА: "+inviter+"\n\n👥 Присоединяйся к команде — будем искать матч вместе!\n━━━━━━━━━━━━━━━━━━\n🚀 ОТКРОЙ ПРИГЛАШЕНИЕ И ВСТУПАЙ В VORTEX";
-          const shareUrl="https://t.me/share/url?url="+encodeURIComponent(result.share_url)+"&text="+encodeURIComponent(message);
+          const message="⚡ VORTEX  /  PARTY INVITE\n\n🎮  "+modeLabel+"\n👤  "+inviter+"\n\nТебя зовут в команду. Присоединяйся — соберём состав и найдём матч вместе.\n\n━━━━━━━━━━━━━━━━\n🔗 ВСТУПИТЬ В PARTY\n"+result.share_url+"\n━━━━━━━━━━━━━━━━\nVORTEX FACEIT · PLAY TO WIN";
+          // Ссылка находится только внутри сообщения — без отдельного URL-блока сверху.
+          const shareUrl="https://t.me/share/url?text="+encodeURIComponent(message);
           if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
-          else if(navigator.share)await navigator.share({title:"Приглашение в VORTEX PARTY",text:message,url:result.share_url});
+          else if(navigator.share)await navigator.share({title:"VORTEX · Приглашение в команду",text:message});
           else if(navigator.clipboard?.writeText){
             await navigator.clipboard.writeText(result.share_url);
             status.textContent="Ссылка-приглашение скопирована. Отправь её другу.";
