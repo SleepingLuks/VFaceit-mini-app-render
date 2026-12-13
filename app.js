@@ -1956,7 +1956,7 @@ var loadMatches = null;
           const data=await api("/api/v1/matches/"+Number(offer.match_id)+"/veto");
           let section=panel.querySelector("#vortex-site-veto");
           if(!section){section=document.createElement("section");section.id="vortex-site-veto";section.className="vortex-site-veto";panel.append(section);}
-          const key=JSON.stringify({status:data.status,current_team:data.current_team,current_commander:data.current_commander,is_commander:data.is_commander,selected_map:data.selected_map,bans:data.bans,maps:data.maps});
+          const key=JSON.stringify({match_id:offer.match_id,status:data.status,current_team:data.current_team,current_commander:data.current_commander,is_commander:data.is_commander,selected_map:data.selected_map,bans:data.bans,maps:data.maps});
           if(key===siteVetoRenderKey)return;
           siteVetoRenderKey=key;section.replaceChildren();
           const heading=document.createElement("div");heading.className="vortex-site-veto-head";
