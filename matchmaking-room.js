@@ -94,14 +94,36 @@
       const invite=document.createElement("button");invite.type="button";invite.className="mm-invite-player";
       invite.textContent="ПРИГЛАСИТЬ ИГРОКА";
       invite.setAttribute("aria-label","Отправить приглашение в матч через Telegram");
-      invite.addEventListener("click",event=>{
+      invite.addEventListener("click",async event=>{
         event.stopPropagation();
-        const siteUrl="https://t.me/VFaceitBot?start=vortex";
-        const modeLabel=({"1v1":"1 × 1 · COMPACT","4v4":"4 × 4 · BOMB","5v5":"5 × 5 · BOMB","melee1v1":"РЕЗНЯ · 1 × 1","melee2v2":"РЕЗНЯ · 2 × 2"})[modeKey()]||"1 × 1 · COMPACT";
-        const message="⚡ VORTEX · MATCH INVITATION\n━━━━━━━━━━━━━━━━━━━━\n\n⚔️ ПОИСК СОПЕРНИКА\n\n🎮 РЕЖИМ\n"+modeLabel+"\n\n━━━━━━━━━━━━━━━━━━━━\n\n🚀 ВОЙТИ В VORTEX\n\n━━━━━━━━━━━━━━━━━━━━\n\nVORTEX FACEIT";
-        const shareUrl="https://t.me/share/url?url="+encodeURIComponent(siteUrl)+"&text="+encodeURIComponent(message);
-        if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(shareUrl);
-        else window.open(shareUrl,"_blank","noopener");
+        if(invite.disabled)return;
+        const originalText=invite.textContent;
+        invite.disabled=true;
+        invite.textContent="СОЗДАЁМ ССЫЛКУ…";
+        try{
+          const tg=window.Telegram?.WebApp;
+          const apiBase=String(window.FACEIT_API_BASE||"").replace(/\\/$/,"");
+          if(!apiBase)throw new Error("API VORTEX недоступен.");
+          const response=await fetch(apiBase+"/api/v1/matches/queue/share-link",{
+            method:"POST",
+            headers:{"Content-Type":"application/json","X-Telegram-Init-Data":tg?.initData||""},
+            body:"{}"
+          });
+          const result=await response.json().catch(()=>({}));
+          if(!response.ok)throw new Error(result.detail||"Не удалось создать приглашение.");
+          const modeLabel=({"1v1":"1×1 COMPACT","4v4":"4×4 BOMB","5v5":"5×5 BOMB","melee1v1":"РЕЗНЯ 1×1","melee2v2":"РЕЗНЯ 2×2"})[result.mode||modeKey()]||"1×1 COMPACT";
+          const message="⚡ VORTEX FACEIT\n━━━━━━━━━━━━━━━━━━━━\n⚔️ ПРИГЛАШЕНИЕ В ПОИСК МАТЧА\n\n🎮 Режим: "+modeLabel+"\n👥 Игроков в поиске: "+result.players+"/"+result.required+"\n\nНажми ссылку ниже — Telegram откроет VORTEX и подключит тебя к этому поиску.\n\n🚀 ВОЙТИ В ПОИСК\n"+result.share_url+"\n━━━━━━━━━━━━━━━━━━━━";
+          const shareUrl="https://t.me/share/url?text="+encodeURIComponent(message);
+          if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
+          else window.location.href=shareUrl;
+        }catch(error){
+          const message=String(error?.message||error);
+          window.dispatchEvent(new CustomEvent("vortex:status",{detail:message}));
+          alert(message);
+        }finally{
+          invite.disabled=false;
+          invite.textContent=originalText;
+        }
       });
       card.append(invite);
     }
