@@ -3120,7 +3120,7 @@ var loadMatches = null;
       $("matches-lobby-back").addEventListener("click", () => showMatchesPage("home"));
       $("match-history-open").addEventListener("click", () => showMatchesPage("history"));
       $("match-history-back").addEventListener("click", () => showMatchesPage("lobby"));
-      $("match-search-start").addEventListener("click",startMatchSearch);
+      $("match-search-start").addEventListener("click",()=>{showMatchesPage("lobby");startMatchSearch();});
       syncMatchModeTiles();
       setMatchMode(selectedMatchMode);
       renderMatchTeam();
