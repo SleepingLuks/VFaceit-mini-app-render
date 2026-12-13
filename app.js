@@ -2546,7 +2546,7 @@
         document.body.append(overlay);
         activeMatchReportDialog=overlay;
         document.addEventListener("keydown",onKey);
-        const setBusy = busy => { choose.disabled=busy; choose.textContent=busy?"ОТПРАВКА…":"ВЫБРАТЬ СКРИНШОТ"; };
+      }
       function updatePartySyncTimer(){
         const target=$("party-sync-indicator");if(!target)return;
         const count=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members.length:1;
