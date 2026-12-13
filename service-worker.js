@@ -1,7 +1,7 @@
 /* VORTEX Mini App: persistent cache for static resources only. */
 const CACHE_PREFIX = "vortex-static-";
-const CACHE_NAME = "vortex-static-v26";
-const RUNTIME_CACHE = "vortex-runtime-v26";
+const CACHE_NAME = "vortex-static-v27";
+const RUNTIME_CACHE = "vortex-runtime-v27";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -29,6 +29,9 @@ self.addEventListener("fetch", (event) => {
 
   const isDocument = request.mode === "navigate";
   const isStaticResource = ["script", "style", "image", "font"].includes(request.destination);
+  // JavaScript must always be fetched from the current deployment; stale cached bundles can
+  // keep old runtime errors alive even after the HTML cache-buster changes.
+  if (request.destination === "script") return;
   if (!isDocument && !isStaticResource) return;
 
   event.respondWith((async () => {
