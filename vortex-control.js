@@ -13,6 +13,28 @@ let root,body,title,section="overview";
 const sections=[["overview","Обзор"],["players","Игроки"],["matches","Матчи"],["tournaments","Турниры"],["reports","Жалобы"],["audit","Журнал"],["system","Состояние"],["settings","Настройки"]];
 function toast(s){const n=el("div","vc-toast",s);root.append(n);setTimeout(()=>n.remove(),3500)}
 function row(s){return el("div","vc-row",s)}
+function modal({title,description="",fields=[],confirmText="Подтвердить",danger=false}){
+return new Promise(resolve=>{
+const overlay=el("div","vc-modal-backdrop"),form=el("form","vc-modal"),head=el("div","vc-modal-head");
+head.append(el("h3","",title),btn("×",()=>finish(null),"vc-modal-close"));
+form.append(head);if(description)form.append(el("p","vc-modal-description",description));
+const controls={};
+fields.forEach(field=>{
+const label=el("label","vc-modal-field",field.label);
+let control;
+if(field.type==="select"){control=el("select","vc-input");(field.options||[]).forEach(opt=>{const o=el("option","",opt.label);o.value=opt.value;control.append(o)});if(field.value!==undefined)control.value=field.value;}
+else if(field.type==="textarea"){control=el("textarea","vc-input");control.rows=3;control.value=field.value||"";}
+else{control=el("input","vc-input");control.type=field.type||"text";control.value=field.value??"";if(field.placeholder)control.placeholder=field.placeholder;if(field.min!==undefined)control.min=String(field.min);if(field.max!==undefined)control.max=String(field.max);if(field.step!==undefined)control.step=String(field.step);}
+control.required=field.required!==false;control.autocomplete="off";label.append(control);form.append(label);controls[field.name]=control;
+});
+const footer=el("div","vc-modal-footer");footer.append(btn("Отмена",()=>finish(null),"vc-btn"),btn(confirmText,()=>{},danger?"vc-btn vc-danger vc-modal-submit":"vc-btn vc-modal-submit"));form.append(footer);
+function finish(value){overlay.remove();resolve(value)}
+overlay.addEventListener("click",e=>{if(e.target===overlay)finish(null)});
+form.addEventListener("submit",e=>{e.preventDefault();const values={};for(const [key,control] of Object.entries(controls)){if(!control.reportValidity())return;values[key]=control.value}finish(values)});
+const submit=footer.querySelector(".vc-modal-submit");submit.type="submit";
+overlay.append(form);root.append(overlay);const first=Object.values(controls)[0];first?.focus();
+});
+}
 async function overview(host){
 host.append(note("Загрузка…"));
 const rs=await Promise.allSettled([api("/api/v1/admin/overview"),api("/api/v1/admin/matches?limit=50&status=all"),api("/api/v1/admin/reports?status=all"),api("/api/v1/admin/admins")]);
@@ -28,21 +50,67 @@ input.placeholder="Никнейм, Telegram ID или Block Strike ID";p.append(
 input.oninput=()=>{clearTimeout(timer);timer=setTimeout(async()=>{if(input.value.trim().length<2){results.replaceChildren();return}results.replaceChildren(note("Поиск…"));try{const r=await api("/api/v1/admin/players?q="+encodeURIComponent(input.value.trim()));results.replaceChildren(...arr(r,"players").map(x=>btn((x.bs_nickname||x.display_name||x.username||"Игрок")+" · "+x.user_id+" · "+(x.elo_1v1??"—")+" ELO",()=>player(x.user_id,detail),"vc-row vc-action")))}catch(e){results.replaceChildren(note(e.message))}},250)}
 }
 async function player(id,host){
-host.replaceChildren(note("Загрузка карточки…"));try{const [a,b]=await Promise.all([api("/api/v1/players/"+id),api("/api/v1/admin/players/"+id+"/card")]);const p=a.player||{},s=a.stats||{},c=panel(p.nickname||p.bs_nickname||("Игрок "+id));
+host.replaceChildren(note("Загружаю карточку игрока…"));
+try{
+const b=await api("/api/v1/admin/players/"+id+"/card");
+const c=panel(b.nickname||b.display_name||("Игрок "+id));
 c.append(note("Telegram ID: "+id+" · BS ID: "+(b.bs_id||"—")+" · "+(b.is_admin?"ADMIN":"PLAYER")+" · "+(b.is_banned?"ЗАБАНЕН":"БЕЗ БАНА")));
-c.append(row("Матчи: "+(s.games??"—")+" · Победы: "+(s.wins??"—")+" · Поражения: "+(s.losses??"—")+" · Отчётов отправлено: "+(b.reports_submitted??0)));
+c.append(row("Баланс: "+Number(b.coins||0).toLocaleString("ru-RU")+" Vortex Coins"));
+const stats=b.stats||{};
+c.append(row("Матчи: "+(stats.games??0)+" · Победы: "+(stats.wins??0)+" · Поражения: "+(stats.losses??0)+" · Отчётов отправлено: "+(b.reports_submitted??0)));
+const ratings=panel("Текущие рейтинги FACEIT");
+(b.ratings||[]).forEach(x=>ratings.append(row(x.mode+" · "+x.elo+" ELO · "+x.wins+"W / "+x.losses+"L / "+x.games+" матчей")));
+const actions=panel("Управление игроком");
+actions.append(btn("Изменить ELO",async()=>{
+const value=await modal({title:"Изменение ELO",description:"Положительное число добавит ELO, отрицательное — снимет.",fields:[
+{name:"mode",label:"Режим",type:"select",options:["1v1","4v4","5v5","melee1v1","melee2v2"].map(x=>({value:x,label:x}))},
+{name:"amount",label:"Изменение ELO",type:"number",min:-5000,max:5000,step:1,placeholder:"Например: 100 или -50"},
+{name:"reason",label:"Причина",type:"textarea",placeholder:"Укажи причину изменения"}
+],confirmText:"Применить ELO"});
+if(!value)return;const amount=Number(value.amount);
+if(!Number.isInteger(amount)||amount===0||Math.abs(amount)>5000)return toast("Укажи целое изменение от -5000 до 5000.");
+try{const r=await api("/api/v1/admin/elo",{method:"POST",body:{user_id:Number(id),mode:value.mode,amount,reason:value.reason.trim()}});
+toast("ELO изменён: "+r.old_elo+" → "+r.new_elo);await player(id,host);
+}catch(e){toast("Не удалось изменить ELO: "+e.message)}
+}));
+actions.append(btn("Сбросить FACEIT-прогресс",async()=>{
+const value=await modal({title:"Сброс FACEIT-прогресса",description:"ELO во всех режимах будет установлен на 1000. История изменений останется в журнале.",fields:[
+{name:"reason",label:"Причина сброса",type:"textarea",placeholder:"Укажи причину"},
+{name:"confirm",label:"Для подтверждения введи СБРОСИТЬ",placeholder:"СБРОСИТЬ"}
+],confirmText:"Сбросить FACEIT",danger:true});
+if(!value)return;if(value.confirm.trim().toUpperCase()!=="СБРОСИТЬ")return toast("Подтверждение не совпало.");
+try{await api("/api/v1/admin/players/"+id+"/reset-faceit",{method:"POST",body:{reason:value.reason.trim()}});
+toast("FACEIT-прогресс сброшен. ELO установлен на 1000.");await player(id,host);
+}catch(e){toast("Сброс FACEIT не выполнен: "+e.message)}
+},"vc-btn vc-danger"));
+actions.append(btn("Сбросить статистику",async()=>{
+const value=await modal({title:"Сброс статистики",description:"Матчи и история сохранятся, но статистика игрока начнётся заново с текущего момента.",fields:[
+{name:"reason",label:"Причина сброса",type:"textarea",placeholder:"Укажи причину"},
+{name:"confirm",label:"Для подтверждения введи СБРОСИТЬ",placeholder:"СБРОСИТЬ"}
+],confirmText:"Сбросить статистику",danger:true});
+if(!value)return;if(value.confirm.trim().toUpperCase()!=="СБРОСИТЬ")return toast("Подтверждение не совпало.");
+try{const r=await api("/api/v1/admin/players/"+id+"/reset-stats",{method:"POST",body:{reason:value.reason.trim()}});
+toast(r.message||"Статистика сброшена.");await player(id,host);
+}catch(e){toast("Сброс статистики не выполнен: "+e.message)}
+},"vc-btn vc-danger"));
+actions.append(btn("Выдать / снять Vortex Coins",async()=>{
+const value=await modal({title:"Изменение баланса игрока",description:"Укажи положительное число для выдачи или отрицательное для снятия. Текущий баланс: "+Number(b.coins||0).toLocaleString("ru-RU")+" VC.",fields:[
+{name:"amount",label:"Количество коинов (+/-)",type:"number",min:-1000000,max:1000000,step:1,placeholder:"Например: 500 или -100"},
+{name:"reason",label:"Причина операции",type:"textarea",placeholder:"Укажи причину"}
+],confirmText:"Изменить баланс"});
+if(!value)return;const amount=Number(value.amount);
+if(!Number.isInteger(amount)||amount===0||Math.abs(amount)>1000000)return toast("Укажи целое число от -1 000 000 до 1 000 000, кроме нуля.");
+try{const r=await api("/api/v1/coins/admin/"+id+"/adjust",{method:"POST",body:{amount,reason:value.reason.trim()}});
+toast("Баланс обновлён: "+Number(r.balance).toLocaleString("ru-RU")+" VC");await player(id,host);
+}catch(e){toast("Не удалось изменить коины: "+e.message)}
+}));
 const h=panel("История ELO");(b.elo_history||[]).slice(-20).reverse().forEach(x=>h.append(row(x.mode+" · "+x.old_elo+" → "+x.new_elo+" · "+fmt(x.created_at))));
 const m=panel("Последние матчи");(b.recent_matches||[]).forEach(x=>m.append(row("#"+x.match_id+" · "+x.mode+" · "+(x.result||x.status)+" · "+fmt(x.created_at))));
-const actions=panel("Управление ELO и прогрессом");
-const mode=el("select","vc-input");["1v1","4v4","5v5","melee1v1","melee2v2"].forEach(v=>{const o=el("option","",v);o.value=v;mode.append(o)});
-const amount=el("input","vc-input");amount.type="number";amount.placeholder="Изменение ELO (+/-)";
-actions.append(mode,amount,btn("Применить ELO",async()=>{const n=Number(amount.value);if(!Number.isInteger(n)||!n||Math.abs(n)>5000){toast("Укажи целое изменение от -5000 до 5000");return}const reason=prompt("Причина изменения ELO:");if(!reason||reason.trim().length<3)return;try{await api("/api/v1/admin/elo",{method:"POST",body:{user_id:Number(id),mode:mode.value,amount:n,reason:reason.trim()}});toast("ELO обновлён");player(id,host)}catch(e){toast(e.message)}}));
-actions.append(btn("Сбросить FACEIT-прогресс",async()=>{const reason=prompt("Причина сброса FACEIT:");if(!reason||reason.trim().length<3)return;try{await api("/api/v1/admin/players/"+id+"/reset-faceit",{method:"POST",body:{reason:reason.trim()}});toast("Прогресс сброшен");player(id,host)}catch(e){toast(e.message)}},"vc-btn vc-danger"));
-actions.append(btn("Сбросить статистику",async()=>{const reason=prompt("Причина сброса статистики:");if(!reason||reason.trim().length<3)return;try{await api("/api/v1/admin/players/"+id+"/reset-stats",{method:"POST",body:{reason:reason.trim()}});toast("Статистика сброшена");player(id,host)}catch(e){toast(e.message)}},"vc-btn vc-danger"));
-const punishment=panel("Наказания");const kind=el("select","vc-input");[["ban","Бан"],["mute","Мут"]].forEach(([v,l])=>{const o=el("option","",l);o.value=v;kind.append(o)});const duration=el("select","vc-input");[["","Навсегда"],["1","1 час"],["24","24 часа"],["168","7 дней"],["720","30 дней"]].forEach(([v,l])=>{const o=el("option","",l);o.value=v;duration.append(o)});punishment.append(kind,duration,btn("Выдать наказание",async()=>{const reason=prompt("Причина наказания:");if(!reason||reason.trim().length<3)return;try{await api("/api/v1/admin/moderation",{method:"POST",body:{user_id:Number(id),kind:kind.value,reason:reason.trim(),duration_hours:duration.value?Number(duration.value):null}});toast("Наказание выдано");player(id,host)}catch(e){toast(e.message)}},"vc-btn vc-danger"));
-const ad=panel("Права администратора");if(!b.is_admin&&Number(id)!==Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id))ad.append(btn("Назначить администратором",async()=>{if(!confirm("Выдать права администратора игроку "+id+"?"))return;try{await api("/api/v1/admin/admins",{method:"POST",body:{telegram_id:Number(id)}});toast("Администратор добавлен");player(id,host)}catch(e){toast(e.message)}}));
-if(b.is_admin&&Number(id)!==Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id))ad.append(btn("Снять права администратора",async()=>{if(!confirm("Снять права у "+id+"?"))return;try{await api("/api/v1/admin/admins/"+id,{method:"DELETE"});toast("Права сняты");player(id,host)}catch(e){toast(e.message)}},"vc-btn vc-danger"));
-host.replaceChildren(c,actions,punishment,h,m,ad)}catch(e){host.replaceChildren(note("Ошибка: "+e.message))}
+const ad=panel("Права администратора");
+if(!b.is_admin&&Number(id)!==Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id))ad.append(btn("Назначить администратором",async()=>{const v=await modal({title:"Выдать права администратора",description:"Игрок получит доступ к административной консоли.",fields:[{name:"confirm",label:"Введи ВЫДАТЬ",placeholder:"ВЫДАТЬ"}],confirmText:"Выдать права",danger:true});if(!v||v.confirm.trim().toUpperCase()!=="ВЫДАТЬ")return toast("Подтверждение не совпало.");try{await api("/api/v1/admin/admins",{method:"POST",body:{telegram_id:Number(id)}});toast("Администратор добавлен");player(id,host)}catch(e){toast(e.message)}}));
+if(b.is_admin&&Number(id)!==Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id))ad.append(btn("Снять права администратора",async()=>{const v=await modal({title:"Снять права администратора",description:"Это действие отключит административный доступ игрока.",fields:[{name:"confirm",label:"Введи СНЯТЬ",placeholder:"СНЯТЬ"}],confirmText:"Снять права",danger:true});if(!v||v.confirm.trim().toUpperCase()!=="СНЯТЬ")return toast("Подтверждение не совпало.");try{await api("/api/v1/admin/admins/"+id,{method:"DELETE"});toast("Права сняты");player(id,host)}catch(e){toast(e.message)}},"vc-btn vc-danger"));
+host.replaceChildren(c,ratings,actions,h,m,ad);
+}catch(e){host.replaceChildren(note("Не удалось загрузить карточку игрока: "+e.message))}
 }
 async function matches(host){
 const p=panel("Матчи"),f=el("select","vc-input"),items=el("div","vc-list");["all","pending","active","finished","cancelled"].forEach(x=>{const o=el("option","",x);o.value=x;f.append(o)});p.append(f,items);host.append(p);
