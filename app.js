@@ -14,6 +14,8 @@
       let selectedLobbySlot = null;
       let lastPartySyncAt = 0;
       let selectedMatchMode = "1v1";
+      // Доступная из всех обработчиков загрузка матчей (включая обработчики навигации).
+      let loadMatches = null;
       // Язык интерфейса: ручной выбор сохраняется, автоматический берётся из Telegram.
       const languageSelect = $("vortex-language");
       const languageStorageKey = "vortex-language";
@@ -480,7 +482,7 @@
 
       // Единая загрузка активного матча, очереди и истории из read-only API.
       let matchesLoadPromise = null;
-      async function loadMatches() {
+      loadMatches = async function loadMatches() {
         if (matchesLoadPromise) return matchesLoadPromise;
         matchesLoadPromise = (async () => {
           const activeTarget = $("matches-active");
@@ -522,7 +524,7 @@
         } finally {
           matchesLoadPromise = null;
         }
-      }
+      };
 
       let mapVetoTestOverlay=null;
       function closeMapVetoTest(){
