@@ -3,6 +3,8 @@
       const tg = window.Telegram?.WebApp;
       const apiBase = (window.FACEIT_API_BASE || "").replace(/\/$/, "");
       const $ = (id) => document.getElementById(id);
+      // Доступность сайта нужна обработчикам инициализации; объявляем до любых вызовов bootstrap.
+      let siteEnabled = true;
       // Язык интерфейса: ручной выбор сохраняется, автоматический берётся из Telegram.
       const languageSelect = $("vortex-language");
       const languageStorageKey = "vortex-language";
@@ -272,8 +274,6 @@
       connectionStatus.classList.remove("is-connecting", "is-fading", "is-online", "is-label-online");
       connectionStatus.querySelector(".status-label").textContent = "OFFLINE";
       let bootstrapStarted = false;
-      // Initialize before pageshow/bootstrap callbacks can run.
-      let siteEnabled = true;
       window.addEventListener("pageshow", (event) => {
         if (event.persisted) return;
         if (!bootstrapStarted) bootstrap();
