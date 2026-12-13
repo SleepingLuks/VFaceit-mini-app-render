@@ -96,8 +96,9 @@
       invite.setAttribute("aria-label","Отправить приглашение в матч через Telegram");
       invite.addEventListener("click",event=>{
         event.stopPropagation();
-        const siteUrl=window.location.origin+"/";
-        const message="⚡ VORTEX FACEIT\\n⚔️ ПРИГЛАШЕНИЕ В ПОИСК МАТЧА\\n\\n🎮 Режим: "+currentMode()+"\\n\\nОткрой VORTEX по ссылке и присоединяйся к поиску соперника.";
+        const siteUrl="https://vortex-faceit-mini-app.onrender.com/";
+        const modeLabel=({"1v1":"1 × 1 · COMPACT","4v4":"4 × 4 · BOMB","5v5":"5 × 5 · BOMB","melee1v1":"РЕЗНЯ · 1 × 1","melee2v2":"РЕЗНЯ · 2 × 2"})[modeKey()]||"1 × 1 · COMPACT";
+        const message="⚡ VORTEX · MATCH INVITATION\n━━━━━━━━━━━━━━━━━━━━\n\n⚔️ ПОИСК СОПЕРНИКА\n\n🎮 РЕЖИМ\n"+modeLabel+"\n\n━━━━━━━━━━━━━━━━━━━━\n\n🚀 ВОЙТИ В VORTEX\n\n━━━━━━━━━━━━━━━━━━━━\n\nVORTEX FACEIT";
         const shareUrl="https://t.me/share/url?url="+encodeURIComponent(siteUrl)+"&text="+encodeURIComponent(message);
         if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(shareUrl);
         else window.open(shareUrl,"_blank","noopener");
