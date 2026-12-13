@@ -1,5 +1,7 @@
+// Глобальная функция: доступна из внешних скриптов и обработчиков Mini App.
+var loadMatches = null;
 
-    (() => {
+(() => {
       const tg = window.Telegram?.WebApp;
       const apiBase = (window.FACEIT_API_BASE || "").replace(/\/$/, "");
       const $ = (id) => document.getElementById(id);
@@ -14,8 +16,6 @@
       let selectedLobbySlot = null;
       let lastPartySyncAt = 0;
       let selectedMatchMode = "1v1";
-      // Доступная из всех обработчиков загрузка матчей (включая обработчики навигации).
-      let loadMatches = null;
       // Язык интерфейса: ручной выбор сохраняется, автоматический берётся из Telegram.
       const languageSelect = $("vortex-language");
       const languageStorageKey = "vortex-language";
