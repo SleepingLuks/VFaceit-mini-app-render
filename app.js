@@ -2552,6 +2552,27 @@
         const count=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members.length:1;
         target.textContent=count>1?"БЫСТРАЯ СИНХРОНИЗАЦИЯ · АКТИВНА":"СИНХРОНИЗАЦИЯ · АКТИВНА";
       }
+      function updateMatchSearchStatus(){
+        const panel=$("match-search-status");if(!panel)return;
+        const queue=typeof matchQueueSnapshot!=="undefined"?matchQueueSnapshot:null;
+        const offer=typeof matchOfferSnapshot!=="undefined"?matchOfferSnapshot:null;
+        const active=typeof matchActiveSnapshot!=="undefined"?matchActiveSnapshot:null;
+        const queued=Boolean(queue),offered=Boolean(offer);
+        panel.hidden=!queued&&!offered;
+        if(panel.hidden)return;
+        const mode=queue?.mode||offer?.mode||selectedMatchMode||"1v1";
+        const labels={"1v1":"1×1 · BOMB","4v4":"4×4 · BOMB","5v5":"5×5 · BOMB","melee1v1":"РЕЗНЯ · 1×1","melee2v2":"РЕЗНЯ · 2×2"};
+        const required=Math.max(1,Number(queue?.required||({"1v1":2,"4v4":8,"5v5":10,"melee1v1":2,"melee2v2":4})[mode]||2));
+        const found=Math.max(0,Number(queue?.players||queue?.found_players?.length||1));
+        const started=Number(matchSearchStartedAt||Date.parse(queue?.joined_at||"")||Date.now());
+        const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
+        const timer=$("match-search-timer");if(timer)timer.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
+        const state=$("match-search-state");if(state)state.textContent=offered?"VORTEX MATCHMAKING · МАТЧ НАЙДЕН":"VORTEX MATCHMAKING · ПОИСК АКТИВЕН";
+        const modeNode=$("match-search-mode");if(modeNode)modeNode.textContent=labels[mode]||mode;
+        const countNode=$("match-search-count");if(countNode)countNode.textContent=Math.min(found,required)+" / "+required;
+        const fill=$("match-search-progress-fill");if(fill)fill.style.width=(offered?100:Math.min(100,found/required*100))+"%";
+        const foundNode=$("match-search-found");if(foundNode){const players=Array.isArray(queue?.found_players)?queue.found_players:[];foundNode.textContent=players.map(p=>p?.nickname||"Игрок").join(" · ");}
+      }
       setInterval(()=>{updateMatchSearchStatus();updatePartySyncTimer();},1000);
       function syncMatchSearchButton(){
         const button=$("match-search-start");if(!button)return;
