@@ -92,12 +92,13 @@
     info.append(title,note);card.append(avatar,info);
     if(empty){
       const invite=document.createElement("button");invite.type="button";invite.className="mm-invite-player";
-      invite.textContent="ПРИГЛАСИТЬ В TELEGRAM";
-      invite.setAttribute("aria-label","Поделиться приглашением в матч через Telegram");
+      invite.textContent="ПРИГЛАСИТЬ ИГРОКА";
+      invite.setAttribute("aria-label","Отправить приглашение в матч через Telegram");
       invite.addEventListener("click",event=>{
         event.stopPropagation();
-        const message="⚡ VORTEX · ПРИГЛАШЕНИЕ В МАТЧ\n━━━━━━━━━━━━━━━━━━\n🎮 РЕЖИМ: "+currentMode()+"\n━━━━━━━━━━━━━━━━━━\n🚀 @VFaceitBot";
-        const shareUrl="https://t.me/share/url?url="+encodeURIComponent("https://t.me/VFaceitBot")+"&text="+encodeURIComponent(message);
+        const siteUrl=window.location.origin+"/";
+        const message="⚡ VORTEX FACEIT\\n⚔️ ПРИГЛАШЕНИЕ В ПОИСК МАТЧА\\n\\n🎮 Режим: "+currentMode()+"\\n\\nОткрой VORTEX по ссылке и присоединяйся к поиску соперника.";
+        const shareUrl="https://t.me/share/url?url="+encodeURIComponent(siteUrl)+"&text="+encodeURIComponent(message);
         if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(shareUrl);
         else window.open(shareUrl,"_blank","noopener");
       });
