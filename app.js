@@ -2547,16 +2547,6 @@
         activeMatchReportDialog=overlay;
         document.addEventListener("keydown",onKey);
         const setBusy = busy => { choose.disabled=busy; choose.textContent=busy?"ОТПРАВКА…":"ВЫБРАТЬ СКРИНШОТ"; };
-        const friendlyError = error => {
-          const inviter=$("player-name")?.textContent?.trim()||tg?.initDataUnsafe?.user?.first_name||"Игрок VORTEX";
-            const message="⚡ V O R T E X  ·  MATCH INVITE\n━━━━━━━━━━━━━━━━━━\n🏆  ПРИГЛАШЕНИЕ В МАТЧ\n\n🎮  РЕЖИМ\n      "+inviteLabel+"\n👤  ИГРОК\n      "+inviter+"\n\n🔎  ПОИСК УЖЕ ИДЁТ\n      Присоединяйся, чтобы найти матч вместе.\n━━━━━━━━━━━━━━━━━━\n🚀  ОТКРОЙ VORTEX И ЗАХОДИ В ИГРУ\n@VFaceitBot";
-            const shareUrl="https://t.me/share/url?url="+encodeURIComponent("https://t.me/VFaceitBot")+"&text="+encodeURIComponent(message);
-            if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
-            else window.open(shareUrl,"_blank","noopener");
-          });
-        }
-        if(inviteButton.parentElement!==panel)panel.append(inviteButton);
-      }
       function updatePartySyncTimer(){
         const target=$("party-sync-indicator");if(!target)return;
         const count=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members.length:1;
@@ -3194,7 +3184,9 @@
         partyShareButton.textContent="СОЗДАЁМ ПРИГЛАШЕНИЕ…";
         try{
           const result=await socialCall("/party/share-link","POST",{mode:selectedMatchMode||""});
-          const message="⚡ Тебя приглашают в команду VORTEX!\nНажми, чтобы посмотреть приглашение и присоединиться:";
+          const inviter=$("player-name")?.textContent?.trim()||tg?.initDataUnsafe?.user?.first_name||"Игрок VORTEX";
+          const modeLabel=matchModeLabels[selectedMatchMode]||selectedMatchMode||"СВОБОДНЫЙ РЕЖИМ";
+          const message="⚡ VORTEX · ПРИГЛАШЕНИЕ В PARTY\n━━━━━━━━━━━━━━━━━━\n🎮 РЕЖИМ: "+modeLabel+"\n👤 ОТ ИГРОКА: "+inviter+"\n\n👥 Присоединяйся к команде — будем искать матч вместе!\n━━━━━━━━━━━━━━━━━━\n🚀 ОТКРОЙ ПРИГЛАШЕНИЕ И ВСТУПАЙ В VORTEX";
           const shareUrl="https://t.me/share/url?url="+encodeURIComponent(result.share_url)+"&text="+encodeURIComponent(message);
           if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
           else if(navigator.share)await navigator.share({title:"Приглашение в VORTEX PARTY",text:message,url:result.share_url});
