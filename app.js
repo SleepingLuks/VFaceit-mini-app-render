@@ -276,7 +276,10 @@
       let bootstrapStarted = false;
       window.addEventListener("pageshow", (event) => {
         if (event.persisted) return;
-        if (!bootstrapStarted) bootstrap();
+        // Wait until the whole script has declared navButtons and navigation state.
+        setTimeout(() => {
+          if (!bootstrapStarted) bootstrap();
+        }, 0);
       });
       if (tg) {
         tg.ready();
