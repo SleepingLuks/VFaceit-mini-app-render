@@ -272,6 +272,8 @@
       connectionStatus.classList.remove("is-connecting", "is-fading", "is-online", "is-label-online");
       connectionStatus.querySelector(".status-label").textContent = "OFFLINE";
       let bootstrapStarted = false;
+      // Initialize before pageshow/bootstrap callbacks can run.
+      let siteEnabled = true;
       window.addEventListener("pageshow", (event) => {
         if (event.persisted) return;
         if (!bootstrapStarted) bootstrap();
@@ -4233,7 +4235,6 @@
         });
       });
 
-      let siteEnabled = true;
 
       function renderSiteAccess(enabled) {
         siteEnabled = Boolean(enabled);
