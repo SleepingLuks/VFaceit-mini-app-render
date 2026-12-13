@@ -92,25 +92,14 @@
     info.append(title,note);card.append(avatar,info);
     if(empty){
       const invite=document.createElement("button");invite.type="button";invite.className="mm-invite-player";
-      invite.textContent="ПРИГЛАСИТЬ В МАТЧ";invite.setAttribute("aria-label","Поделиться приглашением в матч через Telegram");
-      invite.addEventListener("click",async event=>{
-        event.stopPropagation();if(invite.disabled)return;
-        invite.disabled=true;invite.textContent="СОЗДАЁМ ССЫЛКУ…";
-        try{
-          const response=await fetch(apiBase+"/api/v1/matches/queue/share-link",{method:"POST",headers:{...chatHeaders(),"Accept":"application/json"}});
-          const data=await response.json().catch(()=>({}));
-          if(!response.ok)throw new Error(data.detail||"Не удалось создать приглашение.");
-          const message="⚡ VORTEX · MATCH INVITATION\\n━━━━━━━━━━━━━━\\n🎮 РЕЖИМ: "+currentMode()+"\\n👑 КАПИТАН: "+(window.Telegram?.WebApp?.initDataUnsafe?.user?.username||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||"VORTEX PLAYER")+"\\n\\nТебя ждут в поиске соперников. Открой приглашение и присоединяйся к матчу.\\n━━━━━━━━━━━━━━";
-          const inviteUrl=String(data.share_url||"").replace(/https?:\\/\\/t\\.me\\/[^/?#]+/i,"https://t.me/VFaceitBot");
-          if(!inviteUrl)throw new Error("Сервер не вернул ссылку приглашения.");
-          const share="https://t.me/share/url?url="+encodeURIComponent(inviteUrl)+"&text="+encodeURIComponent(message);
-          if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(share);
-          else if(navigator.share)await navigator.share({title:"Приглашение в матч VORTEX",text:message,url:data.share_url});
-          else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(data.share_url);$("mm-sub").textContent="Ссылка скопирована. Отправь её другу в Telegram.";}
-          else throw new Error("Не удалось открыть Telegram.");
-          invite.textContent="ССЫЛКА ГОТОВА · TELEGRAM";
-        }catch(error){$("mm-sub").textContent=String(error.message||"Не удалось создать приглашение.");invite.textContent="ПОВТОРИТЬ · TELEGRAM";}
-        finally{invite.disabled=false;}
+      invite.textContent="ПРИГЛАСИТЬ В TELEGRAM";
+      invite.setAttribute("aria-label","Поделиться приглашением в матч через Telegram");
+      invite.addEventListener("click",event=>{
+        event.stopPropagation();
+        const message="⚡ VORTEX · ПРИГЛАШЕНИЕ В МАТЧ\\n━━━━━━━━━━━━━━\\n🎮 РЕЖИМ: "+currentMode()+"\\n👥 Заходи в VORTEX и выбирай этот же режим — найдём матч вместе!\\n━━━━━━━━━━━━━━";
+        const shareUrl="https://t.me/share/url?url="+encodeURIComponent("https://t.me/VFaceitBot")+"&text="+encodeURIComponent(message);
+        if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(shareUrl);
+        else window.open(shareUrl,"_blank","noopener");
       });
       card.append(invite);
     }
