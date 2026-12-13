@@ -274,13 +274,8 @@
       connectionStatus.classList.remove("is-connecting", "is-fading", "is-online", "is-label-online");
       connectionStatus.querySelector(".status-label").textContent = "OFFLINE";
       let bootstrapStarted = false;
-      window.addEventListener("pageshow", (event) => {
-        if (event.persisted) return;
-        // Wait until the whole script has declared navButtons and navigation state.
-        setTimeout(() => {
-          if (!bootstrapStarted) bootstrap();
-        }, 0);
-      });
+      // Startup is performed once at the end of this IIFE, after nav and all
+      // navigation bindings have been initialized. Do not bootstrap from pageshow.
       if (tg) {
         tg.ready();
         tg.expand();
