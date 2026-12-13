@@ -3116,7 +3116,6 @@ var loadMatches = null;
       }
       $("match-mode-menu").querySelectorAll("[data-match-mode]").forEach(button=>button.addEventListener("click",async()=>{
         await setMatchMode(button.dataset.matchMode);
-        showMatchesPage("lobby");
       }));
       $("matches-lobby-back").addEventListener("click", () => showMatchesPage("home"));
       $("match-history-open").addEventListener("click", () => showMatchesPage("history"));
