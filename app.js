@@ -525,6 +525,8 @@
           matchesLoadPromise = null;
         }
       };
+      // Экспортируем функцию для обработчиков, которые вызываются вне основного IIFE.
+      window.loadMatches = loadMatches;
 
       let mapVetoTestOverlay=null;
       function closeMapVetoTest(){
