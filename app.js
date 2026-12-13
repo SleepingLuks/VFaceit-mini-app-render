@@ -943,12 +943,34 @@
         };
         const isFormData = options.formData instanceof FormData;
         if (options.body !== undefined && !isFormData) headers["Content-Type"] = "application/json";
-        const response = await fetch(apiBase + path, {
-          method,
-          headers,
-          body: isFormData ? options.formData : (options.body === undefined ? undefined : JSON.stringify(options.body)),
-          cache: "no-store"
-        });
+        const controller = new AbortController();
+        const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 15000;
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        let response;
+        try {
+          response = await fetch(apiBase + path, {
+            method,
+            headers,
+            body: isFormData ? options.formData : (options.body === undefined ? undefined : JSON.stringify(options.body)),
+            cache: "no-store",
+            signal: controller.signal
+          });
+        } catch (fetchError) {
+          if (fetchError && fetchError.name === "AbortError") {
+            const timeoutError = new Error("API_TIMEOUT");
+            timeoutError.path = path;
+            timeoutError.method = method;
+            timeoutError.timeoutMs = timeoutMs;
+            throw timeoutError;
+          }
+          const networkError = new Error("API_NETWORK_ERROR");
+          networkError.path = path;
+          networkError.method = method;
+          networkError.cause = fetchError;
+          throw networkError;
+        } finally {
+          clearTimeout(timeoutId);
+        }
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
           const detail = data.detail ?? data.error ?? response.statusText ?? "Неизвестная ошибка сервера";
@@ -5395,6 +5417,7 @@
           }
           // Лидерборд загружается по кнопке внутри раздела «Игроки».
         } catch (error) {
+          bootstrapStarted = false;
           document.querySelectorAll(".view, nav").forEach(element => {
             element.hidden = true;
           });
@@ -5410,8 +5433,18 @@
             $("site-lock").querySelector("h2").textContent = "ОТКРОЙТЕ В TELEGRAM";
             $("site-lock").querySelector("p").textContent = "Для авторизации нужен Telegram WebApp. Открой VORTEX FACEIT через кнопку Mini App в боте, а не обычной ссылкой в браузере.";
           } else {
-            $("site-lock").querySelector("h2").textContent = "НЕТ СОЕДИНЕНИЯ С API";
-            $("site-lock").querySelector("p").textContent = "Не удалось проверить доступ. Перезапусти Mini App позже.";
+            const heading = $("site-lock").querySelector("h2");
+            const message = $("site-lock").querySelector("p");
+            const code = String(error.message || "UNKNOWN_ERROR");
+            heading.textContent = code === "API_TIMEOUT" ? "API НЕ ОТВЕЧАЕТ" : "ОШИБКА ПОДКЛЮЧЕНИЯ";
+            const endpoint = error.path ? " Запрос: " + error.path + "." : "";
+            const statusCode = error.status ? " HTTP " + error.status + "." : "";
+            const detail = code === "API_TIMEOUT"
+              ? "Сервер не ответил за " + Math.round((error.timeoutMs || 15000) / 1000) + " сек."
+              : code === "API_NETWORK_ERROR"
+                ? "Не удалось установить сетевое соединение с API."
+                : code + ".";
+            message.textContent = detail + statusCode + endpoint + " Обнови Mini App для повторной проверки.";
           }
           showApiError(error);
         }
