@@ -478,6 +478,52 @@
         rows.forEach(item => target.append(matchCard(item)));
       }
 
+      // Единая загрузка активного матча, очереди и истории из read-only API.
+      let matchesLoadPromise = null;
+      async function loadMatches() {
+        if (matchesLoadPromise) return matchesLoadPromise;
+        matchesLoadPromise = (async () => {
+          const activeTarget = $("matches-active");
+          const previewTarget = $("matches-history-preview");
+          const historyTarget = $("matches-history");
+          try {
+            const data = await api("/api/v1/matches");
+            const active = data?.active || null;
+            const queue = data?.queue || null;
+            const history = Array.isArray(data?.history) ? data.history : [];
+
+            matchActiveSnapshot = active;
+            matchQueueSnapshot = queue;
+            if (queue?.mode && matchModeLabels?.[queue.mode]) selectedMatchMode = queue.mode;
+            if (queue) {
+              selectedLobbySlot = queue.lobby_slot ?? null;
+              const joinedAt = Date.parse(queue.joined_at || "");
+              if (Number.isFinite(joinedAt)) matchSearchStartedAt = joinedAt;
+            } else if (!matchSearchInFlight) {
+              selectedLobbySlot = null;
+            }
+
+            renderActive(activeTarget, active, queue);
+            renderLobbyCounts(data?.lobbies);
+            renderHistory(previewTarget, history, 3);
+            renderHistory(historyTarget, history);
+            syncMatchModeTiles();
+            syncMatchSearchButton();
+            updateMatchSearchStatus();
+            return data;
+          } catch (error) {
+            console.warn("[VORTEX] Не удалось загрузить матчи:", error);
+            if (activeTarget && !matchActiveSnapshot) activeTarget.hidden = true;
+            throw error;
+          }
+        })();
+        try {
+          return await matchesLoadPromise;
+        } finally {
+          matchesLoadPromise = null;
+        }
+      }
+
       let mapVetoTestOverlay=null;
       function closeMapVetoTest(){
         if(mapVetoTestOverlay){mapVetoTestOverlay.remove();mapVetoTestOverlay=null;}
