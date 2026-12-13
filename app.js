@@ -274,6 +274,9 @@
       connectionStatus.classList.remove("is-connecting", "is-fading", "is-online", "is-label-online");
       connectionStatus.querySelector(".status-label").textContent = "OFFLINE";
       let bootstrapStarted = false;
+      // Инициализируем навигационные переменные до bootstrap(), который использует их.
+      let navButtons = [];
+      let activeNavIndex = 0;
       // Startup is performed once at the end of this IIFE, after nav and all
       // navigation bindings have been initialized. Do not bootstrap from pageshow.
       if (tg) {
@@ -5454,14 +5457,14 @@
           card.classList.toggle("is-open",!open);
         });
       });
-      const navButtons = [...document.querySelectorAll("[data-tab]")];
+      navButtons = [...document.querySelectorAll("[data-tab]")];
       const validTabs = navButtons.map(button => button.dataset.tab);
       let savedTab = "profile";
       try {
         const candidate = localStorage.getItem("vortex-active-tab");
         if (validTabs.includes(candidate)) savedTab = candidate;
       } catch (_) {}
-      let activeNavIndex = Math.max(0, validTabs.indexOf(savedTab));
+      activeNavIndex = Math.max(0, validTabs.indexOf(savedTab));
       navButtons.forEach((button, index) => {
         button.removeAttribute("title");
         const textNodes=[...button.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
