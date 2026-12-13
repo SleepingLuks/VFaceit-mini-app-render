@@ -514,7 +514,7 @@
           } catch (error) {
             console.warn("[VORTEX] Не удалось загрузить матчи:", error);
             if (activeTarget && !matchActiveSnapshot) activeTarget.hidden = true;
-            throw error;
+            return null;
           }
         })();
         try {
