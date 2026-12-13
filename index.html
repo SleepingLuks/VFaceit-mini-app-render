@@ -1113,15 +1113,21 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
             </div>
           </div>
         </div>
-        <div class="match-search-status" id="match-search-status" hidden>
-          <div class="match-search-status-top">
-            <div><small id="match-search-state">VORTEX MATCHMAKING · ПОИСК АКТИВЕН</small><strong id="match-search-mode">1×1 · BOMB</strong></div>
-            <span class="match-search-timer" id="match-search-timer">00:00</span>
+        <section class="legacy-match-lobby" id="match-search-status" hidden aria-live="polite">
+          <div class="legacy-match-head">
+            <div><small>RANKED MATCHMAKING</small><strong id="match-search-state">ПОИСК СОПЕРНИКОВ</strong></div>
+            <span class="legacy-match-mode" id="match-search-mode">1×1 · COMPACT</span>
           </div>
-          <div class="match-search-count"><span>НАЙДЕНО ИГРОКОВ</span><strong id="match-search-count">0 / 2</strong></div>
-          <div class="match-search-progress"><i id="match-search-progress-fill"></i></div>
-          <div class="match-search-found" id="match-search-found" aria-live="polite"></div>
-        </div>
+          <div class="legacy-match-progress">
+            <strong id="match-search-count">Найдено 1 из 2 игроков</strong>
+            <span id="match-search-found">ПОИСК ПРОДОЛЖАЕТСЯ</span>
+          </div>
+          <div class="legacy-match-teams">
+            <div class="legacy-match-team"><div class="legacy-match-team-head"><strong>КОМАНДА A</strong><small id="match-team-a-count">1/1</small></div><div id="match-search-team-a" class="legacy-match-team-players"></div></div>
+            <div class="legacy-match-team"><div class="legacy-match-team-head"><strong>КОМАНДА B</strong><small id="match-team-b-count">0/1</small></div><div id="match-search-team-b" class="legacy-match-team-players"></div></div>
+          </div>
+          <div class="legacy-match-wait" id="match-search-wait">ОЖИДАНИЕ СОПЕРНИКА</div>
+        </section>
         <button class="match-search-start" id="match-search-start" type="button" disabled hidden>НАЧАТЬ ПОИСК</button>
         <section class="match-acceptance-panel" id="match-acceptance-panel" hidden aria-live="polite"></section>
         <div class="empty" id="matches-active" hidden><strong>Загрузка…</strong></div>
@@ -2102,4 +2108,20 @@ body.admin-theme nav:before{
 .vortex-avatar-privacy-card .vortex-sound-toggle{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .vortex-avatar-privacy-card .vortex-sound-toggle input{accent-color:#e44750;width:18px;height:18px}
 .vortex-avatar-privacy-card .language-card-copy small{display:block}
+
+/* Legacy ranked lobby — preserve the original opponents/teams layout; no arena tiles. */
+.legacy-match-lobby{margin:12px 0 15px;padding:15px;border:1px solid rgba(151,124,202,.28);border-radius:16px;background:linear-gradient(145deg,rgba(35,29,53,.96),rgba(17,20,34,.98));box-shadow:inset 0 1px rgba(255,255,255,.035),0 9px 22px rgba(0,0,0,.16)}
+.legacy-match-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.legacy-match-head>div{display:grid;gap:4px}.legacy-match-head small{font-size:8px;letter-spacing:.14em;color:#9f91bd;font-weight:900}.legacy-match-head strong{font-size:13px;letter-spacing:.07em;color:#eee8ff}
+.legacy-match-mode{font-size:9px;font-weight:900;color:#cbb8f2;border:1px solid rgba(164,135,214,.28);border-radius:8px;padding:7px 9px;white-space:nowrap}
+.legacy-match-progress{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:13px 0;color:#e8e0f8}.legacy-match-progress strong{font-size:11px}.legacy-match-progress span{font-size:8px;letter-spacing:.08em;color:#a99dbd}
+.legacy-match-teams{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.legacy-match-team{min-width:0;padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.025)}
+.legacy-match-team-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:9px}.legacy-match-team-head strong{font-size:9px;letter-spacing:.1em;color:#c9b8eb}.legacy-match-team-head small{font-size:8px;color:#aaa0bb}
+.legacy-match-team-players{display:grid;gap:6px}
+.legacy-match-player{display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border-radius:9px;background:rgba(255,255,255,.045);font-size:9px;font-weight:800;color:#eee9f8}
+.legacy-match-player small{display:block;margin-left:auto;color:#a69bb9;font-size:7px;white-space:nowrap}
+.legacy-match-player.is-empty{border:1px dashed rgba(174,151,211,.22);background:transparent;color:#91879f}
+.legacy-match-wait{text-align:center;margin-top:12px;padding:9px;border-radius:9px;background:rgba(126,88,185,.12);color:#cbb9ef;font-size:9px;font-weight:900;letter-spacing:.12em}
+@media(max-width:380px){.legacy-match-progress{align-items:flex-start;flex-direction:column}.legacy-match-team{padding:8px}}
 </style>
