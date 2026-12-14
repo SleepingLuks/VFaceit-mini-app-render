@@ -85,7 +85,12 @@
     const found = count.match(/(\d+)\s+из\s+(\d+)/i);
     const node = $("vx-orbit-found-number");
     const ring = document.querySelector(".vx-orbit-search-progress");
-    if (found && node) node.textContent = found[1] + " / " + found[2];
+    if (found && node) {
+      const nextText = found[1] + " / " + found[2];
+      // Avoid replacing the same text node: this function runs inside a
+      // MutationObserver watching childList changes in the lobby.
+      if (node.textContent !== nextText) node.textContent = nextText;
+    }
     if (found && ring) {
       const ratio = Math.min(1, Number(found[1]) / Math.max(1, Number(found[2])));
       ring.style.strokeDashoffset = String(440 - 440 * ratio);
