@@ -4454,10 +4454,12 @@ var loadMatches = null;
         const state = $("admin-site-state");
         const label = $("admin-site-label");
         const button = $("admin-site-toggle");
-        state.classList.toggle("is-off", !siteEnabled);
-        label.textContent = siteEnabled ? "Сайт включён · доступ открыт всем" : "Сайт выключен · доступ только админам";
-        button.textContent = siteEnabled ? "ВЫКЛЮЧИТЬ САЙТ" : "ВКЛЮЧИТЬ САЙТ";
-        button.disabled = false;
+        state?.classList.toggle("is-off", !siteEnabled);
+        if (label) label.textContent = siteEnabled ? "Сайт включён · доступ открыт всем" : "Сайт выключен · доступ только админам";
+        if (button) {
+          button.textContent = siteEnabled ? "ВЫКЛЮЧИТЬ САЙТ" : "ВКЛЮЧИТЬ САЙТ";
+          button.disabled = false;
+        }
       }
 
       async function toggleSiteAccess() {
@@ -5550,8 +5552,9 @@ var loadMatches = null;
         try {
           const access = await api("/api/v1/admin/status");
           isAdminUser = access.is_admin === true;
-          $("admin-panel").hidden = true;
-          adminModeButton.hidden = !isAdminUser;
+          const adminPanel = $("admin-panel");
+          if (adminPanel) adminPanel.hidden = true;
+          if (adminModeButton) adminModeButton.hidden = !isAdminUser;
           if (isAdminUser) {
             let savedAdminTheme = false;
             try { savedAdminTheme = localStorage.getItem(adminModeStorageKey) === "1"; } catch (_) {}
@@ -5560,7 +5563,10 @@ var loadMatches = null;
           renderSiteAccess(access.site_enabled);
           if (access.is_admin) loadAdmins().catch(showApiError);
 
-          if (!access.access_allowed) {
+          // Older cached API responses may omit access_allowed; derive it safely
+          // from the two authoritative fields instead of freezing startup.
+          const accessAllowed = access.access_allowed ?? (access.site_enabled === true || access.is_admin === true);
+          if (!accessAllowed) {
             $("site-lock").hidden = false;
             document.querySelectorAll(".view, nav").forEach(element => {
               element.hidden = true;
