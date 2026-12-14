@@ -63,8 +63,8 @@
 
   function syncModeQueueCounts() {
     document.querySelectorAll("#match-mode-menu [data-lobby-count]").forEach(node => {
-      if (node.hidden) {
-        node.hidden = false;
+      if (node.hidden) node.hidden = false;
+      if (node.textContent !== "В ОЧЕРЕДИ · 0") {
         node.textContent = "В ОЧЕРЕДИ · 0";
       }
     });
@@ -75,7 +75,10 @@
       const match = node?.textContent?.match(/(\d+)\s*$/);
       const count = match ? Number(match[1]) : 0;
       const required = MODES[button.dataset.matchMode]?.required || 2;
-      if (number) number.textContent = String(Math.min(count, required));
+      if (number) {
+        const nextNumber = String(Math.min(count, required));
+        if (number.textContent !== nextNumber) number.textContent = nextNumber;
+      }
       if (progress) progress.style.strokeDashoffset = String(270 - 270 * Math.min(1, count / required));
     });
   }
