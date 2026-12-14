@@ -38,9 +38,9 @@
       const match=(countNode?.textContent||"").match(/(\d+)\s*$/);
       const count=Math.min(data.required,match?Number(match[1]):0);
       const number=button.querySelector("[data-vx-number]");
-      if(number)number.innerHTML=count+'<small>ИЗ '+data.required+'</small>';
+      if(number){const next=count+'<small>ИЗ '+data.required+'</small>';if(number.innerHTML!==next)number.innerHTML=next;}
       const ring=button.querySelector("[data-vx-ring]");
-      if(ring)ring.innerHTML=tileSvg(count,data.required);
+      if(ring){const next=tileSvg(count,data.required);if(ring.innerHTML!==next)ring.innerHTML=next;}
     });
   }
   function syncSearch(){
@@ -48,7 +48,7 @@
     if(!found)return;
     const n=Number(found[1]),total=Math.max(1,Number(found[2]));
     const center=$("vx-orbit-found-number"),fill=$("vx-orbit-progress-fill");
-    if(center)center.textContent=n+" / "+total;
+    if(center){const next=n+" / "+total;if(center.textContent!==next)center.textContent=next;}
     if(fill)fill.style.width=Math.min(100,n/total*100)+"%";
   }
   function init(){
