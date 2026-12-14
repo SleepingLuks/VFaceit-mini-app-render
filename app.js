@@ -2701,7 +2701,7 @@ var loadMatches = null;
         if (!Array.isArray(lobbies)) return;
         lobbies.forEach(item => {
           const target = document.querySelector('[data-lobby-count="' + item.mode + '"]');
-          if (target) { const count=Math.max(0,Number(item.players||0));target.hidden=count===0;target.textContent="В ОЧЕРЕДИ · "+count; }
+          if (target) { const count=Math.max(0,Number(item.players||0));target.hidden=false;target.textContent="В ОЧЕРЕДИ · "+count; }
         });
       }
       let activeMatchReportDialog = null;
@@ -2763,9 +2763,9 @@ var loadMatches = null;
         panel.hidden=!queued&&!offered;
         if(panel.hidden)return;
         const mode=queue?.mode||offer?.mode||selectedMatchMode||"1v1";
-        const labels={"1v1":"1×1 · COMPACT","4v4":"4×4 · BOMB","5v5":"5×5 · BOMB","melee1v1":"РЕЗНЯ · 1×1","melee2v2":"РЕЗНЯ · 2×2"};
-        const teamSize=({"1v1":1,"4v4":4,"5v5":5,"melee1v1":1,"melee2v2":2})[mode]||1;
-        const required=Math.max(2,Number(queue?.required||({"1v1":2,"4v4":8,"5v5":10,"melee1v1":2,"melee2v2":4})[mode]||2));
+        const labels={"1v1":"Компакт 1×1","melee2v2":"Резня 2×2","4v4":"Бомба 4×4","5v5":"Бомба 5×5"};
+        const teamSize=({"1v1":1,"melee2v2":2,"4v4":4,"5v5":5})[mode]||1;
+        const required=Math.max(2,Number(queue?.required||({"1v1":2,"melee2v2":4,"4v4":8,"5v5":10})[mode]||2));
         const players=Array.isArray(queue?.found_players)?queue.found_players:(Array.isArray(offer?.players)?offer.players:[]);
         const found=Math.max(0,Number(queue?.players||players.length||1));
         const modeNode=$("match-search-mode");if(modeNode)modeNode.textContent=labels[mode]||mode;
@@ -2820,8 +2820,8 @@ var loadMatches = null;
       }
       let matchTeamRenderBusy = false;
       let matchTeamRenderSignature = "";
-      const matchModeLabels = { "1v1":"1×1 · COMPACT", "4v4":"4×4 · BOMB", "5v5":"5×5 · BOMB", "melee1v1":"РЕЗНЯ · 1×1", "melee2v2":"РЕЗНЯ · 2×2" };
-      function matchTeamSize() { return ({ "1v1":1, "4v4":4, "5v5":5, "melee1v1":1, "melee2v2":2 })[selectedMatchMode] || 1; }
+      const matchModeLabels = { "1v1":"Компакт 1×1", "melee2v2":"Резня 2×2", "4v4":"Бомба 4×4", "5v5":"Бомба 5×5" };
+      function matchTeamSize() { return ({ "1v1":1, "melee2v2":2, "4v4":4, "5v5":5 })[selectedMatchMode] || 1; }
       let matchModeSaving = false;
       function syncMatchModeTiles(){
         const party=matchPartyState?.party;
@@ -3193,7 +3193,7 @@ var loadMatches = null;
             lobby_slot:queueLobbySlot,
             joined_at:new Date().toISOString(),
             players:1,
-            required:({"1v1":2,"4v4":8,"5v5":10,"melee1v1":2,"melee2v2":4})[selectedMatchMode]||2,
+            required:({"1v1":2,"melee2v2":4,"4v4":8,"5v5":10})[selectedMatchMode]||2,
             found_players:[{user_id:myId,nickname:myName}]
           };
         }
