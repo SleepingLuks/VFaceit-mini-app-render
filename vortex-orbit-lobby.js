@@ -62,17 +62,13 @@
   }
 
   function syncModeQueueCounts() {
-    document.querySelectorAll("#match-mode-menu [data-lobby-count]").forEach(node => {
-      if (node.hidden) node.hidden = false;
-      if (node.textContent !== "В ОЧЕРЕДИ · 0") {
-        node.textContent = "В ОЧЕРЕДИ · 0";
-      }
-    });
+    // Read the real queue count written by the matchmaking client.
+    // Never rewrite queue labels here: that used to overwrite live counts.
     document.querySelectorAll("#match-mode-menu [data-match-mode]").forEach(button => {
       const node = button.querySelector("[data-lobby-count]");
       const number = button.querySelector(".vx-orbit-mode-number");
       const progress = button.querySelector(".vx-orbit-progress");
-      const match = node?.textContent?.match(/(\d+)\s*$/);
+      const match = node?.textContent?.match(/(\\d+)\\s*$/);
       const count = match ? Number(match[1]) : 0;
       const required = MODES[button.dataset.matchMode]?.required || 2;
       if (number) {
@@ -90,8 +86,7 @@
     const ring = document.querySelector(".vx-orbit-search-progress");
     if (found && node) {
       const nextText = found[1] + " / " + found[2];
-      // Avoid replacing the same text node: this function runs inside a
-      // MutationObserver watching childList changes in the lobby.
+      // Only update the ring when the displayed player count actually changes.
       if (node.textContent !== nextText) node.textContent = nextText;
     }
     if (found && ring) {
@@ -109,17 +104,6 @@
     if (leave) leave.classList.add("vx-orbit-leave-button");
   }
 
-  function observeUpdates() {
-    const root = $("view-matches");
-    if (!root || typeof MutationObserver !== "function") return;
-    const observer = new MutationObserver(() => {
-      syncModeQueueCounts();
-      syncSearchRing();
-      keepExistingMatchActions();
-    });
-    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class"] });
-  }
-
   function init() {
     if (!$("view-matches")) return;
     enhanceModeTiles();
@@ -127,7 +111,6 @@
     keepExistingMatchActions();
     syncModeQueueCounts();
     syncSearchRing();
-    observeUpdates();
 
     // The original matchmaking handlers remain authoritative. This only refreshes
     // the presentation from the same live snapshots and never creates demo players.
