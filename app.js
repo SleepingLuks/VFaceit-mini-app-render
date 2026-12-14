@@ -156,35 +156,54 @@ var loadMatches = null;
         return code === "uk" || code === "ua" ? "uk" : code === "en" ? "en" : "ru";
       };
       let activeLanguage = "ru";
+      function translateTextNode(node, dict) {
+        if (!languageOriginals.has(node)) languageOriginals.set(node, node.nodeValue);
+        const original = languageOriginals.get(node);
+        const trimmed = original.trim();
+        if (!trimmed) return;
+        const translated = dict[trimmed];
+        const nextValue = translated ? original.replace(trimmed, translated) : original;
+        if (node.nodeValue !== nextValue) node.nodeValue = nextValue;
+      }
+      function translateElementAttributes(element, dict) {
+        if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
+        if (!element.__vortexOriginalAttrs) {
+          element.__vortexOriginalAttrs = {};
+          ["placeholder","title","aria-label"].forEach((name) => {
+            if (element.hasAttribute(name)) element.__vortexOriginalAttrs[name] = element.getAttribute(name);
+          });
+        }
+        ["placeholder","title","aria-label"].forEach((name) => {
+          const original = element.__vortexOriginalAttrs[name];
+          if (original != null) {
+            const nextValue = dict[original.trim()] || original;
+            if (element.getAttribute(name) !== nextValue) element.setAttribute(name, nextValue);
+          }
+        });
+      }
+      function translateSubtree(root) {
+        if (!root) return;
+        const dict = languageText[activeLanguage] || {};
+        if (root.nodeType === Node.TEXT_NODE) {
+          translateTextNode(root, dict);
+          return;
+        }
+        if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return;
+        translateElementAttributes(root, dict);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) translateTextNode(node, dict);
+        if (root.querySelectorAll) {
+          root.querySelectorAll("input,textarea,button,[title],[aria-label]").forEach((element) => translateElementAttributes(element, dict));
+        }
+      }
       function translatePage(language) {
         activeLanguage = language === "auto" ? detectLanguage() : language;
         document.documentElement.lang = activeLanguage;
-        const dict = languageText[activeLanguage] || {};
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        let node;
-        while ((node = walker.nextNode())) {
-          if (!languageOriginals.has(node)) languageOriginals.set(node, node.nodeValue);
-          const original = languageOriginals.get(node);
-          const trimmed = original.trim();
-          if (!trimmed) continue;
-          const translated = dict[trimmed];
-          if (translated) node.nodeValue = original.replace(trimmed, translated);
-          else if (activeLanguage === "ru") node.nodeValue = original;
-          else if (languageOriginals.has(node)) node.nodeValue = original;
-        }
-        document.querySelectorAll("input,textarea,button,[title],[aria-label]").forEach((el) => {
-          if (!el.__vortexOriginalAttrs) {
-            el.__vortexOriginalAttrs = {};
-            ["placeholder","title","aria-label"].forEach((name) => { if (el.hasAttribute(name)) el.__vortexOriginalAttrs[name] = el.getAttribute(name); });
-          }
-          ["placeholder","title","aria-label"].forEach((name) => {
-            const original = el.__vortexOriginalAttrs[name];
-            if (original != null) el.setAttribute(name, dict[original.trim()] || original);
-          });
-        });
-        if (languageSelect && languageSelect.value !== (localStorage.getItem(languageStorageKey) || "auto")) {
-          languageSelect.value = localStorage.getItem(languageStorageKey) || "auto";
-        }
+        translateSubtree(document.body);
+        let savedLanguage = "auto";
+        try { savedLanguage = localStorage.getItem(languageStorageKey) || "auto"; } catch (_) {}
+        if (languageSelect && languageSelect.value !== savedLanguage) languageSelect.value = savedLanguage;
       }
       if (languageSelect) {
         try { languageSelect.value = localStorage.getItem(languageStorageKey) || "auto"; } catch (_) { languageSelect.value = "auto"; }
@@ -193,10 +212,20 @@ var loadMatches = null;
           translatePage(languageSelect.value);
         });
         translatePage(languageSelect.value);
-        const languageObserver = new MutationObserver(() => {
-          if (languageObserver._queued) return;
-          languageObserver._queued = true;
-          queueMicrotask(() => { languageObserver._queued = false; translatePage(languageSelect.value || "auto"); });
+        // Translate only newly inserted DOM. Walking the entire page after every
+        // lobby poll caused repeated full-page scans on mobile WebViews.
+        const languageObserver = new MutationObserver((records) => {
+          const addedNodes = new Set();
+          records.forEach((record) => record.addedNodes.forEach((node) => addedNodes.add(node)));
+          addedNodes.forEach((node) => {
+            let parent = node.parentNode;
+            let nested = false;
+            while (parent && parent !== document.body) {
+              if (addedNodes.has(parent)) { nested = true; break; }
+              parent = parent.parentNode;
+            }
+            if (!nested) translateSubtree(node);
+          });
         });
         languageObserver.observe(document.body, {childList:true,subtree:true});
       }
@@ -472,14 +501,19 @@ var loadMatches = null;
         return card;
       }
 
+      const historyRenderSignatures = new WeakMap();
       function renderHistory(target, history, limit = null) {
         if (!target) return;
+        const source = Array.isArray(history) ? history : [];
+        const rows = Number.isInteger(limit) ? source.slice(0, limit) : source;
+        const signature = JSON.stringify(rows);
+        if (historyRenderSignatures.get(target) === signature) return;
+        historyRenderSignatures.set(target, signature);
         target.replaceChildren();
-        if (!history?.length) {
+        if (!rows.length) {
           showEmpty(target, "Матчей пока нет", "Завершённые матчи появятся здесь.");
           return;
         }
-        const rows = Number.isInteger(limit) ? history.slice(0, limit) : history;
         rows.forEach(item => target.append(matchCard(item)));
       }
 
@@ -3081,6 +3115,7 @@ var loadMatches = null;
       }
       let matchInvitePollBusy=false;
       let matchInvitePollReady=false;
+      let matchInviteRenderSignature="";
       let knownPartyInviteIds=new Set();
       async function loadMatchInvites(){
         const target=$("match-invites");if(!target||matchInvitePollBusy)return;
@@ -3098,9 +3133,16 @@ var loadMatches = null;
             }
           }
           knownPartyInviteIds=ids;matchInvitePollReady=true;
-          $("match-invites-count").textContent=String(incoming.length);
-          const inviteHeading=target.previousElementSibling;if(inviteHeading)inviteHeading.hidden=incoming.length===0;
-          target.hidden=incoming.length===0;target.replaceChildren();if(!incoming.length)return;
+          const countNode=$("match-invites-count"),countText=String(incoming.length);
+          if(countNode&&countNode.textContent!==countText)countNode.textContent=countText;
+          const shouldHide=incoming.length===0;
+          const inviteHeading=target.previousElementSibling;
+          if(inviteHeading&&inviteHeading.hidden!==shouldHide)inviteHeading.hidden=shouldHide;
+          if(target.hidden!==shouldHide)target.hidden=shouldHide;
+          const signature=JSON.stringify(incoming.map(invite=>[invite.id,invite.nickname,invite.mode_name,invite.members,invite.max_size]));
+          if(signature===matchInviteRenderSignature)return;
+          matchInviteRenderSignature=signature;
+          target.replaceChildren();if(!incoming.length)return;
           incoming.forEach(invite=>{
             const card=document.createElement("div");card.className="match-invite-card";
             const info=document.createElement("div");const name=document.createElement("strong");name.textContent=(invite.nickname||"Игрок")+" приглашает тебя сыграть в "+(invite.mode_name||"лобби")+".";
@@ -3112,8 +3154,11 @@ var loadMatches = null;
             );
             card.append(info,actions);target.append(card);
           });
-        }catch(error){target.textContent=formatApiError(error);}
-        finally{matchInvitePollBusy=false;}
+        }catch(error){
+          const message=formatApiError(error);
+          if(target.textContent!==message)target.textContent=message;
+          matchInviteRenderSignature="";
+        }finally{matchInvitePollBusy=false;}
       }
       setInterval(()=>{if(!document.hidden)loadMatchInvites();},6500);
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMatchInvites();});
