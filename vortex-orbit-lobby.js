@@ -174,7 +174,7 @@
     if (start) start.addEventListener("click", () => {
       if (!chosen) return;
       // This first step deliberately stops at mode selection; matchmaking is wired in a separate step.
-      if (selected) selected.textContent = labels[chosen] + " · РЕЖИМ ВЫБРАН";
+      if (selected) selected.textContent = labels[chosen] + " · ВЫБОР СОХРАНЁН";
     });
   }
 
