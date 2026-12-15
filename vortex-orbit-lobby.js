@@ -56,6 +56,11 @@
         '</div>' +
         '<div class="vx-orbit-search-copy"><strong id="match-search-count">Найдено 1 из 2 игроков</strong><small id="match-search-found">ПОИСК ПРОДОЛЖАЕТСЯ</small></div>' +
       '</div>' +
+      '<div class="vx-orbit-arena" aria-label="Состав матча по кругу">' +
+        '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="#262a52" stroke-width="1" stroke-dasharray="2 2.5"></circle><circle cx="50" cy="50" r="28" fill="none" stroke="#262a52" stroke-width=".5"></circle></svg>' +
+        '<div class="vx-orbit-arena-center"><b id="vx-orbit-arena-count">0 / 2</b><small>ИГРОКИ В ЛОББИ</small></div>' +
+        '<div id="vx-orbit-arena-nodes"></div>' +
+      '</div>' +
       '<div class="vx-orbit-search-teams">' +
         '<section><h3>КОМАНДА A <small id="match-team-a-count">1/1</small></h3><div id="match-search-team-a" class="legacy-match-team-players"></div></section>' +
         '<section><h3>КОМАНДА B <small id="match-team-b-count">0/1</small></h3><div id="match-search-team-b" class="legacy-match-team-players"></div></section>' +
@@ -97,6 +102,40 @@
     }
   }
 
+  function syncArena() {
+    const host = $("vx-orbit-arena-nodes");
+    if (!host) return;
+    const countText = $("match-search-count")?.textContent || "";
+    const found = countText.match(/(\\d+)\\s+из\\s+(\\d+)/i);
+    const foundCount = found ? Number(found[1]) : 0;
+    const required = found ? Number(found[2]) : 2;
+    const center = $("vx-orbit-arena-count");
+    if (center) center.textContent = Math.min(foundCount, required) + " / " + required;
+    const perTeam = Math.max(1, Math.ceil(required / 2));
+    const teams = [
+      { id: "match-search-team-a", key: "a", start: -78 },
+      { id: "match-search-team-b", key: "b", start: 102 }
+    ];
+    host.replaceChildren();
+    teams.forEach(team => {
+      const list = $(team.id);
+      const rows = list ? Array.from(list.children) : [];
+      for (let i = 0; i < perTeam; i++) {
+        const row = rows[i];
+        const label = row?.textContent?.trim() || "";
+        const empty = !label || /СВОБОДНОЕ МЕСТО|ОЖИДАНИЕ/i.test(label);
+        const node = document.createElement("span");
+        node.className = "vx-orbit-arena-node " + team.key + (empty ? " empty" : " filled");
+        node.textContent = empty ? "+" : label.charAt(0).toUpperCase();
+        node.title = empty ? "Ожидание игрока" : label;
+        const angle = (team.start + (perTeam === 1 ? 0 : i * 156 / (perTeam - 1))) * Math.PI / 180;
+        node.style.left = (50 + 38 * Math.cos(angle)) + "%";
+        node.style.top = (50 + 38 * Math.sin(angle)) + "%";
+        host.append(node);
+      }
+    });
+  }
+
   function keepExistingMatchActions() {
     const search = $("match-search-start");
     if (search) search.classList.add("vx-orbit-search-button");
@@ -113,6 +152,8 @@
     keepExistingMatchActions();
     syncModeQueueCounts();
     syncSearchRing();
+    syncArena();
+    window.setInterval(() => { syncModeQueueCounts(); syncSearchRing(); syncArena(); }, 900);
 
     // The original matchmaking handlers remain authoritative. This only refreshes
     // the presentation from the same live snapshots and never creates demo players.
