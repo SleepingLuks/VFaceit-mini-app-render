@@ -219,7 +219,7 @@ async def analyze(
                 "role": "user",
                 "parts": [
                     {"text": PROMPT + "\nПроанализируй таблицу результатов на этом скриншоте."},
-                    {"inline_data": {"mime_type": content_type, "data": encoded}}
+                    {"inlineData": {"mimeType": content_type, "data": encoded}}
                 ]
             }],
             "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}
