@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b14">
+<title>VORTEX — ORBIT LOBBY PREVIEW</title>
+<style>
+:root{color-scheme:dark;--bg:#090b14;--panel:#101522;--line:rgba(151,166,206,.13);--muted:#77839f;--text:#eef2ff;--violet:#9b78ff;--cyan:#51e0d0;--pink:#ec77c7}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -15%,#24204b 0,transparent 44%),radial-gradient(ellipse at 100% 65%,rgba(38,93,104,.12),transparent 34%),#090b14;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}.shell{width:min(100%,760px);margin:auto;padding:20px 17px calc(28px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #6d5ba8;border-radius:13px;background:linear-gradient(145deg,#262146,#101322);box-shadow:0 0 24px #8568ff25}.brand-mark svg{width:23px}.brand-name{font-size:14px;font-weight:950;letter-spacing:.2em}.brand-sub{margin-top:2px;font-size:8px;letter-spacing:.24em;color:#858ba7}.preview-tag{padding:7px 10px;border:1px solid #9b78ff55;border-radius:99px;color:#c6b5ff;font-size:9px;font-weight:800;letter-spacing:.12em}
+.hero{margin:0 0 17px}.eyebrow{display:flex;align-items:center;gap:8px;color:#9b8acb;font-size:9px;font-weight:800;letter-spacing:.2em}.eyebrow:before{content:"";width:19px;height:1px;background:var(--cyan)}h1{margin:9px 0 5px;font-size:clamp(25px,7vw,36px);line-height:1;letter-spacing:-.045em;font-weight:950}.hero p{margin:0;color:#8994ad;font-size:12px}
+.section-label{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 10px}.section-label strong{font-size:10px;letter-spacing:.16em}.section-label span{font-size:9px;color:#75819a;letter-spacing:.08em}
+.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.mode{min-width:0;min-height:74px;padding:10px 3px 8px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(155deg,#151b2b,#0d111d);text-align:center;transition:.2s}.mode b{display:block;font-size:14px;letter-spacing:-.04em}.mode small{display:block;margin-top:5px;color:#77839f;font-size:7px;letter-spacing:.08em;font-weight:800}.mode.active{border-color:#a18aff;background:linear-gradient(155deg,#302657,#17192b);box-shadow:inset 0 0 0 1px #9b78ff26,0 0 24px #8964ff20}.mode.active small{color:#c4b5fd}
+.arena-card{position:relative;margin-top:15px;padding:16px 13px 13px;border:1px solid rgba(150,163,203,.16);border-radius:23px;background:linear-gradient(155deg,rgba(23,29,47,.96),rgba(12,16,27,.96));overflow:hidden;box-shadow:0 18px 60px #0005}.arena-card:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,#9b78ff08 50%,transparent 80%);pointer-events:none}.arena-head{position:relative;display:flex;align-items:center;justify-content:space-between}.arena-title{font-size:10px;font-weight:900;letter-spacing:.17em}.live{display:flex;align-items:center;gap:6px;color:#82e6d5;font-size:8px;font-weight:800;letter-spacing:.1em}.live i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.orbit-stage{position:relative;width:min(100%,340px);aspect-ratio:1;margin:2px auto -5px}.orbit-stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.orbit-outer{fill:none;stroke:#30304d;stroke-width:.45;stroke-dasharray:1.2 2.6}.orbit-inner{fill:none;stroke:#31314e;stroke-width:.35}.orbit-sweep{fill:none;stroke:url(#sweep);stroke-width:1.2;stroke-linecap:round;stroke-dasharray:32 220;transform-origin:100px 100px;animation:spin 12s linear infinite}.orbit-dots{fill:none;stroke:#8f79dd;stroke-width:.7;stroke-dasharray:1 5;opacity:.55}.orbit-core{position:absolute;inset:0;display:grid;place-items:center}.core-box{width:39%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #8772d577;background:radial-gradient(circle at 50% 38%,#37305f,#171a2d 66%,#111523);box-shadow:0 0 0 9px #9b78ff08,0 0 45px #8265f52c,inset 0 0 26px #a38bff18}.core-symbol{font-size:27px;line-height:1;color:#c5b6ff;text-shadow:0 0 22px #a78bfa}.core-count{margin-top:7px;font-size:18px;font-weight:950;letter-spacing:-.04em}.core-caption{margin-top:2px;font-size:7px;letter-spacing:.18em;color:#9aa4bf}
+.slot{position:absolute;z-index:2;width:74px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 4px;border:1px solid #7770a544;border-radius:15px;background:linear-gradient(145deg,#1c2135,#111624);box-shadow:0 8px 24px #0006}.slot.you{border-color:#9c83ff88}.slot.enemy{border-color:#54cbbd55}.slot .avatar{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#7860bd,#28334e);font-size:12px;font-weight:900}.slot.enemy .avatar{background:linear-gradient(145deg,#317f7b,#26374b)}.slot strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px}.slot small{font-size:7px;color:#8793ad}.slot.empty{border-style:dashed;background:#11162499;box-shadow:none}.slot.empty .avatar{background:#22283a;color:#78849e;font-size:16px}.slot.empty strong{color:#8b96ad}.s1{left:50%;top:2%;transform:translateX(-50%)}.s2{right:1%;top:29%}.s3{right:1%;bottom:8%}.s4{left:50%;bottom:0;transform:translateX(-50%)}.s5{left:1%;bottom:8%}.s6{left:1%;top:29%}.orbit-foot{position:relative;display:flex;justify-content:space-between;gap:8px;padding:0 4px;color:#8792ab;font-size:8px;letter-spacing:.1em}.orbit-foot b{color:#c8baff}
+.roster{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.team{padding:11px;border:1px solid var(--line);border-radius:14px;background:#0d1220}.team-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.team-head b{font-size:8px;letter-spacing:.14em}.team-head span{font-size:8px;color:#8490a9}.team-line{height:3px;border-radius:5px;background:#242b40;overflow:hidden}.team-line i{display:block;height:100%;width:50%;border-radius:5px;background:linear-gradient(90deg,var(--violet),#5eafd1)}.team.enemy .team-line i{background:linear-gradient(90deg,#4bb7ae,#6b8fd4)}
+.controls{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:15px}.primary{min-height:51px;border:1px solid #b19bff;border-radius:14px;background:linear-gradient(100deg,#7454c9,#5546a6);box-shadow:0 9px 28px #7454c933;color:#fff;font-size:10px;font-weight:950;letter-spacing:.13em}.secondary{min-width:54px;min-height:51px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:#151b2a;color:#c1c8d9;font-size:18px}.hint{text-align:center;margin:9px 0 0;color:#66738e;font-size:8px;letter-spacing:.07em}
+.bottom{display:flex;align-items:center;justify-content:space-between;margin-top:17px;padding:12px 3px 0;border-top:1px solid #ffffff0d;color:#64718a;font-size:8px;letter-spacing:.1em}.bottom b{color:#a998e7}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:10;max-width:calc(100% - 30px);padding:11px 15px;border:1px solid #9b78ff66;border-radius:12px;background:#19172b;color:#eee9ff;font-size:11px;box-shadow:0 10px 35px #0008;opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:.22s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:390px){.shell{padding-left:13px;padding-right:13px}.mode{min-height:68px}.mode b{font-size:12px}.slot{width:65px;min-height:65px}.slot .avatar{width:26px;height:26px}.orbit-stage{width:calc(100% + 2px);margin-left:-1px}.arena-card{padding-left:9px;padding-right:9px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+ <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 21 8v8l-9 5.2L3 16V8l9-5.2Z" stroke="#b8a5ff" stroke-width="1.3"/><path d="m7.5 14.8 4.5-8 4.5 8M9.3 12h5.4" stroke="#65ded1" stroke-width="1.4" stroke-linecap="round"/></svg></div><div><div class="brand-name">VORTEX</div><div class="brand-sub">COMPETITIVE SYSTEM</div></div></div>
+ <div class="preview-tag">CONCEPT · 01</div>
+</header>
+<section class="hero"><div class="eyebrow">NEW MATCHMAKING EXPERIENCE</div><h1>FIND YOUR<br>ORBIT.</h1><p>Твоя команда. Твоя арена. Твой следующий матч.</p></section>
+<div class="section-label"><strong>ВЫБЕРИ РЕЖИМ</strong><span id="mode-meta">1×1 · 2 ИГРОКА</span></div>
+<nav class="modes" aria-label="Режимы">
+<button class="mode active" data-mode="1v1"><b>1×1</b><small>COMPACT</small></button>
+<button class="mode" data-mode="4v4"><b>4×4</b><small>BOMB</small></button>
+<button class="mode" data-mode="5v5"><b>5×5</b><small>BOMB</small></button>
+<button class="mode" data-mode="melee1v1"><b>1×1</b><small>MELEE</small></button>
+<button class="mode" data-mode="melee2v2"><b>2×2</b><small>MELEE</small></button>
+</nav>
+<section class="arena-card">
+ <div class="arena-head"><div class="arena-title">MATCH ORBIT</div><div class="live"><i></i> SYSTEM READY</div></div>
+ <div class="orbit-stage">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="sweep" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b78ff"/><stop offset="1" stop-color="#51e0d0"/></linearGradient></defs><circle class="orbit-outer" cx="100" cy="100" r="88"/><circle class="orbit-inner" cx="100" cy="100" r="69"/><circle class="orbit-dots" cx="100" cy="100" r="78"/><circle class="orbit-sweep" cx="100" cy="100" r="88"/></svg>
+  <div class="orbit-core"><div class="core-box"><div class="core-symbol">✳</div><div class="core-count" id="core-count">0 / 2</div><div class="core-caption">PLAYERS FOUND</div></div></div>
+  <div class="slot you s1" id="slot-0"><div class="avatar">Y</div><strong>ТЫ</strong><small>1000 ELO</small></div>
+  <div class="slot empty enemy s2" id="slot-1"><div class="avatar">+</div><strong>ОЖИДАНИЕ</strong><small>ENEMY SLOT</small></div>
+  <div class="slot empty enemy s3" id="slot-2"><div class="avatar">+</div><strong>ОЖИДАНИЕ</strong><small>ENEMY SLOT</small></div>
+  <div class="slot empty s4" id="slot-3"><div class="avatar">+</div><strong>СВОБОДНО</strong><small>TEAM SLOT</small></div>
+  <div class="slot empty s5" id="slot-4"><div class="avatar">+</div><strong>СВОБОДНО</strong><small>TEAM SLOT</small></div>
+  <div class="slot empty s6" id="slot-5"><div class="avatar">+</div><strong>СВОБОДНО</strong><small>TEAM SLOT</small></div>
+ </div>
+ <div class="orbit-foot"><span>QUEUE STATUS</span><b id="queue-status">ОЖИДАНИЕ ПОИСКА</b><span id="queue-time">00:00</span></div>
+ <div class="roster">
+  <div class="team"><div class="team-head"><b>YOUR SIDE</b><span id="team-a-count">1 / 1</span></div><div class="team-line"><i id="team-a-bar"></i></div></div>
+  <div class="team enemy"><div class="team-head"><b>OPPONENTS</b><span id="team-b-count">0 / 1</span></div><div class="team-line"><i id="team-b-bar" style="width:0"></i></div></div>
+ </div>
+</section>
+<div class="controls"><button class="primary" id="search-btn">НАЧАТЬ ПОИСК <span>↗</span></button><button class="secondary" id="invite-btn" aria-label="Пригласить друга">＋</button></div>
+<p class="hint">ПРЕДПРОСМОТР ДИЗАЙНА · ПОИСК ПОКА НЕ ПОДКЛЮЧЁН</p>
+<footer class="bottom"><span>BS VORTEX · MATCHMAKING</span><b>BUILT TO COMPETE</b><span>v0.1</span></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(()=>{
+ const modes={"1v1":{players:2,team:1,name:"1×1 · COMPACT"},"4v4":{players:8,team:4,name:"4×4 · BOMB"},"5v5":{players:10,team:5,name:"5×5 · BOMB"},"melee1v1":{players:2,team:1,name:"РЕЗНЯ · 1×1"},"melee2v2":{players:4,team:2,name:"РЕЗНЯ · 2×2"}};
+ let current="1v1",toastTimer;
+ const $=id=>document.getElementById(id);
+ function notify(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400)}
+ function render(){const m=modes[current],n=m.players,team=m.team;$("mode-meta").textContent=m.name+" · "+n+" ИГРОК"+(n===2?"А":"ОВ");$("core-count").textContent="0 / "+n;$("team-a-count").textContent="1 / "+team;$("team-b-count").textContent="0 / "+team;$("team-a-bar").style.width=(100/team)+"%";$("team-b-bar").style.width="0";$("queue-status").textContent="ОЖИДАНИЕ ПОИСКА";$("queue-time").textContent="00:00";
+  document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===current));
+  const slots=Array.from(document.querySelectorAll(".slot"));slots.forEach((s,i)=>{s.className="slot "+(i===0?"you":i<Math.ceil(n/2)?"enemy":"")+(i===0?"":" empty") +" "+["s1","s2","s3","s4","s5","s6"][i];const av=s.querySelector(".avatar"),name=s.querySelector("strong"),sub=s.querySelector("small");if(i===0){av.textContent="Y";name.textContent="ТЫ";sub.textContent="1000 ELO"}else if(i<n){av.textContent="+";name.textContent="ОЖИДАНИЕ";sub.textContent=i<Math.ceil(n/2)?"ENEMY SLOT":"TEAM SLOT"}else{av.textContent="·";name.textContent="НЕ НУЖЕН";sub.textContent="SLOT OFFLINE"}})
+ }
+ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{current=b.dataset.mode;render()}));
+ $("search-btn").addEventListener("click",()=>notify("Это макет. Реальный поиск подключим после утверждения дизайна."));
+ $("invite-btn").addEventListener("click",()=>notify("Приглашения подключим к Telegram после утверждения."));
+ render();
+})();
+</script>
+</body>
+</html>
