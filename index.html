@@ -1133,16 +1133,18 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         </div>
         <button class="match-search-start" id="match-search-start" type="button" disabled hidden>НАЧАТЬ ПОИСК</button>
       </div>
+      <section id="match-team-preview" class="match-team-preview" hidden aria-live="polite">
+        <div class="section-title"><h2>ТВОЯ КОМАНДА</h2><span id="match-team-count">1 / 1</span></div>
+        <div class="party-sync-indicator" id="party-sync-indicator">СИНХРОНИЗАЦИЯ…</div>
+        <div class="match-team-slots" id="match-team-slots"><div class="match-team-slot"><span class="match-team-avatar" id="match-self-avatar">V</span><small>Загрузка</small></div></div>
+        <div class="match-team-leave-row"><button class="match-team-leave" id="match-team-leave" type="button" hidden>ПОКИНУТЬ ЛОББИ</button><button class="match-team-leave" id="party-share-invite" type="button">ПРИГЛАСИТЬ В PARTY</button></div>
+      </section>
       <section id="matches-lobby-page" hidden>
         <button class="match-subpage-back" id="matches-lobby-back" type="button">← НАЗАД К РЕЖИМАМ</button>
         <section class="legacy-match-lobby" id="match-search-status" hidden aria-live="polite"></section>
 
         <section class="match-acceptance-panel" id="match-acceptance-panel" hidden aria-live="polite"></section>
         <div class="empty" id="matches-active" hidden><strong>Загрузка…</strong></div>
-        <div class="section-title"><h2>ТВОЯ КОМАНДА</h2><span id="match-team-count">1 / 1</span></div>
-        <div class="party-sync-indicator" id="party-sync-indicator">СИНХРОНИЗАЦИЯ…</div>
-        <div class="match-team-slots" id="match-team-slots"><div class="match-team-slot"><span class="match-team-avatar" id="match-self-avatar">V</span><small>Загрузка</small></div></div>
-        <div class="match-team-leave-row"><button class="match-team-leave" id="match-team-leave" type="button" hidden>ПОКИНУТЬ ЛОББИ</button><button class="match-team-leave" id="party-share-invite" type="button">ПРИГЛАСИТЬ В PARTY</button></div>
         <section class="match-chat" id="match-chat" hidden>
           <div class="match-chat-head"><strong>ЧАТ ЛОББИ</strong><small id="match-chat-count">ОЖИДАНИЕ СОСТАВА</small></div>
           <div class="match-chat-messages" id="match-chat-messages" aria-live="polite"><div class="match-chat-empty">Сообщений пока нет. Начни общение.</div></div>
