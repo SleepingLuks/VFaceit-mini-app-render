@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 
 app = FastAPI(title="VORTEX AI LAB", docs_url=None, redoc_url=None)
 
-ALLOWED_HOSTS = {"api.openai.com", "openrouter.ai", "api.groq.com"}
+ALLOWED_HOSTS = {"api.openai.com", "openrouter.ai", "api.groq.com", "generativelanguage.googleapis.com"}
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 ALLOWED_TYPES = {"image/png", "image/jpeg", "image/webp"}
 
@@ -35,7 +35,7 @@ def validate_endpoint(raw: str) -> str:
     if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
         raise HTTPException(
             status_code=400,
-            detail="Разрешены только HTTPS API: OpenAI, OpenRouter или Groq."
+            detail="Разрешены только HTTPS API: Gemini, OpenAI, OpenRouter или Groq."
         )
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise HTTPException(status_code=400, detail="Укажите чистый адрес API без логина, пароля и параметров.")
@@ -59,12 +59,12 @@ async def check_key(
     if not key or len(key) > 500:
         raise HTTPException(status_code=400, detail="Введи API-ключ.")
     endpoint = validate_endpoint(base_url)
-    # OpenRouter has a dedicated key-info endpoint; OpenAI and Groq expose
-    # an authenticated models endpoint that validates the credential.
-    check_url = endpoint + ("/auth/key" if urlparse(endpoint).hostname == "openrouter.ai" else "/models")
+    host = urlparse(endpoint).hostname
+    check_url = endpoint + ("/auth/key" if host == "openrouter.ai" else "/models")
+    headers = {"x-goog-api-key": key} if host == "generativelanguage.googleapis.com" else {"Authorization": f"Bearer {key}"}
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(20.0, connect=10.0)) as client:
-            response = await client.get(check_url, headers={"Authorization": f"Bearer {key}"})
+            response = await client.get(check_url, headers=headers)
     except httpx.TimeoutException:
         raise HTTPException(status_code=504, detail="Провайдер не ответил вовремя.")
     except httpx.HTTPError:
