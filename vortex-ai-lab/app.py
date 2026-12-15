@@ -1,13 +1,10 @@
 import base64
-import ipaddress
 import json
-import os
 from urllib.parse import urlparse
 
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
-from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="VORTEX AI LAB", docs_url=None, redoc_url=None)
 
@@ -135,4 +132,3 @@ async def analyze(
     # The key and uploaded image are not written to disk, logs, or a database.
     return {"model": model_name, "result": parsed, "raw_text": answer if parsed is None else None}
 
-app.mount("/assets", StaticFiles(directory="assets"), name="assets")
