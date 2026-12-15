@@ -39,11 +39,11 @@
 })();
 </script>
 <script src="./app.js?v=20261215-37" defer></script>
-<script src="./vortex-orbit-lobby.js?v=20261214-6" defer></script>
+<script src="./vortex-orbit-lobby.js?v=20261215-1" defer></script>
 <script src="./vortex-control.js?v=20261214-2" defer></script>
   <link rel="stylesheet" href="./styles.css?v=20261215-4">
 <link rel="stylesheet" href="./vortex-control.css?v=20261214-2">
-<link rel="stylesheet" href="./vortex-orbit-lobby.css?v=20261214-2">
+<link rel="stylesheet" href="./vortex-orbit-lobby.css?v=20261215-1">
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
 .match-acceptance-head,.competitive-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1116,8 +1116,8 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
     <section id="view-matches" class="view" hidden>
       <div id="matches-home">
-        <div class="eyebrow">MATCH CENTER</div>
-        <div class="section-title"><h2>ПОИСК МАТЧА</h2><span>RANKED QUEUE</span></div>
+        <div class="eyebrow">BS VORTEX · MATCHMAKING</div>
+        <div class="section-title"><h2>VORTEX LOBBY</h2><span>ВЫБЕРИ РЕЖИМ</span></div>
         
         <div class="match-search-toolbar">
           <div class="match-mode-wrap" id="match-mode-wrap">
@@ -1126,6 +1126,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
               <button type="button" data-match-mode="1v1"><span>1×1 · COMPACT</span><small class="match-mode-queue-count" data-lobby-count="1v1">В ОЧЕРЕДИ · —</small></button>
               <button type="button" data-match-mode="4v4"><span>4×4 · BOMB</span><small class="match-mode-queue-count" data-lobby-count="4v4">В ОЧЕРЕДИ · —</small></button>
               <button type="button" data-match-mode="5v5"><span>5×5 · BOMB</span><small class="match-mode-queue-count" data-lobby-count="5v5">В ОЧЕРЕДИ · —</small></button>
+              <button type="button" data-match-mode="melee1v1"><span>РЕЗНЯ · 1×1</span><small class="match-mode-queue-count" data-lobby-count="melee1v1">В ОЧЕРЕДИ · 0</small></button>
               <button type="button" data-match-mode="melee2v2"><span>РЕЗНЯ · 2×2</span><small class="match-mode-queue-count" data-lobby-count="melee2v2">В ОЧЕРЕДИ · 0</small></button>
             </div>
           </div>
