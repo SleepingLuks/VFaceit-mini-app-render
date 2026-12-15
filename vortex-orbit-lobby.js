@@ -75,7 +75,7 @@
       const node = button.querySelector("[data-lobby-count]");
       const number = button.querySelector(".vx-orbit-mode-number");
       const progress = button.querySelector(".vx-orbit-progress");
-      const match = node?.textContent?.match(/(\\d+)\\s*$/);
+      const match = node?.textContent?.match(/(\d+)\s*$/);
       const count = match ? Number(match[1]) : 0;
       const required = MODES[button.dataset.matchMode]?.required || 2;
       if (number) {
@@ -106,7 +106,7 @@
     const host = $("vx-orbit-arena-nodes");
     if (!host) return;
     const countText = $("match-search-count")?.textContent || "";
-    const found = countText.match(/(\\d+)\\s+из\\s+(\\d+)/i);
+    const found = countText.match(/(\d+)\s+из\s+(\d+)/i);
     const foundCount = found ? Number(found[1]) : 0;
     const required = found ? Number(found[2]) : 2;
     const center = $("vx-orbit-arena-count");
