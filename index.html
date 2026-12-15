@@ -39,11 +39,11 @@
 })();
 </script>
 <script src="./app.js?v=20261215-42" defer></script>
-<script src="./vortex-orbit-lobby.js?v=20261215-3" defer></script>
+<script src="./vortex-orbit-lobby.js?v=20261215-4" defer></script>
 <script src="./vortex-control.js?v=20261214-2" defer></script>
   <link rel="stylesheet" href="./styles.css?v=20261215-8-nocircles">
 <link rel="stylesheet" href="./vortex-control.css?v=20261214-2">
-<link rel="stylesheet" href="./vortex-orbit-lobby.css?v=20261215-2">
+<link rel="stylesheet" href="./vortex-orbit-lobby.css?v=20261215-3">
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
 .match-acceptance-head,.competitive-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -795,10 +795,6 @@
 #view-profile .profile-rating-row,.player-profile-window .profile-rating-row{background:linear-gradient(110deg,rgba(63,49,91,.48),rgba(33,28,49,.82))!important;border-color:rgba(151,128,190,.2)!important}
 #view-profile .profile-quick-tile:before,#view-profile .profile-quick-tile:after{background:none!important}
 #view-profile .profile .bar i,.player-profile-window .profile .bar i{background:linear-gradient(90deg,#6845a8 0%,#9670d8 52%,#c5a8f2 100%)!important;box-shadow:0 0 9px rgba(164,125,235,.42)!important}
-.match-mode-wrap{background:linear-gradient(115deg,rgba(76,54,112,.42),rgba(29,25,45,.94))!important;border:1px solid rgba(166,132,218,.35)!important;box-shadow:inset 0 1px rgba(255,255,255,.04),0 7px 18px rgba(0,0,0,.14)!important}
-.match-mode-trigger,.match-search-start{background:linear-gradient(110deg,#7854b5 0%,#68499d 52%,#57417e 100%)!important;border:1px solid rgba(190,160,235,.42)!important;box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 13px rgba(0,0,0,.17)!important}
-.match-mode-menu{border-color:rgba(166,132,218,.4)!important;background:linear-gradient(145deg,#211a32,#151220)!important;box-shadow:0 14px 34px rgba(0,0,0,.34)!important}
-.match-mode-menu button.active{background:linear-gradient(100deg,rgba(126,88,185,.38),rgba(75,54,112,.3))!important;color:#fff!important}
 #view-profile .profile-quick-stats{gap:8px!important}
 .vortex-store-controls{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:9px 0 12px;padding:9px 10px;border:1px solid rgba(151,124,202,.2);border-radius:12px;background:linear-gradient(110deg,rgba(42,34,62,.72),rgba(24,21,37,.9))}
 .vortex-store-applied{display:flex;align-items:center;gap:6px;color:#cfc4e4;font-size:8px;font-weight:800}
@@ -901,12 +897,6 @@ nav .navitem[data-nav-tip]:after{bottom:calc(100% + 5px)!important}
 .players-preview-head>*{min-width:0}
 .players-preview-head strong{line-height:1.2!important}
 .players-friends-preview .players-preview-head,.players-clans-preview .players-preview-head{min-height:44px!important}
-/* Match mode dropdown surface blends into the surrounding gradient. */
-.match-mode-wrap{overflow:visible!important}
-.match-mode-menu{isolation:isolate!important;overflow:hidden!important;border:1px solid rgba(166,135,224,.38)!important;background:radial-gradient(ellipse at 12% 0%,rgba(128,86,190,.24),transparent 58%),linear-gradient(145deg,rgba(39,31,60,.98),rgba(20,18,34,.99) 70%,rgba(31,24,48,.98))!important;box-shadow:0 15px 32px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.045)!important}
-.match-mode-menu:before{content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none!important;background:linear-gradient(115deg,rgba(155,117,218,.07),transparent 55%,rgba(91,65,145,.08))!important}
-.match-mode-menu button{background:rgba(105,78,153,.08)!important;border:1px solid rgba(160,130,220,.12)!important}
-.match-mode-menu button.active{background:linear-gradient(110deg,rgba(125,88,183,.4),rgba(71,53,103,.42))!important;border-color:rgba(190,160,255,.38)!important}
 /* Better report icon as a clean outlined message/check mark. */
 nav .support-navitem i{position:relative!important;width:24px!important;height:24px!important;display:grid!important;place-items:center!important;font-size:0!important;color:transparent!important;background:none!important}
 nav .support-navitem i:before{content:""!important;display:block!important;width:17px!important;height:14px!important;border:1.7px solid #c9a8ff!important;border-radius:5px!important;background:linear-gradient(145deg,rgba(201,168,255,.18),rgba(118,82,177,.1))!important;clip-path:none!important}
@@ -1702,17 +1692,59 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
     </section>
 
 
-    <section id="view-lobby" class="view" hidden>
-      <div class="eyebrow">VORTEX MATCH CENTER</div>
-      <div class="section-title"><h2>ЛОББИ</h2><span>НОВАЯ СИСТЕМА</span></div>
-      <section class="vortex-lobby-placeholder">
-        <div class="vortex-lobby-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" fill="none"><path d="M12 20 32 9l20 11v24L32 55 12 44z" stroke="currentColor" stroke-width="1.6"/><path d="m12.5 20.5 19.5 11 19.5-11M32 31.5V54" stroke="currentColor" stroke-width="1.6"/><circle cx="32" cy="31" r="5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.4"/></svg>
+    <section id="view-lobby" class="view vortex-mode-screen" hidden>
+      <main class="vortex-mode-main">
+        <header class="vortex-mode-header">
+          <div class="vortex-mode-logo">VORTEX<span>.</span></div>
+          <div class="vortex-mode-status">ВЫБОР МАТЧА</div>
+        </header>
+        <h2>Выбери режим</h2>
+        <div class="vortex-mode-subtitle">Определи формат следующего матча</div>
+
+        <section class="vortex-mode-group">
+          <div class="vortex-mode-group-title">BOMB · КОМАНДНЫЙ БОЙ</div>
+          <div class="vortex-mode-cards">
+            <button class="vortex-mode-card" type="button" data-vortex-mode="4v4">
+              <span class="vortex-mode-check">✓</span><span class="vortex-mode-name">4 × 4</span>
+              <span class="vortex-mode-description">8 игроков · 2 команды</span>
+            </button>
+            <button class="vortex-mode-card" type="button" data-vortex-mode="5v5">
+              <span class="vortex-mode-check">✓</span><span class="vortex-mode-name">5 × 5</span>
+              <span class="vortex-mode-description">10 игроков · 2 команды</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="vortex-mode-group">
+          <div class="vortex-mode-group-title">DUEL · ПОЕДИНОК</div>
+          <button class="vortex-mode-card vortex-mode-duel" type="button" data-vortex-mode="1v1">
+            <span class="vortex-mode-check">✓</span><span class="vortex-mode-name">1 × 1</span>
+            <span class="vortex-mode-description">Один на один · Докажи своё превосходство</span>
+          </button>
+        </section>
+
+        <section class="vortex-mode-group">
+          <div class="vortex-mode-group-title">MELEE · РЕЗНЯ</div>
+          <div class="vortex-mode-cards">
+            <button class="vortex-mode-card" type="button" data-vortex-mode="melee1v1">
+              <span class="vortex-mode-check">✓</span><span class="vortex-mode-name">1 × 1</span>
+              <span class="vortex-mode-description">Дуэль в ближнем бою</span>
+            </button>
+            <button class="vortex-mode-card" type="button" data-vortex-mode="melee2v2">
+              <span class="vortex-mode-check">✓</span><span class="vortex-mode-name">2 × 2</span>
+              <span class="vortex-mode-description">Командная резня</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="vortex-mode-footer">
+          <small>ТВОЙ ВЫБОР</small>
+          <div class="vortex-mode-choice" id="vortex-mode-choice">Режим не выбран</div>
+          <button class="vortex-mode-confirm" id="vortex-mode-confirm" type="button">ПОДТВЕРДИТЬ РЕЖИМ</button>
         </div>
-        <strong>ЛОББИ VORTEX</strong>
-        <p>Здесь будет находиться новое игровое лобби: состав команд, готовность игроков и управление комнатой.</p>
-        <span>РАЗДЕЛ ПОДГОТОВЛЕН · ФУНКЦИИ ДОБАВИМ ПОЭТАПНО</span>
-      </section>
+        <div class="vortex-mode-note">ТЕСТОВЫЙ МАКЕТ · ПОИСК МАТЧЕЙ НЕ ПОДКЛЮЧЁН</div>
+      </main>
+      <div class="vortex-mode-toast" id="vortex-mode-toast" role="status" aria-live="polite"></div>
     </section>
 
     <section id="view-tournaments" class="view" hidden>
