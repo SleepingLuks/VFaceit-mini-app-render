@@ -2369,3 +2369,12 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 /* Ban/Pick turn countdown */
 .vortex-site-veto-timer{display:inline-block;margin:0 0 8px;padding:3px 10px;border:1px solid rgba(255,45,45,.45);border-radius:999px;color:#ff6b6b;font-size:12px;font-weight:800;letter-spacing:.08em}
 .vortex-site-veto-timer.is-urgent{background:rgba(255,45,45,.18);color:#fff}
+
+/* Tighter matchmaking mode picker: preserve readable labels and queue counts. */
+#matches-home .match-search-toolbar{margin:0 0 6px!important}
+#matches-home .match-mode-heading{margin:0 0 5px!important;font-size:8px!important;letter-spacing:.12em!important}
+#matches-home .match-mode-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+#matches-home .match-mode-menu button{min-width:0!important;min-height:33px!important;height:33px!important;padding:4px 3px!important;gap:2px!important;border-radius:8px!important;font-size:8px!important;line-height:1!important;letter-spacing:0!important}
+#matches-home .match-mode-menu button>span{font-size:8px!important;line-height:1!important;white-space:nowrap}
+#matches-home .match-mode-queue-count{font-size:6px!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap}
+@media(max-width:360px){#matches-home .match-mode-menu{gap:4px!important}#matches-home .match-mode-menu button{height:31px!important;min-height:31px!important;padding:3px 2px!important}#matches-home .match-mode-menu button>span{font-size:7px!important}#matches-home .match-mode-queue-count{font-size:5.5px!important}}
