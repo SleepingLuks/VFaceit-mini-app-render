@@ -543,7 +543,6 @@ var loadMatches = null;
             }
 
             renderActive(activeTarget, active, queue);
-            renderLobbyCounts(data?.lobbies);
             renderHistory(previewTarget, history, 3);
             renderHistory(historyTarget, history);
             syncMatchModeTiles();
@@ -2039,20 +2038,10 @@ var loadMatches = null;
         if(document.hidden||$("view-matches")?.hidden)return;
         try{
           await loadMatches();
-          if(matchQueueSnapshot&&!matchOfferSnapshot&&!matchQueueAttemptInFlight){
-            matchQueueAttemptInFlight=true;
-            try{
-              const result=await api("/api/v1/matches/queue/attempt",{method:"POST",body:{}});
-              if(result?.matched){matchQueueSnapshot=null;status.textContent="Матч найден. Открываем лобби VORTEX.";}
-              else if(result?.queued){matchQueueSnapshot={...matchQueueSnapshot,players:Number(result.players||matchQueueSnapshot.players||1),required:Number(result.required||matchQueueSnapshot.required||2)};}
-              else if(result?.queued===false){matchQueueSnapshot=null;}
-            }catch(error){console.warn("[VORTEX] matchmaking poll:",error);}
-            finally{matchQueueAttemptInFlight=false;}
-          }
           await loadMatchOffer();
-        }catch(error){console.warn("[VORTEX] lobby poll:",error);}
+        }catch(error){console.warn("[VORTEX] match-center poll:",error);}
       }
-      setInterval(pollMiniAppMatchmaking,2500);
+      setInterval(pollMiniAppMatchmaking,5000);
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollMiniAppMatchmaking();});
 
       async function loadMatchOffer(){
@@ -2755,69 +2744,9 @@ var loadMatches = null;
         const count=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members.length:1;
         target.textContent=count>1?"БЫСТРАЯ СИНХРОНИЗАЦИЯ · АКТИВНА":"СИНХРОНИЗАЦИЯ · АКТИВНА";
       }
-      function updateMatchSearchStatus(){
-        const panel=$("match-search-status");if(!panel)return;
-        const queue=typeof matchQueueSnapshot!=="undefined"?matchQueueSnapshot:null;
-        const offer=typeof matchOfferSnapshot!=="undefined"?matchOfferSnapshot:null;
-        const queued=Boolean(queue),offered=Boolean(offer);
-        panel.hidden=!queued&&!offered;
-        if(panel.hidden)return;
-        const mode=queue?.mode||offer?.mode||selectedMatchMode||"1v1";
-        const labels={"1v1":"Компакт 1×1","melee2v2":"Резня 2×2","4v4":"Бомба 4×4","5v5":"Бомба 5×5"};
-        const teamSize=({"1v1":1,"melee2v2":2,"4v4":4,"5v5":5})[mode]||1;
-        const required=Math.max(2,Number(queue?.required||({"1v1":2,"melee2v2":4,"4v4":8,"5v5":10})[mode]||2));
-        const players=Array.isArray(queue?.found_players)?queue.found_players:(Array.isArray(offer?.players)?offer.players:[]);
-        const found=Math.max(0,Number(queue?.players||players.length||1));
-        const modeNode=$("match-search-mode");if(modeNode)modeNode.textContent=labels[mode]||mode;
-        const state=$("match-search-state");if(state)state.textContent=offered?"МАТЧ НАЙДЕН":"ПОИСК СОПЕРНИКОВ";
-        const count=$("match-search-count");if(count)count.textContent="Найдено "+Math.min(found,required)+" из "+required+" игроков";
-        const note=$("match-search-found");if(note)note.textContent=offered?"СОПЕРНИК НАЙДЕН":"ПОИСК ПРОДОЛЖАЕТСЯ";
-        const partyMembers=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members:[];
-        const myId=Number(tg?.initDataUnsafe?.user?.id||0);
-        const ownName=$("player-name")?.textContent?.trim()||"Игрок";
-        const ownMembers=partyMembers.length?partyMembers:[{user_id:myId,nickname:ownName}];
-        const ownIds=new Set(ownMembers.map(p=>Number(p.user_id)));
-        const opponents=players.filter(p=>!ownIds.has(Number(p?.user_id)));
-        const fillTeam=(id,items,size,emptyLabel)=>{
-          const target=$(id);if(!target)return;
-          target.replaceChildren();
-          items.slice(0,size).forEach(player=>{
-            const row=document.createElement("div");row.className="legacy-match-player";
-            const name=document.createElement("span");name.textContent=player?.nickname||"Игрок";
-            const status=document.createElement("small");status.textContent=player?.status==="accepted"?"ГОТОВ":"В ОЧЕРЕДИ";
-            row.append(name,status);target.append(row);
-          });
-          for(let i=Math.min(items.length,size);i<size;i++){
-            const row=document.createElement("div");row.className="legacy-match-player is-empty";
-            row.textContent=emptyLabel;target.append(row);
-          }
-        };
-        fillTeam("match-search-team-a",ownMembers,teamSize,"СВОБОДНОЕ МЕСТО");
-        fillTeam("match-search-team-b",opponents,teamSize,"СВОБОДНОЕ МЕСТО");
-        const aCount=$("match-team-a-count");if(aCount)aCount.textContent=Math.min(ownMembers.length,teamSize)+"/"+teamSize;
-        const bCount=$("match-team-b-count");if(bCount)bCount.textContent=Math.min(opponents.length,teamSize)+"/"+teamSize;
-        const wait=$("match-search-wait");if(wait)wait.textContent=offered?"МАТЧ НАЙДЕН · ПОДТВЕРДИ УЧАСТИЕ":"ОЖИДАНИЕ СОПЕРНИКА";
-      }
-      setInterval(()=>{updateMatchSearchStatus();updatePartySyncTimer();},1000);
-      function syncMatchSearchButton(){
-        const button=$("match-search-start");if(!button)return;
-        const party=matchPartyState?.party;
-        const myId=Number(tg?.initDataUnsafe?.user?.id||0);
-        const canSearch=matchPartyLoaded&&(!party||Number(party.leader_id)===myId);
-        const queued=Boolean(matchQueueSnapshot);
-        const offered=Boolean(matchOfferSnapshot);
-        const shouldHide=!queued&&!selectedMatchMode;
-        const nextText=offered
-          ?(matchOfferSnapshot.pending?"МАТЧ НАЙДЕН · ЗАГРУЖАЕМ":"МАТЧ НАЙДЕН · ПОДТВЕРДИ")
-          :queued?"ОТМЕНИТЬ ПОИСК":matchActiveSnapshot?"МАТЧ УЖЕ ИДЁТ":"НАЧАТЬ ПОИСК";
-        const shouldDisable=!canSearch||matchSearchInFlight||offered||Boolean(matchActiveSnapshot&&!queued)||(!queued&&!selectedMatchMode);
-        if(button.hidden!==shouldHide)button.hidden=shouldHide;
-        if(button.textContent!==nextText)button.textContent=nextText;
-        if(button.disabled!==shouldDisable)button.disabled=shouldDisable;
-        button.classList.toggle("is-locked",!canSearch);
-        button.title=canSearch?"": "Только лидер лобби может управлять поиском";
-        updateMatchSearchStatus();
-      }
+      function updateMatchSearchStatus(){}
+      setInterval(updatePartySyncTimer,1000);
+      function syncMatchSearchButton(){}
       let matchTeamRenderBusy = false;
       let matchTeamRenderSignature = "";
       const matchModeLabels = { "1v1":"Компакт 1×1", "melee2v2":"Резня 2×2", "4v4":"Бомба 4×4", "5v5":"Бомба 5×5" };
@@ -2971,96 +2900,11 @@ var loadMatches = null;
       setInterval(()=>{if(!document.hidden)loadPartyChat();},2200);
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadPartyChat();});
 
-      async function startMatchSearch(){
-        prepareMatchAudio();
-        if(ownModeration?.kind==="mute" || ownModeration?.kind==="ban"){showPunishmentNotice(ownModeration);return;}
-        const button=$("match-search-start");
-        if(matchSearchInFlight)return;
-        if(matchOfferSnapshot){
-          syncMatchSearchButton();
-          status.textContent="Матч уже найден. Подтверди участие в лобби.";
-          return;
-        }
-        try{tg?.HapticFeedback?.impactOccurred?.("medium");}catch(_){}
-        if(!matchPartyLoaded){showApiError(new Error("Лобби ещё загружается. Подожди секунду и нажми снова."));return;}
-        if(matchPartyState?.party && Number(matchPartyState.party.leader_id)!==Number(tg?.initDataUnsafe?.user?.id||0)){
-          syncMatchSearchButton();showApiError(new Error("Начать поиск может только лидер лобби."));return;
-        }
-        const wasQueued=Boolean(matchQueueSnapshot);
-        const previousQueue=matchQueueSnapshot;
-        if(!wasQueued && matchActiveSnapshot){showApiError(new Error("У тебя уже есть активный матч."));return;}
-        matchSearchInFlight=true;
-        matchSearchStartedAt=Date.now();
-        const queueLobbySlot=(selectedMatchMode==="4v4"||selectedMatchMode==="5v5")?Number(selectedLobbySlot??1):0;
-        if(wasQueued){
-          matchQueueSnapshot=null;
-        }else{
-          const myId=Number(tg?.initDataUnsafe?.user?.id||0);
-          const currentName=$("player-name")?.textContent?.trim()||"Игрок";const myName=/^(Загрузка профиля|Игрок)$/i.test(currentName)?"Игрок":currentName;
-          matchQueueSnapshot={
-            mode:selectedMatchMode,
-            lobby_slot:queueLobbySlot,
-            joined_at:new Date().toISOString(),
-            players:1,
-            required:({"1v1":2,"melee2v2":4,"4v4":8,"5v5":10})[selectedMatchMode]||2,
-            found_players:[{user_id:myId,nickname:myName}]
-          };
-        }
-        syncMatchSearchButton();
-        updateMatchSearchStatus();
-        if(wasQueued){closeMapVetoTest();}
-        try{
-          if(wasQueued){
-            await api("/api/v1/matches/queue",{method:"DELETE"});
-            status.textContent="Поиск отменён.";
-            matchQueueSnapshot=null;
-          }else{
-            const result=await api("/api/v1/matches/queue",{
-              method:"POST",
-              body:{mode:selectedMatchMode,lobby_slot:queueLobbySlot}
-            });
-            if(result.matched){
-              matchOfferSnapshot={pending:true};
-              matchQueueSnapshot=null;
-              status.textContent=result.message||"Матч найден. Открываем лобби VORTEX.";
-              try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
-              syncMatchSearchButton();
-              await loadMatchOffer();
-            }else{
-              matchQueueSnapshot={
-                mode:result.mode||selectedMatchMode,
-                lobby_slot:queueLobbySlot,
-                joined_at:new Date().toISOString(),
-                players:Number(result.players||1),
-                required:Number(result.required||matchQueueSnapshot?.required||2),
-                found_players:matchQueueSnapshot?.found_players||[]
-              };
-              status.textContent=result.message||"Поиск запущен.";
-            }
-          }
-        }catch(error){
-          matchQueueSnapshot=previousQueue;
-          if(error.status===403){
-            try{const restriction=await api("/api/v1/moderation/status");ownModeration=restriction.restricted?restriction.item:null;}catch(_){}
-            if(ownModeration)showPunishmentNotice(ownModeration);
-            else status.textContent="Поиск матчей недоступен. Обнови приложение и попробуй ещё раз.";
-          }else showApiError(error);
-        }finally{
-          matchSearchInFlight=false;
-          syncMatchSearchButton();
-          updateMatchSearchStatus();
-          loadMatches();
-        }
-      }
-      $("match-mode-menu").querySelectorAll("[data-match-mode]").forEach(button=>button.addEventListener("click",async()=>{
-        await setMatchMode(button.dataset.matchMode);
-      }));
+      // Старый поиск матчей и выбор режима удалены. Центр матчей оставлен для активных матчей и истории.
       $("matches-lobby-back").addEventListener("click", () => showMatchesPage("home"));
       $("match-history-open").addEventListener("click", () => showMatchesPage("history"));
       $("match-history-back").addEventListener("click", () => showMatchesPage("lobby"));
       $("match-search-start").addEventListener("click",()=>{showMatchesPage("lobby");startMatchSearch();});
-      syncMatchModeTiles();
-      setMatchMode(selectedMatchMode);
       renderMatchTeam();
 
       let ratingLoaded = false;
@@ -3238,39 +3082,7 @@ var loadMatches = null;
           ...(body === undefined ? {} : { body })
         });
       }
-      const partyShareButton=$("party-share-invite");
-      partyShareButton?.addEventListener("click",async()=>{
-        if(partyShareButton.disabled)return;
-        partyShareButton.disabled=true;
-        const oldText=partyShareButton.textContent;
-        partyShareButton.textContent="СОЗДАЁМ ПРИГЛАШЕНИЕ…";
-        try{
-          const result=await socialCall("/party/share-link","POST",{mode:selectedMatchMode||""});
-          const inviter=$("player-name")?.textContent?.trim()||tg?.initDataUnsafe?.user?.first_name||"Игрок VORTEX";
-          const modeLabel=matchModeLabels[selectedMatchMode]||selectedMatchMode||"СВОБОДНЫЙ РЕЖИМ";
-          const rawInviteUrl=String(result.share_url||"");
-          const inviteUrl=new URL(rawInviteUrl,"https://t.me");
-          const params=new URLSearchParams(inviteUrl.search);
-          let startParam=params.get("startapp")||params.get("start")||"";
-          if(!startParam){
-            const tokenMatch=rawInviteUrl.match(/(?:party_|\/)([A-Za-z0-9_-]{8,64})$/);
-            if(tokenMatch)startParam="party_"+tokenMatch[1];
-          }
-          if(startParam&&!startParam.startsWith("party_"))startParam="party_"+startParam;
-          if(!startParam||!/^party_[A-Za-z0-9_-]{8,64}$/.test(startParam))throw new Error("Сервер не вернул корректный токен приглашения.");
-          const directInviteUrl="https://t.me/VFaceitBot?startapp="+encodeURIComponent(startParam);
-          const message="⚔️ VORTEX FACEIT · ПРИГЛАШЕНИЕ\\n\\n"+inviter+" зовёт тебя в команду.\\nРежим: "+modeLabel+"\\n\\nНажми ссылку, чтобы сразу открыть VORTEX FACEIT в Telegram и принять приглашение:\\n"+directInviteUrl;
-          const shareUrl="https://t.me/share/url?url="+encodeURIComponent(directInviteUrl)+"&text="+encodeURIComponent("⚔️ Тебя приглашают в VORTEX FACEIT · "+modeLabel);
-          if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
-          else if(navigator.share)await navigator.share({title:"VORTEX · Приглашение в команду",text:message});
-          else if(navigator.clipboard?.writeText){
-            await navigator.clipboard.writeText(directInviteUrl);
-            status.textContent="Ссылка-приглашение скопирована. Отправь её другу.";
-          }else throw new Error("Не удалось открыть отправку приглашения.");
-          status.textContent="Приглашение готово · ссылка действует 24 часа.";
-        }catch(error){status.textContent=formatApiError(error);}
-        finally{partyShareButton.disabled=false;partyShareButton.textContent=oldText;}
-      });
+      // Старое приглашение в лобби удалено.
       let playerActionsModal = null;
       function closePlayerActions() { if (playerActionsModal) { playerActionsModal.remove(); playerActionsModal = null; } }
       document.addEventListener("pointerdown",event=>{
