@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import json
 from urllib.parse import urlparse
@@ -81,37 +82,84 @@ import uuid
 ANALYSIS_JOBS = {}
 
 async def run_analysis_job(job_id: str, endpoint: str, key: str, model_name: str, payload: dict):
+    is_gemini = urlparse(endpoint).hostname == "generativelanguage.googleapis.com"
+    models_to_try = [model_name]
+    backup_model = "gemini-3.8-flash"
+    if is_gemini and model_name != backup_model:
+        models_to_try.append(backup_model)
+
+    last_error = "Не удалось выполнить анализ."
+    response = None
+    model_used = model_name
     try:
-        is_gemini = urlparse(endpoint).hostname == "generativelanguage.googleapis.com"
-        request_url = f"{endpoint}/models/{model_name}:generateContent" if is_gemini else endpoint + "/chat/completions"
-        headers = {"x-goog-api-key": key, "Content-Type": "application/json"} if is_gemini else {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
         async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=20.0)) as client:
-            response = await client.post(request_url, headers=headers, json=payload)
-        if response.status_code >= 400:
-            try:
-                error_data = response.json()
-                message = error_data.get("error", {}).get("message") or error_data.get("message")
-            except Exception:
-                message = None
-            ANALYSIS_JOBS[job_id] = {"status": "error", "message": str(message or f"Провайдер вернул HTTP {response.status_code}")[:500]}
-            return
-        try:
-            data = response.json()
-            if is_gemini:
-                candidates = data.get("candidates") or []
-                parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
-                answer = "\\n".join(str(part.get("text", "")) for part in parts if isinstance(part, dict) and part.get("text"))
-                if not answer:
-                    feedback = data.get("promptFeedback") or {}
-                    raise ValueError("Gemini не вернул текстовый ответ. Причина: " + str(feedback.get("blockReason") or "пустой ответ модели") + ".")
-            else:
-                answer = data["choices"][0]["message"]["content"]
-                if isinstance(answer, list):
-                    answer = "\\n".join(str(part.get("text", "")) for part in answer if isinstance(part, dict))
-            answer = str(answer).strip()
-        except Exception:
-            ANALYSIS_JOBS[job_id] = {"status": "error", "message": "Провайдер вернул ответ в неизвестном формате."}
-            return
+            for candidate_model in models_to_try:
+                model_used = candidate_model
+                attempts = 3 if is_gemini else 1
+                for attempt in range(attempts):
+                    request_url = f"{endpoint}/models/{candidate_model}:generateContent" if is_gemini else endpoint + "/chat/completions"
+                    headers = {"x-goog-api-key": key, "Content-Type": "application/json"} if is_gemini else {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+                    request_payload = payload if is_gemini else {**payload, "model": candidate_model}
+                    try:
+                        response = await client.post(request_url, headers=headers, json=request_payload)
+                    except httpx.TimeoutException:
+                        last_error = "Истекло время ожидания ответа модели."
+                        if is_gemini and attempt < attempts - 1:
+                            await asyncio.sleep(2 ** attempt)
+                            continue
+                        break
+                    except httpx.HTTPError:
+                        last_error = "Не удалось связаться с API провайдера."
+                        break
+
+                    if response.status_code < 400:
+                        break
+
+                    try:
+                        error_data = response.json()
+                        error_obj = error_data.get("error", {})
+                        last_error = str(error_obj.get("message") or error_data.get("message") or f"HTTP {response.status_code}")[:500]
+                    except Exception:
+                        last_error = f"Провайдер вернул HTTP {response.status_code}"
+
+                    retryable = response.status_code in (500, 502, 503, 504)
+                    quota_limited = response.status_code == 429
+                    if is_gemini and retryable and attempt < attempts - 1:
+                        await asyncio.sleep(2 ** attempt)
+                        continue
+                    if is_gemini and (retryable or quota_limited):
+                        break
+                    ANALYSIS_JOBS[job_id] = {"status": "error", "message": last_error}
+                    return
+
+                if response is not None and response.status_code < 400:
+                    break
+                # For Gemini overload/quota responses, move to the backup model.
+                if not is_gemini or (response is not None and response.status_code not in (429, 500, 502, 503, 504)):
+                    ANALYSIS_JOBS[job_id] = {"status": "error", "message": last_error}
+                    return
+
+            if response is None or response.status_code >= 400:
+                ANALYSIS_JOBS[job_id] = {
+                    "status": "error",
+                    "message": "Основная и резервная модели Gemini сейчас недоступны. Последняя ошибка: " + last_error
+                }
+                return
+
+        data = response.json()
+        if is_gemini:
+            candidates = data.get("candidates") or []
+            parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
+            answer = "\n".join(str(part.get("text", "")) for part in parts if isinstance(part, dict) and part.get("text"))
+            if not answer:
+                feedback = data.get("promptFeedback") or {}
+                raise ValueError("Gemini не вернул текстовый ответ. Причина: " + str(feedback.get("blockReason") or "пустой ответ модели") + ".")
+        else:
+            answer = data["choices"][0]["message"]["content"]
+            if isinstance(answer, list):
+                answer = "\n".join(str(part.get("text", "")) for part in answer if isinstance(part, dict))
+        answer = str(answer).strip()
+
         cleaned = answer
         if cleaned.startswith("```"):
             cleaned = cleaned.strip("`")
@@ -121,13 +169,23 @@ async def run_analysis_job(job_id: str, endpoint: str, key: str, model_name: str
             parsed = json.loads(cleaned)
         except Exception:
             parsed = None
-        ANALYSIS_JOBS[job_id] = {"status": "done", "model": model_name, "result": parsed, "raw_text": answer if parsed is None else None}
+
+        fallback_used = is_gemini and model_used != model_name
+        if fallback_used and isinstance(parsed, dict):
+            previous_note = str(parsed.get("notes") or "").strip()
+            parsed["notes"] = (previous_note + " " if previous_note else "") + f"Основная модель {model_name} была перегружена; результат получен резервной моделью {model_used}."
+        ANALYSIS_JOBS[job_id] = {
+            "status": "done",
+            "model": model_used,
+            "requested_model": model_name,
+            "fallback_used": fallback_used,
+            "result": parsed,
+            "raw_text": answer if parsed is None else None
+        }
     except httpx.TimeoutException:
-        ANALYSIS_JOBS[job_id] = {"status": "error", "message": "ИИ не ответил за 120 секунд. Попробуй другую vision-модель или повтори позже."}
-    except httpx.HTTPError:
-        ANALYSIS_JOBS[job_id] = {"status": "error", "message": "Не удалось связаться с API провайдера."}
-    except Exception:
-        ANALYSIS_JOBS[job_id] = {"status": "error", "message": "Внутренняя ошибка при обработке изображения."}
+        ANALYSIS_JOBS[job_id] = {"status": "error", "message": "ИИ не ответил за отведённое время. Попробуй повторить позже."}
+    except Exception as exc:
+        ANALYSIS_JOBS[job_id] = {"status": "error", "message": "Ошибка обработки ответа ИИ: " + str(exc)[:300]}
 
 @app.post("/api/analyze")
 async def analyze(
@@ -160,7 +218,7 @@ async def analyze(
             "contents": [{
                 "role": "user",
                 "parts": [
-                    {"text": PROMPT + "\\nПроанализируй таблицу результатов на этом скриншоте."},
+                    {"text": PROMPT + "\nПроанализируй таблицу результатов на этом скриншоте."},
                     {"inline_data": {"mime_type": content_type, "data": encoded}}
                 ]
             }],
