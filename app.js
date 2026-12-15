@@ -2997,9 +2997,9 @@ match invitesmatch search      let ratingLoaded = false;
       $("season-results-open").addEventListener("click",openSeasonResults);
       $("season-results-close").addEventListener("click",()=>{$("season-results-panel").hidden=true;$("season-results-open").hidden=false;});
       $("season-select").addEventListener("change",event=>loadSeasonResults(event.target.value));
-      $("season-stat-tabs").querySelectorAll("[data-season-stat]").forEach(button=>button.addEventListener("click",()=>{
+      $("season-stat-tabs")?.querySelectorAll("[data-season-stat]").forEach(button=>button.addEventListener("click",()=>{
         seasonStat=button.dataset.seasonStat;
-        $("season-stat-tabs").querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
+        $("season-stat-tabs")?.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
         renderSeasonBoard();
       }));
 
