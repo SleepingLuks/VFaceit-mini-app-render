@@ -84,7 +84,7 @@ ANALYSIS_JOBS = {}
 async def run_analysis_job(job_id: str, endpoint: str, key: str, model_name: str, payload: dict):
     is_gemini = urlparse(endpoint).hostname == "generativelanguage.googleapis.com"
     models_to_try = [model_name]
-    backup_model = "gemini-3.8-flash"
+    backup_model = "gemini-2.5-flash-lite" if model_name != "gemini-2.5-flash-lite" else "gemini-3.8-flash"
     if is_gemini and model_name != backup_model:
         models_to_try.append(backup_model)
 
