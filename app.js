@@ -5126,6 +5126,35 @@ var loadMatches = null;
             statInputs.push({user_id:Number(player.user_id),kills,deaths});
           });
         });
+        const aiHint = document.createElement("small");
+        aiHint.className = "admin-tool-note";
+        aiHint.textContent = "Загружаем распознавание AI для предварительного заполнения…";
+        editor.append(aiHint);
+        api("/api/v1/admin/matches/" + encodeURIComponent(match.match_id) + "/reports")
+          .then(data => {
+            const report = (data.reports || []).find(item => item.ai_result);
+            if (!report) {
+              aiHint.textContent = "AI-распознавание отсутствует. Заполни данные вручную по скриншоту.";
+              return;
+            }
+            const ai = report.ai_result || {};
+            const aiScore = ai.score || {};
+            if (aiScore.team_a != null) score1.value = String(aiScore.team_a);
+            if (aiScore.team_b != null) score2.value = String(aiScore.team_b);
+            const aiPlayers = Array.isArray(ai.players) ? ai.players : [];
+            statInputs.forEach(stat => {
+              const matchPlayer = (match.players || []).find(player => Number(player.user_id) === stat.user_id);
+              const nickname = String(matchPlayer?.nickname || "").trim().toLocaleLowerCase("ru");
+              const found = aiPlayers.find(player => String(player.nickname || "").trim().toLocaleLowerCase("ru") === nickname);
+              if (found) {
+                if (found.kills != null) stat.kills.value = String(found.kills);
+                if (found.deaths != null) stat.deaths.value = String(found.deaths);
+              }
+            });
+            aiHint.textContent = (report.manual_review_required ? "ВНИМАНИЕ: ИИ РАСПОЗНАЛ 19:19 — ОБЯЗАТЕЛЬНО ПРОВЕРЬ СКРИНШОТ. " : "") +
+              "Поля предварительно заполнены AI (" + (report.ai_model || "Gemini") + "). Проверь каждое значение перед подтверждением.";
+          })
+          .catch(() => { aiHint.textContent = "AI-данные не загрузились. Заполни результат вручную."; });
         const submit = document.createElement("button");
         submit.type = "button"; submit.className = "admin-report-open"; submit.textContent = "ПРОВЕРИТЬ И ПОДТВЕРДИТЬ РЕЗУЛЬТАТ";
         const note = document.createElement("div");
