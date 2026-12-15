@@ -82,12 +82,11 @@ ANALYSIS_JOBS = {}
 
 async def run_analysis_job(job_id: str, endpoint: str, key: str, model_name: str, payload: dict):
     try:
+        is_gemini = urlparse(endpoint).hostname == "generativelanguage.googleapis.com"
+        request_url = f"{endpoint}/models/{model_name}:generateContent" if is_gemini else endpoint + "/chat/completions"
+        headers = {"x-goog-api-key": key, "Content-Type": "application/json"} if is_gemini else {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
         async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=20.0)) as client:
-            response = await client.post(
-                endpoint + "/chat/completions",
-                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-                json=payload
-            )
+            response = await client.post(request_url, headers=headers, json=payload)
         if response.status_code >= 400:
             try:
                 error_data = response.json()
@@ -98,9 +97,17 @@ async def run_analysis_job(job_id: str, endpoint: str, key: str, model_name: str
             return
         try:
             data = response.json()
-            answer = data["choices"][0]["message"]["content"]
-            if isinstance(answer, list):
-                answer = "\\n".join(str(part.get("text", "")) for part in answer if isinstance(part, dict))
+            if is_gemini:
+                candidates = data.get("candidates") or []
+                parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
+                answer = "\\n".join(str(part.get("text", "")) for part in parts if isinstance(part, dict) and part.get("text"))
+                if not answer:
+                    feedback = data.get("promptFeedback") or {}
+                    raise ValueError("Gemini не вернул текстовый ответ. Причина: " + str(feedback.get("blockReason") or "пустой ответ модели") + ".")
+            else:
+                answer = data["choices"][0]["message"]["content"]
+                if isinstance(answer, list):
+                    answer = "\\n".join(str(part.get("text", "")) for part in answer if isinstance(part, dict))
             answer = str(answer).strip()
         except Exception:
             ANALYSIS_JOBS[job_id] = {"status": "error", "message": "Провайдер вернул ответ в неизвестном формате."}
