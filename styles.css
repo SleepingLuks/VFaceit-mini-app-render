@@ -2365,3 +2365,7 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 /* Center the fallback initial when a player hides their avatar. */
 .player-list-avatar{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1!important;padding:0!important;box-sizing:border-box!important}
 .player-list-avatar>span{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;line-height:1!important;text-align:center!important;margin:0!important;padding:0!important}
+
+/* Ban/Pick turn countdown */
+.vortex-site-veto-timer{display:inline-block;margin:0 0 8px;padding:3px 10px;border:1px solid rgba(255,45,45,.45);border-radius:999px;color:#ff6b6b;font-size:12px;font-weight:800;letter-spacing:.08em}
+.vortex-site-veto-timer.is-urgent{background:rgba(255,45,45,.18);color:#fff}

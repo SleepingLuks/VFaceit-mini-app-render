@@ -8,10 +8,15 @@ var loadMatches = null;
       // Доступность сайта нужна обработчикам инициализации; объявляем до любых вызовов bootstrap.
       let siteEnabled = true;
       // Состояние matchmaking объявлено централизованно до обработчиков, которые читают его при запуске.
+      let matchQueueSnapshot = null;
       let matchOfferSnapshot = null;
       let matchActiveSnapshot = null;
+      let matchSearchInFlight = false;
+      let matchSearchStartedAt = 0;
+      let matchQueueAttemptInFlight = false;
       let siteVetoRequestInFlight = false;
-      let siteVetoRenderKey = "";
+      let activeVortexVictoryEffect = null;
+      let selectedLobbySlot = null;
       let lastPartySyncAt = 0;
       let selectedMatchMode = "1v1";
       // Язык интерфейса: ручной выбор сохраняется, автоматический берётся из Telegram.
@@ -523,13 +528,26 @@ var loadMatches = null;
           try {
             const data = await api("/api/v1/matches");
             const active = data?.active || null;
+            const queue = data?.queue || null;
             const history = Array.isArray(data?.history) ? data.history : [];
 
             matchActiveSnapshot = active;
-            renderActive(activeTarget, active);
+            matchQueueSnapshot = queue;
+            if (queue?.mode && matchModeLabels?.[queue.mode]) selectedMatchMode = queue.mode;
+            if (queue) {
+              selectedLobbySlot = queue.lobby_slot ?? null;
+              const joinedAt = Date.parse(queue.joined_at || "");
+              if (Number.isFinite(joinedAt)) matchSearchStartedAt = joinedAt;
+            } else if (!matchSearchInFlight) {
+              selectedLobbySlot = null;
+            }
+
+            renderActive(activeTarget, active, queue);
+            renderLobbyCounts(data?.lobbies);
             renderHistory(previewTarget, history, 3);
             renderHistory(historyTarget, history);
-
+            syncMatchModeTiles();
+            syncMatchSearchButton();
             updateMatchSearchStatus();
             return data;
           } catch (error) {
@@ -551,204 +569,6 @@ var loadMatches = null;
       function closeMapVetoTest(){
         if(mapVetoTestOverlay){mapVetoTestOverlay.remove();mapVetoTestOverlay=null;}
       }
-      function showMapVetoTest(mode){
-        closeMapVetoTest();
-        if(!["4v4","5v5"].includes(mode))return;
-        const maps=["Mirage","Train","Inferno","Skyline","Dust 2","Nauts","Tecaza"];
-        const sampleTeams=[
-          [{name:"OVI-3",elo:1000},{name:"SK1NG",elo:1209},{name:"FROST",elo:950},{name:"BLAZE_G",elo:1350},{name:"VIPER-X",elo:1150}],
-          [{name:"NWolf",elo:1100},{name:"Cyber-N",elo:900},{name:"Phantom",elo:1300},{name:"Str1ker",elo:980},{name:"zeroC",elo:1220}]
-        ];
-        let currentTeam=1,bans=[],finished=false,selectedMap=null;
-        const overlay=document.createElement("div");overlay.className="vortex-veto-screen";
-        const style=document.createElement("style");
-        style.textContent=`
-          .vortex-veto-screen{position:fixed;inset:0;z-index:100000;background:#08090f;color:#eeeaf8;overflow:auto;font-family:Inter,system-ui,sans-serif;padding:0 0 24px}
-          .vortex-veto-screen *{box-sizing:border-box}
-          .vortex-veto-head{min-height:104px;padding:18px 3.8%;display:flex;align-items:center;gap:28px;background:#10121b;border-bottom:1px solid rgba(180,150,255,.16)}
-          .vortex-veto-brand{display:flex;align-items:center;gap:13px;min-width:290px}
-          .vortex-veto-logo{font-size:64px;line-height:.9;font-weight:1000;font-style:italic;color:#b78aff;text-shadow:0 0 14px #854dff,0 0 28px #6030bd}
-          .vortex-veto-brand b{display:block;font-size:29px;letter-spacing:.04em;line-height:1.05}
-          .vortex-veto-brand small{display:block;color:#9993ad;font-size:10px;letter-spacing:.1em}
-          .vortex-veto-meta{display:flex;align-items:center;gap:14px;color:#c9c1dc;font-size:clamp(12px,1.6vw,19px);margin-left:auto}
-          .vortex-veto-meta span+span{border-left:1px solid #4b465b;padding-left:14px}
-          .vortex-veto-close{border:1px solid #393348;background:#1b1927;color:#eee;border-radius:10px;padding:9px 12px;font-size:15px}
-          .vortex-veto-main{max-width:1600px;margin:0 auto;padding:28px 3.8%}
-          .vortex-veto-map-layout{display:grid;grid-template-columns:minmax(220px,1fr) minmax(300px,1.35fr) minmax(220px,1fr);gap:16px;align-items:start}
-          .vortex-veto-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(90px,1fr));gap:12px}
-          .vortex-veto-center{min-width:0;display:flex;flex-direction:column;gap:14px}
-          .vortex-veto-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-          .vortex-veto-team{align-self:stretch}
-          .vortex-veto-team .vortex-veto-players{display:flex;flex-direction:column;gap:8px}
-          .vortex-veto-team .vortex-veto-player{min-height:62px}
-          .vortex-veto-map{position:relative;min-width:0;min-height:112px;border:1px solid #30313e;border-radius:17px;background:linear-gradient(145deg,#171a25,#0e1018);overflow:hidden;display:flex;align-items:flex-end;padding:13px;color:#f4efff;transition:.2s}
-          .vortex-veto-map:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 15%,rgba(133,89,205,.2),transparent 65%);pointer-events:none}
-          .vortex-veto-map span{position:relative;font-size:clamp(11px,1.15vw,15px);font-weight:850;letter-spacing:.05em}
-          .vortex-veto-map button{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:transparent;font-size:0;cursor:pointer}
-          .vortex-veto-map.can-ban{border-color:rgba(174,119,255,.62);box-shadow:inset 0 0 22px rgba(139,83,220,.12)}
-          .vortex-veto-map.can-ban:after{content:"БАН";position:absolute;right:9px;top:9px;padding:4px 7px;border-radius:6px;background:rgba(130,77,195,.75);font-size:9px;font-weight:900;pointer-events:none}
-          .vortex-veto-map.is-banned{opacity:.32;filter:grayscale(1);border-color:#34313d}
-          .vortex-veto-map.is-banned span{text-decoration:line-through}
-          .vortex-veto-preview{min-height:244px;border:2px solid transparent;border-radius:20px;background:linear-gradient(#10131d,#10131d) padding-box,linear-gradient(120deg,#a64dce,#6fbcdf) border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;box-shadow:0 0 24px rgba(133,75,199,.12)}
-          .vortex-veto-preview-mark{font-size:clamp(42px,6vw,76px);font-weight:1000;font-style:italic;letter-spacing:-.08em;color:#a879ee;text-shadow:0 0 25px rgba(154,102,255,.7)}
-          .vortex-veto-preview strong{font-size:clamp(15px,2vw,23px);letter-spacing:.08em;margin-top:9px}
-          .vortex-veto-preview small{margin-top:9px;color:#aaa2bd;font-size:11px;letter-spacing:.1em}
-          .vortex-veto-teams{display:contents}
-          .vortex-veto-team{min-width:0;border:1px solid #30313e;border-radius:19px;background:linear-gradient(145deg,#141722,#10121b);overflow:hidden}
-          .vortex-veto-team-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px 20px;border-bottom:1px solid #2c2d39}
-          .vortex-veto-team-head strong{font-size:clamp(14px,1.7vw,21px);background:linear-gradient(90deg,#c56ce2,#71c4e5);background-clip:text;color:transparent}
-          .vortex-veto-team-head small{color:#aaa4b8;white-space:nowrap}
-          .vortex-veto-players{display:flex;flex-direction:column;gap:8px;padding:12px}
-          .vortex-veto-player{width:100%;min-width:0;min-height:66px;border:1px solid rgba(160,139,200,.13);border-radius:13px;background:rgba(8,10,17,.36);display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:11px;padding:8px 13px;position:relative;text-align:left}
-          .vortex-veto-player.is-captain{border-color:rgba(172,129,242,.65);box-shadow:inset 0 0 18px rgba(143,91,213,.1)}
-          .vortex-veto-avatar{width:42px;height:42px;border:2px solid #a982e6;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800;color:#c5a5fa;background:radial-gradient(circle at 35% 25%,#353052,#10121b 72%);box-shadow:0 0 14px rgba(151,104,226,.22);grid-row:1;grid-column:1}
-          .vortex-veto-crown{position:absolute;top:3px;left:39px;font-size:13px}
-          .vortex-veto-player b{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:clamp(10px,1vw,14px);grid-row:1;grid-column:2}
-          .vortex-veto-player small{margin:0;color:#9c96ad;font-size:clamp(9px,.9vw,11px);white-space:nowrap;grid-row:1;grid-column:3}
-          .vortex-veto-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:20px;padding:13px 16px;border:1px solid rgba(157,122,214,.25);border-radius:13px;background:#11131d;color:#c9bfdd;font-size:12px}
-          .vortex-veto-foot button{border:1px solid rgba(181,144,244,.5);background:#33244d;color:#f5edff;border-radius:9px;padding:9px 13px;font-weight:850}
-          @media(max-width:760px){
-            .vortex-veto-head{min-height:78px;padding:12px 14px;gap:10px;flex-wrap:wrap}
-            .vortex-veto-brand{min-width:0;gap:8px}.vortex-veto-logo{font-size:43px}.vortex-veto-brand b{font-size:20px}.vortex-veto-brand small{font-size:7px}
-            .vortex-veto-meta{width:100%;order:3;margin:0;font-size:11px;justify-content:center}
-            .vortex-veto-close{margin-left:auto}
-            .vortex-veto-main{padding:14px 12px}
-            .vortex-veto-map-layout{grid-template-columns:1fr;gap:12px}
-            .vortex-veto-center{order:0}
-            .vortex-veto-preview{min-height:135px}
-            .vortex-veto-map-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-            .vortex-veto-side{grid-template-rows:repeat(2,75px);gap:8px}
-            .vortex-veto-team{order:1}
-            .vortex-veto-map{min-height:75px;padding:8px;border-radius:11px}
-            .vortex-veto-map span{font-size:10px}
-            .vortex-veto-teams{display:contents}
-            .vortex-veto-team-head{padding:12px}
-            .vortex-veto-players{gap:6px;padding:8px}
-            .vortex-veto-player{min-height:56px;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:7px 9px}
-            .vortex-veto-avatar{width:34px;height:34px;font-size:16px}
-            .vortex-veto-player b{font-size:10px}
-            .vortex-veto-player small{font-size:8px}
-            .vortex-veto-crown{font-size:11px;left:32px;top:2px}
-            .vortex-veto-foot{font-size:10px;flex-wrap:wrap}
-          }
-        `;
-        const head=document.createElement("header");head.className="vortex-veto-head";
-        const brand=document.createElement("div");brand.className="vortex-veto-brand";
-        const logo=document.createElement("div");logo.className="vortex-veto-logo";logo.textContent="V";
-        const brandText=document.createElement("div");const brandName=document.createElement("b");brandName.textContent="VORTEX";const brandSub=document.createElement("small");brandSub.textContent="КИБЕРСПОРТИВНАЯ ЭКОСИСТЕМА";brandText.append(brandName,brandSub);brand.append(logo,brandText);
-        const meta=document.createElement("div");meta.className="vortex-veto-meta";
-        const modeLabel=document.createElement("span");modeLabel.textContent="Соревновательный "+(mode==="5v5"?"5×5":"4×4");
-        const statusLabel=document.createElement("span");
-        const close=document.createElement("button");close.type="button";close.className="vortex-veto-close";close.textContent="✕";close.addEventListener("click",closeMapVetoTest);
-        meta.append(modeLabel,statusLabel);head.append(brand,meta,close);
-        const main=document.createElement("main");main.className="vortex-veto-main";
-        const mapLayout=document.createElement("div");mapLayout.className="vortex-veto-map-layout";
-        const leftTeam=document.createElement("section");leftTeam.className="vortex-veto-team";
-        const rightTeam=document.createElement("section");rightTeam.className="vortex-veto-team";
-        const teamPanels=[leftTeam,rightTeam];
-        sampleTeams.forEach((players,index)=>{
-          const panel=teamPanels[index];
-          const teamHead=document.createElement("div");teamHead.className="vortex-veto-team-head";
-          const teamName=document.createElement("strong");teamName.textContent="Команда ("+(index===0?"VORTEX A":"VORTEX B")+")";
-          const count=document.createElement("small");count.textContent="5 игроков";teamHead.append(teamName,count);
-          const playerList=document.createElement("div");playerList.className="vortex-veto-players";
-          players.forEach((player,playerIndex)=>{
-            const slot=document.createElement("div");slot.className="vortex-veto-player"+(playerIndex===0?" is-captain":"");
-            const avatar=document.createElement("div");avatar.className="vortex-veto-avatar";avatar.textContent=player.name.slice(0,1).toUpperCase();
-            if(playerIndex===0){const crown=document.createElement("span");crown.className="vortex-veto-crown";crown.textContent="♛";slot.append(crown);}
-            const name=document.createElement("b");name.textContent=player.name;
-            const elo=document.createElement("small");elo.textContent=player.elo.toLocaleString("ru-RU")+" ELO";
-            slot.append(avatar,name,elo);playerList.append(slot);
-          });
-          panel.append(teamHead,playerList);
-        });
-        const center=document.createElement("div");center.className="vortex-veto-center";
-        const mapGrid=document.createElement("div");mapGrid.className="vortex-veto-map-grid";
-        const preview=document.createElement("div");preview.className="vortex-veto-preview";
-        const mark=document.createElement("div");mark.className="vortex-veto-preview-mark";mark.textContent="V";
-        const previewTitle=document.createElement("strong");previewTitle.textContent="MAP VETO";
-        const previewHint=document.createElement("small");previewHint.textContent="ВЫБОР КАРТЫ · VORTEX FACEIT";
-        preview.append(mark,previewTitle,previewHint);
-        const mapNodes=[];
-        maps.forEach((name,index)=>{
-          const card=document.createElement("div");card.className="vortex-veto-map";
-          const label=document.createElement("span");label.textContent=name;card.append(label);
-          const action=document.createElement("button");action.type="button";action.setAttribute("aria-label","Забанить "+name);
-          action.addEventListener("click",()=>{
-            if(finished||bans.some(b=>b.name===name))return;
-            bans.push({name,team:currentTeam});
-            if(maps.length-bans.length<=1){finished=true;selectedMap=maps.find(item=>!bans.some(b=>b.name===item));}
-            else currentTeam=currentTeam===1?2:1;
-            render();
-          });
-          card.append(action);mapNodes.push({card,label,action,name});mapGrid.append(card);
-        });
-        center.append(mapGrid,preview);
-        mapLayout.append(leftTeam,center,rightTeam);
-        const teams=document.createElement("div");teams.className="vortex-veto-teams";
-        const foot=document.createElement("div");foot.className="vortex-veto-foot";
-        const footText=document.createElement("span");
-        const history=document.createElement("span");
-        const restart=document.createElement("button");restart.type="button";restart.textContent="ПОВТОРИТЬ ТЕСТ";restart.hidden=true;
-        restart.addEventListener("click",()=>{currentTeam=1;bans=[];finished=false;selectedMap=null;render();});
-        foot.append(footText,history,restart);
-        mapLayout.append(leftMaps,preview,rightMaps);main.append(mapLayout,teams,foot);overlay.append(style,head,main);
-        overlay.addEventListener("keydown",event=>{if(event.key==="Escape")closeMapVetoTest();});
-        document.body.append(overlay);mapVetoTestOverlay=overlay;
-        function render(){
-          statusLabel.textContent=finished?"Статус: Карта определена":"Статус: Ожидание бана";
-          footText.textContent=finished?"ИТОГ · "+selectedMap:"ХОД КОМАНДЫ "+(currentTeam===1?"A":"B")+" · БАН КАРТЫ КОМАНДИРОМ";
-          history.textContent=bans.length?"БАНЫ: "+bans.map((ban,i)=>(i+1)+". "+(ban.team===1?"A":"B")+" — "+ban.name).join(" · "):"БАНОВ ПОКА НЕТ";
-          restart.hidden=!finished;
-          previewTitle.textContent=finished?selectedMap:"MAP VETO";
-          previewHint.textContent=finished?"КАРТА ВЫБРАНА":"КОМАНДА "+(currentTeam===1?"A":"B")+" · ВЫБИРАЕТ КОМАНДИР";
-          mapNodes.forEach(node=>{
-            const banned=bans.some(ban=>ban.name===node.name);
-            node.card.classList.toggle("is-banned",banned);
-            node.card.classList.toggle("can-ban",!banned&&!finished);
-            node.action.disabled=banned||finished;
-            node.action.setAttribute("aria-label",banned?"Забанена: "+node.name:"Забанить "+node.name);
-          });
-          teamPanels.forEach((panel,index)=>panel.style.borderColor=!finished&&currentTeam===index+1?"rgba(181,139,255,.75)":"#30313e");
-        }
-        render();
-      }
-
-      async function renderSiteMapVeto(match,target){
-        const old=target.querySelector(".site-map-veto");if(old)old.remove();
-        if(!match||!["4v4","5v5"].includes(match.mode))return;
-        try{
-          const data=await api("/api/v1/matches/"+match.match_id+"/veto");
-          if(!target.isConnected)return;
-          if(data.status==="waiting")return;
-          const panel=document.createElement("section");panel.className="site-map-veto";
-          const heading=document.createElement("strong");heading.textContent="MAP VETO · МАТЧ #"+match.match_id;panel.append(heading);
-          const state=document.createElement("p");
-          if(data.status==="finished")state.textContent="КАРТА ВЫБРАНА · "+(data.selected_map||"готово");
-          else state.textContent=data.is_commander?"ТВОЙ ХОД · ВЫБЕРИ КАРТУ ДЛЯ БАНА":"БАНИТ КОМАНДИР КОМАНДЫ "+data.current_team;
-          panel.append(state);
-          const commanders=document.createElement("small");
-          commanders.textContent="КОМАНДИРЫ · КОМАНДА A: #"+data.commanders["1"]+" · КОМАНДА B: #"+data.commanders["2"];
-          panel.append(commanders);
-          const list=document.createElement("div");list.className="site-map-veto-list";
-          (data.maps||[]).forEach(map=>{
-            const item=document.createElement("div");item.className="site-map-veto-map"+(map.banned?" is-banned":"");
-            const name=document.createElement("span");name.textContent=map.banned?"ЗАБАНЕНА · "+map.name:map.name;item.append(name);
-            if(!map.banned&&data.status==="banning"&&data.is_commander){
-              const ban=document.createElement("button");ban.type="button";ban.textContent="ЗАБАНИТЬ";
-              ban.addEventListener("click",async()=>{ban.disabled=true;try{await api("/api/v1/matches/"+match.match_id+"/veto/ban",{method:"POST",body:{map_index:map.index}});await renderSiteMapVeto(match,target);}catch(error){ban.disabled=false;showApiError(error);}});
-              item.append(ban);
-            }
-            list.append(item);
-          });
-          panel.append(list);
-          const history=document.createElement("small");history.textContent=(data.bans||[]).length?"ПОРЯДОК БАНОВ · "+data.bans.map(b=>"К"+b.team+": "+b.map_name).join(" · "):"ОЖИДАНИЕ ПЕРВОГО БАНА";
-          panel.append(history);target.append(panel);
-        }catch(error){
-          if(!String(error?.message||"").includes("404"))console.warn("Map Veto:",error);
-        }
-      }
-
       function buildActiveMatchChat(matchId) {
         const section=document.createElement("section");
         section.className="active-match-chat";
@@ -776,7 +596,7 @@ var loadMatches = null;
             await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/chat",{method:"POST",body:{text:textValue}});
             input.value="";
             await loadActiveMatchChat(matchId,section,true);
-          }catch(e){error.textContent=friendlyError(e);}
+          }catch(e){error.textContent=formatApiError(e);}
           finally{send.disabled=false;}
         });
         picker.addEventListener("change",async()=>{
@@ -789,7 +609,7 @@ var loadMatches = null;
             await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/chat/image",{method:"POST",formData});
             error.textContent="";
             await loadActiveMatchChat(matchId,section,true);
-          }catch(e){error.textContent=friendlyError(e);}
+          }catch(e){error.textContent=formatApiError(e);}
           finally{imageButton.disabled=false;picker.value="";}
         });
         return section;
@@ -841,7 +661,7 @@ var loadMatches = null;
           if(wasNearBottom||force)list.scrollTop=list.scrollHeight;
           error.textContent="";
         }catch(e){
-          if(panel.isConnected)error.textContent=friendlyError(e);
+          if(panel.isConnected)error.textContent=formatApiError(e);
         }
       }
 
@@ -853,7 +673,7 @@ var loadMatches = null;
         if(panel)loadActiveMatchChat(match.match_id,panel);
       }
 
-      function renderActive(target, match) {
+      function renderActive(target, match, queue) {
         if (!match) {
           target.hidden = true;
           target.replaceChildren();
@@ -1964,68 +1784,117 @@ var loadMatches = null;
         if(!playVortexMatchTone())updateVortexSoundStatus("Матч найден, но звук заблокирован — нажми «Проверить звук»");
         else updateVortexSoundStatus("Звук уведомления воспроизведён");
       }
+      const SITE_VETO_MODES=["4v4","5v5","melee1v1","melee2v2"];
+      const SITE_VETO_MODE_LABELS={"4v4":"4×4","5v5":"5×5","melee1v1":"MELEE 1×1","melee2v2":"MELEE 2×2"};
+      function siteVetoStopTimers(section){
+        if(!section)return;
+        if(section._vetoPoll){clearTimeout(section._vetoPoll);section._vetoPoll=null;}
+        if(section._vetoTick){clearInterval(section._vetoTick);section._vetoTick=null;}
+      }
+      function siteVetoStartCountdown(section,data){
+        if(section._vetoTick){clearInterval(section._vetoTick);section._vetoTick=null;}
+        const timer=section.querySelector(".vortex-site-veto-timer");
+        if(!timer||data.status!=="banning"||typeof data.seconds_left!=="number")return;
+        const deadline=Date.now()+data.seconds_left*1000;
+        const paint=()=>{
+          if(!section.isConnected){siteVetoStopTimers(section);return;}
+          const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+          timer.textContent="ОСТАЛОСЬ "+left+" С";
+          timer.classList.toggle("is-urgent",left<=5);
+        };
+        paint();section._vetoTick=setInterval(paint,1000);
+      }
       async function renderSiteMapVeto(offer,panel){
-        if(!offer||!panel||!["4v4","5v5"].includes(String(offer.mode)))return;
+        if(!offer||!panel||!SITE_VETO_MODES.includes(String(offer.mode)))return;
         if(siteVetoRequestInFlight)return;
+        let section=panel.querySelector("#vortex-site-veto");
+        if(!section){section=document.createElement("section");section.id="vortex-site-veto";section.className="vortex-site-veto";panel.append(section);}
         siteVetoRequestInFlight=true;
+        let next=0;
         try{
           const data=await api("/api/v1/matches/"+Number(offer.match_id)+"/veto");
-          let section=panel.querySelector("#vortex-site-veto");
-          if(!section){section=document.createElement("section");section.id="vortex-site-veto";section.className="vortex-site-veto";panel.append(section);}
-          const key=JSON.stringify({match_id:offer.match_id,status:data.status,current_team:data.current_team,current_commander:data.current_commander,is_commander:data.is_commander,selected_map:data.selected_map,bans:data.bans,maps:data.maps});
-          if(key===siteVetoRenderKey)return;
-          siteVetoRenderKey=key;section.replaceChildren();
-          const heading=document.createElement("div");heading.className="vortex-site-veto-head";
-          const title=document.createElement("strong");title.textContent="BAN / PICK · "+(offer.mode==="5v5"?"5×5":"4×4");
-          const phase=document.createElement("span");phase.textContent=data.status==="finished"?"КАРТА ВЫБРАНА":data.status==="waiting"?"ПОДГОТОВКА":"БАН КАРТ";
-          heading.append(title,phase);section.append(heading);
-          const caption=document.createElement("p");caption.className="vortex-site-veto-caption";
-          if(data.status==="finished")caption.textContent="Финальная карта: "+(data.selected_map||"не определена");
-          else if(data.status==="waiting")caption.textContent="Ожидаем готовности состава и капитанов.";
-          else{
-            const captain=(offer.players||[]).find(p=>Number(p.user_id)===Number(data.current_commander));
-            caption.textContent=data.is_commander?"ТВОЯ ОЧЕРЕДЬ · выбери карту для бана.":"Ход команды "+(data.current_team===1?"A":"B")+" · капитан: "+(captain?.nickname||"назначенный капитан")+".";
+          if(!section.isConnected)return;
+          const key=JSON.stringify({m:offer.match_id,s:data.status,t:data.current_team,a:data.current_actor,me:data.is_my_turn,sel:data.selected_map,b:data.bans,mp:data.maps,r:data.room_ready});
+          // The render key lives on the section itself: a re-created section always renders.
+          if(key!==section.dataset.renderKey){
+            section.dataset.renderKey=key;section.replaceChildren();
+            const heading=document.createElement("div");heading.className="vortex-site-veto-head";
+            const title=document.createElement("strong");title.textContent="BAN / PICK · "+(SITE_VETO_MODE_LABELS[offer.mode]||String(offer.mode).toUpperCase());
+            const phase=document.createElement("span");
+            phase.textContent=data.status==="finished"?"КАРТА ВЫБРАНА":data.status==="cancelled"?"МАТЧ ОТМЕНЁН":data.status==="waiting"?"ПОДГОТОВКА":"БАН КАРТ";
+            heading.append(title,phase);section.append(heading);
+            const caption=document.createElement("p");caption.className="vortex-site-veto-caption";
+            if(data.status==="finished")caption.textContent="Финальная карта: "+(data.selected_map||"не определена")+(data.room_ready?"":" · создаём комнату…");
+            else if(data.status==="cancelled")caption.textContent="Матч отменён, выбор карты остановлен.";
+            else if(data.status==="waiting")caption.textContent="Ожидаем готовности составов команд.";
+            else{
+              const actor=(offer.players||[]).find(p=>Number(p.user_id)===Number(data.current_actor));
+              const side=data.current_team===1?"A":"B";
+              caption.textContent=data.is_my_turn?"ТВОЯ ОЧЕРЕДЬ · выбери карту для бана.":"Ход команды "+side+" · выбирает: "+(actor?.nickname||"игрок")+".";
+              const timer=document.createElement("span");timer.className="vortex-site-veto-timer";section.append(timer);
+            }
+            section.append(caption);
+            if(Array.isArray(data.bans)&&data.bans.length){
+              const history=document.createElement("div");history.className="vortex-site-veto-history";
+              data.bans.forEach(item=>{const chip=document.createElement("span");chip.textContent="BAN "+item.ban_order+" · "+item.map_name+(item.banned_by===0?" · АВТО":"");history.append(chip);});section.append(history);
+            }
+            if(data.status==="banning"&&Array.isArray(data.maps)){
+              const grid=document.createElement("div");grid.className="vortex-site-veto-grid";
+              data.maps.forEach(map=>{
+                const card=document.createElement("div");card.className="vortex-site-veto-map"+(map.banned?" is-banned":"");
+                const image=document.createElement("div");image.className="vortex-site-veto-map-placeholder";image.setAttribute("aria-hidden","true");
+                const name=document.createElement("strong");name.textContent=map.name;card.append(image,name);
+                if(map.banned){const banned=document.createElement("small");banned.textContent="ЗАБАНЕНА";card.append(banned);}
+                else if(data.is_my_turn){
+                  const ban=document.createElement("button");ban.type="button";ban.textContent="BAN";
+                  ban.addEventListener("click",async()=>{
+                    if(siteVetoRequestInFlight)return;siteVetoRequestInFlight=true;ban.disabled=true;
+                    try{await api("/api/v1/matches/"+Number(offer.match_id)+"/veto/ban",{method:"POST",body:{map_index:Number(map.index),expected_ban_order:(data.bans||[]).length+1}});}
+                    catch(error){caption.textContent=formatApiError(error);}
+                    finally{siteVetoRequestInFlight=false;section.dataset.renderKey="";renderSiteMapVeto(offer,panel);}
+                  });card.append(ban);
+                }else{const wait=document.createElement("small");wait.textContent="ОЖИДАНИЕ";card.append(wait);}
+                grid.append(card);
+              });section.append(grid);
+            }
           }
-          section.append(caption);
-          if(Array.isArray(data.bans)&&data.bans.length){
-            const history=document.createElement("div");history.className="vortex-site-veto-history";
-            data.bans.forEach(item=>{const chip=document.createElement("span");chip.textContent="BAN "+item.ban_order+" · "+item.map_name;history.append(chip);});section.append(history);
-          }
-          if(data.status==="banning"&&Array.isArray(data.maps)){
-            const grid=document.createElement("div");grid.className="vortex-site-veto-grid";
-            data.maps.forEach(map=>{
-              const card=document.createElement("div");card.className="vortex-site-veto-map"+(map.banned?" is-banned":"");
-              const image=document.createElement("div");image.className="vortex-site-veto-map-placeholder";image.setAttribute("aria-hidden","true");
-              const name=document.createElement("strong");name.textContent=map.name;card.append(image,name);
-              if(map.banned){const banned=document.createElement("small");banned.textContent="ЗАБАНЕНА";card.append(banned);}
-              else if(data.is_commander){
-                const ban=document.createElement("button");ban.type="button";ban.textContent="BAN";
-                ban.addEventListener("click",async()=>{
-                  if(siteVetoRequestInFlight)return;siteVetoRequestInFlight=true;ban.disabled=true;
-                  try{await api("/api/v1/matches/"+Number(offer.match_id)+"/veto/ban",{method:"POST",body:{map_index:Number(map.index)}});siteVetoRenderKey="";await loadMatchOffer();}
-                  catch(error){caption.textContent=formatApiError(error);ban.disabled=false;}
-                  finally{siteVetoRequestInFlight=false;}
-                });card.append(ban);
-              }else{const wait=document.createElement("small");wait.textContent="ОЖИДАНИЕ КАПИТАНА";card.append(wait);}
-              grid.append(card);
-            });section.append(grid);
-          }
+          siteVetoStartCountdown(section,data);
+          if(data.status==="banning"||data.status==="waiting")next=1500;
+          else if(data.status==="finished"&&!offer.room){
+            // Room is created by the backend right after the last ban: refresh the match once.
+            if(data.room_ready){siteVetoStopTimers(section);setTimeout(()=>{loadMatchOffer();},300);}
+            else next=1500;
+          }else if(data.status==="cancelled"&&!section.dataset.cancelSeen){section.dataset.cancelSeen="1";setTimeout(()=>{loadMatchOffer();},300);}
         }catch(error){
-          let section=panel.querySelector("#vortex-site-veto");
-          if(!section){section=document.createElement("section");section.id="vortex-site-veto";section.className="vortex-site-veto";panel.append(section);}
-          section.textContent="Ban/Pick загружается: "+formatApiError(error);
-        }finally{siteVetoRequestInFlight=false;}
+          section.textContent="Ban/Pick: "+formatApiError(error);
+          section.dataset.renderKey="";
+          next=4000; // retry after a network/server error
+        }finally{
+          siteVetoRequestInFlight=false;
+          if(section._vetoPoll){clearTimeout(section._vetoPoll);section._vetoPoll=null;}
+          if(next&&section.isConnected)section._vetoPoll=setTimeout(()=>{if(section.isConnected)renderSiteMapVeto(offer,panel);},next);
+        }
       }
 
-      async function pollMiniAppMatchCenter(){
+      async function pollMiniAppMatchmaking(){
         if(document.hidden||$("view-matches")?.hidden)return;
         try{
           await loadMatches();
+          if(matchQueueSnapshot&&!matchOfferSnapshot&&!matchQueueAttemptInFlight){
+            matchQueueAttemptInFlight=true;
+            try{
+              const result=await api("/api/v1/matches/queue/attempt",{method:"POST",body:{}});
+              if(result?.matched){matchQueueSnapshot=null;status.textContent="Матч найден. Открываем лобби VORTEX.";}
+              else if(result?.queued){matchQueueSnapshot={...matchQueueSnapshot,players:Number(result.players||matchQueueSnapshot.players||1),required:Number(result.required||matchQueueSnapshot.required||2)};}
+              else if(result?.queued===false){matchQueueSnapshot=null;}
+            }catch(error){console.warn("[VORTEX] matchmaking poll:",error);}
+            finally{matchQueueAttemptInFlight=false;}
+          }
           await loadMatchOffer();
-        }catch(error){console.warn("[VORTEX] match-center poll:",error);}
+        }catch(error){console.warn("[VORTEX] lobby poll:",error);}
       }
-      setInterval(pollMiniAppMatchCenter,5000);
-      document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollMiniAppMatchCenter();});
+      setInterval(pollMiniAppMatchmaking,2500);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollMiniAppMatchmaking();});
 
       async function loadMatchOffer(){
         if(matchOfferActionInFlight||matchOfferRequestInFlight)return;
@@ -2040,7 +1909,7 @@ var loadMatches = null;
             lastMatchOfferSignalId=null;
             lastMatchOfferRenderKey=null;
             lastMatchOfferActionKey=null;
-
+            syncMatchSearchButton();
             return;
           }
           matchOfferSnapshot=offer;
@@ -2057,7 +1926,7 @@ var loadMatches = null;
           if(renderKey===lastMatchOfferRenderKey){
             panel.hidden=false;
             if(offer.match_status==="pending") await renderSiteMapVeto(offer,panel);
-
+            syncMatchSearchButton();
             return;
           }
           const actionKey=String(offer.match_id)+":"+String(offer.my_status);
@@ -2066,6 +1935,8 @@ var loadMatches = null;
           lastMatchOfferRenderKey=renderKey;
           panel.hidden=false;
           panel.replaceChildren();
+          const searchButton=$("match-search-start");
+          if(searchButton){searchButton.disabled=true;searchButton.textContent="ОЖИДАНИЕ ГОТОВНОСТИ";}
           const head=document.createElement("div");head.className="match-acceptance-head";
           const title=document.createElement("strong");title.textContent="VORTEX MATCH ROOM · #"+offer.match_id;
           const state=document.createElement("span");state.className="match-acceptance-state";
@@ -2112,7 +1983,7 @@ var loadMatches = null;
               });
             }else{
               const wait=document.createElement("p");wait.className="match-acceptance-sub";
-              wait.textContent="Для этого режима комната появится после завершения выбора карты и подготовки матча.";
+              wait.textContent=SITE_VETO_MODES.includes(String(offer.mode))?"Комната появится сразу после завершения Ban/Pick.":"Комната появится после подготовки матча.";
               roomBox.append(wait);
             }
             panel.append(roomBox);
@@ -2725,11 +2596,116 @@ var loadMatches = null;
         const count=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members.length:1;
         target.textContent=count>1?"БЫСТРАЯ СИНХРОНИЗАЦИЯ · АКТИВНА":"СИНХРОНИЗАЦИЯ · АКТИВНА";
       }
-      setInterval(updatePartySyncTimer,1000);
+      function updateMatchSearchStatus(){
+        const panel=$("match-search-status");if(!panel)return;
+        const queue=typeof matchQueueSnapshot!=="undefined"?matchQueueSnapshot:null;
+        const offer=typeof matchOfferSnapshot!=="undefined"?matchOfferSnapshot:null;
+        const queued=Boolean(queue),offered=Boolean(offer);
+        panel.hidden=!queued&&!offered;
+        if(panel.hidden)return;
+        const mode=queue?.mode||offer?.mode||selectedMatchMode||"1v1";
+        const labels={"1v1":"Компакт 1×1","melee2v2":"Резня 2×2","4v4":"Бомба 4×4","5v5":"Бомба 5×5"};
+        const teamSize=({"1v1":1,"melee2v2":2,"4v4":4,"5v5":5})[mode]||1;
+        const required=Math.max(2,Number(queue?.required||({"1v1":2,"melee2v2":4,"4v4":8,"5v5":10})[mode]||2));
+        const players=Array.isArray(queue?.found_players)?queue.found_players:(Array.isArray(offer?.players)?offer.players:[]);
+        const found=Math.max(0,Number(queue?.players||players.length||1));
+        const modeNode=$("match-search-mode");if(modeNode)modeNode.textContent=labels[mode]||mode;
+        const state=$("match-search-state");if(state)state.textContent=offered?"МАТЧ НАЙДЕН":"ПОИСК СОПЕРНИКОВ";
+        const count=$("match-search-count");if(count)count.textContent="Найдено "+Math.min(found,required)+" из "+required+" игроков";
+        const note=$("match-search-found");if(note)note.textContent=offered?"СОПЕРНИК НАЙДЕН":"ПОИСК ПРОДОЛЖАЕТСЯ";
+        const partyMembers=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members:[];
+        const myId=Number(tg?.initDataUnsafe?.user?.id||0);
+        const ownName=$("player-name")?.textContent?.trim()||"Игрок";
+        const ownMembers=partyMembers.length?partyMembers:[{user_id:myId,nickname:ownName}];
+        const ownIds=new Set(ownMembers.map(p=>Number(p.user_id)));
+        const opponents=players.filter(p=>!ownIds.has(Number(p?.user_id)));
+        const fillTeam=(id,items,size,emptyLabel)=>{
+          const target=$(id);if(!target)return;
+          target.replaceChildren();
+          items.slice(0,size).forEach(player=>{
+            const row=document.createElement("div");row.className="legacy-match-player";
+            const name=document.createElement("span");name.textContent=player?.nickname||"Игрок";
+            const status=document.createElement("small");status.textContent=player?.status==="accepted"?"ГОТОВ":"В ОЧЕРЕДИ";
+            row.append(name,status);target.append(row);
+          });
+          for(let i=Math.min(items.length,size);i<size;i++){
+            const row=document.createElement("div");row.className="legacy-match-player is-empty";
+            row.textContent=emptyLabel;target.append(row);
+          }
+        };
+        fillTeam("match-search-team-a",ownMembers,teamSize,"СВОБОДНОЕ МЕСТО");
+        fillTeam("match-search-team-b",opponents,teamSize,"СВОБОДНОЕ МЕСТО");
+        const aCount=$("match-team-a-count");if(aCount)aCount.textContent=Math.min(ownMembers.length,teamSize)+"/"+teamSize;
+        const bCount=$("match-team-b-count");if(bCount)bCount.textContent=Math.min(opponents.length,teamSize)+"/"+teamSize;
+        const wait=$("match-search-wait");if(wait)wait.textContent=offered?"МАТЧ НАЙДЕН · ПОДТВЕРДИ УЧАСТИЕ":"ОЖИДАНИЕ СОПЕРНИКА";
+      }
+      setInterval(()=>{updateMatchSearchStatus();updatePartySyncTimer();},1000);
+      function syncMatchSearchButton(){
+        const button=$("match-search-start");if(!button)return;
+        const party=matchPartyState?.party;
+        const myId=Number(tg?.initDataUnsafe?.user?.id||0);
+        const canSearch=matchPartyLoaded&&(!party||Number(party.leader_id)===myId);
+        const queued=Boolean(matchQueueSnapshot);
+        const offered=Boolean(matchOfferSnapshot);
+        const shouldHide=!queued&&!selectedMatchMode;
+        const nextText=offered
+          ?(matchOfferSnapshot.pending?"МАТЧ НАЙДЕН · ЗАГРУЖАЕМ":"МАТЧ НАЙДЕН · ПОДТВЕРДИ")
+          :queued?"ОТМЕНИТЬ ПОИСК":matchActiveSnapshot?"МАТЧ УЖЕ ИДЁТ":"НАЧАТЬ ПОИСК";
+        const shouldDisable=!canSearch||matchSearchInFlight||offered||Boolean(matchActiveSnapshot&&!queued)||(!queued&&!selectedMatchMode);
+        if(button.hidden!==shouldHide)button.hidden=shouldHide;
+        if(button.textContent!==nextText)button.textContent=nextText;
+        if(button.disabled!==shouldDisable)button.disabled=shouldDisable;
+        button.classList.toggle("is-locked",!canSearch);
+        button.title=canSearch?"": "Только лидер лобби может управлять поиском";
+        updateMatchSearchStatus();
+      }
       let matchTeamRenderBusy = false;
       let matchTeamRenderSignature = "";
       const matchModeLabels = { "1v1":"Компакт 1×1", "melee2v2":"Резня 2×2", "4v4":"Бомба 4×4", "5v5":"Бомба 5×5" };
       function matchTeamSize() { return ({ "1v1":1, "melee2v2":2, "4v4":4, "5v5":5 })[selectedMatchMode] || 1; }
+      let matchModeSaving = false;
+      function syncMatchModeTiles(){
+        const party=matchPartyState?.party;
+        const myId=Number(tg?.initDataUnsafe?.user?.id||0);
+        const leaderId=Number(party?.leader_id||0);
+         const isLeader=!party||!leaderId||!myId||leaderId===myId;
+        $("match-mode-menu")?.querySelectorAll("[data-match-mode]").forEach(tile=>{
+          tile.classList.toggle("active",tile.dataset.matchMode===selectedMatchMode);
+          tile.disabled=!isLeader||matchModeSaving;
+          tile.title=!isLeader?"Режим выбирает создатель лобби":matchModeSaving?"Сохраняем режим…":"";
+          tile.setAttribute("aria-pressed",String(tile.dataset.matchMode===selectedMatchMode));
+        });
+      }
+      async function setMatchMode(mode) {
+        if (!matchModeLabels[mode] || matchModeSaving) return;
+        const party=matchPartyState?.party;
+        const myId=Number(tg?.initDataUnsafe?.user?.id||0);
+        if(party && Number(party.leader_id||0)>0 && myId>0 && Number(party.leader_id)!==myId) return;
+        const previous=selectedMatchMode;
+        selectedMatchMode=mode;
+        $("match-search-start").hidden=false;
+        $("match-side-select")?.setAttribute("hidden","");
+        syncMatchModeTiles();
+        syncMatchSearchButton();
+        if(party){
+          matchModeSaving=true;
+          syncMatchModeTiles();
+          try{
+            const saved=await socialCall("/party/mode","POST",{mode});
+            if(saved?.mode && matchModeLabels[saved.mode]) selectedMatchMode=saved.mode;
+          }catch(error){
+            selectedMatchMode=matchPartyState?.party?.mode||previous;
+            showApiError(error);
+          }finally{
+            matchModeSaving=false;
+            syncMatchModeTiles();
+            syncMatchSearchButton();
+          }
+        }
+        const lobbyTitle = $("match-lobby-title");
+        if (lobbyTitle) lobbyTitle.textContent = matchModeLabels[selectedMatchMode] || selectedMatchMode;
+        renderMatchTeam(false);
+      }
       function makeMatchAvatar(userId, nickname, isSelf = false) {
         const avatar=document.createElement("span"); avatar.className="match-team-avatar"+(isSelf?" is-self":"");
         const initial=document.createElement("span");initial.className="match-avatar-initial";initial.textContent=(String(nickname||"V").trim()[0]||"V").toUpperCase();avatar.append(initial);
@@ -2752,11 +2728,12 @@ var loadMatches = null;
           const leaderId=Number(party?.leader_id||myId), isLeader=leaderId===myId, sharedMode=party?.mode||"";
           members.sort((a,b)=>(Number(b.user_id)===leaderId)-(Number(a.user_id)===leaderId)||Number(a.user_id)-Number(b.user_id));
           if(refresh && sharedMode && matchModeLabels[sharedMode]) selectedMatchMode=sharedMode;
-
+          syncMatchModeTiles();
           const size=matchTeamSize();
           const signature=JSON.stringify({partyId:party?.id||0,leaderId,mode:sharedMode,members:members.map(m=>[m.user_id,m.nickname,m.elo,m.leader,m.active_title,m.frame_id,m.name_color_id,m.badge_icon]),size});
           $("match-team-count").textContent=members.length+" / "+size;
-
+          syncMatchModeTiles();
+          syncMatchSearchButton();
           if(signature===matchTeamRenderSignature) return;
           matchTeamRenderSignature=signature; target.replaceChildren();
           members.forEach(member=>{
@@ -2776,7 +2753,8 @@ var loadMatches = null;
           for(let n=members.length;n<size;n++){
             const slot=document.createElement("div");slot.className="match-team-slot is-empty";
             const avatar=document.createElement("span");avatar.className="match-team-avatar";
-            const label=document.createElement("small");label.textContent="СВОБОДНО";slot.append(avatar,label);target.append(slot);
+            const button=document.createElement("button");button.type="button";button.textContent="+";button.disabled=!isLeader;button.setAttribute("aria-label","Пригласить игрока");button.addEventListener("click",event=>{event.stopPropagation();if(isLeader)openLobbyInvitePicker(button);});
+            avatar.append(button);const label=document.createElement("small");label.textContent="СВОБОДНО";slot.append(avatar,label);target.append(slot);
           }
 
         } catch(error) {
@@ -2835,10 +2813,288 @@ var loadMatches = null;
       setInterval(()=>{if(!document.hidden)loadPartyChat();},2200);
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadPartyChat();});
 
-      // Старый поиск матчей и выбор режима удалены. Центр матчей оставлен для активных матчей и истории.
+      let invitePicker = null;
+      function closeLobbyInvitePicker(){if(invitePicker){invitePicker.remove();invitePicker=null;}}
+      async function openLobbyInvitePicker(){
+        closeLobbyInvitePicker();
+        const overlay=document.createElement("div");overlay.className="lobby-invite-modal";
+        const panel=document.createElement("section");panel.className="lobby-invite-window";
+        const head=document.createElement("div");head.className="lobby-invite-head";
+        const heading=document.createElement("div");heading.className="lobby-invite-heading";
+        const eyebrow=document.createElement("small");eyebrow.textContent="VORTEX PARTY";
+        const title=document.createElement("h3");title.textContent="ПРИГЛАСИТЬ В ЛОББИ";
+        const subtitle=document.createElement("p");subtitle.textContent="Выбери друзей или участников своего клана";
+        heading.append(eyebrow,title,subtitle);
+        const close=document.createElement("button");close.type="button";close.className="lobby-invite-close";close.setAttribute("aria-label","Закрыть");close.textContent="×";close.addEventListener("click",closeLobbyInvitePicker);
+        head.append(heading,close);
+        const tabs=document.createElement("div");tabs.className="lobby-invite-tabs";
+        const searchWrap=document.createElement("label");searchWrap.className="lobby-invite-search";
+        const searchIcon=document.createElement("span");searchIcon.textContent="⌕";
+        const search=document.createElement("input");search.type="search";search.placeholder="Найти игрока…";search.autocomplete="off";
+        searchWrap.append(searchIcon,search);
+        const meta=document.createElement("div");meta.className="lobby-invite-meta";
+        const count=document.createElement("span");count.textContent="ЗАГРУЗКА…";
+        const hint=document.createElement("span");hint.textContent="НАЖМИ, ЧТОБЫ ПРИГЛАСИТЬ";
+        meta.append(count,hint);
+        const list=document.createElement("div");list.className="lobby-invite-list";
+        panel.append(head,tabs,searchWrap,meta,list);overlay.append(panel);
+        overlay.addEventListener("click",e=>{if(e.target===overlay)closeLobbyInvitePicker();});
+        document.body.append(overlay);invitePicker=overlay;
+        let source="friends",players=[],sent=new Set(),loading=false;
+        const selfId=Number(tg?.initDataUnsafe?.user?.id||0);
+        async function showSource(next){
+          if(loading)return;
+          source=next;try{localStorage.setItem("vortex-lobby-invite-source",source);}catch(_){}tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.source===source));
+          list.replaceChildren();count.textContent="ЗАГРУЗКА…";loading=true;
+          try{
+            const data=source==="friends"?await socialCall("/friends","GET"):await socialCall("/clans","GET");
+            if(source==="clan"&&!data.mine){players=[];list.replaceChildren();const note=document.createElement("div");note.className="lobby-invite-empty";note.textContent="У тебя пока нет клана. Сначала вступи в клан или создай свой.";list.append(note);count.textContent="НЕТ КЛАНА";return;}
+            const raw=source==="friends"?(data.friends||[]):(data.mine?.members||[]);
+            const unique=new Map();
+            raw.forEach(p=>{const id=Number(p.user_id);if(id>0&&id!==selfId&&!unique.has(id))unique.set(id,p);});
+            players=[...unique.values()];renderRows();
+          }catch(error){list.replaceChildren();const note=document.createElement("div");note.className="lobby-invite-empty";note.textContent=formatApiError(error);list.append(note);count.textContent="ОШИБКА";}
+          finally{loading=false;}
+        }
+        function renderRows(){
+          const q=search.value.trim().toLocaleLowerCase("ru");
+          const visible=players.filter(p=>String(p.nickname||p.display_name||"Игрок").toLocaleLowerCase("ru").includes(q));
+          list.replaceChildren();count.textContent=visible.length+" ИГРОКОВ";
+          if(!visible.length){const empty=document.createElement("div");empty.className="lobby-invite-empty";empty.textContent=players.length?"По запросу ничего не найдено":(source==="friends"?"Здесь пока нет друзей":"В твоём клане пока нет других игроков");list.append(empty);return;}
+          visible.forEach(player=>{
+            const id=Number(player.user_id),name=player.nickname||player.display_name||"Игрок";
+            const row=document.createElement("div");row.className="lobby-invite-row";
+            const avatar=createPlayerAvatar(player.avatar_url||("/api/v1/players/"+id+"/avatar"),name,38);avatar.classList.add("lobby-invite-avatar");
+            const identity=document.createElement("div");identity.className="lobby-invite-identity";
+            const label=document.createElement("strong");label.textContent=name;
+            const detail=document.createElement("small");detail.textContent=player.online?"В СЕТИ":"VORTEX PLAYER";
+            identity.append(label,detail);
+            const action=document.createElement("button");action.type="button";action.className="lobby-invite-send";
+            const alreadySent=sent.has(id);action.disabled=alreadySent;action.textContent=alreadySent?"✓ ОТПРАВЛЕНО":"ПРИГЛАСИТЬ";
+            action.addEventListener("click",async()=>{
+              if(action.disabled)return;
+              action.disabled=true;action.textContent="ОТПРАВКА…";
+              try{
+                const party=(await socialCall("/party","GET")).party;
+                if(party && Number(party.leader_id)!==selfId)throw new Error("Приглашать может только лидер лобби.");
+                if(party){
+                  const members=Array.isArray(party.members)?party.members:[];
+                  const freeSlots=Math.max(0,Number(party.max_size||0)-members.length);
+                  if(freeSlots<1)throw new Error("Недостаточно свободных слотов в лобби.");
+                }
+                await socialCall("/party/invites","POST",{target_user_id:id,mode:selectedMatchMode});
+                sent.add(id);action.textContent="✓ ОТПРАВЛЕНО";action.classList.add("is-sent");
+                status.textContent="Приглашение отправлено: "+name;
+                await renderMatchTeam();await loadMatchInvites();
+              }catch(error){action.disabled=false;action.textContent="ПРИГЛАСИТЬ";status.textContent=formatApiError(error);}
+            });
+            row.append(avatar,identity,action);list.append(row);
+          });
+        }
+        const friendTab=makeActionButton("ДРУЗЬЯ",()=>showSource("friends"));friendTab.dataset.source="friends";friendTab.classList.add("active");
+        const clanTab=makeActionButton("МОЙ КЛАН",()=>showSource("clan"));clanTab.dataset.source="clan";
+        tabs.append(friendTab,clanTab);search.addEventListener("input",renderRows);
+        await showSource(localStorage.getItem("vortex-lobby-invite-source")==="clan"?"clan":"friends");
+      }
+      document.addEventListener("vortex:open-lobby-invites",()=>{
+        if(!matchPartyLoaded){status.textContent="Загружаем лобби…";renderMatchTeam().then(()=>openLobbyInvitePicker()).catch(error=>{status.textContent=formatApiError(error);});return;}
+        openLobbyInvitePicker();
+      });
+      let partyShareStartParamHandled=false;
+      async function loadPartyShareInvite(target){
+        if(partyShareStartParamHandled)return;
+        const rawStart=String(tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("tgWebAppStartParam")||"");
+        const isQueueInvite=rawStart.startsWith("queue_");
+        const isPartyInvite=rawStart.startsWith("party_");
+        if(!isQueueInvite&&!isPartyInvite)return;
+        const token=rawStart.slice(6);
+        if(!token||token.length>64)return;
+        partyShareStartParamHandled=true;
+        document.querySelector('[data-tab="matches"]')?.click();
+        showMatchesPage("lobby");
+        const card=document.createElement("div");
+        card.className="match-invite-card party-share-invite-card";
+        const info=document.createElement("div");
+        const title=document.createElement("strong");
+        title.textContent="⚔️ ТЕБЯ ПРИГЛАШАЮТ В VORTEX";
+        const detail=document.createElement("small");
+        detail.textContent="Проверяем приглашение…";
+        info.append(title,detail);
+        const actions=document.createElement("div");
+        actions.className="match-invite-actions";
+        card.append(info,actions);
+        target.prepend(card);
+        const accept=makeActionButton("ПРИНЯТЬ ПРИГЛАШЕНИЕ",async()=>{
+          accept.disabled=true;accept.textContent="ПОДКЛЮЧАЕМ…";
+          try{
+            if(isQueueInvite){
+              const result=await api("/api/v1/matches/queue/share/"+encodeURIComponent(token)+"/accept",{method:"POST",body:{}});
+              status.textContent=result.message||"Ты присоединился к поиску матча.";
+            }else{
+              await socialCall("/party/share/"+encodeURIComponent(token)+"/accept","POST",{});
+              await renderMatchTeam();await loadPartyChat();
+              status.textContent="Ты присоединился к PARTY. Лобби уже открыто.";
+            }
+            card.remove();
+            try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+          }catch(error){
+            accept.disabled=false;accept.textContent="ПОВТОРИТЬ ПРИНЯТИЕ";
+            detail.textContent=formatApiError(error);
+          }
+        });
+        const decline=makeActionButton("ОТКЛОНИТЬ",()=>{card.remove();status.textContent="Приглашение отклонено.";});
+        actions.append(accept,decline);
+        try{
+          const preview=isQueueInvite?await api("/api/v1/matches/queue/share/"+encodeURIComponent(token)):await socialCall("/party/share/"+encodeURIComponent(token),"GET");
+          const inviter=preview.leader_name||"Игрок VORTEX";
+          const mode=matchModeLabels[preview.mode]||preview.mode||"VORTEX PARTY";
+          detail.textContent=isQueueInvite?inviter+" · "+mode+" · "+preview.players+"/"+preview.required+" игроков":inviter+" · "+mode+" · "+preview.members+"/"+preview.max_size+" игроков";
+        }catch(error){
+          detail.textContent=formatApiError(error);
+          accept.disabled=true;accept.textContent="ПРИГЛАШЕНИЕ НЕДЕЙСТВИТЕЛЬНО";
+        }
+      }
+      let matchInvitePollBusy=false;
+      let matchInvitePollReady=false;
+      let matchInviteRenderSignature="";
+      let knownPartyInviteIds=new Set();
+      async function loadMatchInvites(){
+        const target=$("match-invites");if(!target||matchInvitePollBusy)return;
+        matchInvitePollBusy=true;
+        try{
+          await loadPartyShareInvite(target);
+          const data=await socialCall("/party","GET");const incoming=Array.isArray(data.incoming)?data.incoming:[];
+          const ids=new Set(incoming.map(invite=>Number(invite.id)));
+          if(matchInvitePollReady){
+            const arrived=incoming.filter(invite=>!knownPartyInviteIds.has(Number(invite.id)));
+            if(arrived.length){
+              const invite=arrived[0];
+              status.textContent="Новое приглашение в лобби от "+(invite.nickname||"игрока")+".";
+              try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+            }
+          }
+          knownPartyInviteIds=ids;matchInvitePollReady=true;
+          const countNode=$("match-invites-count"),countText=String(incoming.length);
+          if(countNode&&countNode.textContent!==countText)countNode.textContent=countText;
+          const shouldHide=incoming.length===0;
+          const inviteHeading=target.previousElementSibling;
+          if(inviteHeading&&inviteHeading.hidden!==shouldHide)inviteHeading.hidden=shouldHide;
+          if(target.hidden!==shouldHide)target.hidden=shouldHide;
+          const signature=JSON.stringify(incoming.map(invite=>[invite.id,invite.nickname,invite.mode_name,invite.members,invite.max_size]));
+          if(signature===matchInviteRenderSignature)return;
+          matchInviteRenderSignature=signature;
+          target.replaceChildren();if(!incoming.length)return;
+          incoming.forEach(invite=>{
+            const card=document.createElement("div");card.className="match-invite-card";
+            const info=document.createElement("div");const name=document.createElement("strong");name.textContent=(invite.nickname||"Игрок")+" приглашает тебя сыграть в "+(invite.mode_name||"лобби")+".";
+            const detail=document.createElement("small");detail.textContent="Команда "+invite.members+"/"+invite.max_size+" · VORTEX";info.append(name,detail);
+            const actions=document.createElement("div");actions.className="match-invite-actions";
+            actions.append(
+              makeActionButton("ПРИНЯТЬ",async()=>{await socialCall("/party/invites/"+invite.id+"/accept");await loadMatchInvites();await renderMatchTeam();}),
+              makeActionButton("ОТКЛОНИТЬ",async()=>{await socialCall("/party/invites/"+invite.id,"DELETE");await loadMatchInvites();})
+            );
+            card.append(info,actions);target.append(card);
+          });
+        }catch(error){
+          const message=formatApiError(error);
+          if(target.textContent!==message)target.textContent=message;
+          matchInviteRenderSignature="";
+        }finally{matchInvitePollBusy=false;}
+      }
+      setInterval(()=>{if(!document.hidden)loadMatchInvites();},6500);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMatchInvites();});
+      async function startMatchSearch(){
+        prepareMatchAudio();
+        if(ownModeration?.kind==="mute" || ownModeration?.kind==="ban"){showPunishmentNotice(ownModeration);return;}
+        const button=$("match-search-start");
+        if(matchSearchInFlight)return;
+        if(matchOfferSnapshot){
+          syncMatchSearchButton();
+          status.textContent="Матч уже найден. Подтверди участие в лобби.";
+          return;
+        }
+        try{tg?.HapticFeedback?.impactOccurred?.("medium");}catch(_){}
+        if(!matchPartyLoaded){showApiError(new Error("Лобби ещё загружается. Подожди секунду и нажми снова."));return;}
+        if(matchPartyState?.party && Number(matchPartyState.party.leader_id)!==Number(tg?.initDataUnsafe?.user?.id||0)){
+          syncMatchSearchButton();showApiError(new Error("Начать поиск может только лидер лобби."));return;
+        }
+        const wasQueued=Boolean(matchQueueSnapshot);
+        const previousQueue=matchQueueSnapshot;
+        if(!wasQueued && matchActiveSnapshot){showApiError(new Error("У тебя уже есть активный матч."));return;}
+        matchSearchInFlight=true;
+        matchSearchStartedAt=Date.now();
+        const queueLobbySlot=(selectedMatchMode==="4v4"||selectedMatchMode==="5v5")?Number(selectedLobbySlot??1):0;
+        if(wasQueued){
+          matchQueueSnapshot=null;
+        }else{
+          const myId=Number(tg?.initDataUnsafe?.user?.id||0);
+          const currentName=$("player-name")?.textContent?.trim()||"Игрок";const myName=/^(Загрузка профиля|Игрок)$/i.test(currentName)?"Игрок":currentName;
+          matchQueueSnapshot={
+            mode:selectedMatchMode,
+            lobby_slot:queueLobbySlot,
+            joined_at:new Date().toISOString(),
+            players:1,
+            required:({"1v1":2,"melee2v2":4,"4v4":8,"5v5":10})[selectedMatchMode]||2,
+            found_players:[{user_id:myId,nickname:myName}]
+          };
+        }
+        syncMatchSearchButton();
+        updateMatchSearchStatus();
+        if(wasQueued){closeMapVetoTest();}
+        try{
+          if(wasQueued){
+            await api("/api/v1/matches/queue",{method:"DELETE"});
+            status.textContent="Поиск отменён.";
+            matchQueueSnapshot=null;
+          }else{
+            const result=await api("/api/v1/matches/queue",{
+              method:"POST",
+              body:{mode:selectedMatchMode,lobby_slot:queueLobbySlot}
+            });
+            if(result.matched){
+              matchOfferSnapshot={pending:true};
+              matchQueueSnapshot=null;
+              status.textContent=result.message||"Матч найден. Открываем лобби VORTEX.";
+              try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
+              syncMatchSearchButton();
+              await loadMatchOffer();
+            }else{
+              matchQueueSnapshot={
+                mode:result.mode||selectedMatchMode,
+                lobby_slot:queueLobbySlot,
+                joined_at:new Date().toISOString(),
+                players:Number(result.players||1),
+                required:Number(result.required||matchQueueSnapshot?.required||2),
+                found_players:matchQueueSnapshot?.found_players||[]
+              };
+              status.textContent=result.message||"Поиск запущен.";
+            }
+          }
+        }catch(error){
+          matchQueueSnapshot=previousQueue;
+          if(error.status===403){
+            try{const restriction=await api("/api/v1/moderation/status");ownModeration=restriction.restricted?restriction.item:null;}catch(_){}
+            if(ownModeration)showPunishmentNotice(ownModeration);
+            else status.textContent="Поиск матчей недоступен. Обнови приложение и попробуй ещё раз.";
+          }else showApiError(error);
+        }finally{
+          matchSearchInFlight=false;
+          syncMatchSearchButton();
+          updateMatchSearchStatus();
+          loadMatches();
+        }
+      }
+      $("match-mode-menu").querySelectorAll("[data-match-mode]").forEach(button=>button.addEventListener("click",async()=>{
+        await setMatchMode(button.dataset.matchMode);
+      }));
+      $("matches-lobby-back").addEventListener("click", () => showMatchesPage("home"));
       $("match-history-open").addEventListener("click", () => showMatchesPage("history"));
       $("match-history-back").addEventListener("click", () => showMatchesPage("lobby"));
+      $("match-search-start").addEventListener("click",()=>{showMatchesPage("lobby");startMatchSearch();});
+      syncMatchModeTiles();
+      setMatchMode(selectedMatchMode);
       renderMatchTeam();
+      loadMatchInvites();
 
       let ratingLoaded = false;
       let ratingLoading = false;
@@ -3015,7 +3271,39 @@ var loadMatches = null;
           ...(body === undefined ? {} : { body })
         });
       }
-      // Старое приглашение в лобби удалено.
+      const partyShareButton=$("party-share-invite");
+      partyShareButton?.addEventListener("click",async()=>{
+        if(partyShareButton.disabled)return;
+        partyShareButton.disabled=true;
+        const oldText=partyShareButton.textContent;
+        partyShareButton.textContent="СОЗДАЁМ ПРИГЛАШЕНИЕ…";
+        try{
+          const result=await socialCall("/party/share-link","POST",{mode:selectedMatchMode||""});
+          const inviter=$("player-name")?.textContent?.trim()||tg?.initDataUnsafe?.user?.first_name||"Игрок VORTEX";
+          const modeLabel=matchModeLabels[selectedMatchMode]||selectedMatchMode||"СВОБОДНЫЙ РЕЖИМ";
+          const rawInviteUrl=String(result.share_url||"");
+          const inviteUrl=new URL(rawInviteUrl,"https://t.me");
+          const params=new URLSearchParams(inviteUrl.search);
+          let startParam=params.get("startapp")||params.get("start")||"";
+          if(!startParam){
+            const tokenMatch=rawInviteUrl.match(/(?:party_|\/)([A-Za-z0-9_-]{8,64})$/);
+            if(tokenMatch)startParam="party_"+tokenMatch[1];
+          }
+          if(startParam&&!startParam.startsWith("party_"))startParam="party_"+startParam;
+          if(!startParam||!/^party_[A-Za-z0-9_-]{8,64}$/.test(startParam))throw new Error("Сервер не вернул корректный токен приглашения.");
+          const directInviteUrl="https://t.me/VFaceitBot?startapp="+encodeURIComponent(startParam);
+          const message="⚔️ VORTEX FACEIT · ПРИГЛАШЕНИЕ\\n\\n"+inviter+" зовёт тебя в команду.\\nРежим: "+modeLabel+"\\n\\nНажми ссылку, чтобы сразу открыть VORTEX FACEIT в Telegram и принять приглашение:\\n"+directInviteUrl;
+          const shareUrl="https://t.me/share/url?url="+encodeURIComponent(directInviteUrl)+"&text="+encodeURIComponent("⚔️ Тебя приглашают в VORTEX FACEIT · "+modeLabel);
+          if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
+          else if(navigator.share)await navigator.share({title:"VORTEX · Приглашение в команду",text:message});
+          else if(navigator.clipboard?.writeText){
+            await navigator.clipboard.writeText(directInviteUrl);
+            status.textContent="Ссылка-приглашение скопирована. Отправь её другу.";
+          }else throw new Error("Не удалось открыть отправку приглашения.");
+          status.textContent="Приглашение готово · ссылка действует 24 часа.";
+        }catch(error){status.textContent=formatApiError(error);}
+        finally{partyShareButton.disabled=false;partyShareButton.textContent=oldText;}
+      });
       let playerActionsModal = null;
       function closePlayerActions() { if (playerActionsModal) { playerActionsModal.remove(); playerActionsModal = null; } }
       document.addEventListener("pointerdown",event=>{
@@ -5631,7 +5919,7 @@ var loadMatches = null;
           document.querySelectorAll(".view").forEach(view => view.hidden = view.id !== "view-" + button.dataset.tab);
           try { localStorage.setItem("vortex-active-tab", button.dataset.tab); } catch (_) {}
           if (button.dataset.tab === "matches") {
-            showMatchesPage(matchOfferSnapshot ? "lobby" : "home");
+            showMatchesPage((matchQueueSnapshot || matchOfferSnapshot) ? "lobby" : "home");
             loadMatches();
           }
           if (button.dataset.tab === "rating") { playersHub.hidden = false; playersSubpage.hidden = true; }
