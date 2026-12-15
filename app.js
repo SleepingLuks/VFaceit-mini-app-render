@@ -501,70 +501,6 @@ var loadMatches = null;
         return card;
       }
 
-      const historyRenderSignatures = new WeakMap();
-      function renderHistory(target, history, limit = null) {
-        if (!target) return;
-        const source = Array.isArray(history) ? history : [];
-        const rows = Number.isInteger(limit) ? source.slice(0, limit) : source;
-        const signature = JSON.stringify(rows);
-        if (historyRenderSignatures.get(target) === signature) return;
-        historyRenderSignatures.set(target, signature);
-        target.replaceChildren();
-        if (!rows.length) {
-          showEmpty(target, "Матчей пока нет", "Завершённые матчи появятся здесь.");
-          return;
-        }
-        rows.forEach(item => target.append(matchCard(item)));
-      }
-
-      // Единая загрузка активного матча, очереди и истории из read-only API.
-      let matchesLoadPromise = null;
-      loadMatches = async function loadMatches() {
-        if (matchesLoadPromise) return matchesLoadPromise;
-        matchesLoadPromise = (async () => {
-          const activeTarget = $("matches-active");
-          const previewTarget = $("matches-history-preview");
-          const historyTarget = $("matches-history");
-          try {
-            const data = await api("/api/v1/matches");
-            const active = data?.active || null;
-            const queue = data?.queue || null;
-            const history = Array.isArray(data?.history) ? data.history : [];
-
-            matchActiveSnapshot = active;
-            matchQueueSnapshot = queue;
-            if (queue?.mode && matchModeLabels?.[queue.mode]) selectedMatchMode = queue.mode;
-            if (queue) {
-              selectedLobbySlot = queue.lobby_slot ?? null;
-              const joinedAt = Date.parse(queue.joined_at || "");
-              if (Number.isFinite(joinedAt)) matchSearchStartedAt = joinedAt;
-            } else if (!matchSearchInFlight) {
-              selectedLobbySlot = null;
-            }
-
-            renderActive(activeTarget, active, queue);
-            renderLobbyCounts(data?.lobbies);
-            renderHistory(previewTarget, history, 3);
-            renderHistory(historyTarget, history);
-            syncMatchModeTiles();
-            syncMatchSearchButton();
-            updateMatchSearchStatus();
-            return data;
-          } catch (error) {
-            console.warn("[VORTEX] Не удалось загрузить матчи:", error);
-            if (activeTarget && !matchActiveSnapshot) activeTarget.hidden = true;
-            return null;
-          }
-        })();
-        try {
-          return await matchesLoadPromise;
-        } finally {
-          matchesLoadPromise = null;
-        }
-      };
-      // Экспортируем функцию для обработчиков, которые вызываются вне основного IIFE.
-      window.loadMatches = loadMatches;
-
       let mapVetoTestOverlay=null;
       function closeMapVetoTest(){
         if(mapVetoTestOverlay){mapVetoTestOverlay.remove();mapVetoTestOverlay=null;}
@@ -1876,26 +1812,6 @@ var loadMatches = null;
         }
       }
 
-      async function pollMiniAppMatchmaking(){
-        if(document.hidden||$("view-matches")?.hidden)return;
-        try{
-          await loadMatches();
-          if(matchQueueSnapshot&&!matchOfferSnapshot&&!matchQueueAttemptInFlight){
-            matchQueueAttemptInFlight=true;
-            try{
-              const result=await api("/api/v1/matches/queue/attempt",{method:"POST",body:{}});
-              if(result?.matched){matchQueueSnapshot=null;status.textContent="Матч найден. Открываем лобби VORTEX.";}
-              else if(result?.queued){matchQueueSnapshot={...matchQueueSnapshot,players:Number(result.players||matchQueueSnapshot.players||1),required:Number(result.required||matchQueueSnapshot.required||2)};}
-              else if(result?.queued===false){matchQueueSnapshot=null;}
-            }catch(error){console.warn("[VORTEX] matchmaking poll:",error);}
-            finally{matchQueueAttemptInFlight=false;}
-          }
-          await loadMatchOffer();
-        }catch(error){console.warn("[VORTEX] lobby poll:",error);}
-      }
-      setInterval(pollMiniAppMatchmaking,2500);
-      document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollMiniAppMatchmaking();});
-
       async function loadMatchOffer(){
         if(matchOfferActionInFlight||matchOfferRequestInFlight)return;
         const panel=$("match-acceptance-panel");if(!panel)return;
@@ -2533,19 +2449,6 @@ var loadMatches = null;
         $("profile-manage-open").hidden = false;
       });
 
-      function showMatchesPage(page) {
-        $("matches-home").hidden = page !== "home";
-        $("match-team-preview").hidden = page === "history";
-        $("matches-lobby-page").hidden = page !== "lobby";
-        $("matches-history-page").hidden = page !== "history";
-      }
-      function renderLobbyCounts(lobbies) {
-        if (!Array.isArray(lobbies)) return;
-        lobbies.forEach(item => {
-          const target = document.querySelector('[data-lobby-count="' + item.mode + '"]');
-          if (target) { const count=Math.max(0,Number(item.players||0));target.hidden=false;target.textContent="В ОЧЕРЕДИ · "+count; }
-        });
-      }
       let activeMatchReportDialog = null;
       function openMatchReportDialog(match) {
         const matchId = Number(match?.match_id || 0);
@@ -3129,8 +3032,7 @@ var loadMatches = null;
           matchInviteRenderSignature="";
         }finally{matchInvitePollBusy=false;}
       }
-      setInterval(()=>{if(!document.hidden)loadMatchInvites();},6500);
-      document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMatchInvites();});
+
       async function startMatchSearch(){
         prepareMatchAudio();
         if(ownModeration?.kind==="mute" || ownModeration?.kind==="ban"){showPunishmentNotice(ownModeration);return;}
@@ -3209,20 +3111,9 @@ var loadMatches = null;
           matchSearchInFlight=false;
           syncMatchSearchButton();
           updateMatchSearchStatus();
-          loadMatches();
+
         }
       }
-      $("match-mode-menu").querySelectorAll("[data-match-mode]").forEach(button=>button.addEventListener("click",async()=>{
-        await setMatchMode(button.dataset.matchMode);
-      }));
-      $("matches-lobby-back").addEventListener("click", () => showMatchesPage("home"));
-      $("match-history-open").addEventListener("click", () => showMatchesPage("history"));
-      $("match-history-back").addEventListener("click", () => showMatchesPage("lobby"));
-      $("match-search-start").addEventListener("click",()=>{showMatchesPage("lobby");startMatchSearch();});
-      syncMatchModeTiles();
-      setMatchMode(selectedMatchMode);
-      renderMatchTeam();
-      loadMatchInvites();
 
       let ratingLoaded = false;
       let ratingLoading = false;
@@ -4392,16 +4283,6 @@ var loadMatches = null;
         }
       }
       $("player-profile-close").addEventListener("click",closePlayerProfile);
-      $("match-team-leave").addEventListener("click",async()=>{
-        const button=$("match-team-leave");if(button.disabled||button.hidden)return;button.disabled=true;
-        try{
-          await socialCall("/party/leave","POST");
-          matchTeamRenderSignature="";matchPartyLoaded=false;matchPartyState=null;
-          await renderMatchTeam();
-          await loadMatches();
-        }catch(error){showApiError(error);}
-        finally{button.disabled=false;}
-      });
       $("player-profile-modal").addEventListener("click",event=>{if(event.target===$("player-profile-modal")) closePlayerProfile();});
       document.addEventListener("keydown",event=>{if(event.key==="Escape" && !$("player-profile-modal").hidden) closePlayerProfile();});
       document.addEventListener("click",event=>{
@@ -5654,7 +5535,7 @@ var loadMatches = null;
           sendPresenceHeartbeat();
           loadProfile();
           loadOwnModerationNotice();
-          loadMatches();
+
           loadRating();
           loadFriendsPreview();
           loadClansPreview();
@@ -6092,10 +5973,6 @@ var loadMatches = null;
           document.querySelectorAll("[data-tab]").forEach(item => item.classList.toggle("active", item === button));
           document.querySelectorAll(".view").forEach(view => view.hidden = view.id !== "view-" + button.dataset.tab);
           try { localStorage.setItem("vortex-active-tab", button.dataset.tab); } catch (_) {}
-          if (button.dataset.tab === "matches") {
-            showMatchesPage((matchQueueSnapshot || matchOfferSnapshot) ? "lobby" : "home");
-            loadMatches();
-          }
           if (button.dataset.tab === "rating") { playersHub.hidden = false; playersSubpage.hidden = true; }
           if (button.dataset.tab === "support") loadMySupportReports();
           if (button.dataset.tab === "shop" || button.dataset.tab === "settings") { loadVortexStore(); }
