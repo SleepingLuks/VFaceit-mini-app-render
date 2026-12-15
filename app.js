@@ -10,12 +10,8 @@ var loadMatches = null;
       // Состояние matchmaking объявлено централизованно до обработчиков, которые читают его при запуске.
       let matchOfferSnapshot = null;
       let matchActiveSnapshot = null;
-      let matchSearchInFlight = false;
-      let matchSearchStartedAt = 0;
-      let matchQueueAttemptInFlight = false;
       let siteVetoRequestInFlight = false;
       let siteVetoRenderKey = "";
-      let selectedLobbySlot = null;
       let lastPartySyncAt = 0;
       let selectedMatchMode = "1v1";
       // Язык интерфейса: ручной выбор сохраняется, автоматический берётся из Telegram.
@@ -2021,15 +2017,15 @@ var loadMatches = null;
         }finally{siteVetoRequestInFlight=false;}
       }
 
-      async function pollMiniAppMatchmaking(){
+      async function pollMiniAppMatchCenter(){
         if(document.hidden||$("view-matches")?.hidden)return;
         try{
           await loadMatches();
           await loadMatchOffer();
         }catch(error){console.warn("[VORTEX] match-center poll:",error);}
       }
-      setInterval(pollMiniAppMatchmaking,5000);
-      document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollMiniAppMatchmaking();});
+      setInterval(pollMiniAppMatchCenter,5000);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollMiniAppMatchCenter();});
 
       async function loadMatchOffer(){
         if(matchOfferActionInFlight||matchOfferRequestInFlight)return;
