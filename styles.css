@@ -2496,3 +2496,25 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
   box-shadow:none!important;
   filter:none!important;
 }
+
+
+/* Hard-disable decorative pseudo circles layered over matchmaking mode tiles. */
+#view-matches #matches-home #match-mode-menu > button::before,
+#view-matches #matches-home #match-mode-menu > button::after,
+#view-matches #matches-home #match-mode-menu > button.active::before,
+#view-matches #matches-home #match-mode-menu > button.active::after,
+#view-matches #matches-home #match-mode-menu > button .match-mode-queue-count::before,
+#view-matches #matches-home #match-mode-menu > button .match-mode-queue-count::after {
+  content: none !important;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#view-matches #matches-home #match-mode-menu > button {
+  isolation: auto !important;
+}
