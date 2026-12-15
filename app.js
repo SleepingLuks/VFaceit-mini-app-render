@@ -1812,7 +1812,10 @@ var loadMatches = async function(){ return null; };
         }
       }
 
-match offer      async function loadProfile() {
+async function loadMatchOffer(){ return null; }
+      function showMatchesPage(){ return; }
+
+      async function loadProfile() {
         try {
           const data = await api("/api/v1/me");
           const player = data.player || {};
@@ -3014,39 +3017,6 @@ match invitesmatch search      let ratingLoaded = false;
           ...(body === undefined ? {} : { body })
         });
       }
-      const partyShareButton=$("party-share-invite");
-      partyShareButton?.addEventListener("click",async()=>{
-        if(partyShareButton.disabled)return;
-        partyShareButton.disabled=true;
-        const oldText=partyShareButton.textContent;
-        partyShareButton.textContent="СОЗДАЁМ ПРИГЛАШЕНИЕ…";
-        try{
-          const result=await socialCall("/party/share-link","POST",{mode:selectedMatchMode||""});
-          const inviter=$("player-name")?.textContent?.trim()||tg?.initDataUnsafe?.user?.first_name||"Игрок VORTEX";
-          const modeLabel=matchModeLabels[selectedMatchMode]||selectedMatchMode||"СВОБОДНЫЙ РЕЖИМ";
-          const rawInviteUrl=String(result.share_url||"");
-          const inviteUrl=new URL(rawInviteUrl,"https://t.me");
-          const params=new URLSearchParams(inviteUrl.search);
-          let startParam=params.get("startapp")||params.get("start")||"";
-          if(!startParam){
-            const tokenMatch=rawInviteUrl.match(/(?:party_|\/)([A-Za-z0-9_-]{8,64})$/);
-            if(tokenMatch)startParam="party_"+tokenMatch[1];
-          }
-          if(startParam&&!startParam.startsWith("party_"))startParam="party_"+startParam;
-          if(!startParam||!/^party_[A-Za-z0-9_-]{8,64}$/.test(startParam))throw new Error("Сервер не вернул корректный токен приглашения.");
-          const directInviteUrl="https://t.me/VFaceitBot?startapp="+encodeURIComponent(startParam);
-          const message="⚔️ VORTEX FACEIT · ПРИГЛАШЕНИЕ\\n\\n"+inviter+" зовёт тебя в команду.\\nРежим: "+modeLabel+"\\n\\nНажми ссылку, чтобы сразу открыть VORTEX FACEIT в Telegram и принять приглашение:\\n"+directInviteUrl;
-          const shareUrl="https://t.me/share/url?url="+encodeURIComponent(directInviteUrl)+"&text="+encodeURIComponent("⚔️ Тебя приглашают в VORTEX FACEIT · "+modeLabel);
-          if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
-          else if(navigator.share)await navigator.share({title:"VORTEX · Приглашение в команду",text:message});
-          else if(navigator.clipboard?.writeText){
-            await navigator.clipboard.writeText(directInviteUrl);
-            status.textContent="Ссылка-приглашение скопирована. Отправь её другу.";
-          }else throw new Error("Не удалось открыть отправку приглашения.");
-          status.textContent="Приглашение готово · ссылка действует 24 часа.";
-        }catch(error){status.textContent=formatApiError(error);}
-        finally{partyShareButton.disabled=false;partyShareButton.textContent=oldText;}
-      });
       let playerActionsModal = null;
       function closePlayerActions() { if (playerActionsModal) { playerActionsModal.remove(); playerActionsModal = null; } }
       document.addEventListener("pointerdown",event=>{
