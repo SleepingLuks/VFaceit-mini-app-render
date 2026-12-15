@@ -1702,6 +1702,19 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
     </section>
 
 
+    <section id="view-lobby" class="view" hidden>
+      <div class="eyebrow">VORTEX MATCH CENTER</div>
+      <div class="section-title"><h2>ЛОББИ</h2><span>НОВАЯ СИСТЕМА</span></div>
+      <section class="vortex-lobby-placeholder">
+        <div class="vortex-lobby-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none"><path d="M12 20 32 9l20 11v24L32 55 12 44z" stroke="currentColor" stroke-width="1.6"/><path d="m12.5 20.5 19.5 11 19.5-11M32 31.5V54" stroke="currentColor" stroke-width="1.6"/><circle cx="32" cy="31" r="5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.4"/></svg>
+        </div>
+        <strong>ЛОББИ VORTEX</strong>
+        <p>Здесь будет находиться новое игровое лобби: состав команд, готовность игроков и управление комнатой.</p>
+        <span>РАЗДЕЛ ПОДГОТОВЛЕН · ФУНКЦИИ ДОБАВИМ ПОЭТАПНО</span>
+      </section>
+    </section>
+
     <section id="view-tournaments" class="view" hidden>
       <div class="eyebrow">VORTEX COMPETITIVE</div>
       <div class="section-title"><h2>ТУРНИРЫ</h2><span>BRACKET CENTER</span></div>
@@ -1722,6 +1735,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
   <!-- Keep fixed navigation outside the scrollable .wrap container. -->
     <nav>
+      <button class="navitem lobby-navitem" type="button" data-tab="lobby" aria-label="Лобби VORTEX" title="Лобби VORTEX"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v8.5M8 5.3l8 4.5"/></svg></i><span class="nav-label">Лобби</span></button>
       <button class="navitem active" type="button" data-tab="profile" aria-label="Профиль игрока и статистика" title="Профиль игрока и статистика"><i class="profile-icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><defs><linearGradient id="profile-person-gradient" x1="4" y1="3" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><circle cx="12" cy="7.4" r="3.35" fill="url(#profile-person-gradient)" fill-opacity=".2" stroke="url(#profile-person-gradient)" stroke-width="1.65"/><path d="M4.15 20.4c.48-4.12 3.45-6.65 7.85-6.65s7.37 2.53 7.85 6.65H4.15Z" fill="url(#profile-person-gradient)" fill-opacity=".17" stroke="url(#profile-person-gradient)" stroke-width="1.65" stroke-linejoin="round"/><path d="M8.25 15.15c1.05.75 2.28 1.12 3.75 1.12s2.7-.37 3.75-1.12" stroke="url(#profile-person-gradient)" stroke-opacity=".8" stroke-width="1.1" stroke-linecap="round"/></svg></i><span class="nav-label">Профиль</span></button>
 
       <button class="navitem" type="button" data-tab="rating" aria-label="Игроки, рейтинг, друзья и кланы" title="Игроки, рейтинг, друзья и кланы"><i class="players-nav-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="url(#players-nav-gradient)" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="players-nav-gradient" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#d9b7ff"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="#8d79d8"/></linearGradient></defs><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4Z" fill="url(#players-nav-gradient)" fill-opacity=".32"/><path d="M8 6H4.5v2a3.5 3.5 0 0 0 3.8 3.5M16 6h3.5v2a3.5 3.5 0 0 1-3.8 3.5M12 12.5V17m-3.5 3h7M10 17h4l1 3H9l1-3Z"/></svg></i><span class="nav-label">Игроки</span></button>
@@ -1831,7 +1845,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
       // Tournament manager moved to ./tournaments.html; legacy tournament code removed.
       </script>
 
-</body>
+\n<style id="vortex-lobby-tab-step-one">\nnav{grid-template-columns:repeat(9,minmax(0,1fr))!important}\n@media(max-width:390px){nav{grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:1px!important;padding-left:2px!important;padding-right:2px!important}nav .navitem{padding-left:0!important;padding-right:0!important}}\nnav .lobby-navitem{color:#cbb4f5!important}\nnav .lobby-navitem.active{color:#f0e5ff!important;background:rgba(139,92,246,.13)!important}\n.vortex-lobby-placeholder{display:grid;justify-items:center;gap:12px;margin:18px 0;padding:30px 20px;border:1px solid rgba(139,92,246,.28);border-radius:20px;background:radial-gradient(circle at 50% 0,rgba(125,83,190,.2),transparent 58%),linear-gradient(155deg,#19172e,#0d0e1c);text-align:center}\n.vortex-lobby-mark{display:grid;place-items:center;width:76px;height:76px;border:1px solid rgba(177,145,231,.28);border-radius:22px;background:rgba(139,92,246,.1);color:#c9adfa}\n.vortex-lobby-mark svg{width:52px;height:52px}\n.vortex-lobby-placeholder>strong{color:#eee7fa;font-size:14px;font-weight:900;letter-spacing:.12em}\n.vortex-lobby-placeholder p{max-width:290px;margin:0;color:#aaa0bd;font-size:11px;line-height:1.65}\n.vortex-lobby-placeholder>span{margin-top:4px;color:#a88bd7;font-size:8px;font-weight:900;letter-spacing:.1em;line-height:1.5}\n</style>\n</body>
 </html>
 
 <style id="vortex-mobile-scroll-hotfix">
