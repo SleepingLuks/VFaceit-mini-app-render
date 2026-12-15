@@ -2842,7 +2842,7 @@ async function loadMatchOffer(){ return null; }
       let matchInvitePollReady=false;
       let matchInviteRenderSignature="";
       let knownPartyInviteIds=new Set();
-match invitesmatch search      let ratingLoaded = false;
+      let ratingLoaded = false;
       let ratingLoading = false;
       let leaderboardPlayers = [];
       let leaderboardMyPlace = null;
