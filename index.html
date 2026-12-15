@@ -1113,23 +1113,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
     </section>
 
     <section id="view-matches" class="view" hidden>
-      <div id="matches-home">
-        <div class="eyebrow">MATCH CENTER</div>
-        <div class="section-title"><h2>ПОИСК МАТЧА</h2><span>RANKED QUEUE</span></div>
-        
-        <div class="match-search-toolbar">
-          <div class="match-mode-wrap" id="match-mode-wrap">
-            <div class="match-mode-heading">ВЫБЕРИ РЕЖИМ</div>
-            <div class="match-mode-menu" id="match-mode-menu">
-              <button type="button" data-match-mode="1v1"><span>1×1 · COMPACT</span><small class="match-mode-queue-count" data-lobby-count="1v1">В ОЧЕРЕДИ · —</small></button>
-              <button type="button" data-match-mode="4v4"><span>4×4 · BOMB</span><small class="match-mode-queue-count" data-lobby-count="4v4">В ОЧЕРЕДИ · —</small></button>
-              <button type="button" data-match-mode="5v5"><span>5×5 · BOMB</span><small class="match-mode-queue-count" data-lobby-count="5v5">В ОЧЕРЕДИ · —</small></button>
-              <button type="button" data-match-mode="melee2v2"><span>РЕЗНЯ · 2×2</span><small class="match-mode-queue-count" data-lobby-count="melee2v2">В ОЧЕРЕДИ · 0</small></button>
-            </div>
-          </div>
-        </div>
-        <button class="match-search-start" id="match-search-start" type="button" disabled hidden>НАЧАТЬ ПОИСК</button>
-      </div>
       <section id="matches-lobby-page" hidden>
         <button class="match-subpage-back" id="matches-lobby-back" type="button">← НАЗАД К РЕЖИМАМ</button>
         <section class="legacy-match-lobby" id="match-search-status" hidden aria-live="polite"></section>
@@ -1139,7 +1122,7 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         <div class="section-title"><h2>ТВОЯ КОМАНДА</h2><span id="match-team-count">1 / 1</span></div>
         <div class="party-sync-indicator" id="party-sync-indicator">СИНХРОНИЗАЦИЯ…</div>
         <div class="match-team-slots" id="match-team-slots"><div class="match-team-slot"><span class="match-team-avatar" id="match-self-avatar">V</span><small>Загрузка</small></div></div>
-        <div class="match-team-leave-row"><button class="match-team-leave" id="match-team-leave" type="button" hidden>ПОКИНУТЬ ЛОББИ</button><button class="match-team-leave" id="party-share-invite" type="button">ПРИГЛАСИТЬ В PARTY</button></div>
+        <div class="match-team-leave-row"><button class="match-team-leave" id="match-team-leave" type="button" hidden>ПОКИНУТЬ ЛОББИ</button></div>
         <section class="match-chat" id="match-chat" hidden>
           <div class="match-chat-head"><strong>ЧАТ ЛОББИ</strong><small id="match-chat-count">ОЖИДАНИЕ СОСТАВА</small></div>
           <div class="match-chat-messages" id="match-chat-messages" aria-live="polite"><div class="match-chat-empty">Сообщений пока нет. Начни общение.</div></div>
@@ -1149,8 +1132,6 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
           </form>
           <div class="match-chat-closed" id="match-chat-closed" hidden>ИГРОВАЯ КОМНАТА СОЗДАНА · ЧАТ ЗАКРЫТ</div>
         </section>
-        <div class="section-title"><h2>ПРИГЛАШЕНИЯ</h2><span id="match-invites-count">0</span></div>
-        <div class="match-invite-list" id="match-invites"><div class="empty">Новых приглашений пока нет.</div></div>
         <button class="match-history-open" id="match-history-open" type="button">
           <span>ПОСЛЕДНИЕ МАТЧИ</span><span>ВСЯ ИСТОРИЯ →</span>
         </button>
