@@ -2535,6 +2535,7 @@ var loadMatches = null;
 
       function showMatchesPage(page) {
         $("matches-home").hidden = page !== "home";
+        $("match-team-preview").hidden = page === "history";
         $("matches-lobby-page").hidden = page !== "lobby";
         $("matches-history-page").hidden = page !== "history";
       }
@@ -2660,6 +2661,8 @@ var loadMatches = null;
         updateMatchSearchStatus();
       }
       let matchTeamRenderBusy = false;
+      let matchTeamRenderPending = false;
+      let matchTeamRefreshPending = false;
       let matchTeamRenderSignature = "";
       const matchModeLabels = { "1v1":"Компакт 1×1", "melee1v1":"Резня 1×1", "melee2v2":"Резня 2×2", "4v4":"Бомба 4×4", "5v5":"Бомба 5×5" };
       function matchTeamSize() { return ({ "1v1":1, "melee1v1":1, "melee2v2":2, "4v4":4, "5v5":5 })[selectedMatchMode] || 1; }
@@ -2693,6 +2696,8 @@ var loadMatches = null;
           try{
             const saved=await socialCall("/party/mode","POST",{mode});
             if(saved?.mode && matchModeLabels[saved.mode]) selectedMatchMode=saved.mode;
+            if(matchPartyState?.party)matchPartyState={...matchPartyState,party:{...matchPartyState.party,mode:selectedMatchMode}};
+            matchTeamRenderSignature="";
           }catch(error){
             selectedMatchMode=matchPartyState?.party?.mode||previous;
             showApiError(error);
@@ -2716,12 +2721,17 @@ var loadMatches = null;
       let matchPartyState = null;
       async function renderMatchTeam(refresh=true) {
         const target=$("match-team-slots"); if(!target) return;
-        if(matchTeamRenderBusy)return;
+        if(matchTeamRenderBusy){matchTeamRenderPending=true;matchTeamRefreshPending=matchTeamRefreshPending||refresh;return;}
         matchTeamRenderBusy=true;
         try {
           const myId=Number(tg?.initDataUnsafe?.user?.id || 0);
           const currentName=$("player-name")?.textContent?.trim() || "Игрок"; const myName=/^(Загрузка профиля|Игрок)$/i.test(currentName)?"Игрок":currentName;
-          const fresh=refresh?await socialCall("/party","GET"):(matchPartyState||{party:null}); if(refresh){matchPartyState=fresh;lastPartySyncAt=Date.now();updatePartySyncTimer();} matchPartyLoaded=true;
+          let fresh=matchPartyState||{party:null};
+          if(refresh){
+            try{fresh=await socialCall("/party","GET");matchPartyState=fresh;lastPartySyncAt=Date.now();updatePartySyncTimer();}
+            catch(error){console.warn("[VORTEX] Не удалось загрузить PARTY, показываю локальный состав:",error);fresh=matchPartyState||{party:null};}
+          }
+          matchPartyLoaded=true;
           const party=fresh?.party, rawMembers=party?.members || [{user_id:myId,nickname:myName,leader:true}];
           const leaveButton=$("match-team-leave");if(leaveButton)leaveButton.hidden=!party;
           const members=[...new Map(rawMembers.map(member=>[Number(member.user_id),member])).values()];
@@ -2761,6 +2771,11 @@ var loadMatches = null;
           console.warn("[VORTEX] Не удалось обновить лобби:",error);
         } finally {
           matchTeamRenderBusy=false;
+          if(matchTeamRenderPending){
+            const shouldRefresh=matchTeamRefreshPending;
+            matchTeamRenderPending=false;matchTeamRefreshPending=false;
+            renderMatchTeam(shouldRefresh);
+          }
         }
       }
 
