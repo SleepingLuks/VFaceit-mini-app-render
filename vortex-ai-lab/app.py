@@ -144,6 +144,7 @@ async def analyze(
     if not model_name or len(model_name) > 200:
         raise HTTPException(status_code=400, detail="Укажи название модели.")
     endpoint = validate_endpoint(base_url)
+    is_gemini = urlparse(endpoint).hostname == "generativelanguage.googleapis.com"
     content_type = (image.content_type or "").lower()
     if content_type not in ALLOWED_TYPES:
         raise HTTPException(status_code=415, detail="Поддерживаются PNG, JPG и WEBP.")
@@ -154,17 +155,29 @@ async def analyze(
         raise HTTPException(status_code=413, detail="Максимальный размер скриншота — 8 МБ.")
     encoded = base64.b64encode(raw).decode("ascii")
     data_url = f"data:{content_type};base64,{encoded}"
-    payload = {
-        "model": model_name,
-        "temperature": 0,
-        "messages": [
-            {"role": "system", "content": PROMPT},
-            {"role": "user", "content": [
-                {"type": "text", "text": "Проанализируй таблицу результатов на этом скриншоте."},
-                {"type": "image_url", "image_url": {"url": data_url}}
-            ]}
-        ]
-    }
+    if is_gemini:
+        payload = {
+            "contents": [{
+                "role": "user",
+                "parts": [
+                    {"text": PROMPT + "\\nПроанализируй таблицу результатов на этом скриншоте."},
+                    {"inline_data": {"mime_type": content_type, "data": encoded}}
+                ]
+            }],
+            "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}
+        }
+    else:
+        payload = {
+            "model": model_name,
+            "temperature": 0,
+            "messages": [
+                {"role": "system", "content": PROMPT},
+                {"role": "user", "content": [
+                    {"type": "text", "text": "Проанализируй таблицу результатов на этом скриншоте."},
+                    {"type": "image_url", "image_url": {"url": data_url}}
+                ]}
+            ]
+        }
     job_id = uuid.uuid4().hex
     ANALYSIS_JOBS[job_id] = {"status": "processing"}
     asyncio.create_task(run_analysis_job(job_id, endpoint, key, model_name, payload))
