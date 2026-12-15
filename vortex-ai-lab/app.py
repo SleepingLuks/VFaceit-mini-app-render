@@ -1,0 +1,138 @@
+import base64
+import ipaddress
+import json
+import os
+from urllib.parse import urlparse
+
+import httpx
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+
+app = FastAPI(title="VORTEX AI LAB", docs_url=None, redoc_url=None)
+
+ALLOWED_HOSTS = {"api.openai.com", "openrouter.ai", "api.groq.com"}
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+ALLOWED_TYPES = {"image/png", "image/jpeg", "image/webp"}
+
+PROMPT = """Ты анализируешь скриншот итоговой таблицы матча Block Strike.
+Извлеки только то, что реально видно на изображении. Не додумывай нечитаемые значения.
+Верни JSON без Markdown и пояснений со структурой:
+{
+  "map": "название карты или null",
+  "score": {"team_a": "счёт или null", "team_b": "счёт или null"},
+  "winner": "название команды/игрока или null",
+  "players": [
+    {"nickname": "ник", "kills": число или null, "deaths": число или null, "team": "A/B/unknown", "confidence": 0.0}
+  ],
+  "uncertain_fields": ["поля, которые плохо читаются"],
+  "notes": "короткое замечание"
+}
+confidence — твоя оценка уверенности от 0 до 1. Если поле не видно, ставь null.
+Не считай этот скриншот доказательством подлинности: оценивай только видимое содержимое.
+"""
+
+def validate_endpoint(raw: str) -> str:
+    value = (raw or "").strip().rstrip("/")
+    parsed = urlparse(value)
+    if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
+        raise HTTPException(
+            status_code=400,
+            detail="Разрешены только HTTPS API: OpenAI, OpenRouter или Groq."
+        )
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise HTTPException(status_code=400, detail="Укажите чистый адрес API без логина, пароля и параметров.")
+    return value
+
+@app.get("/", response_class=HTMLResponse)
+async def home():
+    with open("index.html", "r", encoding="utf-8") as f:
+        return f.read()
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "service": "VORTEX AI LAB"}
+
+@app.post("/api/analyze")
+async def analyze(
+    api_key: str = Form(...),
+    base_url: str = Form("https://openrouter.ai/api/v1"),
+    model: str = Form(...),
+    image: UploadFile = File(...)
+):
+    key = api_key.strip()
+    model_name = model.strip()
+    if not key or len(key) > 500:
+        raise HTTPException(status_code=400, detail="Проверь API-ключ.")
+    if not model_name or len(model_name) > 200:
+        raise HTTPException(status_code=400, detail="Укажи название модели.")
+    endpoint = validate_endpoint(base_url)
+
+    content_type = (image.content_type or "").lower()
+    if content_type not in ALLOWED_TYPES:
+        raise HTTPException(status_code=415, detail="Поддерживаются PNG, JPG и WEBP.")
+    raw = await image.read(MAX_IMAGE_BYTES + 1)
+    if not raw:
+        raise HTTPException(status_code=400, detail="Файл пустой.")
+    if len(raw) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Максимальный размер скриншота — 8 МБ.")
+
+    encoded = base64.b64encode(raw).decode("ascii")
+    data_url = f"data:{content_type};base64,{encoded}"
+    payload = {
+        "model": model_name,
+        "temperature": 0,
+        "messages": [
+            {"role": "system", "content": PROMPT},
+            {"role": "user", "content": [
+                {"type": "text", "text": "Проанализируй таблицу результатов на этом скриншоте."},
+                {"type": "image_url", "image_url": {"url": data_url}}
+            ]}
+        ]
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(100.0, connect=15.0)) as client:
+            response = await client.post(
+                endpoint + "/chat/completions",
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                json=payload
+            )
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="ИИ не ответил вовремя. Попробуй ещё раз.")
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="Не удалось связаться с API провайдера.")
+
+    if response.status_code >= 400:
+        try:
+            error_data = response.json()
+            message = error_data.get("error", {}).get("message") or error_data.get("message")
+        except Exception:
+            message = None
+        # Never echo request headers or the API key.
+        safe_message = str(message or f"Провайдер вернул HTTP {response.status_code}")[:500]
+        raise HTTPException(status_code=502, detail=safe_message)
+
+    try:
+        data = response.json()
+        answer = data["choices"][0]["message"]["content"]
+        if isinstance(answer, list):
+            answer = "\n".join(str(part.get("text", "")) for part in answer if isinstance(part, dict))
+        answer = str(answer).strip()
+    except Exception:
+        raise HTTPException(status_code=502, detail="Провайдер вернул ответ в неизвестном формате.")
+
+    cleaned = answer
+    if cleaned.startswith("```"):
+        cleaned = cleaned.strip("`")
+        if cleaned.lower().startswith("json"):
+            cleaned = cleaned[4:].strip()
+    try:
+        parsed = json.loads(cleaned)
+    except Exception:
+        parsed = None
+
+    # The key and uploaded image are not written to disk, logs, or a database.
+    return {"model": model_name, "result": parsed, "raw_text": answer if parsed is None else None}
+
+app.mount("/assets", StaticFiles(directory="assets"), name="assets")
