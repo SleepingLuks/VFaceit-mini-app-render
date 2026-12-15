@@ -8,7 +8,6 @@ var loadMatches = null;
       // Доступность сайта нужна обработчикам инициализации; объявляем до любых вызовов bootstrap.
       let siteEnabled = true;
       // Состояние matchmaking объявлено централизованно до обработчиков, которые читают его при запуске.
-      let matchQueueSnapshot = null;
       let matchOfferSnapshot = null;
       let matchActiveSnapshot = null;
       let matchSearchInFlight = false;
@@ -528,25 +527,13 @@ var loadMatches = null;
           try {
             const data = await api("/api/v1/matches");
             const active = data?.active || null;
-            const queue = data?.queue || null;
             const history = Array.isArray(data?.history) ? data.history : [];
 
             matchActiveSnapshot = active;
-            matchQueueSnapshot = queue;
-            if (queue?.mode && matchModeLabels?.[queue.mode]) selectedMatchMode = queue.mode;
-            if (queue) {
-              selectedLobbySlot = queue.lobby_slot ?? null;
-              const joinedAt = Date.parse(queue.joined_at || "");
-              if (Number.isFinite(joinedAt)) matchSearchStartedAt = joinedAt;
-            } else if (!matchSearchInFlight) {
-              selectedLobbySlot = null;
-            }
-
-            renderActive(activeTarget, active, queue);
+            renderActive(activeTarget, active);
             renderHistory(previewTarget, history, 3);
             renderHistory(historyTarget, history);
-            syncMatchModeTiles();
-            syncMatchSearchButton();
+
             updateMatchSearchStatus();
             return data;
           } catch (error) {
@@ -870,7 +857,7 @@ var loadMatches = null;
         if(panel)loadActiveMatchChat(match.match_id,panel);
       }
 
-      function renderActive(target, match, queue) {
+      function renderActive(target, match) {
         if (!match) {
           target.hidden = true;
           target.replaceChildren();
@@ -2057,7 +2044,7 @@ var loadMatches = null;
             lastMatchOfferSignalId=null;
             lastMatchOfferRenderKey=null;
             lastMatchOfferActionKey=null;
-            syncMatchSearchButton();
+
             return;
           }
           matchOfferSnapshot=offer;
@@ -2074,7 +2061,7 @@ var loadMatches = null;
           if(renderKey===lastMatchOfferRenderKey){
             panel.hidden=false;
             if(offer.match_status==="pending") await renderSiteMapVeto(offer,panel);
-            syncMatchSearchButton();
+
             return;
           }
           const actionKey=String(offer.match_id)+":"+String(offer.my_status);
@@ -2083,8 +2070,6 @@ var loadMatches = null;
           lastMatchOfferRenderKey=renderKey;
           panel.hidden=false;
           panel.replaceChildren();
-          const searchButton=$("match-search-start");
-          if(searchButton){searchButton.disabled=true;searchButton.textContent="ОЖИДАНИЕ ГОТОВНОСТИ";}
           const head=document.createElement("div");head.className="match-acceptance-head";
           const title=document.createElement("strong");title.textContent="VORTEX MATCH ROOM · #"+offer.match_id;
           const state=document.createElement("span");state.className="match-acceptance-state";
@@ -2744,26 +2729,11 @@ var loadMatches = null;
         const count=Array.isArray(matchPartyState?.party?.members)?matchPartyState.party.members.length:1;
         target.textContent=count>1?"БЫСТРАЯ СИНХРОНИЗАЦИЯ · АКТИВНА":"СИНХРОНИЗАЦИЯ · АКТИВНА";
       }
-      function updateMatchSearchStatus(){}
       setInterval(updatePartySyncTimer,1000);
-      function syncMatchSearchButton(){}
       let matchTeamRenderBusy = false;
       let matchTeamRenderSignature = "";
       const matchModeLabels = { "1v1":"Компакт 1×1", "melee2v2":"Резня 2×2", "4v4":"Бомба 4×4", "5v5":"Бомба 5×5" };
       function matchTeamSize() { return ({ "1v1":1, "melee2v2":2, "4v4":4, "5v5":5 })[selectedMatchMode] || 1; }
-      let matchModeSaving = false;
-      function syncMatchModeTiles(){
-        const party=matchPartyState?.party;
-        const myId=Number(tg?.initDataUnsafe?.user?.id||0);
-        const leaderId=Number(party?.leader_id||0);
-         const isLeader=!party||!leaderId||!myId||leaderId===myId;
-        $("match-mode-menu")?.querySelectorAll("[data-match-mode]").forEach(tile=>{
-          tile.classList.toggle("active",tile.dataset.matchMode===selectedMatchMode);
-          tile.disabled=!isLeader||matchModeSaving;
-          tile.title=!isLeader?"Режим выбирает создатель лобби":matchModeSaving?"Сохраняем режим…":"";
-          tile.setAttribute("aria-pressed",String(tile.dataset.matchMode===selectedMatchMode));
-        });
-      }
       function makeMatchAvatar(userId, nickname, isSelf = false) {
         const avatar=document.createElement("span"); avatar.className="match-team-avatar"+(isSelf?" is-self":"");
         const initial=document.createElement("span");initial.className="match-avatar-initial";initial.textContent=(String(nickname||"V").trim()[0]||"V").toUpperCase();avatar.append(initial);
@@ -2786,12 +2756,11 @@ var loadMatches = null;
           const leaderId=Number(party?.leader_id||myId), isLeader=leaderId===myId, sharedMode=party?.mode||"";
           members.sort((a,b)=>(Number(b.user_id)===leaderId)-(Number(a.user_id)===leaderId)||Number(a.user_id)-Number(b.user_id));
           if(refresh && sharedMode && matchModeLabels[sharedMode]) selectedMatchMode=sharedMode;
-          syncMatchModeTiles();
+
           const size=matchTeamSize();
           const signature=JSON.stringify({partyId:party?.id||0,leaderId,mode:sharedMode,members:members.map(m=>[m.user_id,m.nickname,m.elo,m.leader,m.active_title,m.frame_id,m.name_color_id,m.badge_icon]),size});
           $("match-team-count").textContent=members.length+" / "+size;
-          syncMatchModeTiles();
-          syncMatchSearchButton();
+
           if(signature===matchTeamRenderSignature) return;
           matchTeamRenderSignature=signature; target.replaceChildren();
           members.forEach(member=>{
@@ -5666,7 +5635,7 @@ var loadMatches = null;
           document.querySelectorAll(".view").forEach(view => view.hidden = view.id !== "view-" + button.dataset.tab);
           try { localStorage.setItem("vortex-active-tab", button.dataset.tab); } catch (_) {}
           if (button.dataset.tab === "matches") {
-            showMatchesPage((matchQueueSnapshot || matchOfferSnapshot) ? "lobby" : "home");
+            showMatchesPage(matchOfferSnapshot ? "lobby" : "home");
             loadMatches();
           }
           if (button.dataset.tab === "rating") { playersHub.hidden = false; playersSubpage.hidden = true; }
