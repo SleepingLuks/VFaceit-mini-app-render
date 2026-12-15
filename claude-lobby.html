@@ -1,3 +1,138 @@
 <!doctype html>
-<!-- VORTEX Claude-style live lobby test page. -->
-undefined
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07080f"><title>VORTEX — Match Lobby</title>
+<style>
+:root{--bg:#07080f;--c1:#0f1020;--c2:#171936;--line:#262a52;--tx:#ecebff;--mut:#8a8db5;--a:#8b5cf6;--b:#22d3c5;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:radial-gradient(80% 40% at 15% 0,#2a1a6b55,transparent),radial-gradient(70% 40% at 90% 30%,#0e6b6a40,transparent),var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+.app{width:100%;max-width:460px;padding:12px 14px 40px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-size:18px;letter-spacing:.14em;font-weight:800}.top small{display:block;color:var(--mut);font-size:12px;letter-spacing:0;font-weight:400}
+.grow{flex:1;min-width:0}
+.back{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--c1);color:var(--tx);font-size:18px;cursor:pointer;flex:none}
+.live{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--ok);border:1px solid #1f6b52;padding:5px 11px;border-radius:99px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.3}}
+.card{background:linear-gradient(160deg,var(--c2),var(--c1));border:1px solid var(--line);border-radius:22px;padding:14px}
+.hint{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--mut)}
+.hint b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.sh h2{font-size:17px}.sh span{font-size:12px;color:var(--mut)}
+.pods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pod{background:linear-gradient(160deg,var(--c2),var(--c1));border:1px solid var(--line);border-radius:20px;padding:10px 4px 10px;color:var(--tx);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}
+.pod:active:not(:disabled){transform:scale(.96)}
+.pod:disabled{opacity:.55;cursor:default}
+.rg{position:relative;width:84px;height:84px}.rg svg{display:block}
+.rg b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:21px;line-height:1;font-variant-numeric:tabular-nums}
+.rg b small{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:2px}
+.pn{font-size:13px;font-weight:700}.ps{font-size:11px;color:var(--mut)}
+.ok{color:var(--ok)!important}.warn{color:var(--warn)!important}.bad{color:var(--bad)!important}
+.send{display:flex;gap:8px}
+input{flex:1;min-width:0;background:#0a0b18;border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:12px;font:inherit}
+.btn{border:0;border-radius:14px;padding:14px 16px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(90deg,#7c4ddb,#1fb5b0);cursor:pointer;width:100%}
+.btn.sec{background:var(--c2);border:1px solid var(--line)}.btn.sm{width:auto;padding:9px 14px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.pod:focus-visible,.back:focus-visible,input:focus-visible,.mw:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.arena{position:relative;width:min(320px,100%);aspect-ratio:1;margin:4px auto 10px}
+.arena svg.trk{position:absolute;inset:0;width:100%;height:100%}
+.nd{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;border:2px solid;background:#0b0c1c;transition:transform .12s,box-shadow .12s}
+.nd.A{border-color:var(--a);color:#d8c8ff}.nd.B{border-color:var(--b);color:#b6f5ee}
+.nd.e{border-style:dashed;border-color:#2e325c;color:#4a4f80;font-weight:400}
+.nd.me{background:linear-gradient(135deg,#7c4ddb,#1fb5b0);color:#fff}
+.nd.hl{transform:translate(-50%,-50%) scale(1.3);box-shadow:0 0 0 4px #fff2,0 0 22px currentColor;z-index:2}
+.nd .cr{position:absolute;top:-17px;color:var(--warn);font-size:15px}
+.ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.ctr b{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}.ctr small{color:var(--mut);font-size:12px;margin-top:4px;display:block}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lists h3{font-size:12px;margin-bottom:6px;display:flex;justify-content:space-between}
+.pr{padding:6px 0;border-top:1px solid #1f2247;font-size:13px}.pr small{color:var(--mut);display:block;font-size:11px}
+.pr.e{opacity:.4}
+.inv{display:flex;align-items:center;gap:10px;margin-top:14px;background:#0a0b18;border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px}
+.inv strong{font-size:21px;letter-spacing:.22em;flex:1}.inv small{display:block;color:var(--mut);font-size:11px;letter-spacing:0}
+.wheel{position:relative;width:min(340px,100%);aspect-ratio:1;margin:0 auto}
+.mw{position:absolute;width:20%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--line);background-size:cover;background-position:center;padding:0;cursor:pointer;transition:all .7s cubic-bezier(.2,.8,.2,1)}
+.mw.x{filter:grayscale(1) brightness(.3);transform:translate(-50%,-50%) scale(.7);cursor:default}
+.mw.x::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:var(--bad);font-size:22px;font-weight:800}
+.mw.w{left:50%!important;top:50%!important;width:46%;border-color:var(--ok);box-shadow:0 0 40px #34d39966;z-index:3}
+.wheel.end .mw:not(.w){opacity:0}
+.wheel.wait .mw:not(.x):not(.w){pointer-events:none;opacity:.7}
+.wc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.wc b{font-size:44px;line-height:1;font-variant-numeric:tabular-nums}.wc small{color:var(--mut);font-size:12px;display:block;margin-top:6px;max-width:130px}
+.wheel.end .wc{opacity:0}
+.bar{height:6px;border-radius:9px;background:#0b0c1c;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7c4ddb,#1fb5b0);transition:width .4s}
+.big{width:100%;aspect-ratio:16/9;border-radius:18px;background-size:cover;background-position:center;margin-bottom:12px;box-shadow:0 0 0 2px var(--ok)}
+.pulse{animation:p 1.4s infinite}
+.nd.r{box-shadow:0 0 0 3px #34d39966}
+.nd .ck{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:var(--ok);color:#06251a;font-size:10px;display:grid;place-items:center}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:4}
+.bb{position:absolute;transform:translate(-50%,-140%);background:#fff;color:#12132a;font-size:11px;font-weight:600;padding:4px 9px;border-radius:11px;max-width:110px;text-align:center;animation:pop .25s}
+@keyframes pop{from{transform:translate(-50%,-110%) scale(.6);opacity:0}}
+.fl{position:absolute;font-size:26px;transform:translate(-50%,-50%);animation:up 1.7s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-300%) scale(1.5);opacity:0}}
+.ch h3{font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between}
+#log{height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:13px;scrollbar-width:thin}
+.m b{margin-right:6px}.m.s{color:var(--mut);font-size:12px}
+.qk{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.qk button,.rx button{border:1px solid var(--line);background:var(--c1);color:var(--tx);border-radius:99px;font:inherit;font-size:12px;padding:6px 12px;cursor:pointer}
+.rx{display:flex;gap:8px;justify-content:center;margin-top:12px}.rx button{font-size:20px;padding:3px 13px}
+.ml{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font-size:10px;font-weight:700;white-space:nowrap;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.lvb{position:absolute;left:10px;top:10px;background:#7f1d1dd9;color:#fecaca;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px}
+.lvb.r{left:auto;right:10px;background:#000a;color:#fff}.lvb:empty{display:none}
+.sc{display:flex;justify-content:space-between;align-items:center;text-align:center;margin-bottom:6px}
+.sc b{font-size:40px;display:block;line-height:1;font-variant-numeric:tabular-nums}.sc small{color:var(--mut);font-size:12px}.sc span{color:var(--mut);font-size:12px;line-height:1.5}
+.pw{display:flex;justify-content:space-between;align-items:center;gap:6px}.pw em{font-style:normal;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.cr2{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #1f2247;font-size:13px}.cr2 small{display:block;color:var(--mut);font-size:11px}.cr2 em{font-style:normal;font-size:12px;color:var(--mut)}.cr2 em.ok{color:var(--ok);font-weight:700}
+.sc2{display:flex;gap:10px;align-items:center;margin:12px 0}.sc2 input{text-align:center;font-size:22px;font-weight:700}.sc2 span{font-weight:800;color:var(--mut)}
+label.btn{display:block;text-align:center;margin:0}
+#pv{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin:10px 0}
+.bnr{display:block;width:100%;text-align:center;border:1px solid var(--line);background:var(--c2);color:var(--mut);border-radius:14px;padding:12px;font:inherit;font-size:13px;font-weight:700}.bnr.ok{color:#a7f3d0;border-color:#1f6b52;background:#0b2a22;cursor:pointer}
+.rr{display:grid;grid-template-columns:1fr auto 44px;gap:8px;align-items:center;padding:9px 0;border-top:1px solid #1f2247;font-size:13px}.rr small{display:block;color:var(--mut);font-size:11px}
+.rr.me{background:#8b5cf620;margin:0 -8px;padding:9px 8px;border-radius:10px}.rk{text-align:center}.rd{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.mv{font-style:normal;color:var(--warn);font-size:10px;margin-left:4px}.rh{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:2px}
+.stg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;text-align:center}.stg b{font-size:20px;display:block}.stg small{font-size:11px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:var(--c2);border:1px solid var(--line);padding:10px 16px;border-radius:99px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:10;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style><style>
+.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mode-card{border:1px solid var(--line);background:linear-gradient(160deg,var(--c2),var(--c1));border-radius:20px;padding:14px 10px;color:var(--tx);text-align:left;min-height:128px}.mode-card strong{display:block;font-size:15px}.mode-card small{display:block;color:var(--mut);margin-top:5px}.ring{width:64px;height:64px;border-radius:50%;border:5px solid #292d55;border-top-color:var(--a);border-right-color:var(--b);display:grid;place-items:center;font-weight:800;font-size:17px;margin:0 0 9px}.row-actions{display:flex;gap:8px}.row-actions>*{flex:1}.player-row{padding:9px 0;border-bottom:1px solid #25284a;display:flex;justify-content:space-between;gap:8px}.player-row small{color:var(--mut)}.map-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.map-choice{min-height:76px;border:1px solid var(--line);border-radius:14px;background:#111329;color:var(--tx);font-weight:700}.map-choice:disabled{opacity:.35;text-decoration:line-through}.status-line{font-size:13px;color:var(--mut);padding:8px 0}.hide{display:none!important}
+</style></head><body><main class="app">
+<header class="top"><button class="back hide" id="back">←</button><div class="grow"><h1>VORTEX</h1><small id="subtitle">ПОИСК РЕЙТИНГОВОГО МАТЧА</small></div><span class="live"><i></i> LIVE API</span></header>
+<section id="screen-list" style="display:flex;flex-direction:column;gap:14px"><div class="hint"><span><b style="background:var(--a)"></b>РЕЙТИНГОВАЯ ОЧЕРЕДЬ</span><span>5 РЕЖИМОВ</span></div><div id="status" class="status-line">Подключаем VORTEX…</div><div class="mode-grid" id="modes"></div><div class="card hide" id="side-picker"><b>ВЫБЕРИ СТОРОНУ ЛОББИ</b><div class="row-actions" style="margin-top:10px"><button class="btn sec" data-slot="1">КОМАНДА А</button><button class="btn sec" data-slot="2">КОМАНДА Б</button></div></div></section>
+<section id="screen-queue" class="hide" style="display:flex;flex-direction:column;gap:14px"><div class="card"><div class="sh"><h2 id="queue-title">ПОИСК МАТЧА</h2><span id="queue-count">0 / 0</span></div><div class="ring" id="queue-ring">0</div><div id="queue-players"></div><div class="status-line" id="queue-state">Ожидание игроков…</div><button class="btn sec" id="cancel-queue">ОТМЕНИТЬ ПОИСК</button></div></section>
+<section id="screen-offer" class="hide" style="display:flex;flex-direction:column;gap:14px"><div class="card"><h2>МАТЧ НАЙДЕН</h2><p class="status-line" id="offer-mode"></p><div id="offer-players"></div><div class="row-actions" style="margin-top:14px"><button class="btn" id="accept">ПРИНЯТЬ</button><button class="btn sec" id="decline">ОТКЛОНИТЬ</button></div><div id="offer-state" class="status-line"></div></div></section>
+<section id="screen-veto" class="hide" style="display:flex;flex-direction:column;gap:14px"><div class="card"><h2>ВЫБОР КАРТЫ</h2><div class="status-line" id="veto-turn"></div><div class="map-grid" id="map-list"></div></div></section>
+<section id="screen-match" class="hide" style="display:flex;flex-direction:column;gap:14px"><div class="card"><div class="sh"><h2 id="match-title">МАТЧ</h2><span id="match-map"></span></div><div class="inv"><div><small>КОД КОМНАТЫ</small><strong id="room-code">—</strong></div><button class="btn sec sm" id="copy-room">КОПИРОВАТЬ</button></div><div class="status-line" id="match-state"></div><div id="match-roster"></div></div><div class="card" id="report-card"><h2>ОТЧЁТ МАТЧА</h2><p class="status-line">После игры капитан отправляет скриншот результата.</p><div class="sc2"><input id="kills" type="number" min="0" max="5000" placeholder="Убийства"><span>/</span><input id="deaths" type="number" min="0" max="5000" placeholder="Смерти"></div><div class="sc2"><input id="score1" type="number" min="0" max="99" placeholder="Счёт А"><span>:</span><input id="score2" type="number" min="0" max="99" placeholder="Счёт Б"></div><input id="screenshot" type="file" accept="image/*"><button class="btn" id="send-report" style="margin-top:10px">ОТПРАВИТЬ ОТЧЁТ</button><div class="status-line" id="report-state"></div></div></section>
+</main><div class="toast" id="toast"></div>
+<script>
+(()=>{
+const API_BASE=(window.FACEIT_API_BASE||'https://faceit-block-strike-bot.onrender.com').replace(/\/$/,''), tg=window.Telegram?.WebApp;
+const $=id=>document.getElementById(id), modes=[['1v1','КОМПАКТ 1×1',2],['melee1v1','РЕЗНЯ 1×1',2],['melee2v2','РЕЗНЯ 2×2',4],['4v4','БОМБА 4×4',8],['5v5','БОМБА 5×5',10]];
+let screen='list', selected=null, slot=0, queue=null, offer=null, matchId=null, poll=null, vetoState=null, matchData=null, busy=false;
+const names={'1v1':'Компакт 1×1',melee1v1:'Резня 1×1',melee2v2:'Резня 2×2','4v4':'Бомба 4×4','5v5':'Бомба 5×5'};
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2400)}
+function show(s){screen=s;['list','queue','offer','veto','match'].forEach(x=>$('screen-'+x).classList.toggle('hide',x!==s));$('back').classList.toggle('hide',s==='list');$('subtitle').textContent=({list:'ПОИСК РЕЙТИНГОВОГО МАТЧА',queue:'ПОИСК ИГРОКОВ',offer:'ПОДТВЕРЖДЕНИЕ МАТЧА',veto:'BAN / PICK',match:'ИГРОВАЯ КОМНАТА'})[s];}
+async function api(path,opts={}){if(!tg?.initData)throw Error('Открой эту страницу внутри Telegram Mini App.');const headers={'X-Telegram-Init-Data':tg.initData,'Accept':'application/json'};let body=opts.body;if(body instanceof FormData){}else if(body!==undefined){headers['Content-Type']='application/json';body=JSON.stringify(body)}const r=await fetch(API_BASE+path,{method:opts.method||'GET',headers,body,cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||d.error||('HTTP '+r.status));return d}
+function setStatus(t){$('status').textContent=t}
+function renderModes(data={}){$('modes').innerHTML=modes.map(([id,title,required])=>{const n=(data.lobbies||[]).find(x=>x.mode===id)?.players||0;return `<button class="mode-card" data-mode="${id}"><span class="ring">${n}/${required}</span><strong>${title}</strong><small>В ОЧЕРЕДИ · ${n} / ${required}</small></button>`}).join('')}
+async function refreshList(){try{const d=await api('/api/v1/matches');renderModes(d);if(d.queue){queue=d.queue;show('queue');renderQueue(d.queue)}else if(d.active){matchId=d.active.match_id;matchData=d.active;show('match');renderMatch(d.active)}else{queue=null;show('list');setStatus('VORTEX подключён · выбери режим')}}catch(e){setStatus(e.message)}}
+function renderQueue(q){const def=modes.find(x=>x[0]===q.mode);$('queue-title').textContent=names[q.mode]||q.mode;$('queue-count').textContent=`${q.players} / ${q.required}`;$('queue-ring').textContent=q.players;$('queue-state').textContent=q.status==='forming'?'Состав набран · формируем матч…':'Ищем соперников…';$('queue-players').innerHTML=(q.found_players||[]).map(p=>`<div class="player-row"><b>${esc(p.nickname)}</b><small>${p.user_id===tg?.initDataUnsafe?.user?.id?'ВЫ':'В ОЧЕРЕДИ'}</small></div>`).join('')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function join(mode,lobbySlot=0){if(busy)return;busy=true;try{const d=await api('/api/v1/matches/queue',{method:'POST',body:{mode,lobby_slot:lobbySlot}});selected=mode;slot=lobbySlot;toast(d.message||'Поиск запущен');await refreshList()}catch(e){toast(e.message)}finally{busy=false}}
+async function cancelQueue(){try{await api('/api/v1/matches/queue',{method:'DELETE'});queue=null;show('list');toast('Поиск отменён');await refreshList()}catch(e){toast(e.message)}}
+function renderPlayers(target,players){target.innerHTML=(players||[]).map(p=>`<div class="player-row"><b>${esc(p.nickname||p.name||'Игрок')}</b><small>${p.captain?'КАПИТАН · ':''}${Number(p.elo||0)} ELO</small></div>`).join('')}
+async function checkOffer(){try{const d=await api('/api/v1/competitive/matches/offer');if(!d.offer)return;offer=d.offer;matchId=offer.match_id;if(offer.match_status==='accepting'){show('offer');$('offer-mode').textContent=names[offer.mode]||offer.mode;renderPlayers($('offer-players'),offer.players);$('offer-state').textContent='Подтверди участие';return}if(offer.match_status==='pending'){matchData=offer;await loadVetoOrMatch()}}catch(e){if(!['404','Предложение'].some(s=>e.message.includes(s)))setStatus(e.message)}}
+async function acceptOffer(){if(!offer)return;try{$('accept').disabled=true;await api(`/api/v1/competitive/matches/${offer.match_id}/accept`,{method:'POST'});$('offer-state').textContent='Принято · ожидаем остальных игроков';await checkOffer()}catch(e){toast(e.message)}finally{$('accept').disabled=false}}
+async function declineOffer(){if(!offer)return;try{await api(`/api/v1/competitive/matches/${offer.match_id}/decline`,{method:'POST'});offer=null;show('list');toast('Матч отклонён')}catch(e){toast(e.message)}}
+async function loadVetoOrMatch(){if(!matchId)return;try{const d=await api(`/api/v1/matches/${matchId}/veto`);vetoState=d;if(d.status==='banning'){show('veto');renderVeto(d);return}if(d.status==='waiting'){show('match');$('match-state').textContent='Ожидание готовности составов';renderPlayers($('match-roster'),matchData?.players);return}if(d.status==='finished'||d.selected_map){await refreshMatch();return}}catch(e){await refreshMatch()}}
+function renderVeto(d){$('veto-turn').textContent=d.is_my_turn?`ТВОЙ ХОД · КОМАНДА ${d.my_team} · ${d.seconds_left??'—'} СЕК`:`ХОД КОМАНДЫ ${d.current_team||'—'} · ${d.seconds_left??'—'} СЕК`;const pool=d.maps||[];$('map-list').innerHTML=pool.map(m=>`<button class="map-choice" data-map="${m.index}" ${m.banned||!d.is_my_turn?'disabled':''}>${esc(m.name)}${m.banned?' · ЗАБАНЕНА':''}</button>`).join('')}
+async function banMap(i){if(!vetoState||!vetoState.is_my_turn)return;try{await api(`/api/v1/matches/${matchId}/veto/ban`,{method:'POST',body:{map_index:Number(i),expected_ban_order:(vetoState.bans||[]).length+1}});await loadVetoOrMatch()}catch(e){toast(e.message);await loadVetoOrMatch()}}
+async function refreshMatch(){try{const d=await api('/api/v1/matches');if(d.active){matchData=d.active;matchId=d.active.match_id;show('match');renderMatch(d.active)}else{const o=await api('/api/v1/competitive/matches/offer');if(o.offer){offer=o.offer;matchData=o.offer;matchId=o.offer.match_id;show('match');renderMatch(o.offer)}}}catch(e){$('match-state').textContent=e.message}}
+function renderMatch(m){$('match-title').textContent=(names[m.mode]||names[queue?.mode]||'МАТЧ')+' · #'+m.match_id;$('match-map').textContent=m.map||m.room?.map||'КАРТА ОЖИДАЕТСЯ';$('room-code').textContent=m.room?.password||'ОЖИДАНИЕ';$('match-state').textContent=m.room?.password?'КОМНАТА СОЗДАНА · СКОПИРУЙ КОД':'Ожидание создания игровой комнаты';renderPlayers($('match-roster'),m.players||m.roster||[])}
+async function sendReport(){const file=$('screenshot').files[0];if(!file){toast('Прикрепи скриншот матча');return}const f=new FormData();f.append('file',file);if($('kills').value!==''&&$('deaths').value!==''){f.append('kills',$('kills').value);f.append('deaths',$('deaths').value)}if($('score1').value!==''&&$('score2').value!==''){f.append('score_team1',$('score1').value);f.append('score_team2',$('score2').value)}try{$('send-report').disabled=true;const d=await api(`/api/v1/matches/${matchId}/reports`,{method:'POST',body:f});$('report-state').textContent='Скриншот отправлен · ожидает проверки администратора';$('report-card').querySelector('p').textContent='Отчёт принят сервером. Результат появится после подтверждения администратором.';toast(d.already_received?'Отчёт уже был отправлен':'Отчёт отправлен')}catch(e){toast(e.message)}finally{$('send-report').disabled=false}}
+async function pollOnce(){if(document.hidden)return;try{if(screen==='list'||screen==='queue'){const d=await api('/api/v1/matches');if(d.queue){queue=d.queue;show('queue');renderQueue(d.queue);const required=d.queue.required;const leader=(d.queue.found_players||[]).map(p=>Number(p.user_id)).sort((a,b)=>a-b)[0];if(d.queue.players>=required&&leader===Number(tg?.initDataUnsafe?.user?.id)){try{await api('/api/v1/matches/queue/attempt',{method:'POST',body:{}})}catch{}}await checkOffer()}else if(d.active){matchData=d.active;matchId=d.active.match_id;show('match');renderMatch(d.active)}else{queue=null;show('list');renderModes(d)}}else if(screen==='offer'){await checkOffer()}else if(screen==='veto'){await loadVetoOrMatch()}else if(screen==='match'){if(matchId){const s=await api(`/api/v1/matches/${matchId}/reports/status`).catch(()=>null);if(s?.already_sent){$('report-state').textContent='Отчёт принят · ожидаем подтверждения администратора';$('send-report').disabled=true}await refreshMatch()}}}catch(e){if(screen==='list')setStatus(e.message)}}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;selected=b.dataset.mode;if(['4v4','5v5'].includes(selected)){$('side-picker').classList.remove('hide')}else join(selected,0)});
+$('side-picker').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(b)join(selected,Number(b.dataset.slot))});$('cancel-queue').onclick=cancelQueue;$('accept').onclick=acceptOffer;$('decline').onclick=declineOffer;$('map-list').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(b)banMap(b.dataset.map)});$('send-report').onclick=sendReport;$('copy-room').onclick=()=>{const v=$('room-code').textContent;if(v&&v!=='—'&&v!=='ОЖИДАНИЕ')navigator.clipboard?.writeText(v).then(()=>toast('Код скопирован')).catch(()=>toast(v))};$('back').onclick=()=>{if(screen==='queue')cancelQueue();else{show('list');refreshList()}};
+if(tg){tg.ready();tg.expand()}refreshList();poll=setInterval(pollOnce,2500);window.addEventListener('beforeunload',()=>clearInterval(poll));
+})();
+</script></body></html>
