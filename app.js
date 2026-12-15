@@ -2889,6 +2889,7 @@ var loadMatches = null;
         return avatar;
       }
       let matchPartyState = null;
+      let partyChatEnabled = false;
       async function renderMatchTeam(refresh=true) {
         const target=$("match-team-slots"); if(!target) return;
         if(matchTeamRenderBusy){matchTeamRenderPending=true;matchTeamRefreshPending=matchTeamRefreshPending||refresh;return;}
@@ -2903,6 +2904,8 @@ var loadMatches = null;
           }
           matchPartyLoaded=true;
           const party=fresh?.party, rawMembers=party?.members || [{user_id:myId,nickname:myName,leader:true}];
+          partyChatEnabled=Boolean(party?.id);
+          if(!partyChatEnabled){const chatPanel=$("match-chat");if(chatPanel)chatPanel.hidden=true;partyChatLastSignature="";}
           const leaveButton=$("match-team-leave");if(leaveButton)leaveButton.hidden=!party;
           const members=[...new Map(rawMembers.map(member=>[Number(member.user_id),member])).values()];
           const leaderId=Number(party?.leader_id||myId), isLeader=leaderId===myId, sharedMode=party?.mode||"";
@@ -2952,7 +2955,7 @@ var loadMatches = null;
       let partyChatBusy=false;
       let partyChatLastSignature="";
       async function loadPartyChat(){
-        const panel=$("match-chat");if(!panel||partyChatBusy||$("view-matches").hidden)return;
+        const panel=$("match-chat");if(!panel||!partyChatEnabled||partyChatBusy||$("view-matches").hidden)return;
         partyChatBusy=true;
         try{
           const data=await socialCall("/party/chat","GET");
