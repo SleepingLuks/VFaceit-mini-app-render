@@ -563,7 +563,7 @@ var loadMatches = async function(){ return null; };
           if(!force&&panel.dataset.chatSignature===signature)return;
           panel.dataset.chatSignature=signature;
           const wasNearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<48;
-          list.querySelectorAll("img[data-chat-object-url]").forEach(img=>{try{URL.revokeObjectURL(img.dataset.chatObjectUrl);}catch(_){}});
+          list?.querySelectorAll("img[data-chat-object-url]").forEach(img=>{try{URL.revokeObjectURL(img.dataset.chatObjectUrl);}catch(_){}});
           list.replaceChildren();
           if(!messages.length){
             const empty=document.createElement("div");empty.className="active-match-chat-empty";empty.textContent="Сообщений пока нет. Начни общение.";
@@ -1292,7 +1292,7 @@ var loadMatches = async function(){ return null; };
                       api("/api/v1/seasons/"+season.id)
                     ]);
                     const stats=card.stats;
-                    target.querySelectorAll(".vortex-season-detail").forEach(x=>x.remove());
+                    target?.querySelectorAll(".vortex-season-detail").forEach(x=>x.remove());
                     const detail=document.createElement("div");detail.className="vortex-season-detail";detail.style.cssText="display:grid;gap:6px;margin-top:10px;padding:12px;border:1px solid rgba(145,119,205,.28);border-radius:12px;background:rgba(12,10,22,.45)";
                     const title=document.createElement("strong");title.textContent=(current?"ТЕКУЩИЙ СЕЗОН":previous?"ПРОШЛЫЙ СЕЗОН":"СЕЗОННЫЙ АРХИВ")+" · "+card.season.name;title.style.cssText="color:#d8c5ff;font-size:10px";detail.append(title);
                     const dates=document.createElement("small");dates.textContent=(card.season.start_at||"Дата начала неизвестна")+" — "+(card.season.end_at||"идёт сейчас");dates.style.cssText="color:#9289aa;font-size:9px";detail.append(dates);
@@ -1332,7 +1332,7 @@ var loadMatches = async function(){ return null; };
             };
             [["current","ТЕКУЩИЙ"],["previous","ПРОШЛЫЙ"],["archive","АРХИВ"],["all","ВСЕ СЕЗОНЫ"]].forEach(([key,label],index)=>{
               const tab=document.createElement("button");tab.type="button";tab.textContent=label;tab.style.cssText="min-width:0;padding:9px 3px;border:1px solid rgba(145,119,205,.25);border-radius:9px;background:rgba(255,255,255,.035);color:#bcb0d7;font:800 8px Inter,sans-serif";
-              tab.addEventListener("click",()=>{tabs.querySelectorAll("button").forEach(x=>{x.style.background=x===tab?"linear-gradient(120deg,#7651b2,#4b3478)":"rgba(255,255,255,.035)";x.style.color=x===tab?"#fff":"#bcb0d7";});renderSeasonGroup(key);});
+              tab.addEventListener("click",()=>{tabs?.querySelectorAll("button").forEach(x=>{x.style.background=x===tab?"linear-gradient(120deg,#7651b2,#4b3478)":"rgba(255,255,255,.035)";x.style.color=x===tab?"#fff":"#bcb0d7";});renderSeasonGroup(key);});
               tabs.append(tab);if(index===0){tab.style.background="linear-gradient(120deg,#7651b2,#4b3478)";tab.style.color="#fff";}
             });
             renderSeasonGroup("current");
@@ -2211,7 +2211,7 @@ async function loadMatchOffer(){ return null; }
           note.textContent = "Ник должен содержать от 2 до 12 символов.";
           return;
         }
-        const buttons = actions.querySelectorAll("button");
+        const buttons = actions?.querySelectorAll("button");
         buttons.forEach(button => button.disabled = true);
         note.textContent = "Сохраняю изменения…";
         try {
@@ -2728,7 +2728,7 @@ async function loadMatchOffer(){ return null; }
         const selfId=Number(tg?.initDataUnsafe?.user?.id||0);
         async function showSource(next){
           if(loading)return;
-          source=next;try{localStorage.setItem("vortex-lobby-invite-source",source);}catch(_){}tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.source===source));
+          source=next;try{localStorage.setItem("vortex-lobby-invite-source",source);}catch(_){}tabs?.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.source===source));
           list.replaceChildren();count.textContent="ЗАГРУЗКА…";loading=true;
           try{
             const data=source==="friends"?await socialCall("/friends","GET"):await socialCall("/clans","GET");
@@ -3590,7 +3590,7 @@ match invitesmatch search      let ratingLoaded = false;
             });
             target.append(browse);
           }
-          target.querySelectorAll("button[data-social-action]").forEach(button => {
+          target?.querySelectorAll("button[data-social-action]").forEach(button => {
             button.addEventListener("click", async () => {
               const action = button.dataset.socialAction;
               const id = Number(button.dataset.socialId || 0);
@@ -3614,7 +3614,7 @@ match invitesmatch search      let ratingLoaded = false;
               if (action === "party-kick") return runSocialAction("/party/kick", {target_user_id:id});
               if (action === "party-transfer") return runSocialAction("/party/transfer", {new_leader_id:id});
               if (action === "clan-create") {
-                const inputs = button.parentElement.querySelectorAll("input");
+                const inputs = button.parentElement?.querySelectorAll("input");
                 return runSocialAction("/clans", {name:inputs[0].value,tag:inputs[1].value,description:inputs[2].value});
               }
               if (action === "clan-accept") return runSocialAction("/clans/invites/" + id + "/accept");
@@ -3629,7 +3629,7 @@ match invitesmatch search      let ratingLoaded = false;
                 const q = value || "";
                 const found = await socialCall("/clans?q=" + encodeURIComponent(q), "GET");
                 const panel = button.closest(".social-panel");
-                panel.querySelectorAll(".social-row").forEach(row => row.remove());
+                panel?.querySelectorAll(".social-row").forEach(row => row.remove());
                 const clans = Array.isArray(found.clans) ? found.clans : [];
                 if (!clans.length) socialMessage(panel, "Кланы не найдены.");
                 clans.forEach(c => {
@@ -3898,8 +3898,8 @@ match invitesmatch search      let ratingLoaded = false;
             if (typeof tg?.showConfirm === "function") return await new Promise(resolve => tg.showConfirm(message, resolve));
             return window.confirm(message);
           };
-          const setBusy = busy => adminCard.querySelectorAll("button").forEach(button => button.disabled = busy);
-          adminCard.querySelectorAll("[data-admin-profile-coins]").forEach(button => button.addEventListener("click", async () => {
+          const setBusy = busy => adminCard?.querySelectorAll("button").forEach(button => button.disabled = busy);
+          adminCard?.querySelectorAll("[data-admin-profile-coins]").forEach(button => button.addEventListener("click", async () => {
             const amount = Number(adminCard.querySelector("[data-admin-profile-coins-amount]").value);
             const reason = adminCard.querySelector("[data-admin-profile-coins-reason]").value.trim();
             if (!Number.isInteger(amount) || amount < 1 || amount > 1000000) { adminCard.querySelector(".admin-profile-note").textContent = "Укажи целое количество от 1 до 1 000 000."; return; }
@@ -3914,7 +3914,7 @@ match invitesmatch search      let ratingLoaded = false;
             } catch(error) { adminCard.querySelector(".admin-profile-note").textContent = formatApiError(error); }
             finally { setBusy(false); }
           }));
-          adminCard.querySelectorAll("[data-admin-profile-elo]").forEach(button => button.addEventListener("click", async () => {
+          adminCard?.querySelectorAll("[data-admin-profile-elo]").forEach(button => button.addEventListener("click", async () => {
             const amount = Number(adminCard.querySelector("[data-admin-profile-amount]").value);
             const reason = adminReason();
             const mode = adminCard.querySelector("[data-admin-profile-mode]").value;
@@ -3930,7 +3930,7 @@ match invitesmatch search      let ratingLoaded = false;
             } catch(error) { adminCard.querySelector(".admin-profile-note").textContent = formatApiError(error); }
             finally { setBusy(false); }
           }));
-          adminCard.querySelectorAll("[data-admin-profile-reset]").forEach(button => button.addEventListener("click", async () => {
+          adminCard?.querySelectorAll("[data-admin-profile-reset]").forEach(button => button.addEventListener("click", async () => {
             const reason = adminReason();
             if (reason.length < 3) { adminCard.querySelector(".admin-profile-note").textContent = "Укажи причину (минимум 3 символа)."; return; }
             const kind = button.dataset.adminProfileReset;
