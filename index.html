@@ -38,12 +38,12 @@
   });
 })();
 </script>
-<script src="./app.js?v=20261215-44" defer></script>
-<script src="./vortex-orbit-lobby.js?v=20261215-4" defer></script>
+<script src="./app.js?v=20261215-42" defer></script>
+<script src="./vortex-orbit-lobby.js?v=20261215-3" defer></script>
 <script src="./vortex-control.js?v=20261214-2" defer></script>
   <link rel="stylesheet" href="./styles.css?v=20261215-8-nocircles">
 <link rel="stylesheet" href="./vortex-control.css?v=20261214-2">
-<link rel="stylesheet" href="./vortex-orbit-lobby.css?v=20261215-3">
+<link rel="stylesheet" href="./vortex-orbit-lobby.css?v=20261215-2">
 <style id="vortex-competitive-ui">
 .match-acceptance-panel,.profile-competitive-panel,.clan-rating-panel{margin:12px 0;padding:14px;border:1px solid rgba(180,145,245,.32);border-radius:16px;background:linear-gradient(145deg,rgba(67,48,105,.35),rgba(20,17,34,.96));box-shadow:0 12px 28px rgba(0,0,0,.18)}
 .match-acceptance-head,.competitive-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1704,23 +1704,14 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
 
     <section id="view-lobby" class="view" hidden>
       <div class="eyebrow">VORTEX MATCH CENTER</div>
-      <div class="section-title"><h2>ЛОББИ</h2><span>ПОИСК МАТЧА</span></div>
-      <section class="vx-lobby-start">
-        <div class="vx-lobby-intro">
-          <span class="vx-lobby-kicker">VORTEX MATCHMAKING</span>
-          <strong>НАЙДИ СВОЮ ИГРУ</strong>
-          <p>Выбери режим, чтобы начать подбор игроков.</p>
+      <div class="section-title"><h2>ЛОББИ</h2><span>НОВАЯ СИСТЕМА</span></div>
+      <section class="vortex-lobby-placeholder">
+        <div class="vortex-lobby-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none"><path d="M12 20 32 9l20 11v24L32 55 12 44z" stroke="currentColor" stroke-width="1.6"/><path d="m12.5 20.5 19.5 11 19.5-11M32 31.5V54" stroke="currentColor" stroke-width="1.6"/><circle cx="32" cy="31" r="5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.4"/></svg>
         </div>
-        <div class="vx-lobby-mode-heading"><span>ВЫБЕРИ РЕЖИМ</span><small>5 РЕЖИМОВ</small></div>
-        <div class="vx-lobby-mode-grid" id="vx-lobby-mode-grid">
-          <button type="button" class="vx-lobby-mode-card" data-vx-mode="1v1" aria-pressed="false"><span class="vx-lobby-mode-symbol">1<span>×</span>1</span><strong>DUEL</strong><small>ОДИН НА ОДИН</small></button>
-          <button type="button" class="vx-lobby-mode-card" data-vx-mode="4v4" aria-pressed="false"><span class="vx-lobby-mode-symbol">4<span>×</span>4</span><strong>BOMB</strong><small>ЧЕТЫРЕ НА ЧЕТЫРЕ</small></button>
-          <button type="button" class="vx-lobby-mode-card" data-vx-mode="5v5" aria-pressed="false"><span class="vx-lobby-mode-symbol">5<span>×</span>5</span><strong>BOMB</strong><small>ПОЛНЫЙ СОСТАВ</small></button>
-          <button type="button" class="vx-lobby-mode-card" data-vx-mode="melee1v1" aria-pressed="false"><span class="vx-lobby-mode-symbol vx-lobby-melee">1<span>×</span>1</span><strong>РЕЗНЯ</strong><small>БЛИЖНИЙ БОЙ</small></button>
-          <button type="button" class="vx-lobby-mode-card vx-lobby-mode-wide" data-vx-mode="melee2v2" aria-pressed="false"><span class="vx-lobby-mode-symbol vx-lobby-melee">2<span>×</span>2</span><strong>РЕЗНЯ</strong><small>ПАРНЫЙ БОЙ</small></button>
-        </div>
-        <div class="vx-lobby-selected" id="vx-lobby-selected" aria-live="polite">СНАЧАЛА ВЫБЕРИ РЕЖИМ</div>
-        <button type="button" class="vx-lobby-start-button" id="vx-lobby-start" disabled>ПОДТВЕРДИТЬ РЕЖИМ</button>
+        <strong>ЛОББИ VORTEX</strong>
+        <p>Здесь будет находиться новое игровое лобби: состав команд, готовность игроков и управление комнатой.</p>
+        <span>РАЗДЕЛ ПОДГОТОВЛЕН · ФУНКЦИИ ДОБАВИМ ПОЭТАПНО</span>
       </section>
     </section>
 
