@@ -3953,7 +3953,7 @@ var loadMatches = null;
       let playersSearchTimer = null;
       let playersSearchRequest = 0;
       async function searchPlayers() {
-        const query = $("players-search-input").value.trim();
+        const query = $("players-search-input").value.replace(/\s+/g, " ").trim();
         const list = $("players-search-results");
         const requestId = ++playersSearchRequest;
         if (query.length < 2) {
@@ -3967,7 +3967,7 @@ var loadMatches = null;
         list.innerHTML = '<div class="empty"><strong>Ищем игроков…</strong></div>';
         try {
           const data = await api("/api/v1/players/search?q=" + encodeURIComponent(query) + "&mode=" + encodeURIComponent(leaderboardMode));
-          if (requestId !== playersSearchRequest || $("players-search-input").value.trim() !== query) return;
+          if (requestId !== playersSearchRequest || $("players-search-input").value.replace(/\s+/g, " ").trim() !== query) return;
           list.replaceChildren();
           (data.players || []).forEach(player => {
             const card = document.createElement("div");
@@ -3989,6 +3989,7 @@ var loadMatches = null;
             if(player.badge_icon){const badge=document.createElement("span");badge.className="vortex-name-badge";badge.textContent=player.badge_icon;name.prepend(badge);}
             const actions = document.createElement("div");
             actions.className = "player-search-actions";
+            actions.append(socialButton("ПРОФИЛЬ", "player-profile", player.user_id));
             actions.append(socialButton("ДЕЙСТВИЯ", "player-actions", player.user_id));
             card.append(searchAvatar, details, actions);
             list.append(card);
