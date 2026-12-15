@@ -50,6 +50,32 @@ async def home():
 async def health():
     return {"status": "ok", "service": "VORTEX AI LAB"}
 
+@app.post("/api/check-key")
+async def check_key(
+    api_key: str = Form(...),
+    base_url: str = Form("https://openrouter.ai/api/v1")
+):
+    key = api_key.strip()
+    if not key or len(key) > 500:
+        raise HTTPException(status_code=400, detail="Введи API-ключ.")
+    endpoint = validate_endpoint(base_url)
+    # OpenRouter has a dedicated key-info endpoint; OpenAI and Groq expose
+    # an authenticated models endpoint that validates the credential.
+    check_url = endpoint + ("/auth/key" if urlparse(endpoint).hostname == "openrouter.ai" else "/models")
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(20.0, connect=10.0)) as client:
+            response = await client.get(check_url, headers={"Authorization": f"Bearer {key}"})
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="Провайдер не ответил вовремя.")
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="Не удалось связаться с API провайдера.")
+    if response.status_code in (401, 403):
+        return {"valid": False, "message": "Ключ отклонён. Проверь его и доступ к API."}
+    if response.status_code >= 400:
+        return {"valid": False, "message": f"Провайдер вернул HTTP {response.status_code}. Проверь настройки аккаунта."}
+    return {"valid": True, "message": "Ключ принят провайдером. Доступ к API работает."}
+
+
 @app.post("/api/analyze")
 async def analyze(
     api_key: str = Form(...),
