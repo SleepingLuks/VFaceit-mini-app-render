@@ -2420,3 +2420,68 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 .admin-report-item details{margin-top:8px;padding:8px;border:1px solid rgba(173,145,225,.18);border-radius:9px}
 .admin-report-item details summary{font-size:9px;color:#cbb8ef;cursor:pointer}
 .admin-report-item details pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:9px;color:#c8c0d8}
+
+
+/* Final alignment fix for the matchmaking mode tiles. */
+#matches-home #match-mode-menu{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:7px!important;
+}
+#matches-home #match-mode-menu>button{
+  box-sizing:border-box!important;
+  position:relative!important;
+  display:grid!important;
+  grid-template-rows:auto auto!important;
+  align-content:center!important;
+  justify-items:center!important;
+  align-items:center!important;
+  gap:5px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:48px!important;
+  height:48px!important;
+  margin:0!important;
+  padding:6px 4px!important;
+  text-align:center!important;
+  line-height:normal!important;
+  overflow:hidden!important;
+}
+#matches-home #match-mode-menu>button>span,
+#matches-home #match-mode-menu>button>.match-mode-queue-count{
+  position:static!important;
+  display:block!important;
+  float:none!important;
+  transform:none!important;
+  inset:auto!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:center!important;
+  text-indent:0!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:clip!important;
+  line-height:1.15!important;
+}
+#matches-home #match-mode-menu>button>span{
+  font-size:8px!important;
+  font-weight:900!important;
+  letter-spacing:0!important;
+}
+#matches-home #match-mode-menu>button>.match-mode-queue-count{
+  font-size:6.5px!important;
+  font-weight:700!important;
+  letter-spacing:0!important;
+}
+@media(max-width:360px){
+  #matches-home #match-mode-menu{gap:5px!important}
+  #matches-home #match-mode-menu>button{height:46px!important;min-height:46px!important;padding:5px 2px!important;gap:4px!important}
+  #matches-home #match-mode-menu>button>span{font-size:7.5px!important}
+  #matches-home #match-mode-menu>button>.match-mode-queue-count{font-size:6px!important}
+}
