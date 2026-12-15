@@ -145,7 +145,41 @@
     if (leave) leave.classList.add("vx-orbit-leave-button");
   }
 
+  function initLobbyStartScreen() {
+    const grid = $("vx-lobby-mode-grid");
+    const selected = $("vx-lobby-selected");
+    const start = $("vx-lobby-start");
+    if (!grid || grid.dataset.vxBound === "1") return;
+    grid.dataset.vxBound = "1";
+    const labels = {
+      "1v1": "1×1 · DUEL",
+      "4v4": "4×4 · BOMB",
+      "5v5": "5×5 · BOMB",
+      "melee1v1": "РЕЗНЯ · 1×1",
+      "melee2v2": "РЕЗНЯ · 2×2"
+    };
+    let chosen = "";
+    grid.addEventListener("click", event => {
+      const card = event.target.closest("[data-vx-mode]");
+      if (!card) return;
+      chosen = card.dataset.vxMode;
+      grid.querySelectorAll("[data-vx-mode]").forEach(item => {
+        const active = item === card;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      if (selected) selected.textContent = "ВЫБРАН РЕЖИМ · " + labels[chosen];
+      if (start) start.disabled = false;
+    });
+    if (start) start.addEventListener("click", () => {
+      if (!chosen) return;
+      // This first step deliberately stops at mode selection; matchmaking is wired in a separate step.
+      if (selected) selected.textContent = labels[chosen] + " · РЕЖИМ ВЫБРАН";
+    });
+  }
+
   function init() {
+    initLobbyStartScreen();
     if (!$("view-matches")) return;
     enhanceModeTiles();
     rebuildQueuePanel();
