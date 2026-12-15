@@ -2764,36 +2764,6 @@ var loadMatches = null;
           tile.setAttribute("aria-pressed",String(tile.dataset.matchMode===selectedMatchMode));
         });
       }
-      async function setMatchMode(mode) {
-        if (!matchModeLabels[mode] || matchModeSaving) return;
-        const party=matchPartyState?.party;
-        const myId=Number(tg?.initDataUnsafe?.user?.id||0);
-        if(party && Number(party.leader_id||0)>0 && myId>0 && Number(party.leader_id)!==myId) return;
-        const previous=selectedMatchMode;
-        selectedMatchMode=mode;
-        $("match-search-start").hidden=false;
-        $("match-side-select")?.setAttribute("hidden","");
-        syncMatchModeTiles();
-        syncMatchSearchButton();
-        if(party){
-          matchModeSaving=true;
-          syncMatchModeTiles();
-          try{
-            const saved=await socialCall("/party/mode","POST",{mode});
-            if(saved?.mode && matchModeLabels[saved.mode]) selectedMatchMode=saved.mode;
-          }catch(error){
-            selectedMatchMode=matchPartyState?.party?.mode||previous;
-            showApiError(error);
-          }finally{
-            matchModeSaving=false;
-            syncMatchModeTiles();
-            syncMatchSearchButton();
-          }
-        }
-        const lobbyTitle = $("match-lobby-title");
-        if (lobbyTitle) lobbyTitle.textContent = matchModeLabels[selectedMatchMode] || selectedMatchMode;
-        renderMatchTeam(false);
-      }
       function makeMatchAvatar(userId, nickname, isSelf = false) {
         const avatar=document.createElement("span"); avatar.className="match-team-avatar"+(isSelf?" is-self":"");
         const initial=document.createElement("span");initial.className="match-avatar-initial";initial.textContent=(String(nickname||"V").trim()[0]||"V").toUpperCase();avatar.append(initial);
@@ -2901,10 +2871,8 @@ var loadMatches = null;
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadPartyChat();});
 
       // Старый поиск матчей и выбор режима удалены. Центр матчей оставлен для активных матчей и истории.
-      $("matches-lobby-back").addEventListener("click", () => showMatchesPage("home"));
       $("match-history-open").addEventListener("click", () => showMatchesPage("history"));
       $("match-history-back").addEventListener("click", () => showMatchesPage("lobby"));
-      $("match-search-start").addEventListener("click",()=>{showMatchesPage("lobby");startMatchSearch();});
       renderMatchTeam();
 
       let ratingLoaded = false;
