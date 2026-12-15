@@ -2571,33 +2571,6 @@ var loadMatches = null;
         const statusLine = document.createElement("div");
         statusLine.className = "match-report-status-line";
         statusLine.textContent = "ПРОВЕРЯЕМ ДОСТУП К ОТЧЁТУ…";
-        const keyLabel = document.createElement("label");
-        keyLabel.className = "match-report-field";
-        keyLabel.textContent = "API-КЛЮЧ GOOGLE GEMINI";
-        const keyInput = document.createElement("input");
-        keyInput.type = "password";
-        keyInput.autocomplete = "off";
-        keyInput.placeholder = "Вставь свой Gemini API-ключ";
-        keyInput.maxLength = 500;
-        keyLabel.append(keyInput);
-        const modelLabel = document.createElement("label");
-        modelLabel.className = "match-report-field";
-        modelLabel.textContent = "VISION-МОДЕЛЬ";
-        const modelInput = document.createElement("input");
-        modelInput.type = "text";
-        modelInput.value = "gemini-3.8-flash";
-        modelInput.autocomplete = "off";
-        modelInput.maxLength = 120;
-        modelLabel.append(modelInput);
-        const keyActions = document.createElement("div");
-        keyActions.className = "match-report-actions";
-        const checkKey = document.createElement("button");
-        checkKey.type = "button";
-        checkKey.className = "admin-report-open";
-        checkKey.textContent = "ПРОВЕРИТЬ API-КЛЮЧ";
-        const keyResult = document.createElement("small");
-        keyResult.className = "match-report-key-status";
-        keyActions.append(checkKey, keyResult);
         const picker = document.createElement("input");
         picker.type = "file";
         picker.accept = "image/jpeg,image/png,image/webp";
@@ -2626,7 +2599,6 @@ var loadMatches = null;
           overlay.remove();
           if (activeMatchReportDialog === overlay) activeMatchReportDialog = null;
           document.removeEventListener("keydown", onKey);
-          keyInput.value = "";
         };
         const onKey = event => { if (event.key === "Escape") closeDialog(); };
         close.addEventListener("click", closeDialog);
@@ -2654,47 +2626,16 @@ var loadMatches = null;
           submit.disabled = !accessAllowed;
           statusLine.textContent = "СКРИНШОТ ГОТОВ К АНАЛИЗУ";
         });
-        keyInput.addEventListener("input", () => {
-          keyResult.textContent = "";
-          keyResult.style.color = "";
-        });
-        checkKey.addEventListener("click", async () => {
-          if (!keyInput.value.trim()) {
-            keyResult.textContent = "Сначала введи ключ.";
-            return;
-          }
-          checkKey.disabled = true;
-          checkKey.textContent = "ПРОВЕРЯЕМ…";
-          keyResult.textContent = "Связываемся с Google Gemini…";
-          const formData = new FormData();
-          formData.append("api_key", keyInput.value.trim());
-          try {
-            const checked = await api("/api/v1/matches/reports/ai/check-key", {
-              method: "POST", formData, timeoutMs: 25000
-            });
-            keyResult.textContent = checked.message || "Ключ работает.";
-            keyResult.style.color = "#79ddb2";
-          } catch (error) {
-            keyResult.textContent = formatApiError(error);
-            keyResult.style.color = "#ff8a9b";
-          } finally {
-            checkKey.disabled = false;
-            checkKey.textContent = "ПРОВЕРИТЬ API-КЛЮЧ";
-          }
-        });
         submit.addEventListener("click", async () => {
-          if (!selectedFile || !keyInput.value.trim()) {
-            statusLine.textContent = "ВВЕДИ API-КЛЮЧ И ВЫБЕРИ СКРИНШОТ";
+          if (!selectedFile) {
+            statusLine.textContent = "ВЫБЕРИ СКРИНШОТ ИТОГОВОГО ТАБЛО";
             return;
           }
           submit.disabled = true;
           choose.disabled = true;
-          checkKey.disabled = true;
           submit.textContent = "ИИ АНАЛИЗИРУЕТ ТАБЛО…";
           statusLine.textContent = "ОТПРАВЛЯЕМ СКРИНШОТ В GEMINI. НЕ ЗАКРЫВАЙ ОКНО.";
           const formData = new FormData();
-          formData.append("api_key", keyInput.value.trim());
-          formData.append("model", modelInput.value.trim() || "gemini-3.8-flash");
           formData.append("image", selectedFile, selectedFile.name || "match-result.png");
           try {
             const result = await api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports/ai", {
@@ -2730,13 +2671,12 @@ var loadMatches = null;
             statusLine.style.color = "#ff8a9b";
             submit.disabled = false;
             choose.disabled = false;
-            checkKey.disabled = false;
             submit.textContent = "ПОВТОРИТЬ АНАЛИЗ И ОТПРАВКУ";
           }
         });
         overlay.addEventListener("click", event => { if (event.target === overlay) closeDialog(); });
         head.append(brand, close);
-        card.append(head, statusLine, note, keyLabel, modelLabel, keyActions, choose, picker, preview, submit, resultBox);
+        card.append(head, statusLine, note, choose, picker, preview, submit, resultBox);
         overlay.append(card);
         document.body.append(overlay);
         activeMatchReportDialog = overlay;
