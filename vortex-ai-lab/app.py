@@ -76,6 +76,52 @@ async def check_key(
     return {"valid": True, "message": "Ключ принят провайдером. Доступ к API работает."}
 
 
+# Jobs stay in memory only; the browser polls instead of holding a long HTTP request.
+import uuid
+ANALYSIS_JOBS = {}
+
+async def run_analysis_job(job_id: str, endpoint: str, key: str, model_name: str, payload: dict):
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=20.0)) as client:
+            response = await client.post(
+                endpoint + "/chat/completions",
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                json=payload
+            )
+        if response.status_code >= 400:
+            try:
+                error_data = response.json()
+                message = error_data.get("error", {}).get("message") or error_data.get("message")
+            except Exception:
+                message = None
+            ANALYSIS_JOBS[job_id] = {"status": "error", "message": str(message or f"Провайдер вернул HTTP {response.status_code}")[:500]}
+            return
+        try:
+            data = response.json()
+            answer = data["choices"][0]["message"]["content"]
+            if isinstance(answer, list):
+                answer = "\\n".join(str(part.get("text", "")) for part in answer if isinstance(part, dict))
+            answer = str(answer).strip()
+        except Exception:
+            ANALYSIS_JOBS[job_id] = {"status": "error", "message": "Провайдер вернул ответ в неизвестном формате."}
+            return
+        cleaned = answer
+        if cleaned.startswith("```"):
+            cleaned = cleaned.strip("`")
+            if cleaned.lower().startswith("json"):
+                cleaned = cleaned[4:].strip()
+        try:
+            parsed = json.loads(cleaned)
+        except Exception:
+            parsed = None
+        ANALYSIS_JOBS[job_id] = {"status": "done", "model": model_name, "result": parsed, "raw_text": answer if parsed is None else None}
+    except httpx.TimeoutException:
+        ANALYSIS_JOBS[job_id] = {"status": "error", "message": "ИИ не ответил за 120 секунд. Попробуй другую vision-модель или повтори позже."}
+    except httpx.HTTPError:
+        ANALYSIS_JOBS[job_id] = {"status": "error", "message": "Не удалось связаться с API провайдера."}
+    except Exception:
+        ANALYSIS_JOBS[job_id] = {"status": "error", "message": "Внутренняя ошибка при обработке изображения."}
+
 @app.post("/api/analyze")
 async def analyze(
     api_key: str = Form(...),
@@ -83,6 +129,7 @@ async def analyze(
     model: str = Form(...),
     image: UploadFile = File(...)
 ):
+    import asyncio
     key = api_key.strip()
     model_name = model.strip()
     if not key or len(key) > 500:
@@ -90,7 +137,6 @@ async def analyze(
     if not model_name or len(model_name) > 200:
         raise HTTPException(status_code=400, detail="Укажи название модели.")
     endpoint = validate_endpoint(base_url)
-
     content_type = (image.content_type or "").lower()
     if content_type not in ALLOWED_TYPES:
         raise HTTPException(status_code=415, detail="Поддерживаются PNG, JPG и WEBP.")
@@ -99,7 +145,6 @@ async def analyze(
         raise HTTPException(status_code=400, detail="Файл пустой.")
     if len(raw) > MAX_IMAGE_BYTES:
         raise HTTPException(status_code=413, detail="Максимальный размер скриншота — 8 МБ.")
-
     encoded = base64.b64encode(raw).decode("ascii")
     data_url = f"data:{content_type};base64,{encoded}"
     payload = {
@@ -113,48 +158,14 @@ async def analyze(
             ]}
         ]
     }
+    job_id = uuid.uuid4().hex
+    ANALYSIS_JOBS[job_id] = {"status": "processing"}
+    asyncio.create_task(run_analysis_job(job_id, endpoint, key, model_name, payload))
+    return {"job_id": job_id, "status": "processing"}
 
-    try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(100.0, connect=15.0)) as client:
-            response = await client.post(
-                endpoint + "/chat/completions",
-                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-                json=payload
-            )
-    except httpx.TimeoutException:
-        raise HTTPException(status_code=504, detail="ИИ не ответил вовремя. Попробуй ещё раз.")
-    except httpx.HTTPError:
-        raise HTTPException(status_code=502, detail="Не удалось связаться с API провайдера.")
-
-    if response.status_code >= 400:
-        try:
-            error_data = response.json()
-            message = error_data.get("error", {}).get("message") or error_data.get("message")
-        except Exception:
-            message = None
-        # Never echo request headers or the API key.
-        safe_message = str(message or f"Провайдер вернул HTTP {response.status_code}")[:500]
-        raise HTTPException(status_code=502, detail=safe_message)
-
-    try:
-        data = response.json()
-        answer = data["choices"][0]["message"]["content"]
-        if isinstance(answer, list):
-            answer = "\n".join(str(part.get("text", "")) for part in answer if isinstance(part, dict))
-        answer = str(answer).strip()
-    except Exception:
-        raise HTTPException(status_code=502, detail="Провайдер вернул ответ в неизвестном формате.")
-
-    cleaned = answer
-    if cleaned.startswith("```"):
-        cleaned = cleaned.strip("`")
-        if cleaned.lower().startswith("json"):
-            cleaned = cleaned[4:].strip()
-    try:
-        parsed = json.loads(cleaned)
-    except Exception:
-        parsed = None
-
-    # The key and uploaded image are not written to disk, logs, or a database.
-    return {"model": model_name, "result": parsed, "raw_text": answer if parsed is None else None}
-
+@app.get("/api/analyze/{job_id}")
+async def get_analysis(job_id: str):
+    job = ANALYSIS_JOBS.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Задача не найдена. Запусти анализ ещё раз.")
+    return job
