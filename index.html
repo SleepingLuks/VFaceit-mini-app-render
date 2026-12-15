@@ -48,7 +48,7 @@
 #view-lobby.vortex-mode-screen{position:relative;min-height:calc(var(--tg-viewport-height,100dvh) - 112px);margin:0!important;padding:20px 16px 26px!important;background:#11101b!important;color:#f1eff9!important}
 #view-lobby.vortex-mode-screen[hidden]{display:none!important}
 .vortex-mode-main{width:100%;max-width:650px;margin:0 auto}
-.vortex-mode-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
+.vortex-mode-header{display:flex;align-items:center;justify-content:flex-end;margin-bottom:30px}
 .vortex-mode-logo{font-size:25px;font-weight:900;letter-spacing:4px}
 .vortex-mode-logo span{color:#9a72e8}
 .vortex-mode-status{font-size:10px;color:#8c87a0;letter-spacing:2px}
@@ -1733,14 +1733,12 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
     <section id="view-lobby" class="view vortex-mode-screen" hidden>
       <main class="vortex-mode-main">
         <header class="vortex-mode-header">
-          <div class="vortex-mode-logo">VORTEX<span>.</span></div>
           <div class="vortex-mode-status">ВЫБОР МАТЧА</div>
         </header>
         <h2>Выбери режим</h2>
-        <div class="vortex-mode-subtitle">Определи формат следующего матча</div>
 
         <section class="vortex-mode-group">
-          <div class="vortex-mode-group-title">BOMB · КОМАНДНЫЙ БОЙ</div>
+          <div class="vortex-mode-group-title">BOMB</div>
           <div class="vortex-mode-cards">
             <button class="vortex-mode-card" type="button" data-vortex-mode="4v4">
               <span class="vortex-mode-check">✓</span><span class="vortex-mode-name">4 × 4</span>
@@ -1754,15 +1752,15 @@ nav .support-navitem i:after{content:""!important;position:absolute!important;le
         </section>
 
         <section class="vortex-mode-group">
-          <div class="vortex-mode-group-title">DUEL · ПОЕДИНОК</div>
+          <div class="vortex-mode-group-title">ПОЕДИНОК</div>
           <button class="vortex-mode-card vortex-mode-duel" type="button" data-vortex-mode="1v1">
             <span class="vortex-mode-check">✓</span><span class="vortex-mode-name">1 × 1</span>
-            <span class="vortex-mode-description">Один на один · Докажи своё превосходство</span>
+            <span class="vortex-mode-description">Один на один</span>
           </button>
         </section>
 
         <section class="vortex-mode-group">
-          <div class="vortex-mode-group-title">MELEE · РЕЗНЯ</div>
+          <div class="vortex-mode-group-title">MELEE</div>
           <div class="vortex-mode-cards">
             <button class="vortex-mode-card" type="button" data-vortex-mode="melee1v1">
               <span class="vortex-mode-check">✓</span><span class="vortex-mode-name">1 × 1</span>
