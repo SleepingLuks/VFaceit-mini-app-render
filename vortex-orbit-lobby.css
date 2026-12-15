@@ -135,3 +135,14 @@
 .vx-orbit-wait{margin-top:12px;padding:10px;border:1px solid rgba(139,92,246,.2);border-radius:12px;background:#0a0b18;color:#bdb0dc;text-align:center;font-size:9px;font-weight:800;letter-spacing:.1em}
 @media(max-width:360px){#match-mode-menu.vx-orbit-modes{gap:7px!important}#match-mode-menu .vx-orbit-pod{min-height:164px!important;padding:10px 5px!important}.vx-orbit-teams{gap:7px}.vx-orbit-arena{width:min(230px,100%)}}
 @media(min-width:500px){#match-mode-menu.vx-orbit-modes{grid-template-columns:repeat(4,minmax(0,1fr))!important}#match-mode-menu .vx-orbit-pod{min-height:174px!important}}
+
+/* Claude orbit room: live roster nodes, never demo players */
+#view-matches .vx-orbit-arena{position:relative;width:min(300px,100%);aspect-ratio:1;margin:8px auto 14px}
+#view-matches .vx-orbit-arena>svg{position:absolute;inset:0;width:100%;height:100%}
+#view-matches .vx-orbit-arena-center{position:absolute;inset:0;display:grid;align-content:center;justify-content:center;text-align:center;pointer-events:none}
+#view-matches .vx-orbit-arena-center b{font-size:27px;line-height:1;font-variant-numeric:tabular-nums}
+#view-matches .vx-orbit-arena-center small{margin-top:5px;color:#8a8db5;font-size:8px;letter-spacing:.12em}
+#view-matches .vx-orbit-arena-node{position:absolute;display:grid;place-items:center;width:29px;height:29px;transform:translate(-50%,-50%);border:2px solid #8b5cf6;border-radius:50%;background:#101022;color:#eee7ff;font-size:11px;font-weight:900;box-shadow:0 0 15px #8b5cf655;z-index:2}
+#view-matches .vx-orbit-arena-node.b{border-color:#22d3c5;color:#a9f5ed;box-shadow:0 0 15px #22d3c555}
+#view-matches .vx-orbit-arena-node.empty{border-style:dashed;opacity:.55;box-shadow:none}
+@media(max-width:360px){#view-matches .vx-orbit-arena{width:min(250px,100%)}#view-matches .vx-orbit-arena-node{width:25px;height:25px;font-size:9px}}
