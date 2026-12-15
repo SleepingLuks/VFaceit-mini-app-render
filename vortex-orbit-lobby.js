@@ -3,6 +3,7 @@
 
   const MODES = {
     "1v1": { title: "1×1 · COMPACT", short: "COMPACT", required: 2, description: "ОДИН НА ОДИН" },
+    "melee1v1": { title: "РЕЗНЯ · 1×1", short: "MELEE", required: 2, description: "БЛИЖНИЙ БОЙ" },
     "4v4": { title: "4×4 · BOMB", short: "BOMB", required: 8, description: "ЧЕТЫРЕ НА ЧЕТЫРЕ" },
     "5v5": { title: "5×5 · BOMB", short: "BOMB", required: 10, description: "ПОЛНЫЙ СОСТАВ" },
     "melee2v2": { title: "РЕЗНЯ · 2×2", short: "MELEE", required: 4, description: "ПАРНЫЙ БОЙ" }
@@ -13,11 +14,13 @@
   function enhanceModeTiles() {
     const menu = $("match-mode-menu");
     if (!menu) return;
+    menu.classList.add("vx-orbit-modes");
     menu.querySelectorAll("[data-match-mode]").forEach(button => {
       const mode = button.dataset.matchMode;
       const data = MODES[mode];
       if (!data || button.dataset.vortexOrbitReady === "1") return;
       button.dataset.vortexOrbitReady = "1";
+      button.classList.add("vx-orbit-pod");
       button.innerHTML =
         '<span class="vx-orbit-mode-ring">' +
           '<svg viewBox="0 0 100 100" aria-hidden="true">' +
