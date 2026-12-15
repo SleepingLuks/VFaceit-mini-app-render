@@ -2555,22 +2555,49 @@ var loadMatches = null;
         overlay.className = "match-detail-backdrop match-report-overlay";
         overlay.setAttribute("role", "dialog");
         overlay.setAttribute("aria-modal", "true");
-        overlay.setAttribute("aria-label", "Отправка скриншота матча #" + matchId);
+        overlay.setAttribute("aria-label", "AI-анализ скриншота матча #" + matchId);
         const card = document.createElement("section");
         card.className = "match-detail-card match-report-dialog";
         const head = document.createElement("div");
         head.className = "match-detail-head";
         const brand = document.createElement("div");
-        brand.innerHTML = '<span class="match-detail-kicker">VORTEX FACEIT · MATCH REPORT</span><strong>СКРИНШОТ МАТЧА #' + matchId + '</strong>';
+        brand.innerHTML = '<span class="match-detail-kicker">VORTEX FACEIT · AI MATCH REPORT</span><strong>МАТЧ #' + matchId + '</strong>';
         const close = document.createElement("button");
         close.type = "button"; close.className = "match-detail-close"; close.textContent = "×";
         close.setAttribute("aria-label", "Закрыть");
         const note = document.createElement("p");
         note.className = "match-report-note";
-        note.textContent = "Капитан отправляет один обычный скриншот итогового табло за команду. Результат вместе со скриншотом поступит администрации на проверку.";
+        note.textContent = "Загрузи итоговое табло Block Strike. Gemini распознает карту, счёт и K/D, затем исходный скриншот и распознавание попадут в «Отчёты матчей». Результат подтверждает только администратор.";
         const statusLine = document.createElement("div");
         statusLine.className = "match-report-status-line";
-        statusLine.textContent = "ПРОВЕРЯЕМ ДОСТУП…";
+        statusLine.textContent = "ПРОВЕРЯЕМ ДОСТУП К ОТЧЁТУ…";
+        const keyLabel = document.createElement("label");
+        keyLabel.className = "match-report-field";
+        keyLabel.textContent = "API-КЛЮЧ GOOGLE GEMINI";
+        const keyInput = document.createElement("input");
+        keyInput.type = "password";
+        keyInput.autocomplete = "off";
+        keyInput.placeholder = "Вставь свой Gemini API-ключ";
+        keyInput.maxLength = 500;
+        keyLabel.append(keyInput);
+        const modelLabel = document.createElement("label");
+        modelLabel.className = "match-report-field";
+        modelLabel.textContent = "VISION-МОДЕЛЬ";
+        const modelInput = document.createElement("input");
+        modelInput.type = "text";
+        modelInput.value = "gemini-3.8-flash";
+        modelInput.autocomplete = "off";
+        modelInput.maxLength = 120;
+        modelLabel.append(modelInput);
+        const keyActions = document.createElement("div");
+        keyActions.className = "match-report-actions";
+        const checkKey = document.createElement("button");
+        checkKey.type = "button";
+        checkKey.className = "admin-report-open";
+        checkKey.textContent = "ПРОВЕРИТЬ API-КЛЮЧ";
+        const keyResult = document.createElement("small");
+        keyResult.className = "match-report-key-status";
+        keyActions.append(checkKey, keyResult);
         const picker = document.createElement("input");
         picker.type = "file";
         picker.accept = "image/jpeg,image/png,image/webp";
@@ -2579,17 +2606,160 @@ var loadMatches = null;
         choose.type = "button";
         choose.className = "admin-report-open match-report-choose";
         choose.textContent = "ВЫБРАТЬ СКРИНШОТ";
-        const closeDialog = () => { overlay.remove(); if(activeMatchReportDialog===overlay)activeMatchReportDialog=null; document.removeEventListener("keydown",onKey); };
-        const onKey = e => { if(e.key==="Escape")closeDialog(); };
+        const preview = document.createElement("img");
+        preview.className = "match-report-preview";
+        preview.alt = "Предпросмотр итогового табло";
+        preview.hidden = true;
+        const submit = document.createElement("button");
+        submit.type = "button";
+        submit.className = "admin-report-open match-report-submit";
+        submit.textContent = "АНАЛИЗИРОВАТЬ И ОТПРАВИТЬ В ОТЧЁТЫ";
+        submit.disabled = true;
+        const resultBox = document.createElement("div");
+        resultBox.className = "match-report-ai-result";
+        resultBox.hidden = true;
+        let selectedFile = null;
+        let previewUrl = null;
+        let accessAllowed = false;
+        const closeDialog = () => {
+          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          overlay.remove();
+          if (activeMatchReportDialog === overlay) activeMatchReportDialog = null;
+          document.removeEventListener("keydown", onKey);
+          keyInput.value = "";
+        };
+        const onKey = event => { if (event.key === "Escape") closeDialog(); };
         close.addEventListener("click", closeDialog);
         choose.addEventListener("click", () => picker.click());
-        overlay.addEventListener("click", e => { if(e.target===overlay)closeDialog(); });
-        head.append(brand,close);
-        card.append(head,statusLine,note,choose,picker);
+        picker.addEventListener("change", () => {
+          selectedFile = picker.files?.[0] || null;
+          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          previewUrl = null;
+          if (!selectedFile) {
+            preview.hidden = true;
+            submit.disabled = true;
+            return;
+          }
+          if (!/^image\/(jpeg|png|webp)$/.test(selectedFile.type) || selectedFile.size > 10 * 1024 * 1024) {
+            selectedFile = null;
+            picker.value = "";
+            preview.hidden = true;
+            submit.disabled = true;
+            statusLine.textContent = "ФОРМАТ НЕ ПОДДЕРЖИВАЕТСЯ ИЛИ ФАЙЛ БОЛЬШЕ 10 МБ";
+            return;
+          }
+          previewUrl = URL.createObjectURL(selectedFile);
+          preview.src = previewUrl;
+          preview.hidden = false;
+          submit.disabled = !accessAllowed;
+          statusLine.textContent = "СКРИНШОТ ГОТОВ К АНАЛИЗУ";
+        });
+        keyInput.addEventListener("input", () => {
+          keyResult.textContent = "";
+          keyResult.style.color = "";
+        });
+        checkKey.addEventListener("click", async () => {
+          if (!keyInput.value.trim()) {
+            keyResult.textContent = "Сначала введи ключ.";
+            return;
+          }
+          checkKey.disabled = true;
+          checkKey.textContent = "ПРОВЕРЯЕМ…";
+          keyResult.textContent = "Связываемся с Google Gemini…";
+          const formData = new FormData();
+          formData.append("api_key", keyInput.value.trim());
+          try {
+            const checked = await api("/api/v1/matches/reports/ai/check-key", {
+              method: "POST", formData, timeoutMs: 25000
+            });
+            keyResult.textContent = checked.message || "Ключ работает.";
+            keyResult.style.color = "#79ddb2";
+          } catch (error) {
+            keyResult.textContent = formatApiError(error);
+            keyResult.style.color = "#ff8a9b";
+          } finally {
+            checkKey.disabled = false;
+            checkKey.textContent = "ПРОВЕРИТЬ API-КЛЮЧ";
+          }
+        });
+        submit.addEventListener("click", async () => {
+          if (!selectedFile || !keyInput.value.trim()) {
+            statusLine.textContent = "ВВЕДИ API-КЛЮЧ И ВЫБЕРИ СКРИНШОТ";
+            return;
+          }
+          submit.disabled = true;
+          choose.disabled = true;
+          checkKey.disabled = true;
+          submit.textContent = "ИИ АНАЛИЗИРУЕТ ТАБЛО…";
+          statusLine.textContent = "ОТПРАВЛЯЕМ СКРИНШОТ В GEMINI. НЕ ЗАКРЫВАЙ ОКНО.";
+          const formData = new FormData();
+          formData.append("api_key", keyInput.value.trim());
+          formData.append("model", modelInput.value.trim() || "gemini-3.8-flash");
+          formData.append("image", selectedFile, selectedFile.name || "match-result.png");
+          try {
+            const result = await api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports/ai", {
+              method: "POST", formData, timeoutMs: 180000
+            });
+            const parsed = result.ai_result || {};
+            const score = result.score || {};
+            const scoreText = (score.team_a ?? "—") + " : " + (score.team_b ?? "—");
+            const players = Array.isArray(parsed.players) ? parsed.players : [];
+            resultBox.replaceChildren();
+            const summary = document.createElement("strong");
+            summary.textContent = "РАСПОЗНАННЫЙ СЧЁТ · " + scoreText;
+            const map = document.createElement("p");
+            map.textContent = "КАРТА: " + (parsed.map || "не распознана");
+            const roster = document.createElement("p");
+            roster.textContent = players.length
+              ? players.map(player => (player.nickname || "—") + " · K/D " + (player.kills ?? "—") + "/" + (player.deaths ?? "—")).join("\n")
+              : "Игроки не распознаны уверенно.";
+            const notes = document.createElement("small");
+            notes.textContent = parsed.notes || "";
+            resultBox.append(summary, map, roster, notes);
+            resultBox.hidden = false;
+            if (result.manual_review_required) {
+              statusLine.textContent = "СЧЁТ 19:19 · СКРИНШОТ ПЕРЕДАН АДМИНИСТРАТОРУ НА РУЧНУЮ ПРОВЕРКУ";
+              statusLine.style.color = "#f0c77b";
+            } else {
+              statusLine.textContent = "СКРИНШОТ СОХРАНЁН В «ОТЧЁТАХ МАТЧЕЙ» · ОЖИДАЕТ ПРОВЕРКИ";
+              statusLine.style.color = "#79ddb2";
+            }
+            submit.textContent = "ОТЧЁТ ОТПРАВЛЕН";
+          } catch (error) {
+            statusLine.textContent = formatApiError(error);
+            statusLine.style.color = "#ff8a9b";
+            submit.disabled = false;
+            choose.disabled = false;
+            checkKey.disabled = false;
+            submit.textContent = "ПОВТОРИТЬ АНАЛИЗ И ОТПРАВКУ";
+          }
+        });
+        overlay.addEventListener("click", event => { if (event.target === overlay) closeDialog(); });
+        head.append(brand, close);
+        card.append(head, statusLine, note, keyLabel, modelLabel, keyActions, choose, picker, preview, submit, resultBox);
         overlay.append(card);
         document.body.append(overlay);
-        activeMatchReportDialog=overlay;
-        document.addEventListener("keydown",onKey);
+        activeMatchReportDialog = overlay;
+        document.addEventListener("keydown", onKey);
+        api("/api/v1/matches/" + encodeURIComponent(matchId) + "/reports/status")
+          .then(access => {
+            accessAllowed = Boolean(access.can_submit);
+            if (!accessAllowed) {
+              statusLine.textContent = access.already_sent
+                ? "ОТЧЁТ УЖЕ ОТПРАВЛЕН ИЛИ МАТЧ ЗАВЕРШЁН"
+                : access.is_captain === false ? "ОТПРАВИТЬ ОТЧЁТ МОЖЕТ ТОЛЬКО КАПИТАН КОМАНДЫ" : "ОТПРАВКА СЕЙЧАС НЕДОСТУПНА";
+              choose.disabled = true;
+            } else {
+              statusLine.textContent = "ДОСТУП ПОДТВЕРЖДЁН · ВЫБЕРИ ИТОГОВЫЙ СКРИНШОТ";
+              choose.disabled = false;
+            }
+            submit.disabled = !accessAllowed || !selectedFile;
+          })
+          .catch(error => {
+            statusLine.textContent = formatApiError(error);
+            choose.disabled = true;
+            submit.disabled = true;
+          });
       }
       let matchPartyLoaded = false;
       function updatePartySyncTimer(){
@@ -4930,9 +5100,9 @@ var loadMatches = null;
         const score = document.createElement("div");
         score.className = "admin-result-score";
         const score1 = document.createElement("input");
-        score1.type = "number"; score1.min = "0"; score1.max = "99"; score1.placeholder = "СЧЁТ CT";
+        score1.type = "number"; score1.min = "0"; score1.max = "20"; score1.placeholder = "СЧЁТ CT";
         const score2 = document.createElement("input");
-        score2.type = "number"; score2.min = "0"; score2.max = "99"; score2.placeholder = "СЧЁТ T";
+        score2.type = "number"; score2.min = "0"; score2.max = "20"; score2.placeholder = "СЧЁТ T";
         score.append(score1, score2); editor.append(score);
         const teamNames = ["CT · КОМАНДА 1", "T · КОМАНДА 2"];
         const statInputs = [];
@@ -4962,8 +5132,8 @@ var loadMatches = null;
         note.className = "admin-tool-note"; note.setAttribute("role","status");
         submit.addEventListener("click", async () => {
           const a = Number(score1.value), b = Number(score2.value);
-          if (score1.value === "" || score2.value === "" || a === b || statInputs.some(x => x.kills.value === "" || x.deaths.value === "")) {
-            note.textContent = "Заполни счёт и K/D каждого игрока. Счёт не должен быть равным.";
+          if (score1.value === "" || score2.value === "" || a > 20 || b > 20 || a === b || statInputs.some(x => x.kills.value === "" || x.deaths.value === "")) {
+            note.textContent = "Заполни счёт от 0 до 20 и K/D каждого игрока. Ничья не допускается.";
             return;
           }
           submit.disabled = true; submit.textContent = "СОХРАНЕНИЕ…"; note.textContent = "";
@@ -5053,7 +5223,9 @@ var loadMatches = null;
           const caption = document.createElement("small");
           const kdText = report.kills != null && report.deaths != null ? " · K/D " + report.kills + "/" + report.deaths : "";
           const scoreText = report.score_team1 != null && report.score_team2 != null ? " · СЧЁТ " + report.score_team1 + ":" + report.score_team2 : "";
-          caption.textContent = report.nickname + " · " + (report.created_at || "") + kdText + scoreText + " · " + (report.status || "получен");
+          caption.textContent = report.nickname + " · " + (report.created_at || "") + kdText + scoreText +
+            (report.ai_model ? " · ИИ " + report.ai_model : "") +
+            (report.manual_review_required ? " · 19:19 · РУЧНАЯ ПРОВЕРКА" : " · " + (report.status || "получен"));
           const preview = document.createElement("button");
           preview.type = "button";
           preview.className = "admin-report-preview";
@@ -5062,6 +5234,20 @@ var loadMatches = null;
           preview.append(img);
           preview.addEventListener("click", () => openAdminReportLightbox(img.currentSrc || img.src, img.alt));
           item.append(preview, caption);
+          if (report.ai_result) {
+            const aiDetails = document.createElement("details");
+            const aiSummary = document.createElement("summary");
+            aiSummary.textContent = "РАСПОЗНАВАНИЕ ИИ";
+            const aiText = document.createElement("pre");
+            aiText.textContent = JSON.stringify(report.ai_result, null, 2);
+            aiDetails.append(aiSummary, aiText);
+            item.append(aiDetails);
+          }
+          if (report.review_note) {
+            const review = document.createElement("small");
+            review.textContent = report.review_note;
+            item.append(review);
+          }
           gallery.append(item);
         });
         target.append(gallery);
