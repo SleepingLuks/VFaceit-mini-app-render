@@ -2912,8 +2912,7 @@ var loadMatches = null;
           for(let n=members.length;n<size;n++){
             const slot=document.createElement("div");slot.className="match-team-slot is-empty";
             const avatar=document.createElement("span");avatar.className="match-team-avatar";
-            const button=document.createElement("button");button.type="button";button.textContent="+";button.disabled=!isLeader;button.setAttribute("aria-label","Пригласить игрока");button.addEventListener("click",event=>{event.stopPropagation();if(isLeader)openLobbyInvitePicker(button);});
-            avatar.append(button);const label=document.createElement("small");label.textContent="СВОБОДНО";slot.append(avatar,label);target.append(slot);
+            const label=document.createElement("small");label.textContent="СВОБОДНО";slot.append(avatar,label);target.append(slot);
           }
 
         } catch(error) {
@@ -2972,196 +2971,6 @@ var loadMatches = null;
       setInterval(()=>{if(!document.hidden)loadPartyChat();},2200);
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadPartyChat();});
 
-      let invitePicker = null;
-      function closeLobbyInvitePicker(){if(invitePicker){invitePicker.remove();invitePicker=null;}}
-      async function openLobbyInvitePicker(){
-        closeLobbyInvitePicker();
-        const overlay=document.createElement("div");overlay.className="lobby-invite-modal";
-        const panel=document.createElement("section");panel.className="lobby-invite-window";
-        const head=document.createElement("div");head.className="lobby-invite-head";
-        const heading=document.createElement("div");heading.className="lobby-invite-heading";
-        const eyebrow=document.createElement("small");eyebrow.textContent="VORTEX PARTY";
-        const title=document.createElement("h3");title.textContent="ПРИГЛАСИТЬ В ЛОББИ";
-        const subtitle=document.createElement("p");subtitle.textContent="Выбери друзей или участников своего клана";
-        heading.append(eyebrow,title,subtitle);
-        const close=document.createElement("button");close.type="button";close.className="lobby-invite-close";close.setAttribute("aria-label","Закрыть");close.textContent="×";close.addEventListener("click",closeLobbyInvitePicker);
-        head.append(heading,close);
-        const tabs=document.createElement("div");tabs.className="lobby-invite-tabs";
-        const searchWrap=document.createElement("label");searchWrap.className="lobby-invite-search";
-        const searchIcon=document.createElement("span");searchIcon.textContent="⌕";
-        const search=document.createElement("input");search.type="search";search.placeholder="Найти игрока…";search.autocomplete="off";
-        searchWrap.append(searchIcon,search);
-        const meta=document.createElement("div");meta.className="lobby-invite-meta";
-        const count=document.createElement("span");count.textContent="ЗАГРУЗКА…";
-        const hint=document.createElement("span");hint.textContent="НАЖМИ, ЧТОБЫ ПРИГЛАСИТЬ";
-        meta.append(count,hint);
-        const list=document.createElement("div");list.className="lobby-invite-list";
-        panel.append(head,tabs,searchWrap,meta,list);overlay.append(panel);
-        overlay.addEventListener("click",e=>{if(e.target===overlay)closeLobbyInvitePicker();});
-        document.body.append(overlay);invitePicker=overlay;
-        let source="friends",players=[],sent=new Set(),loading=false;
-        const selfId=Number(tg?.initDataUnsafe?.user?.id||0);
-        async function showSource(next){
-          if(loading)return;
-          source=next;try{localStorage.setItem("vortex-lobby-invite-source",source);}catch(_){}tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.source===source));
-          list.replaceChildren();count.textContent="ЗАГРУЗКА…";loading=true;
-          try{
-            const data=source==="friends"?await socialCall("/friends","GET"):await socialCall("/clans","GET");
-            if(source==="clan"&&!data.mine){players=[];list.replaceChildren();const note=document.createElement("div");note.className="lobby-invite-empty";note.textContent="У тебя пока нет клана. Сначала вступи в клан или создай свой.";list.append(note);count.textContent="НЕТ КЛАНА";return;}
-            const raw=source==="friends"?(data.friends||[]):(data.mine?.members||[]);
-            const unique=new Map();
-            raw.forEach(p=>{const id=Number(p.user_id);if(id>0&&id!==selfId&&!unique.has(id))unique.set(id,p);});
-            players=[...unique.values()];renderRows();
-          }catch(error){list.replaceChildren();const note=document.createElement("div");note.className="lobby-invite-empty";note.textContent=formatApiError(error);list.append(note);count.textContent="ОШИБКА";}
-          finally{loading=false;}
-        }
-        function renderRows(){
-          const q=search.value.trim().toLocaleLowerCase("ru");
-          const visible=players.filter(p=>String(p.nickname||p.display_name||"Игрок").toLocaleLowerCase("ru").includes(q));
-          list.replaceChildren();count.textContent=visible.length+" ИГРОКОВ";
-          if(!visible.length){const empty=document.createElement("div");empty.className="lobby-invite-empty";empty.textContent=players.length?"По запросу ничего не найдено":(source==="friends"?"Здесь пока нет друзей":"В твоём клане пока нет других игроков");list.append(empty);return;}
-          visible.forEach(player=>{
-            const id=Number(player.user_id),name=player.nickname||player.display_name||"Игрок";
-            const row=document.createElement("div");row.className="lobby-invite-row";
-            const avatar=createPlayerAvatar(player.avatar_url||("/api/v1/players/"+id+"/avatar"),name,38);avatar.classList.add("lobby-invite-avatar");
-            const identity=document.createElement("div");identity.className="lobby-invite-identity";
-            const label=document.createElement("strong");label.textContent=name;
-            const detail=document.createElement("small");detail.textContent=player.online?"В СЕТИ":"VORTEX PLAYER";
-            identity.append(label,detail);
-            const action=document.createElement("button");action.type="button";action.className="lobby-invite-send";
-            const alreadySent=sent.has(id);action.disabled=alreadySent;action.textContent=alreadySent?"✓ ОТПРАВЛЕНО":"ПРИГЛАСИТЬ";
-            action.addEventListener("click",async()=>{
-              if(action.disabled)return;
-              action.disabled=true;action.textContent="ОТПРАВКА…";
-              try{
-                const party=(await socialCall("/party","GET")).party;
-                if(party && Number(party.leader_id)!==selfId)throw new Error("Приглашать может только лидер лобби.");
-                if(party){
-                  const members=Array.isArray(party.members)?party.members:[];
-                  const freeSlots=Math.max(0,Number(party.max_size||0)-members.length);
-                  if(freeSlots<1)throw new Error("Недостаточно свободных слотов в лобби.");
-                }
-                await socialCall("/party/invites","POST",{target_user_id:id,mode:selectedMatchMode});
-                sent.add(id);action.textContent="✓ ОТПРАВЛЕНО";action.classList.add("is-sent");
-                status.textContent="Приглашение отправлено: "+name;
-                await renderMatchTeam();await loadMatchInvites();
-              }catch(error){action.disabled=false;action.textContent="ПРИГЛАСИТЬ";status.textContent=formatApiError(error);}
-            });
-            row.append(avatar,identity,action);list.append(row);
-          });
-        }
-        const friendTab=makeActionButton("ДРУЗЬЯ",()=>showSource("friends"));friendTab.dataset.source="friends";friendTab.classList.add("active");
-        const clanTab=makeActionButton("МОЙ КЛАН",()=>showSource("clan"));clanTab.dataset.source="clan";
-        tabs.append(friendTab,clanTab);search.addEventListener("input",renderRows);
-        await showSource(localStorage.getItem("vortex-lobby-invite-source")==="clan"?"clan":"friends");
-      }
-      document.addEventListener("vortex:open-lobby-invites",()=>{
-        if(!matchPartyLoaded){status.textContent="Загружаем лобби…";renderMatchTeam().then(()=>openLobbyInvitePicker()).catch(error=>{status.textContent=formatApiError(error);});return;}
-        openLobbyInvitePicker();
-      });
-      let partyShareStartParamHandled=false;
-      async function loadPartyShareInvite(target){
-        if(partyShareStartParamHandled)return;
-        const rawStart=String(tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("tgWebAppStartParam")||"");
-        const isQueueInvite=rawStart.startsWith("queue_");
-        const isPartyInvite=rawStart.startsWith("party_");
-        if(!isQueueInvite&&!isPartyInvite)return;
-        const token=rawStart.slice(6);
-        if(!token||token.length>64)return;
-        partyShareStartParamHandled=true;
-        document.querySelector('[data-tab="matches"]')?.click();
-        showMatchesPage("lobby");
-        const card=document.createElement("div");
-        card.className="match-invite-card party-share-invite-card";
-        const info=document.createElement("div");
-        const title=document.createElement("strong");
-        title.textContent="⚔️ ТЕБЯ ПРИГЛАШАЮТ В VORTEX";
-        const detail=document.createElement("small");
-        detail.textContent="Проверяем приглашение…";
-        info.append(title,detail);
-        const actions=document.createElement("div");
-        actions.className="match-invite-actions";
-        card.append(info,actions);
-        target.prepend(card);
-        const accept=makeActionButton("ПРИНЯТЬ ПРИГЛАШЕНИЕ",async()=>{
-          accept.disabled=true;accept.textContent="ПОДКЛЮЧАЕМ…";
-          try{
-            if(isQueueInvite){
-              const result=await api("/api/v1/matches/queue/share/"+encodeURIComponent(token)+"/accept",{method:"POST",body:{}});
-              status.textContent=result.message||"Ты присоединился к поиску матча.";
-            }else{
-              await socialCall("/party/share/"+encodeURIComponent(token)+"/accept","POST",{});
-              await renderMatchTeam();await loadPartyChat();
-              status.textContent="Ты присоединился к PARTY. Лобби уже открыто.";
-            }
-            card.remove();
-            try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
-          }catch(error){
-            accept.disabled=false;accept.textContent="ПОВТОРИТЬ ПРИНЯТИЕ";
-            detail.textContent=formatApiError(error);
-          }
-        });
-        const decline=makeActionButton("ОТКЛОНИТЬ",()=>{card.remove();status.textContent="Приглашение отклонено.";});
-        actions.append(accept,decline);
-        try{
-          const preview=isQueueInvite?await api("/api/v1/matches/queue/share/"+encodeURIComponent(token)):await socialCall("/party/share/"+encodeURIComponent(token),"GET");
-          const inviter=preview.leader_name||"Игрок VORTEX";
-          const mode=matchModeLabels[preview.mode]||preview.mode||"VORTEX PARTY";
-          detail.textContent=isQueueInvite?inviter+" · "+mode+" · "+preview.players+"/"+preview.required+" игроков":inviter+" · "+mode+" · "+preview.members+"/"+preview.max_size+" игроков";
-        }catch(error){
-          detail.textContent=formatApiError(error);
-          accept.disabled=true;accept.textContent="ПРИГЛАШЕНИЕ НЕДЕЙСТВИТЕЛЬНО";
-        }
-      }
-      let matchInvitePollBusy=false;
-      let matchInvitePollReady=false;
-      let matchInviteRenderSignature="";
-      let knownPartyInviteIds=new Set();
-      async function loadMatchInvites(){
-        const target=$("match-invites");if(!target||matchInvitePollBusy)return;
-        matchInvitePollBusy=true;
-        try{
-          await loadPartyShareInvite(target);
-          const data=await socialCall("/party","GET");const incoming=Array.isArray(data.incoming)?data.incoming:[];
-          const ids=new Set(incoming.map(invite=>Number(invite.id)));
-          if(matchInvitePollReady){
-            const arrived=incoming.filter(invite=>!knownPartyInviteIds.has(Number(invite.id)));
-            if(arrived.length){
-              const invite=arrived[0];
-              status.textContent="Новое приглашение в лобби от "+(invite.nickname||"игрока")+".";
-              try{tg?.HapticFeedback?.notificationOccurred?.("success");}catch(_){}
-            }
-          }
-          knownPartyInviteIds=ids;matchInvitePollReady=true;
-          const countNode=$("match-invites-count"),countText=String(incoming.length);
-          if(countNode&&countNode.textContent!==countText)countNode.textContent=countText;
-          const shouldHide=incoming.length===0;
-          const inviteHeading=target.previousElementSibling;
-          if(inviteHeading&&inviteHeading.hidden!==shouldHide)inviteHeading.hidden=shouldHide;
-          if(target.hidden!==shouldHide)target.hidden=shouldHide;
-          const signature=JSON.stringify(incoming.map(invite=>[invite.id,invite.nickname,invite.mode_name,invite.members,invite.max_size]));
-          if(signature===matchInviteRenderSignature)return;
-          matchInviteRenderSignature=signature;
-          target.replaceChildren();if(!incoming.length)return;
-          incoming.forEach(invite=>{
-            const card=document.createElement("div");card.className="match-invite-card";
-            const info=document.createElement("div");const name=document.createElement("strong");name.textContent=(invite.nickname||"Игрок")+" приглашает тебя сыграть в "+(invite.mode_name||"лобби")+".";
-            const detail=document.createElement("small");detail.textContent="Команда "+invite.members+"/"+invite.max_size+" · VORTEX";info.append(name,detail);
-            const actions=document.createElement("div");actions.className="match-invite-actions";
-            actions.append(
-              makeActionButton("ПРИНЯТЬ",async()=>{await socialCall("/party/invites/"+invite.id+"/accept");await loadMatchInvites();await renderMatchTeam();}),
-              makeActionButton("ОТКЛОНИТЬ",async()=>{await socialCall("/party/invites/"+invite.id,"DELETE");await loadMatchInvites();})
-            );
-            card.append(info,actions);target.append(card);
-          });
-        }catch(error){
-          const message=formatApiError(error);
-          if(target.textContent!==message)target.textContent=message;
-          matchInviteRenderSignature="";
-        }finally{matchInvitePollBusy=false;}
-      }
-      setInterval(()=>{if(!document.hidden)loadMatchInvites();},6500);
-      document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMatchInvites();});
       async function startMatchSearch(){
         prepareMatchAudio();
         if(ownModeration?.kind==="mute" || ownModeration?.kind==="ban"){showPunishmentNotice(ownModeration);return;}
@@ -3253,7 +3062,6 @@ var loadMatches = null;
       syncMatchModeTiles();
       setMatchMode(selectedMatchMode);
       renderMatchTeam();
-      loadMatchInvites();
 
       let ratingLoaded = false;
       let ratingLoading = false;
