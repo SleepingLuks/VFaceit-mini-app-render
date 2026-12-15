@@ -2485,3 +2485,14 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
   #matches-home #match-mode-menu>button>span{font-size:7.5px!important}
   #matches-home #match-mode-menu>button>.match-mode-queue-count{font-size:6px!important}
 }
+
+/* Remove decorative floating circles and dots from compact mode buttons. */
+#matches-home #match-mode-menu>button::before,
+#matches-home #match-mode-menu>button::after,
+#matches-home #match-mode-menu>button>.match-mode-queue-count::before{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
