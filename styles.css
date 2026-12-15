@@ -2378,3 +2378,30 @@ nav{z-index:120!important;padding:4px 5px!important;grid-template-columns:repeat
 #matches-home .match-mode-menu button>span{font-size:8px!important;line-height:1!important;white-space:nowrap}
 #matches-home .match-mode-queue-count{font-size:6px!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap}
 @media(max-width:360px){#matches-home .match-mode-menu{gap:4px!important}#matches-home .match-mode-menu button{height:31px!important;min-height:31px!important;padding:3px 2px!important}#matches-home .match-mode-menu button>span{font-size:7px!important}#matches-home .match-mode-queue-count{font-size:5.5px!important}}
+
+
+/* Restore readable mode labels and queue counts inside compact tiles. */
+#matches-home .match-mode-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+#matches-home .match-mode-menu button,
+#matches-home .match-mode-menu button:last-child{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:46px!important;height:46px!important;padding:5px 3px!important;gap:4px!important;
+  overflow:visible!important;white-space:normal!important;
+}
+#matches-home .match-mode-menu button>span{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:100%!important;font-size:8.5px!important;line-height:1.1!important;text-align:center!important;
+  white-space:nowrap!important;overflow:visible!important;
+}
+#matches-home .match-mode-menu button>.match-mode-queue-count{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  max-width:100%!important;padding:0!important;border:0!important;background:transparent!important;
+  font-size:7px!important;line-height:1.1!important;letter-spacing:0!important;
+  color:#b9aecb!important;white-space:nowrap!important;overflow:visible!important;
+}
+#matches-home .match-mode-menu button.active>.match-mode-queue-count{color:#e1d0ff!important}
+@media(max-width:360px){
+  #matches-home .match-mode-menu button,#matches-home .match-mode-menu button:last-child{height:44px!important;min-height:44px!important}
+  #matches-home .match-mode-menu button>span{font-size:8px!important}
+  #matches-home .match-mode-menu button>.match-mode-queue-count{font-size:6.5px!important}
+}
