@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090b14">
-<title>VORTEX — ORBIT LOBBY PREVIEW</title>
+<title>VORTEX — ПРЕДПРОСМОТР ЛОББИ</title>
 <style>
 :root{color-scheme:dark;--bg:#090b14;--panel:#101522;--line:rgba(151,166,206,.13);--muted:#77839f;--text:#eef2ff;--violet:#9b78ff;--cyan:#51e0d0;--pink:#ec77c7}
 *{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -15%,#24204b 0,transparent 44%),radial-gradient(ellipse at 100% 65%,rgba(38,93,104,.12),transparent 34%),#090b14;overflow-x:hidden}
@@ -19,56 +19,66 @@ button{font:inherit;color:inherit;cursor:pointer}.shell{width:min(100%,760px);ma
 .roster{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.team{padding:11px;border:1px solid var(--line);border-radius:14px;background:#0d1220}.team-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.team-head b{font-size:8px;letter-spacing:.14em}.team-head span{font-size:8px;color:#8490a9}.team-line{height:3px;border-radius:5px;background:#242b40;overflow:hidden}.team-line i{display:block;height:100%;width:50%;border-radius:5px;background:linear-gradient(90deg,var(--violet),#5eafd1)}.team.enemy .team-line i{background:linear-gradient(90deg,#4bb7ae,#6b8fd4)}
 .controls{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:15px}.primary{min-height:51px;border:1px solid #b19bff;border-radius:14px;background:linear-gradient(100deg,#7454c9,#5546a6);box-shadow:0 9px 28px #7454c933;color:#fff;font-size:10px;font-weight:950;letter-spacing:.13em}.secondary{min-width:54px;min-height:51px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:#151b2a;color:#c1c8d9;font-size:18px}.hint{text-align:center;margin:9px 0 0;color:#66738e;font-size:8px;letter-spacing:.07em}
 .bottom{display:flex;align-items:center;justify-content:space-between;margin-top:17px;padding:12px 3px 0;border-top:1px solid #ffffff0d;color:#64718a;font-size:8px;letter-spacing:.1em}.bottom b{color:#a998e7}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:10;max-width:calc(100% - 30px);padding:11px 15px;border:1px solid #9b78ff66;border-radius:12px;background:#19172b;color:#eee9ff;font-size:11px;box-shadow:0 10px 35px #0008;opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:.22s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.invite-panel{position:fixed;z-index:9;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100% - 28px));padding:16px;border:1px solid #9b78ff66;border-radius:18px;background:linear-gradient(145deg,#1b1b31,#101522);box-shadow:0 18px 60px #000b}.invite-panel[hidden]{display:none}.invite-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.invite-top b{display:block;font-size:10px;letter-spacing:.13em}.invite-top small{display:block;margin-top:5px;color:#8994ad;font-size:10px}.invite-close{width:30px;height:30px;border:1px solid var(--line);border-radius:9px;background:#20243a;font-size:20px}.invite-link-row{display:flex;gap:7px}.invite-link-row input{min-width:0;flex:1;padding:11px 9px;border:1px solid var(--line);border-radius:10px;background:#0b1020;color:#aeb9d2;font-size:9px}.invite-link-row button,.invite-share{border:1px solid #8e79d5;border-radius:10px;background:#2b2450;color:#e9e2ff;font-size:9px;font-weight:900;letter-spacing:.06em;padding:0 11px}.invite-share{width:100%;height:42px;margin-top:9px;background:linear-gradient(90deg,#7354c8,#5145a0)}.invite-panel p{margin:10px 2px 0;color:#78849d;font-size:9px;line-height:1.45}.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:10;max-width:calc(100% - 30px);padding:11px 15px;border:1px solid #9b78ff66;border-radius:12px;background:#19172b;color:#eee9ff;font-size:11px;box-shadow:0 10px 35px #0008;opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:.22s}.toast.show{opacity:1;transform:translate(-50%,0)}
 @keyframes spin{to{transform:rotate(360deg)}}@media(max-width:390px){.shell{padding-left:13px;padding-right:13px}.mode{min-height:68px}.mode b{font-size:12px}.slot{width:58px;min-height:58px}.slot .avatar{width:26px;height:26px}.orbit-stage{width:calc(100% + 2px);margin-left:-1px}.arena-card{padding-left:9px;padding-right:9px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main class="shell">
 <header class="top">
- <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 21 8v8l-9 5.2L3 16V8l9-5.2Z" stroke="#b8a5ff" stroke-width="1.3"/><path d="m7.5 14.8 4.5-8 4.5 8M9.3 12h5.4" stroke="#65ded1" stroke-width="1.4" stroke-linecap="round"/></svg></div><div><div class="brand-name">VORTEX</div><div class="brand-sub">COMPETITIVE SYSTEM</div></div></div>
- <div class="preview-tag">CONCEPT · 01</div>
+ <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 21 8v8l-9 5.2L3 16V8l9-5.2Z" stroke="#b8a5ff" stroke-width="1.3"/><path d="m7.5 14.8 4.5-8 4.5 8M9.3 12h5.4" stroke="#65ded1" stroke-width="1.4" stroke-linecap="round"/></svg></div><div><div class="brand-name">VORTEX</div><div class="brand-sub">СОРЕВНОВАТЕЛЬНАЯ ПЛАТФОРМА</div></div></div>
+ <div class="preview-tag">КОНЦЕПТ · 01</div>
 </header>
 
 <div class="section-label"><strong>ВЫБЕРИ РЕЖИМ</strong><span id="mode-meta">1×1 · 2 ИГРОКА</span></div>
 <nav class="modes" aria-label="Режимы">
-<button class="mode active" data-mode="1v1"><b>1×1</b><small>COMPACT</small></button>
-<button class="mode" data-mode="4v4"><b>4×4</b><small>BOMB</small></button>
-<button class="mode" data-mode="5v5"><b>5×5</b><small>BOMB</small></button>
-<button class="mode" data-mode="melee1v1"><b>1×1</b><small>MELEE</small></button>
-<button class="mode" data-mode="melee2v2"><b>2×2</b><small>MELEE</small></button>
+<button class="mode active" data-mode="1v1"><b>1×1</b><small>КОМПАКТ</small></button>
+<button class="mode" data-mode="4v4"><b>4×4</b><small>БОМБА</small></button>
+<button class="mode" data-mode="5v5"><b>5×5</b><small>БОМБА</small></button>
+<button class="mode" data-mode="melee1v1"><b>1×1</b><small>РЕЗНЯ</small></button>
+<button class="mode" data-mode="melee2v2"><b>2×2</b><small>РЕЗНЯ</small></button>
 </nav>
 <section class="arena-card">
- <div class="arena-head"><div class="arena-title">MATCH ORBIT</div><div class="live"><i></i> SYSTEM READY</div></div>
+ <div class="arena-head"><div class="arena-title">ОРБИТА МАТЧА</div><div class="live"><i></i> ГОТОВО К ПОИСКУ</div></div>
  <div class="orbit-stage">
   <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="sweep" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b78ff"/><stop offset="1" stop-color="#51e0d0"/></linearGradient></defs><circle class="orbit-outer" cx="100" cy="100" r="88"/><circle class="orbit-inner" cx="100" cy="100" r="69"/><circle class="orbit-dots" cx="100" cy="100" r="78"/><circle class="orbit-sweep" cx="100" cy="100" r="88"/></svg>
-  <div class="orbit-core"><div class="core-box"><div class="core-symbol">✳</div><div class="core-count" id="core-count">0 / 2</div><div class="core-caption">PLAYERS FOUND</div></div></div>
+  <div class="orbit-core"><div class="core-box"><div class="core-symbol">✳</div><div class="core-count" id="core-count">0 / 2</div><div class="core-caption">ИГРОКОВ НАЙДЕНО</div></div></div>
   <div id="orbit-slots" aria-label="Игроки матча"></div>
  </div>
- <div class="orbit-foot"><span>QUEUE STATUS</span><b id="queue-status">ОЖИДАНИЕ ПОИСКА</b><span id="queue-time">00:00</span></div>
+ <div class="orbit-foot"><span>СОСТОЯНИЕ ОЧЕРЕДИ</span><b id="queue-status">ПОИСК НЕ НАЧАТ</b><span id="queue-time">00:00</span></div>
  <div class="roster">
-  <div class="team"><div class="team-head"><b>YOUR SIDE</b><span id="team-a-count">1 / 1</span></div><div class="team-line"><i id="team-a-bar"></i></div></div>
-  <div class="team enemy"><div class="team-head"><b>OPPONENTS</b><span id="team-b-count">0 / 1</span></div><div class="team-line"><i id="team-b-bar" style="width:0"></i></div></div>
+  <div class="team"><div class="team-head"><b>ВАША КОМАНДА</b><span id="team-a-count">1 / 1</span></div><div class="team-line"><i id="team-a-bar"></i></div></div>
+  <div class="team enemy"><div class="team-head"><b>СОПЕРНИКИ</b><span id="team-b-count">0 / 1</span></div><div class="team-line"><i id="team-b-bar" style="width:0"></i></div></div>
  </div>
 </section>
-<div class="controls"><button class="primary" id="search-btn">НАЧАТЬ ПОИСК <span>↗</span></button><button class="secondary" id="invite-btn" aria-label="Пригласить друга">＋</button></div>
-<p class="hint">ПРЕДПРОСМОТР ДИЗАЙНА · ПОИСК ПОКА НЕ ПОДКЛЮЧЁН</p>
-<footer class="bottom"><span>BS VORTEX · MATCHMAKING</span><b>BUILT TO COMPETE</b><span>v0.1</span></footer>
+<div class="controls"><button class="primary" id="search-btn">НАЧАТЬ ПОИСК <span>↗</span></button><button class="secondary" id="invite-btn" aria-label="Пригласить друга" title="Пригласить друга">＋</button></div>
+<p class="hint">МАКЕТ · ПОИСК ПОКА НЕ ПОДКЛЮЧЁН</p>
+<footer class="bottom"><span>BS VORTEX · ПОДБОР МАТЧЕЙ</span><b>СОЗДАНО ДЛЯ ПОБЕДЫ</b><span>v0.1</span></footer>
 </main>
+<section class="invite-panel" id="invite-panel" hidden aria-label="Приглашение друга">
+ <div class="invite-top"><div><b>ПРИГЛАСИТЬ ДРУГА</b><small>Поделись ссылкой на лобби</small></div><button class="invite-close" id="invite-close" aria-label="Закрыть">×</button></div>
+ <div class="invite-link-row"><input id="invite-link" readonly value="https://vortex-faceit-mini-app.onrender.com/vortex-lobby-preview.html"><button id="copy-invite">КОПИРОВАТЬ</button></div>
+ <button class="invite-share" id="share-invite">ОТПРАВИТЬ В TELEGRAM ↗</button>
+ <p>Сейчас это ссылка на макет. Персональное приглашение с входом в конкретное лобби подключим к серверу.</p>
+</section>
 <div class="toast" id="toast" role="status"></div>
 <script>
 (()=>{
- const modes={"1v1":{players:2,team:1,name:"1×1 · COMPACT"},"4v4":{players:8,team:4,name:"4×4 · BOMB"},"5v5":{players:10,team:5,name:"5×5 · BOMB"},"melee1v1":{players:2,team:1,name:"РЕЗНЯ · 1×1"},"melee2v2":{players:4,team:2,name:"РЕЗНЯ · 2×2"}};
+ const modes={"1v1":{players:2,team:1,name:"1×1 · КОМПАКТ"},"4v4":{players:8,team:4,name:"4×4 · БОМБА"},"5v5":{players:10,team:5,name:"5×5 · БОМБА"},"melee1v1":{players:2,team:1,name:"РЕЗНЯ · 1×1"},"melee2v2":{players:4,team:2,name:"РЕЗНЯ · 2×2"}};
  let current="1v1",toastTimer;
  const $=id=>document.getElementById(id);
  function notify(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400)}
- function render(){const m=modes[current],n=m.players,team=m.team;$("mode-meta").textContent=m.name+" · "+n+" ИГРОК"+(n===2?"А":"ОВ");$("core-count").textContent="0 / "+n;$("team-a-count").textContent="1 / "+team;$("team-b-count").textContent="0 / "+team;$("team-a-bar").style.width=(100/team)+"%";$("team-b-bar").style.width="0";$("queue-status").textContent="ОЖИДАНИЕ ПОИСКА";$("queue-time").textContent="00:00";
+ function render(){const m=modes[current],n=m.players,team=m.team;$("mode-meta").textContent=m.name+" · "+n+" ИГРОК"+(n===2?"А":"ОВ");$("core-count").textContent="0 / "+n;$("team-a-count").textContent="1 / "+team;$("team-b-count").textContent="0 / "+team;$("team-a-bar").style.width=(100/team)+"%";$("team-b-bar").style.width="0";$("queue-status").textContent="ПОИСК НЕ НАЧАТ";$("queue-time").textContent="00:00";
   document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===current));
-  const host=$("orbit-slots");host.replaceChildren();for(let i=0;i<n;i++){const angle=(-90+i*360/n)*Math.PI/180;const slot=document.createElement("div");const own=i===0,side=i<team;slot.className="slot "+(own?"you":side?"":"enemy empty");slot.style.left=(50+43*Math.cos(angle))+"%";slot.style.top=(50+43*Math.sin(angle))+"%";const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=own?"Y":"+";const name=document.createElement("strong");name.textContent=own?"ТЫ":"ОЖИДАНИЕ";const sub=document.createElement("small");sub.textContent=own?"1000 ELO":side?"TEAM SLOT":"ENEMY SLOT";slot.append(avatar,name,sub);host.append(slot)}
+  const host=$("orbit-slots");host.replaceChildren();for(let i=0;i<n;i++){const angle=(-90+i*360/n)*Math.PI/180;const slot=document.createElement("div");const own=i===0,side=i<team;slot.className="slot "+(own?"you":side?"":"enemy empty");slot.style.left=(50+43*Math.cos(angle))+"%";slot.style.top=(50+43*Math.sin(angle))+"%";const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=own?"Y":"+";const name=document.createElement("strong");name.textContent=own?"ТЫ":"ОЖИДАНИЕ";const sub=document.createElement("small");sub.textContent=own?"1000 ELO":side?"МЕСТО В КОМАНДЕ":"МЕСТО СОПЕРНИКА";slot.append(avatar,name,sub);host.append(slot)}
  }
  document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{current=b.dataset.mode;render()}));
  $("search-btn").addEventListener("click",()=>notify("Это макет. Реальный поиск подключим после утверждения дизайна."));
- $("invite-btn").addEventListener("click",()=>notify("Приглашения подключим к Telegram после утверждения."));
+ const invitePanel=$("invite-panel");
+ $("invite-btn").addEventListener("click",()=>{invitePanel.hidden=!invitePanel.hidden});
+ $("invite-close").addEventListener("click",()=>invitePanel.hidden=true);
+ $("copy-invite").addEventListener("click",async()=>{const link=$("invite-link").value;try{await navigator.clipboard.writeText(link);notify("Ссылка скопирована")}catch(e){$("invite-link").select();notify("Выдели ссылку и скопируй её")}});
+ $("share-invite").addEventListener("click",()=>{const link=encodeURIComponent($("invite-link").value);const text=encodeURIComponent("Заходи в VORTEX — сыграем вместе!");location.href="https://t.me/share/url?url="+link+"&text="+text;});
  render();
 })();
 </script>
