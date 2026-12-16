@@ -1,0 +1,46 @@
+.vortex-live-room{width:100%;max-width:650px;margin:0 auto;padding:0 0 24px;color:#f1eff9}
+.vortex-live-room[hidden]{display:none!important}
+.vl-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:25px}
+.vl-back{border:1px solid #393149;border-radius:10px;background:#211d2d;color:#c8bddb;padding:11px 13px;font-size:9px;font-weight:900;letter-spacing:1px}
+.vl-live{display:flex;align-items:center;gap:7px;color:#a99cbd;font-size:9px;letter-spacing:1.5px}
+.vl-live i{width:7px;height:7px;border-radius:50%;background:#9a72e8;box-shadow:0 0 10px #9a72e8}
+.vl-kicker{color:#a78be0;font-size:9px;letter-spacing:2px;margin-bottom:9px}
+.vl-heading h2{margin:0;color:#f4efff;font-size:30px;font-weight:900;letter-spacing:.5px}
+.vl-heading p{margin:8px 0 20px;color:#938ba4;font-size:12px;line-height:1.5}
+.vl-status-card{padding:15px;border:1px solid #342d45;border-radius:14px;background:linear-gradient(145deg,#211c30,#181622)}
+.vl-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vl-status-row strong{font-size:10px;letter-spacing:1.3px}
+.vl-status-row span{color:#c5aaff;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.vl-progress{height:5px;margin:13px 0 9px;overflow:hidden;border-radius:9px;background:#332c41}
+.vl-progress i{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#7950bd,#b28cff);transition:width .25s}
+.vl-status-card small{color:#898198;font-size:9px}
+.vl-team-title{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px;color:#aaa0bb;font-size:10px;letter-spacing:1.8px}
+.vl-team-title small{color:#716981;font-size:9px}
+.vl-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vl-team{min-width:0;padding:12px;border:1px solid #342e43;border-radius:13px;background:#1b1827}
+.vl-team header{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}
+.vl-team header b{font-size:14px;letter-spacing:1px}
+.vl-team header span{color:#a69bb8;font-size:9px}
+.vl-ct header b{color:#83b4ff}.vl-t header b{color:#ff8790}
+.vl-player-list{display:grid;gap:7px}
+.vl-player{display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border:1px solid #302a3d;border-radius:9px;background:#242031}
+.vl-avatar{display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:7px;background:#44365f;color:#e8dcff;font-size:10px;font-weight:900}
+.vl-player-name{display:block;min-width:0;overflow:hidden;color:#e9e3f2;font-size:9px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.vl-player-name small{display:inline-block;margin-left:5px;color:#b99aff;font-size:7px}
+.vl-player-status{margin-left:auto;color:#c7a8ff;font-size:7px;font-weight:900;white-space:nowrap}
+.vl-player-status.is-ready{color:#79dfa8}.vl-player-status.is-waiting{color:#e7c579}
+.vl-empty-player{opacity:.52;border-style:dashed;background:transparent}
+.vl-empty-player .vl-avatar{background:#302a3d;color:#827993}
+.vl-empty-player .vl-player-name{color:#8c849b;font-size:7px}
+.vl-empty-player .vl-player-status{color:#746c81}
+.vl-ready-state{display:flex;align-items:center;gap:11px;margin-top:16px;padding:13px;border:1px solid #383149;border-radius:12px;background:#201c2c}
+.vl-ready-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#9a72e8;box-shadow:0 0 12px #9a72e866}
+.vl-ready-state strong{display:block;color:#eee7fa;font-size:9px;letter-spacing:1px}
+.vl-ready-state small{display:block;margin-top:5px;color:#948ba4;font-size:9px;line-height:1.4}
+.vl-ready-button,.vl-open-match{width:100%;min-height:49px;margin-top:11px;border:0;border-radius:11px;background:linear-gradient(100deg,#8051c6,#a16fe8);color:#fff;font-size:11px;font-weight:900;letter-spacing:1.2px}
+.vl-ready-button:disabled{opacity:.43;filter:saturate(.65)}
+.vl-ready-button.is-confirmed{background:linear-gradient(100deg,#27664b,#32835d)}
+.vl-open-match{border:1px solid #7659a9;background:#272039;color:#d9c5ff}
+.vl-footnote{margin:12px 0 0;color:#6f687d;font-size:8px;text-align:center;letter-spacing:.4px}
+.vl-error{margin-top:12px;padding:11px;border:1px solid #754052;border-radius:10px;background:#2a1c29;color:#ffb4c2;font-size:10px;line-height:1.5}
+@media(max-width:370px){.vl-team{padding:8px}.vl-player{gap:5px;padding:6px 5px}.vl-player-name{font-size:8px}.vl-player-status{font-size:6px}.vl-heading h2{font-size:27px}}
