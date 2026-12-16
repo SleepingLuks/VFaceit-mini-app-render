@@ -91,11 +91,11 @@
     const nav = settings && settings.parentElement;
     if (nav) {
       nav.style.setProperty('grid-template-columns', 'repeat(5, minmax(0, 1fr))', 'important');
-      nav.style.setProperty('grid-template-rows', 'repeat(2, 52px)', 'important');
+      nav.style.setProperty('grid-template-rows', 'repeat(2, 34px)', 'important');
       nav.style.setProperty('grid-auto-flow', 'row', 'important');
-      nav.style.setProperty('height', '118px', 'important');
-      nav.style.setProperty('min-height', '118px', 'important');
-      nav.style.setProperty('max-height', '118px', 'important');
+      nav.style.setProperty('height', '78px', 'important');
+      nav.style.setProperty('min-height', '78px', 'important');
+      nav.style.setProperty('max-height', '78px', 'important');
       nav.style.setProperty('overflow', 'visible', 'important');
       settings.style.setProperty('display', 'flex', 'important');
       settings.style.setProperty('visibility', 'visible', 'important');
