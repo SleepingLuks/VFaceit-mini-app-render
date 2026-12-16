@@ -1,0 +1,155 @@
+(() => {
+"use strict";
+const MODES={
+ "1v1":{title:"1 × 1",name:"ПОЕДИНОК",total:2,team:1,slot:0},
+ "4v4":{title:"4 × 4",name:"BOMB",total:8,team:4,slot:1},
+ "5v5":{title:"5 × 5",name:"BOMB",total:10,team:5,slot:1},
+ "melee1v1":{title:"1 × 1",name:"MELEE",total:2,team:1,slot:0},
+ "melee2v2":{title:"2 × 2",name:"MELEE",total:4,team:2,slot:0}
+};
+const $=(s,r=document)=>r.querySelector(s);
+let root,selection,toast,currentMode=null,pollTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null;
+function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
+function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
+async function api(path,options={}){
+ if(!base())throw new Error("Не настроено подключение к серверу VORTEX.");
+ const response=await fetch(base()+path,{...options,headers:{...headers(Boolean(options.body)),...(options.headers||{})},cache:"no-store"});
+ let data={};try{data=await response.json();}catch(_){}
+ if(!response.ok){const d=data.detail||data.message||("Ошибка сервера ("+response.status+")");throw new Error(typeof d==="string"?d:JSON.stringify(d));}
+ return data;
+}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function init(){
+ const view=$("#view-lobby");if(!view)return;
+ selection=$(".vortex-mode-main",view);toast=$("#vortex-mode-toast",view);if(!selection)return;
+ root=$("#vortex-live-room",view);
+ if(!root){root=document.createElement("section");root.id="vortex-live-room";root.className="vortex-live-room";root.hidden=true;view.appendChild(root);}
+ document.addEventListener("click",event=>{
+  const confirm=event.target.closest("#vortex-mode-confirm");if(!confirm)return;
+  const selected=$(".vortex-mode-card.selected",selection);const mode=selected?.dataset?.vortexMode;if(!mode)return;
+  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();start(mode);
+ },true);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!root.hidden&&currentMode)poll();});
+}
+function shell(){
+ const cfg=MODES[currentMode];
+ root.innerHTML=
+ '<div class="vl-topline"><button class="vl-back" type="button" data-vl-cancel>← ОТМЕНИТЬ ПОИСК</button><span class="vl-live"><i></i> VORTEX MATCH</span></div>'+
+ '<div class="vl-heading"><div class="vl-kicker">MATCH LOBBY / '+esc(cfg.name)+'</div><h2>'+esc(cfg.title)+'</h2><p id="vl-subtitle">Подключаемся к поиску игроков…</p></div>'+
+ '<section class="vl-status-card"><div class="vl-status-row"><strong id="vl-status">ПОИСК ИГРОКОВ</strong><span id="vl-count">0 / '+cfg.total+'</span></div><div class="vl-progress"><i id="vl-progress-bar"></i></div><small id="vl-status-note">Состав обновляется автоматически</small></section>'+
+ '<div class="vl-team-title"><span>СОСТАВ МАТЧА</span><small>КТ / Т</small></div>'+
+ '<div class="vl-teams"><section class="vl-team vl-ct"><header><b>КТ</b><span id="vl-ct-count">0 / '+cfg.team+'</span></header><div id="vl-ct-players" class="vl-player-list"></div></section>'+
+ '<section class="vl-team vl-t"><header><b>Т</b><span id="vl-t-count">0 / '+cfg.team+'</span></header><div id="vl-t-players" class="vl-player-list"></div></section></div>'+
+ '<div class="vl-ready-state"><span class="vl-ready-dot"></span><div><strong id="vl-ready-title">ОЖИДАНИЕ ИГРОКОВ</strong><small id="vl-ready-copy">Кнопка готовности появится, когда сервер найдёт матч.</small></div></div>'+
+ '<button class="vl-ready-button" id="vl-ready-button" type="button" disabled>ГОТОВ</button><p class="vl-footnote">Игроки и готовность синхронизируются с сервером VORTEX.</p><div class="vl-error" id="vl-error" role="alert" hidden></div>';
+ $("[data-vl-cancel]",root).addEventListener("click",leaveQueue);
+ $("#vl-ready-button",root).addEventListener("click",acceptOffer);
+}
+function error(message){const e=$("#vl-error",root);if(e){e.textContent=message;e.hidden=false;}}
+function clearError(){const e=$("#vl-error",root);if(e){e.textContent="";e.hidden=true;}}
+function card(p,status,cls){
+ const name=p.nickname||p.name||("Игрок #"+(p.user_id||"?"));
+ const me=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+ const self=p.is_self||(me&&String(p.user_id)===String(me));
+ return '<div class="vl-player"><span class="vl-avatar">'+esc(name.trim().slice(0,1).toUpperCase()||"V")+'</span><span class="vl-player-name">'+esc(name)+(self?'<small>ВЫ</small>':"")+'</span><span class="vl-player-status '+(cls||"")+'">'+esc(status)+'</span></div>';
+}
+function blanks(n){let s="";for(let i=0;i<Math.max(0,n);i++)s+='<div class="vl-player vl-empty-player"><span class="vl-avatar">＋</span><span class="vl-player-name">ОЖИДАНИЕ ИГРОКА</span><span class="vl-player-status">—</span></div>';return s;}
+function renderQueue(q){
+ const cfg=MODES[currentMode],players=Array.isArray(q?.found_players)?q.found_players:[];
+ const a=players.filter((_,i)=>i%2===0).slice(0,cfg.team),b=players.filter((_,i)=>i%2===1).slice(0,cfg.team);
+ $("#vl-ct-players",root).innerHTML=a.map(p=>card(p,"В ПОИСКЕ","")).join("")+blanks(cfg.team-a.length);
+ $("#vl-t-players",root).innerHTML=b.map(p=>card(p,"В ПОИСКЕ","")).join("")+blanks(cfg.team-b.length);
+ $("#vl-ct-count",root).textContent=a.length+" / "+cfg.team;$("#vl-t-count",root).textContent=b.length+" / "+cfg.team;
+ const count=Number(q?.players||players.length||0),required=Number(q?.required||cfg.total);
+ $("#vl-count",root).textContent=count+" / "+required;
+ $("#vl-progress-bar",root).style.width=Math.min(100,count/required*100)+"%";
+ $("#vl-status",root).textContent=count>=required?"СОСТАВ СОБРАН":"ПОИСК ИГРОКОВ";
+ $("#vl-subtitle",root).textContent=count>=required?"Все места заполнены. Сервер формирует предложение матча.":"Ожидаем игроков · осталось мест: "+Math.max(0,required-count);
+ $("#vl-status-note",root).textContent="Состав обновлён с сервера";
+ $("#vl-ready-title",root).textContent=count>=required?"ИГРОКИ СОБРАЛИСЬ":"ОЖИДАНИЕ ИГРОКОВ";
+ $("#vl-ready-copy",root).textContent=count>=required?"Ожидаем предложение матча и подтверждение участников.":"Подтверждение станет доступно после формирования матча.";
+ $("#vl-ready-button",root).disabled=true;$("#vl-ready-button",root).textContent="ГОТОВ";
+}
+function renderOffer(o){
+ currentOffer=o;const cfg=MODES[currentMode]||MODES[o.mode]||MODES["1v1"],players=Array.isArray(o.players)?o.players:[];
+ const a=players.filter(p=>Number(p.team)===1),b=players.filter(p=>Number(p.team)===2);
+ const status=p=>p.status==="accepted"?"ГОТОВ":(Number(p.user_id)===Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id)?"ВАШ ОТВЕТ":"ОЖИДАНИЕ");
+ $("#vl-ct-players",root).innerHTML=a.map(p=>card(p,status(p),p.status==="accepted"?"is-ready":"is-waiting")).join("")+blanks(cfg.team-a.length);
+ $("#vl-t-players",root).innerHTML=b.map(p=>card(p,status(p),p.status==="accepted"?"is-ready":"is-waiting")).join("")+blanks(cfg.team-b.length);
+ $("#vl-ct-count",root).textContent=a.length+" / "+cfg.team;$("#vl-t-count",root).textContent=b.length+" / "+cfg.team;
+ const accepted=players.filter(p=>p.status==="accepted").length;
+ $("#vl-count",root).textContent=accepted+" / "+players.length+" готовы";
+ $("#vl-progress-bar",root).style.width=(players.length?accepted/players.length*100:0)+"%";
+ $("#vl-status",root).textContent=o.match_status==="pending"?"МАТЧ ПОДТВЕРЖДЁН":"МАТЧ НАЙДЕН";
+ $("#vl-subtitle",root).textContent="MATCH #"+o.match_id+" · "+cfg.title;
+ $("#vl-status-note",root).textContent=o.room?.map?"Карта: "+o.room.map:"Подтвердите участие в матче";
+ $("#vl-ready-title",root).textContent=accepted===players.length?"ВСЕ ИГРОКИ ГОТОВЫ":"ПОДТВЕРЖДЕНИЕ МАТЧА";
+ $("#vl-ready-copy",root).textContent=accepted===players.length?"Все участники подтвердили матч.":"Подтвердите готовность, чтобы начать матч.";
+ const mine=players.find(p=>Number(p.user_id)===Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id));
+ const button=$("#vl-ready-button",root);
+ button.disabled=!(o.can_accept||(mine&&mine.status==="waiting"));
+ button.textContent=mine?.status==="accepted"?"ВЫ ГОТОВЫ":"ГОТОВ";
+ button.classList.toggle("is-confirmed",mine?.status==="accepted");
+ if(accepted===players.length||o.match_status==="pending"){
+  button.disabled=true;button.textContent="МАТЧ ПОДТВЕРЖДЁН";
+  $("#vl-ready-copy",root).textContent="Все участники приняли матч. Можно перейти в матч-центр.";
+  if(!$("#vl-open-match",root)){
+   const open=document.createElement("button");open.id="vl-open-match";open.type="button";open.className="vl-open-match";open.textContent="ПЕРЕЙТИ К МАТЧУ";
+   open.addEventListener("click",()=>{$('[data-tab="matches"]')?.click();});
+   button.insertAdjacentElement("afterend",open);
+  }
+ }
+}
+async function acceptOffer(){
+ if(busy||!currentOffer?.match_id)return;busy=true;clearError();
+ const button=$("#vl-ready-button",root);button.disabled=true;button.textContent="ПОДТВЕРЖДАЕМ…";
+ try{await api("/api/v1/matches/"+encodeURIComponent(currentOffer.match_id)+"/accept",{method:"POST"});await poll();}
+ catch(e){error(e.message||"Не удалось подтвердить матч.");button.disabled=false;button.textContent="ПОВТОРИТЬ";}
+ finally{busy=false;}
+}
+async function leaveQueue(){
+ if(busy)return;busy=true;clearError();
+ try{if(queueJoined)await api("/api/v1/matches/queue",{method:"DELETE"});}
+ catch(e){error(e.message||"Не удалось отменить поиск.");busy=false;return;}
+ stop();queueJoined=false;currentOffer=null;root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;busy=false;
+}
+async function poll(){
+ if(!currentMode||busy)return;
+ try{
+  const results=await Promise.all([api("/api/v1/matches"),api("/api/v1/matches/offer")]);
+  const matches=results[0],offer=results[1]?.offer;
+  if(offer){queueJoined=false;renderOffer(offer);}
+  else if(matches?.active){
+   const a=matches.active;
+   renderOffer({match_id:a.match_id,mode:a.mode,match_status:"pending",players:(a.players||[]).map(p=>({...p,status:"accepted"}))});
+  }else if(matches?.queue){
+   queueJoined=true;renderQueue(matches.queue);
+   if(Number(matches.queue.players)>=Number(matches.queue.required)&&!attemptSent){
+    attemptSent=true;api("/api/v1/matches/queue/attempt",{method:"POST"}).catch(()=>{attemptSent=false;});
+   }
+  }else{
+   $("#vl-status",root).textContent="ПОИСК ЗАВЕРШЁН";$("#vl-subtitle",root).textContent="Очередь больше не активна.";
+   $("#vl-ready-title",root).textContent="ОЖИДАНИЕ";$("#vl-ready-copy",root).textContent="Можно вернуться к выбору режима.";
+   $("#vl-ready-button",root).disabled=true;
+  }
+  clearError();
+ }catch(e){error(e.message||"Не удалось обновить состояние лобби.");}
+}
+function stop(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;}
+async function start(mode){
+ if(!MODES[mode]||busy)return;currentMode=mode;attemptSent=false;currentOffer=null;queueJoined=false;busy=true;
+ selection.hidden=true;if(toast)toast.hidden=true;root.hidden=false;shell();
+ $("#vl-status",root).textContent="ПОДКЛЮЧЕНИЕ…";$("#vl-subtitle",root).textContent="Создаём поисковую комнату.";
+ try{
+  if(!window.Telegram?.WebApp?.initData)throw new Error("Открой VORTEX через Telegram, чтобы войти в настоящий поиск матчей.");
+  await api("/api/v1/matches/queue",{method:"POST",body:JSON.stringify({mode:mode,lobby_slot:MODES[mode].slot})});
+  queueJoined=true;await poll();stop();pollTimer=setInterval(poll,3000);
+ }catch(e){
+  error(e.message||"Не удалось начать поиск.");$("#vl-status",root).textContent="НЕ УДАЛОСЬ НАЧАТЬ ПОИСК";
+  $("#vl-subtitle",root).textContent="Проверь подключение и попробуй ещё раз.";
+  const b=$("#vl-ready-button",root);b.disabled=false;b.textContent="НАЗАД К РЕЖИМАМ";
+  b.onclick=()=>{stop();root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;};
+ }finally{busy=false;}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
