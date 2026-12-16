@@ -23,7 +23,6 @@
     if (navButton && (navButton.dataset.tab === 'settings' || navButton.dataset.tab === 'lobby')) {
       if (showTab(navButton.dataset.tab)) {
         event.preventDefault();
-        event.stopImmediatePropagation();
       }
       return;
     }
