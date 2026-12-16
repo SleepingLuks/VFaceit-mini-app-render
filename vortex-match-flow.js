@@ -35,7 +35,7 @@ function init(){
 async function resume(){
  if(!window.Telegram?.WebApp?.initData)return;
  try{
-  const results=await Promise.all([api("/api/v1/matches"),api("/api/v1/matches/offer")]);
+  const results=await Promise.all([api("/api/v1/matches"),api("/api/v1/competitive/matches/offer")]);
   const q=results[0]?.queue,o=results[1]?.offer;
   if(!q&&!o)return;
   currentMode=o?.mode||q?.mode;
@@ -123,7 +123,7 @@ function renderOffer(o){
 async function acceptOffer(){
  if(busy||!currentOffer?.match_id)return;busy=true;clearError();
  const button=$("#vl-ready-button",root);button.disabled=true;button.textContent="ПОДТВЕРЖДАЕМ…";
- try{await api("/api/v1/matches/"+encodeURIComponent(currentOffer.match_id)+"/accept",{method:"POST"});await poll();}
+ try{await api("/api/v1/competitive/matches/"+encodeURIComponent(currentOffer.match_id)+"/accept",{method:"POST"});await poll();}
  catch(e){error(e.message||"Не удалось подтвердить матч.");button.disabled=false;button.textContent="ПОВТОРИТЬ";}
  finally{busy=false;}
 }
@@ -136,7 +136,7 @@ async function leaveQueue(){
 async function poll(){
  if(!currentMode||busy)return;
  try{
-  const results=await Promise.all([api("/api/v1/matches"),api("/api/v1/matches/offer")]);
+  const results=await Promise.all([api("/api/v1/matches"),api("/api/v1/competitive/matches/offer")]);
   const matches=results[0],offer=results[1]?.offer;
   if(offer){queueJoined=false;renderOffer(offer);}
   else if(matches?.active){
