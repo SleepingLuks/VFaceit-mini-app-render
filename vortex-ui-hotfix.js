@@ -1,6 +1,22 @@
 (function () {
   'use strict';
 
+  function syncActiveNavigation() {
+    const visibleView = Array.from(document.querySelectorAll('main#wrap .view'))
+      .find(function (view) { return !view.hidden; });
+    if (!visibleView) return;
+    const viewName = (visibleView.id || '').replace(/^view-/, '');
+    // The live match room is rendered inside the lobby view, while the
+    // match centre can also be opened as a separate view. Both belong to Lobby.
+    const activeTab = (viewName === 'matches' || viewName === 'lobby') ? 'lobby' : viewName;
+    document.querySelectorAll('nav [data-tab]').forEach(function (button) {
+      const active = button.dataset.tab === activeTab;
+      button.classList.toggle('active', active);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+  }
+
   function showTab(tab) {
     const target = document.getElementById('view-' + tab);
     if (!target) return false;
@@ -10,12 +26,7 @@
       view.classList.toggle('active', view === target);
     });
 
-    document.querySelectorAll('nav [data-tab]').forEach(function (button) {
-      const active = button.dataset.tab === tab;
-      button.classList.toggle('active', active);
-      if (active) button.setAttribute('aria-current', 'page');
-      else button.removeAttribute('aria-current');
-    });
+    syncActiveNavigation();
 
     if (tab === 'matches') {
       const lobbyPage = document.getElementById('matches-lobby-page');
@@ -87,9 +98,20 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', restoreSettingsNavigation, { once: true });
-  } else {
+  function initNavigationSync() {
     restoreSettingsNavigation();
+    syncActiveNavigation();
+    const main = document.querySelector('main#wrap');
+    if (main && !main.__vortexNavObserver) {
+      const observer = new MutationObserver(syncActiveNavigation);
+      observer.observe(main, { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+      main.__vortexNavObserver = observer;
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNavigationSync, { once: true });
+  } else {
+    initNavigationSync();
   }
 })();
