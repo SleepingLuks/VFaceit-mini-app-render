@@ -44,6 +44,10 @@
     button.dataset.tab = "news";
     button.setAttribute("aria-label","Новости VORTEX");
     button.title = "Новости VORTEX";
+    button.style.setProperty("flex", "0 0 58px", "important");
+    button.style.setProperty("width", "58px", "important");
+    button.style.setProperty("min-width", "58px", "important");
+    button.style.setProperty("max-width", "58px", "important");
     button.innerHTML = '<i aria-hidden="true">✦</i><span class="nav-label">Новости</span>';
     const tournaments = nav.querySelector('[data-tab="tournaments"]');
     nav.insertBefore(button, tournaments || null);
