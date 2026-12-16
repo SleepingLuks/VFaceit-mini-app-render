@@ -16,9 +16,16 @@
     const nav = $("nav");
     const main = $("#wrap");
     if (!nav || !main || $("#view-news")) return;
-    const navStyle = document.createElement("style");
-    navStyle.textContent = "nav{grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:1px!important}nav .navitem{font-size:clamp(6px,1.8vw,8px)!important;gap:1px!important}nav .navitem .nav-label{font-size:inherit!important}";
-    document.body.appendChild(navStyle);
+    // Keep every original destination, including Settings, in the bottom bar.
+    nav.style.setProperty("display", "grid", "important");
+    nav.style.setProperty("grid-template-columns", "repeat(9,minmax(0,1fr))", "important");
+    nav.style.setProperty("grid-auto-flow", "row", "important");
+    nav.style.setProperty("gap", "2px", "important");
+    nav.querySelectorAll(".navitem").forEach(item => {
+      item.style.setProperty("min-width", "0", "important");
+      item.style.setProperty("padding-left", "1px", "important");
+      item.style.setProperty("padding-right", "1px", "important");
+    });
     const button = document.createElement("button");
     button.className = "navitem news-navitem";
     button.type = "button";
@@ -61,6 +68,18 @@
       window.scrollTo({top:0,behavior:"smooth"});
     };
     button.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); openView(); });
+
+    // The Settings destination is a core screen; explicitly keep it reachable
+    // even if another navigation extension changes the active view.
+    const settingsButton = nav.querySelector('[data-tab="settings"]');
+    const settingsView = $("#view-settings", main);
+    if (settingsButton && settingsView) {
+      settingsButton.addEventListener("click", () => {
+        document.querySelectorAll("#wrap > .view").forEach(el => { el.hidden = el !== settingsView; });
+        nav.querySelectorAll(".navitem").forEach(el => el.classList.toggle("active", el === settingsButton));
+        settingsView.hidden = false;
+      }, true);
+    }
     function render() {
       $("#vx-news-count", view).textContent = items.length ? `${items.length} ПУБЛИКАЦИЙ` : "ПОКА НЕТ ПУБЛИКАЦИЙ";
       $("#vx-news-create", view).hidden = !admin;
@@ -76,10 +95,15 @@
         </article>`).join("");
     }
     async function request(path, options={}) {
-      const response = await fetch(API + path, { ...options, headers: {...headers(!!options.body), ...(options.headers||{})}, cache:"no-store" });
+      const requestOptions = { ...options, headers: {...headers(!!options.body), ...(options.headers||{})}, cache:"no-store" };
+      let response = await fetch(API + path, requestOptions);
+      // Accept both canonical and slash-terminated FastAPI paths.
+      if (response.status === 404 && path === "/api/v1/news") {
+        response = await fetch(API + path + "/", requestOptions);
+      }
       let data = {};
       try { data = await response.json(); } catch {}
-      if (!response.ok) throw new Error(data.message || data.detail || "Не удалось выполнить запрос.");
+      if (!response.ok) throw new Error(data.message || data.detail || ("HTTP " + response.status + " · " + path));
       return data;
     }
     async function load() {
