@@ -149,7 +149,7 @@ async function refreshReportStatus(matchId){
  try{
   const status=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/reports/status");
   if(status.already_sent){title.textContent="ОТЧЁТ ПОЛУЧЕН";copy.textContent="Скриншот принят сервером. Следующий поиск доступен.";button.disabled=true;button.textContent="ОТЧЁТ ОТПРАВЛЕН";return;}
-  if(!status.is_captain){title.textContent="ОТЧЁТ МАТЧА";copy.textContent="Скриншот отправляет капитан вашей команды.";button.disabled=true;button.textContent="ОЖИДАНИЕ ОТЧЁТА КАПИТАНА";return;}
+  if(!status.is_captain||!status.can_submit){title.textContent="ОТЧЁТ МАТЧА";copy.textContent="Скриншот отправляет капитан вашей команды.";button.disabled=true;button.textContent="ОЖИДАНИЕ ОТЧЁТА КАПИТАНА";return;}
   title.textContent="ОТЧЁТ МАТЧА";copy.textContent="После игры прикрепи скриншот итогового экрана. Без принятого отчёта следующий матч не начнётся.";button.disabled=false;button.textContent="ВЫБРАТЬ СКРИНШОТ И ОТПРАВИТЬ";
  }catch(e){title.textContent="ОТЧЁТ МАТЧА";copy.textContent="Статус отчёта пока недоступен. Повтори проверку позже.";button.disabled=true;}
 }
