@@ -133,7 +133,47 @@ f.onchange=load;load()
 }
 async function audit(host){const p=panel("Журнал");host.append(p);try{const r=await api("/api/v1/admin/audit?limit=100");arr(r,"items").forEach(x=>p.append(row(x.action+" · "+x.actor_id+" → "+(x.target_user_id||"—")+" · "+fmt(x.created_at)+" · "+(x.details||""))))}catch(e){p.append(note(e.message))}}
 async function system(host){const p=panel("Состояние системы");host.append(p);try{const [s,h]=await Promise.all([api("/api/v1/admin/status"),api("/api/v1/admin/health")]);p.append(row("API: доступно · админ: "+s.is_admin+" · Mini App: "+s.site_enabled),row("База: "+h.database+" · "+h.engine+" · "+h.db_latency_ms+" мс"))}catch(e){p.append(note(e.message))}}
-async function settings(host){const p=panel("Настройки");host.append(p);try{const [s,a]=await Promise.all([api("/api/v1/admin/status"),api("/api/v1/admin/admins")]);p.append(row("Доступ к Mini App: "+(s.site_enabled?"включён":"выключен")),btn(s.site_enabled?"Выключить сайт":"Включить сайт",async()=>{if(!confirm("Изменить доступ?"))return;try{await api("/api/v1/admin/site-access",{method:"POST",body:{enabled:!s.site_enabled}});toast("Сохранено");settings(host)}catch(e){toast(e.message)}},"vc-btn vc-danger"));arr(a,"admins").forEach(x=>{const n=row("ID "+x.telegram_id+" · "+x.source);if(x.source!=="env"&&Number(x.telegram_id)!==Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id))n.append(btn("Снять права",async()=>{if(!confirm("Снять права?"))return;try{await api("/api/v1/admin/admins/"+x.telegram_id,{method:"DELETE"});toast("Права сняты");settings(host)}catch(e){toast(e.message)}}));p.append(n)})}catch(e){p.append(note(e.message))}}
+async function settings(host){
+const p=panel("Настройки ИИ · Gemini");
+const status=note("Загружаю настройки…");
+const key=el("input","vc-input");key.type="password";key.placeholder="Вставь Gemini API Key";key.autocomplete="new-password";
+const model=el("input","vc-input");model.value="gemini-3.8-flash";model.placeholder="Основная модель";
+const backup=el("input","vc-input");backup.value="gemini-2.5-flash-lite";backup.placeholder="Резервная модель";
+const label=(text,input)=>{const l=el("label","vc-ai-field",text);l.append(input);return l};
+const actions=el("div","vc-ai-actions");
+const show=btn("Показать ключ",()=>{key.type=key.type==="password"?"text":"password";show.textContent=key.type==="password"?"Показать ключ":"Скрыть ключ"});
+const check=btn("Проверить API",async()=>{
+check.disabled=true;status.textContent="Проверяю ключ через Gemini…";
+try{const r=await api("/api/v1/admin/ai/check",{method:"POST",body:{api_key:key.value.trim()}});status.textContent=r.message||"Проверка завершена";status.style.color=r.valid?"#65dda4":"#ff9aaa"}
+catch(e){status.textContent=e.message;status.style.color="#ff9aaa"}
+finally{check.disabled=false}
+});
+const save=btn("Сохранить настройки",async()=>{
+save.disabled=true;status.textContent="Сохраняю зашифрованный ключ в Aiven…";
+try{const r=await api("/api/v1/admin/ai/settings",{method:"PUT",body:{api_key:key.value.trim(),model:model.value.trim(),backup_model:backup.value.trim()}});
+key.value="";key.placeholder=r.masked_key?"Ключ сохранён: "+r.masked_key:"Ключ сохранён";
+status.textContent=r.message+" · "+r.masked_key;status.style.color="#65dda4";toast("Настройки ИИ сохранены");
+}catch(e){status.textContent=e.message;status.style.color="#ff9aaa"}
+finally{save.disabled=false}
+});
+actions.append(show,check,save);
+p.append(status,label("GEMINI API KEY",key),label("ОСНОВНАЯ МОДЕЛЬ",model),label("РЕЗЕРВНАЯ МОДЕЛЬ · ДЛЯ ПОВТОРНОГО РАСПОЗНАВАНИЯ K/D",backup),actions,note("Ключ шифруется на сервере и хранится в Aiven. Он не отправляется другим игрокам и не отображается после сохранения."));
+host.append(p);
+try{
+const ai=await api("/api/v1/admin/ai/settings");
+model.value=ai.model||model.value;backup.value=ai.backup_model||backup.value;
+key.placeholder=ai.configured?"Ключ сохранён: "+ai.masked_key:"Вставь Gemini API Key";
+status.textContent=ai.configured?"Gemini подключён · "+ai.masked_key:"API-ключ ещё не сохранён";
+status.style.color=ai.configured?"#65dda4":"";
+}catch(e){status.textContent="Не удалось загрузить настройки ИИ: "+e.message;status.style.color="#ff9aaa"}
+const access=panel("Доступ и администраторы");
+host.append(access);
+try{
+const [s,a]=await Promise.all([api("/api/v1/admin/status"),api("/api/v1/admin/admins")]);
+access.append(row("Доступ к Mini App: "+(s.site_enabled?"включён":"выключен")),btn(s.site_enabled?"Выключить сайт":"Включить сайт",async()=>{if(!confirm("Изменить доступ?"))return;try{await api("/api/v1/admin/site-access",{method:"POST",body:{enabled:!s.site_enabled}});toast("Сохранено");settings(host)}catch(e){toast(e.message)}},"vc-btn vc-danger"));
+arr(a,"admins").forEach(x=>{const n=row("ID "+x.telegram_id+" · "+x.source);if(x.source!=="env"&&Number(x.telegram_id)!==Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id))n.append(btn("Снять права",async()=>{if(!confirm("Снять права?"))return;try{await api("/api/v1/admin/admins/"+x.telegram_id,{method:"DELETE"});toast("Права сняты");settings(host)}catch(e){toast(e.message)}}));access.append(n)})
+}catch(e){access.append(note(e.message))}
+}
 const views={overview,players,matches,tournaments,reports,audit,system,settings};
 function go(id){section=id;title.textContent=sections.find(x=>x[0]===id)?.[1]||id;body.replaceChildren();Promise.resolve(views[id](body)).catch(e=>body.append(note(e.message)))}
 function close(){root.hidden=true;document.body.style.overflow=""}
