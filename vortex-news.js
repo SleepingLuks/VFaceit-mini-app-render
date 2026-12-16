@@ -16,6 +16,9 @@
     const nav = $("nav");
     const main = $("#wrap");
     if (!nav || !main || $("#view-news")) return;
+    const navStyle = document.createElement("style");
+    navStyle.textContent = "nav{grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:1px!important}nav .navitem{font-size:clamp(6px,1.8vw,8px)!important;gap:1px!important}nav .navitem .nav-label{font-size:inherit!important}";
+    document.body.appendChild(navStyle);
     const button = document.createElement("button");
     button.className = "navitem news-navitem";
     button.type = "button";
