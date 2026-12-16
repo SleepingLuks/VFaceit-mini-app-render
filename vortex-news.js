@@ -101,10 +101,24 @@
     const settingsButton = nav.querySelector('[data-tab="settings"]');
     const settingsView = $("#view-settings", main);
     if (settingsButton && settingsView) {
-      settingsButton.addEventListener("click", () => {
+      // Keep Settings as the final, always-visible navigation destination.
+      nav.appendChild(settingsButton);
+      settingsButton.style.setProperty("display", "flex", "important");
+      settingsButton.style.setProperty("visibility", "visible", "important");
+      settingsButton.style.setProperty("opacity", "1", "important");
+      settingsButton.style.setProperty("position", "sticky", "important");
+      settingsButton.style.setProperty("right", "0", "important");
+      settingsButton.style.setProperty("z-index", "10", "important");
+      settingsButton.style.setProperty("background", "#211b32", "important");
+      settingsButton.style.setProperty("flex", "0 0 58px", "important");
+      settingsButton.style.setProperty("min-width", "58px", "important");
+      settingsButton.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
         document.querySelectorAll("#wrap > .view").forEach(el => { el.hidden = el !== settingsView; });
         nav.querySelectorAll(".navitem").forEach(el => el.classList.toggle("active", el === settingsButton));
         settingsView.hidden = false;
+        settingsView.scrollIntoView({block:"start",behavior:"smooth"});
       }, true);
     }
     function render() {
