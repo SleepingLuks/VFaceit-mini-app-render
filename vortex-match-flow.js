@@ -8,7 +8,7 @@ const MODES={
  "melee2v2":{title:"2 × 2",name:"MELEE",total:4,team:2,slot:0}
 };
 const $=(s,r=document)=>r.querySelector(s);
-let root,selection,toast,currentMode=null,pollTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null;
+let root,selection,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null;
 function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
 function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
 async function api(path,options={}){
@@ -22,6 +22,7 @@ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function init(){
  const view=$("#view-lobby");if(!view)return;
  selection=$(".vortex-mode-main",view);toast=$("#vortex-mode-toast",view);if(!selection)return;
+ refreshModeCounts();if(queueCountTimer)clearInterval(queueCountTimer);queueCountTimer=setInterval(()=>{if(!selection.hidden)refreshModeCounts();},10000);
  root=$("#vortex-live-room",view);
  if(!root){root=document.createElement("section");root.id="vortex-live-room";root.className="vortex-live-room";root.hidden=true;view.appendChild(root);}
  document.addEventListener("click",event=>{
@@ -58,6 +59,18 @@ function shell(){
  '<button class="vl-ready-button" id="vl-ready-button" type="button" disabled>ГОТОВ</button><p class="vl-footnote">Игроки и готовность синхронизируются с сервером VORTEX.</p><div class="vl-error" id="vl-error" role="alert" hidden></div>';
  $("[data-vl-cancel]",root).addEventListener("click",leaveQueue);
  $("#vl-ready-button",root).addEventListener("click",acceptOffer);
+}
+function refreshModeCounts(){
+ if(!window.Telegram?.WebApp?.initData)return;
+ api("/api/v1/matches").then(data=>{
+  const counts=new Map((Array.isArray(data?.lobbies)?data.lobbies:[]).map(item=>[item.mode,Number(item.players)||0]));
+  selection.querySelectorAll("[data-vortex-mode]").forEach(card=>{
+   const mode=card.dataset.vortexMode,count=counts.get(mode)||0;
+   let label=$("[data-queue-count]",card);
+   if(!label){label=document.createElement("small");label.className="vortex-mode-queue-count";label.dataset.queueCount="";card.appendChild(label);}
+   label.textContent="В очереди: "+count;
+  });
+ }).catch(()=>{});
 }
 function error(message){const e=$("#vl-error",root);if(e){e.textContent=message;e.hidden=false;}}
 function clearError(){const e=$("#vl-error",root);if(e){e.textContent="";e.hidden=true;}}
