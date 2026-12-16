@@ -58,7 +58,7 @@ function shell(){
  '<div class="vl-ready-state"><span class="vl-ready-dot"></span><div><strong id="vl-ready-title">ОЖИДАНИЕ ИГРОКОВ</strong><small id="vl-ready-copy">Кнопка готовности появится, когда сервер найдёт матч.</small></div></div>'+
  '<button class="vl-ready-button" id="vl-ready-button" type="button" disabled>ГОТОВ</button>'+
  '<section id="vl-room-card" class="vl-room-card" hidden><small>КОМНАТА BLOCK STRIKE</small><strong>ПАРОЛЬ КОМНАТЫ</strong><div><b id="vl-room-password">----</b><button id="vl-copy-room-password" type="button">КОПИРОВАТЬ</button></div><p id="vl-room-note">Пароль создан сервером VORTEX.</p></section>'+
- '<section id="vl-report-card" class="vl-report-card" hidden><small>ПОСЛЕ ЗАВЕРШЕНИЯ ИГРЫ</small><strong id="vl-report-title">ОТЧЁТ МАТЧА</strong><p id="vl-report-copy">Прикрепи скриншот итогового экрана матча.</p><input id="vl-report-file" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="vl-report-button" type="button">ВЫБРАТЬ СКРИНШОТ И ОТПРАВИТЬ</button></section>'+
+ '<section id="vl-report-card" class="vl-report-card" hidden><small>ПОСЛЕ ЗАВЕРШЕНИЯ ИГРЫ</small><strong id="vl-report-title">ОТЧЁТ МАТЧА</strong><p id="vl-report-copy">Прикрепи один или два скриншота итоговой таблицы.</p><input id="vl-report-file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden><button id="vl-report-button" type="button">ВЫБРАТЬ 1–2 СКРИНШОТА</button></section>'+
  '<p class="vl-footnote">Игроки и готовность синхронизируются с сервером VORTEX.</p><div class="vl-error" id="vl-error" role="alert" hidden></div>';
  $("[data-vl-cancel]",root).addEventListener("click",leaveQueue);
  $("#vl-ready-button",root).addEventListener("click",acceptOffer);
@@ -150,22 +150,26 @@ async function refreshReportStatus(matchId){
   const status=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/reports/status");
   if(status.already_sent){title.textContent="ОТЧЁТ ПОЛУЧЕН";copy.textContent="Скриншот принят сервером. Следующий поиск доступен.";button.disabled=true;button.textContent="ОТЧЁТ ОТПРАВЛЕН";return;}
   if(!status.is_captain||!status.can_submit){title.textContent="ОТЧЁТ МАТЧА";copy.textContent="Скриншот отправляет капитан вашей команды.";button.disabled=true;button.textContent="ОЖИДАНИЕ ОТЧЁТА КАПИТАНА";return;}
-  title.textContent="ОТЧЁТ МАТЧА";copy.textContent="После игры прикрепи скриншот итогового экрана. Без принятого отчёта следующий матч не начнётся.";button.disabled=false;button.textContent="ВЫБРАТЬ СКРИНШОТ И ОТПРАВИТЬ";
+  title.textContent="ОТЧЁТ МАТЧА";copy.textContent="После игры прикрепи один или два скриншота итоговой таблицы. ИИ объединит данные в один отчёт.";button.disabled=false;button.textContent="ВЫБРАТЬ 1–2 СКРИНШОТА";
  }catch(e){title.textContent="ОТЧЁТ МАТЧА";copy.textContent="Статус отчёта пока недоступен. Повтори проверку позже.";button.disabled=true;}
 }
 async function submitMatchReport(){
- const input=$("#vl-report-file",root),file=input?.files?.[0],button=$("#vl-report-button",root);
- if(!file||!currentOffer?.match_id)return;
- if(!/^image\/(png|jpeg|webp)$/.test(file.type)){error("Нужен скриншот PNG, JPG или WEBP.");input.value="";return;}
- if(file.size>10*1024*1024){error("Скриншот должен быть не больше 10 МБ.");input.value="";return;}
- button.disabled=true;button.textContent="ОТПРАВЛЯЕМ ОТЧЁТ…";clearError();
+ const input=$("#vl-report-file",root),files=Array.from(input?.files||[]),button=$("#vl-report-button",root);
+ if(!files.length||!currentOffer?.match_id)return;
+ if(files.length>2){error("Можно отправить не больше двух скриншотов.");input.value="";return;}
+ for(const file of files){
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){error("Нужны скриншоты PNG, JPG или WEBP.");input.value="";return;}
+  if(file.size>10*1024*1024){error("Каждый скриншот должен быть не больше 10 МБ.");input.value="";return;}
+ }
+ button.disabled=true;button.textContent="ИИ АНАЛИЗИРУЕТ "+files.length+" СКРИНШОТ"+(files.length===1?"…":"А…");clearError();
  try{
-  const form=new FormData();form.append("image",file,file.name||"match-report.png");
+  const form=new FormData();form.append("image",files[0],files[0].name||"match-report-1.png");
+  if(files[1])form.append("image2",files[1],files[1].name||"match-report-2.png");
   const response=await fetch(base()+"/api/v1/matches/"+encodeURIComponent(currentOffer.match_id)+"/reports/ai",{method:"POST",headers:headers(false),body:form,cache:"no-store"});
   let data={};try{data=await response.json();}catch(_){}
   if(!response.ok){const detail=data.detail||data.message||("Ошибка сервера ("+response.status+")");throw new Error(typeof detail==="string"?detail:JSON.stringify(detail));}
   $("#vl-report-title",root).textContent="ОТЧЁТ ПОЛУЧЕН";
-  $("#vl-report-copy",root).textContent=data.manual_review_required?"Скриншот принят. Результат ожидает ручной проверки.":"Скриншот принят сервером. Следующий поиск теперь доступен.";
+  $("#vl-report-copy",root).textContent=data.manual_review_required?"ИИ объединил скриншоты. Есть неуверенные или противоречивые данные — отчёт ожидает проверки.":"ИИ обработал "+(data.ai_result?.screenshots_analyzed||files.length)+" скриншот(а). Отчёт сохранён.";
   button.textContent="ОТЧЁТ ОТПРАВЛЕН";button.disabled=true;input.value="";
   await poll();
  }catch(e){error(e.message||"Не удалось отправить отчёт.");button.disabled=false;button.textContent="ПОВТОРИТЬ ОТПРАВКУ";}
