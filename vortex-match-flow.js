@@ -113,7 +113,7 @@ function renderOffer(o){
   $("#vl-ready-copy",root).textContent="Все участники приняли матч. Можно перейти в матч-центр.";
   if(!$("#vl-open-match",root)){
    const open=document.createElement("button");open.id="vl-open-match";open.type="button";open.className="vl-open-match";open.textContent="ПЕРЕЙТИ К МАТЧУ";
-   open.addEventListener("click",()=>{$('[data-tab="matches"]')?.click();});
+   open.addEventListener("click",()=>{const matchView=$("#view-matches"),lobbyView=$("#view-lobby");if(matchView&&lobbyView){lobbyView.hidden=true;matchView.hidden=false;}});
    button.insertAdjacentElement("afterend",open);
   }
  }
