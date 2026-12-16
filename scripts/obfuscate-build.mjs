@@ -129,10 +129,10 @@ let inlineObfuscated = 0;
 for (const file of htmlFiles) {
   let html = fs.readFileSync(file, "utf8");
   const relative = path.relative(output, file);
-  html = html.replace(/(<script\\b([^>]*)>)([\\s\\S]*?)(<\\/script\\s*>)/gi, (whole, open, attrs, body, close) => {
-    if (!body.trim() || /\\bsrc\\s*=/i.test(attrs)) return whole;
-    const type = (attrs.match(/\\btype\\s*=\\s*["']([^"']+)["']/i)?.[1] || "").toLowerCase();
-    if (type && !["text/javascript", "application/javascript", "module"].includes(type)) return whole;
+  const scriptTagPattern = new RegExp("(<script\\b([^>]*)>)([\\s\\S]*?)(<\\/script\\s*>)", "gi");
+  html = html.replace(scriptTagPattern, (whole, open, attrs, body, close) => {
+    if (!body.trim() || new RegExp("\\bsrc\\s*=", "i").test(attrs)) return whole;
+    const type = (attrs.match(new RegExp("\\btype\\s*=\\s*["']([^"']+)["']", "i"))?.[1] || "").toLowerCase();
     if (type === "module") return whole;
     const built = JavaScriptObfuscator.obfuscate(body, obfuscatorOptions).getObfuscatedCode();
     validateJs(built, relative + " (inline script)");
