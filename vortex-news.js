@@ -98,7 +98,6 @@
 
     // The Settings destination is a core screen; explicitly keep it reachable
     // even if another navigation extension changes the active view.
-    const settingsButton = nav.querySelector('[data-tab="settings"]');
     const settingsView = $("#view-settings", main);
     if (settingsButton && settingsView) {
       // Keep Settings as the final, always-visible navigation destination.
