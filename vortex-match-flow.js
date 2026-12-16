@@ -124,9 +124,7 @@ async function poll(){
    renderOffer({match_id:a.match_id,mode:a.mode,match_status:"pending",players:(a.players||[]).map(p=>({...p,status:"accepted"}))});
   }else if(matches?.queue){
    queueJoined=true;renderQueue(matches.queue);
-   if(Number(matches.queue.players)>=Number(matches.queue.required)&&!attemptSent){
-    attemptSent=true;api("/api/v1/matches/queue/attempt",{method:"POST"}).catch(()=>{attemptSent=false;});
-   }
+   
   }else{
    $("#vl-status",root).textContent="ПОИСК ЗАВЕРШЁН";$("#vl-subtitle",root).textContent="Очередь больше не активна.";
    $("#vl-ready-title",root).textContent="ОЖИДАНИЕ";$("#vl-ready-copy",root).textContent="Можно вернуться к выбору режима.";
@@ -143,13 +141,14 @@ async function start(mode){
  try{
   if(!window.Telegram?.WebApp?.initData)throw new Error("Открой VORTEX через Telegram, чтобы войти в настоящий поиск матчей.");
   await api("/api/v1/matches/queue",{method:"POST",body:JSON.stringify({mode:mode,lobby_slot:MODES[mode].slot})});
-  queueJoined=true;await poll();stop();pollTimer=setInterval(poll,3000);
+  queueJoined=true;
  }catch(e){
   error(e.message||"Не удалось начать поиск.");$("#vl-status",root).textContent="НЕ УДАЛОСЬ НАЧАТЬ ПОИСК";
   $("#vl-subtitle",root).textContent="Проверь подключение и попробуй ещё раз.";
   const b=$("#vl-ready-button",root);b.disabled=false;b.textContent="НАЗАД К РЕЖИМАМ";
   b.onclick=()=>{stop();root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;};
  }finally{busy=false;}
+ if(queueJoined){await poll();stop();pollTimer=setInterval(poll,3000);}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
