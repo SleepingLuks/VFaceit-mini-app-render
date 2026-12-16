@@ -87,20 +87,59 @@
   }, true);
 
   function restoreSettingsNavigation() {
-    const settings = document.querySelector('nav [data-tab="settings"]');
-    const nav = settings && settings.parentElement;
-    if (nav) {
-      nav.style.setProperty('grid-template-columns', 'repeat(5, minmax(0, 1fr))', 'important');
-      nav.style.setProperty('grid-template-rows', 'repeat(2, 34px)', 'important');
-      nav.style.setProperty('grid-auto-flow', 'row', 'important');
-      nav.style.setProperty('height', '78px', 'important');
-      nav.style.setProperty('min-height', '78px', 'important');
-      nav.style.setProperty('max-height', '78px', 'important');
-      nav.style.setProperty('overflow', 'visible', 'important');
-      settings.style.setProperty('display', 'flex', 'important');
-      settings.style.setProperty('visibility', 'visible', 'important');
-      settings.style.setProperty('opacity', '1', 'important');
-    }
+    const nav = document.querySelector('main#wrap')?.parentElement?.querySelector('nav') || document.querySelector('nav');
+    if (!nav || nav.dataset.vortexPremiumNav === '1') return;
+    const primary = ['profile', 'lobby', 'rating', 'shop'];
+    const secondary = ['support', 'rules', 'tournaments', 'news', 'settings'];
+    const buttons = new Map(Array.from(nav.querySelectorAll(':scope > [data-tab]')).map(function (button) {
+      return [button.dataset.tab, button];
+    }));
+    if (!primary.every(function (key) { return buttons.has(key); }) ||
+        !secondary.every(function (key) { return buttons.has(key); })) return;
+
+    const panel = document.createElement('div');
+    panel.id = 'vortex-more-panel';
+    panel.hidden = true;
+    panel.setAttribute('aria-label', 'Дополнительные разделы');
+    secondary.forEach(function (key) { panel.appendChild(buttons.get(key)); });
+
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.id = 'vortex-more-button';
+    more.className = 'navitem';
+    more.setAttribute('aria-expanded', 'false');
+    more.setAttribute('aria-controls', panel.id);
+    more.innerHTML = '<i aria-hidden="true">•••</i><span class="nav-label">Ещё</span>';
+    more.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const open = panel.hidden;
+      panel.hidden = !open;
+      more.setAttribute('aria-expanded', String(open));
+      more.classList.toggle('active', open || secondary.some(function (key) { return buttons.get(key).classList.contains('active'); }));
+    });
+    panel.addEventListener('click', function () {
+      panel.hidden = true;
+      more.setAttribute('aria-expanded', 'false');
+      more.classList.remove('active');
+    }, true);
+    document.addEventListener('click', function (event) {
+      if (!nav.contains(event.target)) {
+        panel.hidden = true;
+        more.setAttribute('aria-expanded', 'false');
+        more.classList.remove('active');
+      }
+    });
+    primary.forEach(function (key) { nav.appendChild(buttons.get(key)); });
+    nav.appendChild(more);
+    nav.appendChild(panel);
+    nav.dataset.vortexPremiumNav = '1';
+    nav.style.setProperty('grid-template-columns', 'repeat(5, minmax(0, 1fr))', 'important');
+    nav.style.setProperty('grid-template-rows', '54px', 'important');
+    nav.style.setProperty('height', '62px', 'important');
+    nav.style.setProperty('min-height', '62px', 'important');
+    nav.style.setProperty('max-height', '62px', 'important');
+    nav.style.setProperty('overflow', 'visible', 'important');
   }
 
   function initNavigationSync() {
