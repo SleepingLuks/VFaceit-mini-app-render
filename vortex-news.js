@@ -17,14 +17,26 @@
     const main = $("#wrap");
     if (!nav || !main || $("#view-news")) return;
     // Keep every original destination, including Settings, in the bottom bar.
-    nav.style.setProperty("display", "grid", "important");
-    nav.style.setProperty("grid-template-columns", "repeat(9,minmax(0,1fr))", "important");
-    nav.style.setProperty("grid-auto-flow", "row", "important");
-    nav.style.setProperty("gap", "2px", "important");
+    // Keep the bottom navigation on one horizontally scrollable row.
+    // The app has eight core destinations; the News tab makes nine.
+    nav.style.setProperty("display", "flex", "important");
+    nav.style.setProperty("flex-direction", "row", "important");
+    nav.style.setProperty("flex-wrap", "nowrap", "important");
+    nav.style.setProperty("justify-content", "flex-start", "important");
+    nav.style.setProperty("overflow-x", "auto", "important");
+    nav.style.setProperty("overflow-y", "hidden", "important");
+    nav.style.setProperty("overscroll-behavior-x", "contain", "important");
+    nav.style.setProperty("-webkit-overflow-scrolling", "touch", "important");
+    nav.style.setProperty("scrollbar-width", "none", "important");
+    nav.style.setProperty("gap", "3px", "important");
     nav.querySelectorAll(".navitem").forEach(item => {
-      item.style.setProperty("min-width", "0", "important");
-      item.style.setProperty("padding-left", "1px", "important");
-      item.style.setProperty("padding-right", "1px", "important");
+      item.style.setProperty("display", "flex", "important");
+      item.style.setProperty("flex", "0 0 58px", "important");
+      item.style.setProperty("width", "58px", "important");
+      item.style.setProperty("min-width", "58px", "important");
+      item.style.setProperty("max-width", "58px", "important");
+      item.style.setProperty("padding-left", "2px", "important");
+      item.style.setProperty("padding-right", "2px", "important");
     });
     const button = document.createElement("button");
     button.className = "navitem news-navitem";
