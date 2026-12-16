@@ -90,8 +90,13 @@
     const settings = document.querySelector('nav [data-tab="settings"]');
     const nav = settings && settings.parentElement;
     if (nav) {
-      nav.style.setProperty('grid-template-columns', 'repeat(8, minmax(0, 1fr))', 'important');
+      nav.style.setProperty('grid-template-columns', 'repeat(5, minmax(0, 1fr))', 'important');
+      nav.style.setProperty('grid-template-rows', 'repeat(2, 52px)', 'important');
       nav.style.setProperty('grid-auto-flow', 'row', 'important');
+      nav.style.setProperty('height', '118px', 'important');
+      nav.style.setProperty('min-height', '118px', 'important');
+      nav.style.setProperty('max-height', '118px', 'important');
+      nav.style.setProperty('overflow', 'visible', 'important');
       settings.style.setProperty('display', 'flex', 'important');
       settings.style.setProperty('visibility', 'visible', 'important');
       settings.style.setProperty('opacity', '1', 'important');
