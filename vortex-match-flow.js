@@ -30,6 +30,20 @@ function init(){
   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();start(mode);
  },true);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!root.hidden&&currentMode)poll();});
+ resume();
+}
+async function resume(){
+ if(!window.Telegram?.WebApp?.initData)return;
+ try{
+  const results=await Promise.all([api("/api/v1/matches"),api("/api/v1/matches/offer")]);
+  const q=results[0]?.queue,o=results[1]?.offer;
+  if(!q&&!o)return;
+  currentMode=o?.mode||q?.mode;
+  if(!MODES[currentMode])return;
+  selection.hidden=true;if(toast)toast.hidden=true;root.hidden=false;shell();
+  if(o)renderOffer(o);else renderQueue(q);
+  queueJoined=Boolean(q);stop();pollTimer=setInterval(poll,3000);
+ }catch(_){/* Keep the normal mode selector available if resume fails. */}
 }
 function shell(){
  const cfg=MODES[currentMode];
@@ -37,7 +51,7 @@ function shell(){
  '<div class="vl-topline"><button class="vl-back" type="button" data-vl-cancel>← ОТМЕНИТЬ ПОИСК</button><span class="vl-live"><i></i> VORTEX MATCH</span></div>'+
  '<div class="vl-heading"><div class="vl-kicker">MATCH LOBBY / '+esc(cfg.name)+'</div><h2>'+esc(cfg.title)+'</h2><p id="vl-subtitle">Подключаемся к поиску игроков…</p></div>'+
  '<section class="vl-status-card"><div class="vl-status-row"><strong id="vl-status">ПОИСК ИГРОКОВ</strong><span id="vl-count">0 / '+cfg.total+'</span></div><div class="vl-progress"><i id="vl-progress-bar"></i></div><small id="vl-status-note">Состав обновляется автоматически</small></section>'+
- '<div class="vl-team-title"><span>СОСТАВ МАТЧА</span><small>КТ / Т</small></div>'+
+ '<div class="vl-team-title"><span id="vl-team-heading">ОЖИДАЮЩИЕ ИГРОКИ</span><small>КТ / Т</small></div>'+
  '<div class="vl-teams"><section class="vl-team vl-ct"><header><b>КТ</b><span id="vl-ct-count">0 / '+cfg.team+'</span></header><div id="vl-ct-players" class="vl-player-list"></div></section>'+
  '<section class="vl-team vl-t"><header><b>Т</b><span id="vl-t-count">0 / '+cfg.team+'</span></header><div id="vl-t-players" class="vl-player-list"></div></section></div>'+
  '<div class="vl-ready-state"><span class="vl-ready-dot"></span><div><strong id="vl-ready-title">ОЖИДАНИЕ ИГРОКОВ</strong><small id="vl-ready-copy">Кнопка готовности появится, когда сервер найдёт матч.</small></div></div>'+
@@ -55,6 +69,7 @@ function card(p,status,cls){
 }
 function blanks(n){let s="";for(let i=0;i<Math.max(0,n);i++)s+='<div class="vl-player vl-empty-player"><span class="vl-avatar">＋</span><span class="vl-player-name">ОЖИДАНИЕ ИГРОКА</span><span class="vl-player-status">—</span></div>';return s;}
 function renderQueue(q){
+ $("#vl-team-heading",root).textContent="ПРЕДВАРИТЕЛЬНОЕ РАСПРЕДЕЛЕНИЕ";
  const cfg=MODES[currentMode],players=Array.isArray(q?.found_players)?q.found_players:[];
  const a=players.filter((_,i)=>i%2===0).slice(0,cfg.team),b=players.filter((_,i)=>i%2===1).slice(0,cfg.team);
  $("#vl-ct-players",root).innerHTML=a.map(p=>card(p,"В ПОИСКЕ","")).join("")+blanks(cfg.team-a.length);
@@ -71,6 +86,9 @@ function renderQueue(q){
  $("#vl-ready-button",root).disabled=true;$("#vl-ready-button",root).textContent="ГОТОВ";
 }
 function renderOffer(o){
+ $("#vl-team-heading",root).textContent="КОМАНДЫ МАТЧА";
+ $("[data-vl-cancel]",root).disabled=true;
+ $("[data-vl-cancel]",root).textContent="МАТЧ НАЙДЕН";
  currentOffer=o;const cfg=MODES[currentMode]||MODES[o.mode]||MODES["1v1"],players=Array.isArray(o.players)?o.players:[];
  const a=players.filter(p=>Number(p.team)===1),b=players.filter(p=>Number(p.team)===2);
  const status=p=>p.status==="accepted"?"ГОТОВ":(Number(p.user_id)===Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id)?"ВАШ ОТВЕТ":"ОЖИДАНИЕ");
