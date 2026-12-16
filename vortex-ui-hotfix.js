@@ -143,9 +143,40 @@
     nav.style.setProperty('overflow', 'visible', 'important');
   }
 
+
+  const ACTIVE_TAB_KEY = 'vortex_last_active_tab_v1';
+  const VALID_TABS = ['profile', 'lobby', 'rating', 'shop', 'support', 'rules', 'tournaments', 'news', 'settings'];
+
+  function saveSelectedTab(tab) {
+    if (!VALID_TABS.includes(tab) || !document.getElementById('view-' + tab)) return;
+    try { localStorage.setItem(ACTIVE_TAB_KEY, tab); } catch (_) {}
+  }
+
+  // Save every primary navigation choice, including items inside the More panel.
+  document.addEventListener('click', function (event) {
+    const button = event.target && event.target.closest
+      ? event.target.closest('nav [data-tab]') : null;
+    if (button) saveSelectedTab(button.dataset.tab);
+  }, true);
+
+  function restoreLastActiveTab() {
+    let tab = '';
+    try { tab = localStorage.getItem(ACTIVE_TAB_KEY) || ''; } catch (_) {}
+    if (!VALID_TABS.includes(tab)) return;
+    const button = document.querySelector('nav [data-tab="' + tab + '"]');
+    const view = document.getElementById('view-' + tab);
+    if (!button || !view) return;
+    // Use the real navigation handler so all existing view-specific setup runs.
+    button.click();
+  }
+
   function initNavigationSync() {
     restoreSettingsNavigation();
     syncActiveNavigation();
+    // Restore after the app's own initial tab setup has completed.
+    window.addEventListener('load', function () {
+      window.setTimeout(restoreLastActiveTab, 250);
+    }, { once: true });
     const main = document.querySelector('main#wrap');
     if (main && !main.__vortexNavObserver) {
       const observer = new MutationObserver(syncActiveNavigation);
