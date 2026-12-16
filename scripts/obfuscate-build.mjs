@@ -132,7 +132,7 @@ for (const file of htmlFiles) {
   const scriptTagPattern = new RegExp("(<script\\b([^>]*)>)([\\s\\S]*?)(<\\/script\\s*>)", "gi");
   html = html.replace(scriptTagPattern, (whole, open, attrs, body, close) => {
     if (!body.trim() || new RegExp("\\bsrc\\s*=", "i").test(attrs)) return whole;
-    const type = (attrs.match(new RegExp("\\btype\\s*=\\s*["']([^"']+)["']", "i"))?.[1] || "").toLowerCase();
+    const type = (attrs.match(new RegExp("\\btype\\s*=\\s*[\\"']([^\\"']+)[\\"']", "i"))?.[1] || "").toLowerCase();
     if (type === "module") return whole;
     const built = JavaScriptObfuscator.obfuscate(body, obfuscatorOptions).getObfuscatedCode();
     validateJs(built, relative + " (inline script)");
