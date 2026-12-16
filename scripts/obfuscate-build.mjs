@@ -8,7 +8,8 @@ import { minify as minifyTerser } from "terser";
 import CleanCSS from "clean-css";
 
 const root = process.cwd();
-const output = path.join(os.tmpdir(), "vortex-protected-build");
+const output = process.env.VORTEX_BUILD_DIR || path.join(os.tmpdir(), "vortex-protected-build");
+const buildVersion = (process.env.VORTEX_BUILD_VERSION || String(Date.now())).slice(0, 12);
 const excluded = new Set([".git", ".github", "node_modules", "scripts"]);
 const walk = (dir) => {
   const found = [];
@@ -103,6 +104,11 @@ for (const file of jsFiles) {
     });
     if (!minified.code) throw new Error("Terser produced empty output for " + relative);
     result = minified.code;
+    if (relative.endsWith("service-worker.js")) {
+      result = result
+        .replace(/vortex-static-v[\\w-]+/g, "vortex-static-v" + buildVersion)
+        .replace(/vortex-runtime-v[\\w-]+/g, "vortex-runtime-v" + buildVersion);
+    }
     compactedJs++;
   } else {
     result = JavaScriptObfuscator.obfuscate(source, obfuscatorOptions).getObfuscatedCode();
