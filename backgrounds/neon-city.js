@@ -1,4 +1,1 @@
-import {createScene} from "./scene-core.js?v=20";
-export const id="neon-city",name="Неон-город",rarity="epic";
-export const create=()=>createScene(id,name,rarity);
-export default {id,name,rarity,create,renderer:"2d"};
+import{createScene as e}from"./scene-core.js?v=20";export const id="neon-city",name="Неон-город",rarity="epic";export const create=()=>e(id,name,"epic");export default{id:id,name:name,rarity:"epic",create:create,renderer:"2d"};
