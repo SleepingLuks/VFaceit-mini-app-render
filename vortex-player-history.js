@@ -7,7 +7,8 @@
   }[ch]));
   const dateText = value => {
     if (!value) return "Дата не указана";
-    const d = new Date(String(value).replace(" ", "T") + (String(value).includes("Z") ? "" : "Z"));
+    const raw = String(value).replace(" ", "T");
+    const d = new Date(/(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(raw) ? raw : raw + "Z");
     return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString("ru-RU", {
       day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"
     });
