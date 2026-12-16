@@ -95,7 +95,7 @@
       return [button.dataset.tab, button];
     }));
     if (!primary.every(function (key) { return buttons.has(key); }) ||
-        !secondary.every(function (key) { return buttons.has(key); })) return;
+        !secondary.every(function (key) { return buttons.has(key); }) || !buttons.has('settings')) return;
 
     const panel = document.createElement('div');
     panel.id = 'vortex-more-panel';
@@ -133,6 +133,7 @@
     }, true);
     primary.forEach(function (key) { nav.appendChild(buttons.get(key)); });
     nav.appendChild(more);
+    nav.appendChild(buttons.get('settings'));
     nav.appendChild(panel);
     nav.dataset.vortexPremiumNav = '1';
     nav.style.setProperty('grid-template-columns', 'repeat(6, minmax(0, 1fr))', 'important');
