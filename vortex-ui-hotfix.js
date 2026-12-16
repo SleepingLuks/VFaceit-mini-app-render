@@ -52,7 +52,7 @@
     if (!target || !target.closest) return;
 
     const navButton = target.closest('nav [data-tab]');
-    if (navButton && (navButton.dataset.tab === 'settings' || navButton.dataset.tab === 'lobby')) {
+    if (navButton && ['profile', 'settings', 'lobby'].includes(navButton.dataset.tab)) {
       if (showTab(navButton.dataset.tab)) {
         event.preventDefault();
         event.stopPropagation();
