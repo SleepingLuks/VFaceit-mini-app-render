@@ -31,6 +31,7 @@
   }
   let loading = false;
   let loaded = false;
+  let started = false;
   async function load(force = false) {
     if (loading || (!force && loaded)) return;
     const section = document.getElementById("vortex-player-match-history");
@@ -82,8 +83,10 @@
   }
   function start() {
     mount();
+    if (started) return;
     const profile = document.getElementById("view-profile");
     if (!profile) return;
+    started = true;
     const observer = new MutationObserver(() => {
       if (!profile.hidden) load();
     });
