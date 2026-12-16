@@ -69,6 +69,8 @@ function card(p,status,cls){
 }
 function blanks(n){let s="";for(let i=0;i<Math.max(0,n);i++)s+='<div class="vl-player vl-empty-player"><span class="vl-avatar">＋</span><span class="vl-player-name">ОЖИДАНИЕ ИГРОКА</span><span class="vl-player-status">—</span></div>';return s;}
 function renderQueue(q){
+ $("[data-vl-cancel]",root).disabled=false;
+ $("[data-vl-cancel]",root).textContent="← ОТМЕНИТЬ ПОИСК";
  $("#vl-team-heading",root).textContent="ПРЕДВАРИТЕЛЬНОЕ РАСПРЕДЕЛЕНИЕ";
  const cfg=MODES[currentMode],players=Array.isArray(q?.found_players)?q.found_players:[];
  const a=players.filter((_,i)=>i%2===0).slice(0,cfg.team),b=players.filter((_,i)=>i%2===1).slice(0,cfg.team);
