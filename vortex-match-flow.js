@@ -56,9 +56,15 @@ function shell(){
  '<div class="vl-teams"><section class="vl-team vl-ct"><header><b>КТ</b><span id="vl-ct-count">0 / '+cfg.team+'</span></header><div id="vl-ct-players" class="vl-player-list"></div></section>'+
  '<section class="vl-team vl-t"><header><b>Т</b><span id="vl-t-count">0 / '+cfg.team+'</span></header><div id="vl-t-players" class="vl-player-list"></div></section></div>'+
  '<div class="vl-ready-state"><span class="vl-ready-dot"></span><div><strong id="vl-ready-title">ОЖИДАНИЕ ИГРОКОВ</strong><small id="vl-ready-copy">Кнопка готовности появится, когда сервер найдёт матч.</small></div></div>'+
- '<button class="vl-ready-button" id="vl-ready-button" type="button" disabled>ГОТОВ</button><p class="vl-footnote">Игроки и готовность синхронизируются с сервером VORTEX.</p><div class="vl-error" id="vl-error" role="alert" hidden></div>';
+ '<button class="vl-ready-button" id="vl-ready-button" type="button" disabled>ГОТОВ</button>'+
+ '<section id="vl-room-card" class="vl-room-card" hidden><small>КОМНАТА BLOCK STRIKE</small><strong>ПАРОЛЬ КОМНАТЫ</strong><div><b id="vl-room-password">----</b><button id="vl-copy-room-password" type="button">КОПИРОВАТЬ</button></div><p id="vl-room-note">Пароль создан сервером VORTEX.</p></section>'+
+ '<section id="vl-report-card" class="vl-report-card" hidden><small>ПОСЛЕ ЗАВЕРШЕНИЯ ИГРЫ</small><strong id="vl-report-title">ОТЧЁТ МАТЧА</strong><p id="vl-report-copy">Прикрепи скриншот итогового экрана матча.</p><input id="vl-report-file" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="vl-report-button" type="button">ВЫБРАТЬ СКРИНШОТ И ОТПРАВИТЬ</button></section>'+
+ '<p class="vl-footnote">Игроки и готовность синхронизируются с сервером VORTEX.</p><div class="vl-error" id="vl-error" role="alert" hidden></div>';
  $("[data-vl-cancel]",root).addEventListener("click",leaveQueue);
  $("#vl-ready-button",root).addEventListener("click",acceptOffer);
+ $("#vl-copy-room-password",root).addEventListener("click",async()=>{const value=$("#vl-room-password",root)?.textContent||"";try{await navigator.clipboard.writeText(value);$("#vl-copy-room-password",root).textContent="СКОПИРОВАНО";}catch(_){error("Не удалось скопировать пароль. Выдели его вручную.");}});
+ $("#vl-report-button",root).addEventListener("click",()=>$("#vl-report-file",root).click());
+ $("#vl-report-file",root).addEventListener("change",submitMatchReport);
 }
 function refreshModeCounts(){
  if(!window.Telegram?.WebApp?.initData)return;
@@ -101,6 +107,10 @@ function renderQueue(q){
  $("#vl-ready-button",root).disabled=true;$("#vl-ready-button",root).textContent="ГОТОВ";
 }
 function renderOffer(o){
+ const roomCard=$("#vl-room-card",root),roomPassword=$("#vl-room-password",root),roomNote=$("#vl-room-note",root);
+ if(roomCard){roomCard.hidden=!Boolean(o.room?.password);if(o.room?.password){roomPassword.textContent=String(o.room.password);roomNote.textContent=o.room.map?("Карта: "+o.room.map):"Пароль комнаты создан сервером VORTEX.";}}
+ const reportCard=$("#vl-report-card",root);
+ if(reportCard){reportCard.hidden=false;refreshReportStatus(o.match_id);}
  $("#vl-team-heading",root).textContent="КОМАНДЫ МАТЧА";
  $("[data-vl-cancel]",root).disabled=true;
  $("[data-vl-cancel]",root).textContent="МАТЧ НАЙДЕН";
@@ -132,6 +142,33 @@ function renderOffer(o){
    button.insertAdjacentElement("afterend",open);
   }
  }
+}
+async function refreshReportStatus(matchId){
+ const card=$("#vl-report-card",root),button=$("#vl-report-button",root),title=$("#vl-report-title",root),copy=$("#vl-report-copy",root);
+ if(!card||!matchId)return;
+ try{
+  const status=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/reports/status");
+  if(status.already_sent){title.textContent="ОТЧЁТ ПОЛУЧЕН";copy.textContent="Скриншот принят сервером. Следующий поиск доступен.";button.disabled=true;button.textContent="ОТЧЁТ ОТПРАВЛЕН";return;}
+  if(!status.is_captain){title.textContent="ОТЧЁТ МАТЧА";copy.textContent="Скриншот отправляет капитан вашей команды.";button.disabled=true;button.textContent="ОЖИДАНИЕ ОТЧЁТА КАПИТАНА";return;}
+  title.textContent="ОТЧЁТ МАТЧА";copy.textContent="После игры прикрепи скриншот итогового экрана. Без принятого отчёта следующий матч не начнётся.";button.disabled=false;button.textContent="ВЫБРАТЬ СКРИНШОТ И ОТПРАВИТЬ";
+ }catch(e){title.textContent="ОТЧЁТ МАТЧА";copy.textContent="Статус отчёта пока недоступен. Повтори проверку позже.";button.disabled=true;}
+}
+async function submitMatchReport(){
+ const input=$("#vl-report-file",root),file=input?.files?.[0],button=$("#vl-report-button",root);
+ if(!file||!currentOffer?.match_id)return;
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)){error("Нужен скриншот PNG, JPG или WEBP.");input.value="";return;}
+ if(file.size>10*1024*1024){error("Скриншот должен быть не больше 10 МБ.");input.value="";return;}
+ button.disabled=true;button.textContent="ОТПРАВЛЯЕМ ОТЧЁТ…";clearError();
+ try{
+  const form=new FormData();form.append("image",file,file.name||"match-report.png");
+  const response=await fetch(base()+"/api/v1/matches/"+encodeURIComponent(currentOffer.match_id)+"/reports/ai",{method:"POST",headers:headers(false),body:form,cache:"no-store"});
+  let data={};try{data=await response.json();}catch(_){}
+  if(!response.ok){const detail=data.detail||data.message||("Ошибка сервера ("+response.status+")");throw new Error(typeof detail==="string"?detail:JSON.stringify(detail));}
+  $("#vl-report-title",root).textContent="ОТЧЁТ ПОЛУЧЕН";
+  $("#vl-report-copy",root).textContent=data.manual_review_required?"Скриншот принят. Результат ожидает ручной проверки.":"Скриншот принят сервером. Следующий поиск теперь доступен.";
+  button.textContent="ОТЧЁТ ОТПРАВЛЕН";button.disabled=true;input.value="";
+  await poll();
+ }catch(e){error(e.message||"Не удалось отправить отчёт.");button.disabled=false;button.textContent="ПОВТОРИТЬ ОТПРАВКУ";}
 }
 async function acceptOffer(){
  if(busy||!currentOffer?.match_id)return;busy=true;clearError();
