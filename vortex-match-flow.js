@@ -163,13 +163,15 @@ async function submitMatchReport(){
  }
  button.disabled=true;button.textContent="ИИ АНАЛИЗИРУЕТ "+files.length+" СКРИНШОТ"+(files.length===1?"…":"А…");clearError();
  try{
-  const form=new FormData();form.append("image",files[0],files[0].name||"match-report-1.png");
-  if(files[1])form.append("image2",files[1],files[1].name||"match-report-2.png");
+  const form=new FormData();form.append("screenshot_count",String(files.length));
+  files.forEach((file,index)=>form.append("image",file,file.name||("match-report-"+(index+1)+".png")));
   const response=await fetch(base()+"/api/v1/matches/"+encodeURIComponent(currentOffer.match_id)+"/reports/ai",{method:"POST",headers:headers(false),body:form,cache:"no-store"});
   let data={};try{data=await response.json();}catch(_){}
   if(!response.ok){const detail=data.detail||data.message||("Ошибка сервера ("+response.status+")");throw new Error(typeof detail==="string"?detail:JSON.stringify(detail));}
+  const received=Number(data.screenshots_received??0),analyzed=Number(data.screenshots_analyzed??data.ai_result?.screenshots_analyzed??0);
+  if(received!==files.length||analyzed!==files.length)throw new Error("Сервер обработал "+analyzed+" из "+files.length+" выбранных скриншотов. Отчёт не считается успешно принятым — отправь оба изображения повторно.");
   $("#vl-report-title",root).textContent="ОТЧЁТ ПОЛУЧЕН";
-  $("#vl-report-copy",root).textContent=data.manual_review_required?"ИИ объединил скриншоты. Есть неуверенные или противоречивые данные — отчёт ожидает проверки.":"ИИ обработал "+(data.ai_result?.screenshots_analyzed||files.length)+" скриншот(а). Отчёт сохранён.";
+  $("#vl-report-copy",root).textContent=data.manual_review_required?"ИИ объединил оба скриншота. Есть неуверенные или противоречивые данные — отчёт ожидает проверки.":"ИИ объединил "+analyzed+" скриншота в один отчёт. Отчёт сохранён.";
   button.textContent="ОТЧЁТ ОТПРАВЛЕН";button.disabled=true;input.value="";
   await poll();
  }catch(e){error(e.message||"Не удалось отправить отчёт.");button.disabled=false;button.textContent="ПОВТОРИТЬ ОТПРАВКУ";}
