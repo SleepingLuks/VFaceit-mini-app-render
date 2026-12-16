@@ -44,3 +44,5 @@
 .vl-footnote{margin:12px 0 0;color:#6f687d;font-size:8px;text-align:center;letter-spacing:.4px}
 .vl-error{margin-top:12px;padding:11px;border:1px solid #754052;border-radius:10px;background:#2a1c29;color:#ffb4c2;font-size:10px;line-height:1.5}
 @media(max-width:370px){.vl-team{padding:8px}.vl-player{gap:5px;padding:6px 5px}.vl-player-name{font-size:8px}.vl-player-status{font-size:6px}.vl-heading h2{font-size:27px}}
+
+.vortex-mode-queue-count{display:block;margin-top:8px;color:#bda5e8;font-size:9px;font-weight:800;letter-spacing:.04em}
