@@ -144,7 +144,7 @@
   }
 
 
-  const ACTIVE_TAB_KEY = 'vortex_last_active_tab_v1';
+  const ACTIVE_TAB_KEY = 'vortex_last_user_tab_v2';
   const VALID_TABS = ['profile', 'lobby', 'rating', 'shop', 'support', 'rules', 'tournaments', 'news', 'settings'];
 
   function saveSelectedTab(tab) {
@@ -156,7 +156,7 @@
   document.addEventListener('click', function (event) {
     const button = event.target && event.target.closest
       ? event.target.closest('nav [data-tab]') : null;
-    if (button) saveSelectedTab(button.dataset.tab);
+    if (button && event.isTrusted) saveSelectedTab(button.dataset.tab);
   }, true);
 
   function restoreLastActiveTab() {
@@ -173,9 +173,10 @@
   function initNavigationSync() {
     restoreSettingsNavigation();
     syncActiveNavigation();
-    // Restore after the app's own initial tab setup has completed.
+    // Restore only a tab previously selected by a real user click.
+    // Synthetic startup navigation must never overwrite the saved choice.
     window.addEventListener('load', function () {
-      window.setTimeout(restoreLastActiveTab, 250);
+      window.setTimeout(restoreLastActiveTab, 500);
     }, { once: true });
     const main = document.querySelector('main#wrap');
     if (main && !main.__vortexNavObserver) {
