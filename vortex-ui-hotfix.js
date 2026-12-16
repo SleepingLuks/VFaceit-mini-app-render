@@ -49,33 +49,6 @@
       return;
     }
 
-    const confirm = target.closest('#vortex-mode-confirm');
-    if (confirm) {
-      const lobby = document.getElementById('view-lobby');
-      const selectedCard = lobby && lobby.querySelector('[data-vortex-mode].selected');
-      const mode = window.VORTEX_SELECTED_MODE || selectedCard?.dataset.vortexMode;
-      const toast = document.getElementById('vortex-mode-toast');
-
-      if (!mode || !modeLabels[mode]) {
-        if (toast) {
-          toast.textContent = 'Сначала выбери режим';
-          toast.classList.add('show');
-          window.setTimeout(function () { toast.classList.remove('show'); }, 2200);
-        }
-      } else {
-        window.VORTEX_SELECTED_MODE = mode;
-        const title = document.getElementById('match-lobby-title');
-        const selected = document.getElementById('match-selected-mode');
-        if (title) title.textContent = 'ТВОЯ КОМАНДА';
-        if (selected) selected.textContent = modeLabels[mode];
-        showTab('matches');
-      }
-
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-
     const backButton = target.closest('#match-mode-back');
     if (backButton) {
       showTab('lobby');
