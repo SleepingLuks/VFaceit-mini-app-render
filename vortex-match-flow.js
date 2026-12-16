@@ -68,7 +68,7 @@ function refreshModeCounts(){
    const mode=card.dataset.vortexMode,count=counts.get(mode)||0;
    let label=$("[data-queue-count]",card);
    if(!label){label=document.createElement("small");label.className="vortex-mode-queue-count";label.dataset.queueCount="";card.appendChild(label);}
-   label.textContent="В очереди: "+count;
+   label.textContent="В очереди: "+count+" / "+(MODES[mode]?.total||0);
   });
  }).catch(()=>{});
 }
