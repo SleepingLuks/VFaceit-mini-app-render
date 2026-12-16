@@ -15,54 +15,8 @@
   function mount() {
     const nav = $("nav");
     const main = $("#wrap");
-    if (!nav || !main || $("#view-news")) return;
-    // Keep every original destination, including Settings, in the bottom bar.
-    // Keep the bottom navigation on one horizontally scrollable row.
-    // The app has eight core destinations; the News tab makes nine.
-    nav.style.setProperty("display", "flex", "important");
-    nav.style.setProperty("flex-direction", "row", "important");
-    nav.style.setProperty("flex-wrap", "nowrap", "important");
-    nav.style.setProperty("justify-content", "flex-start", "important");
-    nav.style.setProperty("overflow-x", "auto", "important");
-    nav.style.setProperty("overflow-y", "hidden", "important");
-    nav.style.setProperty("overscroll-behavior-x", "contain", "important");
-    nav.style.setProperty("-webkit-overflow-scrolling", "touch", "important");
-    nav.style.setProperty("scrollbar-width", "none", "important");
-    nav.style.setProperty("gap", "3px", "important");
-    nav.querySelectorAll(".navitem").forEach(item => {
-      item.style.setProperty("display", "flex", "important");
-      item.style.setProperty("flex", "0 0 58px", "important");
-      item.style.setProperty("width", "58px", "important");
-      item.style.setProperty("min-width", "58px", "important");
-      item.style.setProperty("max-width", "58px", "important");
-      item.style.setProperty("padding-left", "2px", "important");
-      item.style.setProperty("padding-right", "2px", "important");
-    });
-    // Keep Settings pinned to the right edge while the other destinations scroll.
-    const settingsButton = nav.querySelector('[data-tab="settings"]');
-    if (settingsButton) {
-      settingsButton.style.setProperty("position", "sticky", "important");
-      settingsButton.style.setProperty("right", "0", "important");
-      settingsButton.style.setProperty("z-index", "5", "important");
-      settingsButton.style.setProperty("background", "#211b32", "important");
-      settingsButton.style.setProperty("border-left", "1px solid rgba(190,160,255,.28)", "important");
-      settingsButton.style.setProperty("box-shadow", "-8px 0 12px rgba(12,9,22,.55)", "important");
-      settingsButton.style.setProperty("flex-shrink", "0", "important");
-    }
-    const button = document.createElement("button");
-    button.className = "navitem news-navitem";
-    button.type = "button";
-    button.dataset.tab = "news";
-    button.setAttribute("aria-label","Новости VORTEX");
-    button.title = "Новости VORTEX";
-    button.style.setProperty("flex", "0 0 58px", "important");
-    button.style.setProperty("width", "58px", "important");
-    button.style.setProperty("min-width", "58px", "important");
-    button.style.setProperty("max-width", "58px", "important");
-    button.innerHTML = '<i aria-hidden="true">✦</i><span class="nav-label">Новости</span>';
-    const tournaments = nav.querySelector('[data-tab="tournaments"]');
-    nav.insertBefore(button, tournaments || null);
-
+    const button = nav?.querySelector('[data-tab="news"]');
+    if (!nav || !main || !button || $("#view-news")) return;
     const view = document.createElement("section");
     view.id = "view-news";
     view.className = "view vortex-news-view";
@@ -96,30 +50,6 @@
     };
     button.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); openView(); });
 
-    // The Settings destination is a core screen; explicitly keep it reachable
-    // even if another navigation extension changes the active view.
-    const settingsView = $("#view-settings", main);
-    if (settingsButton && settingsView) {
-      // Keep Settings as the final, always-visible navigation destination.
-      nav.appendChild(settingsButton);
-      settingsButton.style.setProperty("display", "flex", "important");
-      settingsButton.style.setProperty("visibility", "visible", "important");
-      settingsButton.style.setProperty("opacity", "1", "important");
-      settingsButton.style.setProperty("position", "sticky", "important");
-      settingsButton.style.setProperty("right", "0", "important");
-      settingsButton.style.setProperty("z-index", "10", "important");
-      settingsButton.style.setProperty("background", "#211b32", "important");
-      settingsButton.style.setProperty("flex", "0 0 58px", "important");
-      settingsButton.style.setProperty("min-width", "58px", "important");
-      settingsButton.addEventListener("click", event => {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        document.querySelectorAll("#wrap > .view").forEach(el => { el.hidden = el !== settingsView; });
-        nav.querySelectorAll(".navitem").forEach(el => el.classList.toggle("active", el === settingsButton));
-        settingsView.hidden = false;
-        settingsView.scrollIntoView({block:"start",behavior:"smooth"});
-      }, true);
-    }
     function render() {
       $("#vx-news-count", view).textContent = items.length ? `${items.length} ПУБЛИКАЦИЙ` : "ПОКА НЕТ ПУБЛИКАЦИЙ";
       $("#vx-news-create", view).hidden = !admin;
@@ -206,8 +136,8 @@
     $(".vx-news-close", view).addEventListener("click", () => closeModal(modal));
     $(".vx-news-cancel", view).addEventListener("click", () => closeModal(editor));
     [modal,editor].forEach(el => el.addEventListener("click", event => { if (event.target === el) closeModal(el); }));
-    $("#vx-news-prev", view).addEventListener("click", () => track.scrollBy({left:-Math.max(260,track.clientWidth*.82),behavior:"smooth"}));
-    $("#vx-news-next", view).addEventListener("click", () => track.scrollBy({left:Math.max(260,track.clientWidth*.82),behavior:"smooth"}));
+    $("#vx-news-prev", view).hidden = true;
+    $("#vx-news-next", view).hidden = true;
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once:true});
   else mount();
