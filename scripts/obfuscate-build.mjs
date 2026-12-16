@@ -95,7 +95,7 @@ for (const file of jsFiles) {
   validateJs(source, relative, moduleMode);
 
   let result;
-  if (moduleMode || /(^|\\/)service-worker\.js$/.test(relative) || relative === "api-config.js") {
+  if (moduleMode || relative === "service-worker.js" || relative.endsWith("/service-worker.js") || relative === "api-config.js") {
     const minified = await minifyTerser(source, {
       module: moduleMode,
       compress: { passes: 1 },
