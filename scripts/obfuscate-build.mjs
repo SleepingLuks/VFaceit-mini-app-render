@@ -106,8 +106,8 @@ for (const file of jsFiles) {
     result = minified.code;
     if (relative.endsWith("service-worker.js")) {
       result = result
-        .replace(/vortex-static-v[\\w-]+/g, "vortex-static-v" + buildVersion)
-        .replace(/vortex-runtime-v[\\w-]+/g, "vortex-runtime-v" + buildVersion);
+        .replace(/vortex-static-v[0-9]+/g, "vortex-static-v" + buildVersion)
+        .replace(/vortex-runtime-v[0-9]+/g, "vortex-runtime-v" + buildVersion);
     }
     compactedJs++;
   } else {
