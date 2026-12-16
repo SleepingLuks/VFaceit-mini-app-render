@@ -3,5 +3,5 @@
 /* Center the level numeral vertically inside its ring. */
 #view-profile .ring .num,
 .player-profile-window .ring .num{
-  translate: 0 2px!important;
+  translate: 0 4px!important;
 }
