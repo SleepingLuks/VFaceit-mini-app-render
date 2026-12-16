@@ -13,3 +13,9 @@
 .vc-modal-submit{background:linear-gradient(110deg,#b9202c,#65121a);border-color:#e34a55;text-align:center}
 .vc-modal-submit.vc-danger{background:linear-gradient(110deg,#a51b27,#4c1016)}
 @media(max-width:480px){.vc-modal-backdrop{padding:9px;align-items:flex-end}.vc-modal{max-height:88vh;padding:15px;border-radius:15px}.vc-modal-footer{display:grid;grid-template-columns:1fr 1fr}.vc-modal-footer button{min-height:44px;text-align:center}}
+
+
+.vc-ai-field{display:grid;gap:7px;margin:13px 0;color:#aaa2bd;font-size:10px;font-weight:800;letter-spacing:.09em}
+.vc-ai-field .vc-input{width:100%;min-width:0;box-sizing:border-box}
+.vc-ai-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.vc-ai-actions .vc-btn{flex:1 1 130px;min-height:42px}
