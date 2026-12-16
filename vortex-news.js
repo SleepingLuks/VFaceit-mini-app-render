@@ -38,6 +38,17 @@
       item.style.setProperty("padding-left", "2px", "important");
       item.style.setProperty("padding-right", "2px", "important");
     });
+    // Keep Settings pinned to the right edge while the other destinations scroll.
+    const settingsButton = nav.querySelector('[data-tab="settings"]');
+    if (settingsButton) {
+      settingsButton.style.setProperty("position", "sticky", "important");
+      settingsButton.style.setProperty("right", "0", "important");
+      settingsButton.style.setProperty("z-index", "5", "important");
+      settingsButton.style.setProperty("background", "#211b32", "important");
+      settingsButton.style.setProperty("border-left", "1px solid rgba(190,160,255,.28)", "important");
+      settingsButton.style.setProperty("box-shadow", "-8px 0 12px rgba(12,9,22,.55)", "important");
+      settingsButton.style.setProperty("flex-shrink", "0", "important");
+    }
     const button = document.createElement("button");
     button.className = "navitem news-navitem";
     button.type = "button";
