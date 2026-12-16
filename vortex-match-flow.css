@@ -46,3 +46,52 @@
 @media(max-width:370px){.vl-team{padding:8px}.vl-player{gap:5px;padding:6px 5px}.vl-player-name{font-size:8px}.vl-player-status{font-size:6px}.vl-heading h2{font-size:27px}}
 
 .vortex-mode-queue-count{display:block;margin-top:8px;color:#bda5e8;font-size:9px;font-weight:800;letter-spacing:.04em}
+
+
+/* VORTEX: blend mode selection and live lobby into the Mini App canvas */
+#view-lobby.vortex-mode-screen{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+#view-lobby.vortex-mode-screen .vortex-mode-card{
+  background:linear-gradient(145deg,rgba(39,34,66,.96),rgba(29,25,50,.96))!important;
+  border-color:rgba(145,124,202,.28)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 22px rgba(10,7,24,.16)!important;
+}
+#view-lobby.vortex-mode-screen .vortex-mode-card.selected{
+  background:linear-gradient(145deg,rgba(72,51,111,.98),rgba(39,30,67,.98))!important;
+  border-color:rgba(180,145,255,.72)!important;
+  box-shadow:0 0 22px rgba(136,85,213,.16),inset 0 1px rgba(255,255,255,.06)!important;
+}
+#view-lobby.vortex-mode-screen .vortex-mode-footer{
+  background:linear-gradient(145deg,rgba(37,32,62,.97),rgba(27,24,47,.97))!important;
+  border-color:rgba(145,124,202,.25)!important;
+}
+#view-lobby.vortex-mode-screen .vortex-mode-toast{
+  background:linear-gradient(145deg,#30264b,#211b36)!important;
+}
+#view-lobby .vortex-live-room{
+  background:transparent!important;
+}
+#view-lobby .vl-back,
+#view-lobby .vl-status-card,
+#view-lobby .vl-team,
+#view-lobby .vl-ready-state,
+#view-lobby .vl-open-match{
+  background:linear-gradient(145deg,rgba(39,34,66,.97),rgba(29,25,50,.97))!important;
+  border-color:rgba(145,124,202,.27)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 22px rgba(10,7,24,.14)!important;
+}
+#view-lobby .vl-player{
+  background:rgba(68,57,99,.34)!important;
+  border-color:rgba(155,135,205,.18)!important;
+}
+#view-lobby .vl-empty-player{
+  background:transparent!important;
+}
+#view-lobby .vl-ready-state{
+  background:linear-gradient(145deg,rgba(45,37,72,.96),rgba(31,26,52,.96))!important;
+}
+#view-lobby .vl-error{
+  background:linear-gradient(145deg,rgba(75,42,65,.96),rgba(43,29,51,.96))!important;
+}
