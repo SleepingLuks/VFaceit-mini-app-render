@@ -5,3 +5,37 @@
 .player-profile-window .ring .num{
   translate: 0 4px!important;
 }
+
+/* Keep the level badge fixed when it is pressed; don't replay its entrance
+   animation or apply the browser's pressed-state movement. */
+#view-profile .ring,
+.player-profile-window .ring,
+#view-profile .ring:active,
+.player-profile-window .ring:active {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  transition: none !important;
+}
+#view-profile .ring .arc,
+.player-profile-window .ring .arc {
+  animation: none !important;
+}
+#view-profile .ringwrap,
+.player-profile-window .ringwrap {
+  width: 100% !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: center !important;
+}
+#view-profile .next,
+.player-profile-window .next {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+  white-space: normal !important;
+  line-height: 1.25 !important;
+}
