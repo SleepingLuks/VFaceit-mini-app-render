@@ -1,1 +1,1 @@
-import{createScene as e}from"./scene-core.js?v=20";export const id="cosmos",name="Космос",rarity="legendary";export const create=()=>e(id,name,rarity);export default{id:id,name:name,rarity:rarity,create:create,renderer:"2d"};
+import{createScene as e}from"./scene-core.js?v=21";export const id="cosmos",name="Космос",rarity="legendary";export const create=()=>e(id,name,rarity);export default{id:id,name:name,rarity:rarity,create:create,renderer:"2d"};
