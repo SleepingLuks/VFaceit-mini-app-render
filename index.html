@@ -170,3 +170,26 @@ nav #vortex-more-panel>.navitem.active{border-color:rgba(177,145,235,.35)!import
 main#wrap.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
 @media(max-width:390px){nav{width:calc(100% - 20px)!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important;padding:4px!important}nav>.navitem,nav>button.navitem{font-size:8px!important}nav>.navitem .nav-label{font-size:8px!important}main#wrap.wrap{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}}
 </style>
+
+<script id="vortex-profile-ring-replay-r26">
+(()=>{
+ const start=()=>{
+  const view=document.getElementById('view-profile');
+  if(!view)return;
+  let wasVisible=false;
+  const replay=()=>view.querySelectorAll('.ring .arc').forEach(arc=>{
+   arc.style.animation='none';
+   void arc.offsetWidth;
+   arc.style.animation='ring-appear .72s cubic-bezier(.2,.7,.2,1) both';
+  });
+  const check=()=>{
+   const visible=!view.hidden&&getComputedStyle(view).display!=='none'&&getComputedStyle(view).visibility!=='hidden'&&view.classList.contains('active');
+   if(visible&&!wasVisible)requestAnimationFrame(replay);
+   wasVisible=visible;
+  };
+  new MutationObserver(check).observe(view,{attributes:true,attributeFilter:['class','style','hidden']});
+  check();
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
