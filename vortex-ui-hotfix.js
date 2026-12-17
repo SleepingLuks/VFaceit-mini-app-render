@@ -167,8 +167,21 @@
     const button = document.querySelector('nav [data-tab="' + tab + '"]');
     const view = document.getElementById('view-' + tab);
     if (!button || !view) return;
-    // Use the real navigation handler so all existing view-specific setup runs.
-    button.click();
+    // Restore the visible view directly. Calling button.click() here also
+    // invokes the legacy app.js navigation handler and can trigger a second
+    // navigation based on its older saved state.
+    document.querySelectorAll('main#wrap .view').forEach(function (item) {
+      const active = item === view;
+      item.hidden = !active;
+      item.classList.toggle('active', active);
+    });
+    syncActiveNavigation();
+    if (tab === 'matches') {
+      const lobbyPage = document.getElementById('matches-lobby-page');
+      const historyPage = document.getElementById('matches-history-page');
+      if (lobbyPage) lobbyPage.hidden = false;
+      if (historyPage) historyPage.hidden = true;
+    }
   }
 
   function initNavigationSync() {
