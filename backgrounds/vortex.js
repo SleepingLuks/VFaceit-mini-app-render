@@ -1,1 +1,1 @@
-import{createScene as e}from"./scene-core.js?v=20";export const id="vortex",name="Вортекс",rarity="mythic";export const create=()=>e(id,name,rarity);export default{id:id,name:name,rarity:rarity,create:create,renderer:"2d"};
+import{createScene as e}from"./scene-core.js?v=25";export const id="vortex",name="Вортекс",rarity="mythic";export const create=()=>e(id,name,rarity);export default{id:id,name:name,rarity:rarity,create:create,renderer:"2d"};
