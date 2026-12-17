@@ -1,0 +1,1 @@
+import{createScene as e}from"./scene-core.js?v=21";export const id="meteor-shower",name="Метеоритный дождь",rarity="legendary";export const create=()=>e(id,name,rarity);export default{id:id,name:name,rarity:rarity,create:create,renderer:"2d"};
