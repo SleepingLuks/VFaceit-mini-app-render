@@ -51,15 +51,8 @@
     const target = event.target;
     if (!target || !target.closest) return;
 
-    const navButton = target.closest('nav [data-tab]');
-    if (navButton && ['profile', 'settings', 'lobby'].includes(navButton.dataset.tab)) {
-      if (showTab(navButton.dataset.tab)) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      return;
-    }
-
+    // Let the original app.js navigation handler process every tab so its
+    // internal active-index stays synchronized with the visible screen.
     const backButton = target.closest('#match-mode-back');
     if (backButton) {
       showTab('lobby');
@@ -165,23 +158,10 @@
     try { tab = localStorage.getItem(ACTIVE_TAB_KEY) || ''; } catch (_) {}
     if (!VALID_TABS.includes(tab)) return;
     const button = document.querySelector('nav [data-tab="' + tab + '"]');
-    const view = document.getElementById('view-' + tab);
-    if (!button || !view) return;
-    // Restore the visible view directly. Calling button.click() here also
-    // invokes the legacy app.js navigation handler and can trigger a second
-    // navigation based on its older saved state.
-    document.querySelectorAll('main#wrap .view').forEach(function (item) {
-      const active = item === view;
-      item.hidden = !active;
-      item.classList.toggle('active', active);
-    });
-    syncActiveNavigation();
-    if (tab === 'matches') {
-      const lobbyPage = document.getElementById('matches-lobby-page');
-      const historyPage = document.getElementById('matches-history-page');
-      if (lobbyPage) lobbyPage.hidden = false;
-      if (historyPage) historyPage.hidden = true;
-    }
+    if (!button) return;
+    // Use the app's own handler to update both the view and its internal
+    // active navigation index. Synthetic clicks are ignored by our save hook.
+    button.click();
   }
 
   function initNavigationSync() {
