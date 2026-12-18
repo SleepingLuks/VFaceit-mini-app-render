@@ -1,0 +1,14 @@
+{
+  "name": "vortex-faceit-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Development and browser-test tooling for the VORTEX FACEIT static frontend.",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "motion": "15.0.3"
+  }
+}
