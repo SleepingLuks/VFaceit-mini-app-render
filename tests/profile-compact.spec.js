@@ -21,6 +21,7 @@ const fixture = `
         ${Array.from({length:8},(_,i)=>'<button class="vortex-history-card" data-match-id="'+i+'">Match '+i+'</button>').join("")}
       </div>
     </section>
+    <section class="vortex-dna"><strong>VORTEX IDENTITY SYSTEM</strong><div>ТВОЙ ИГРОВОЙ DNA</div></section>
     <section class="profile-career-card">
       <div class="profile-career-top">ИГРОВОЙ ПУТЬ</div><div class="profile-career-track"><i></i></div>
       <div class="profile-career-stages"><div>8 сыграно</div><div>7 побед</div><div>88%</div></div>
@@ -42,6 +43,7 @@ const fixture = `
 
 test.beforeEach(async ({ page }) => {
   await page.setContent(fixture);
+  await page.addStyleTag({ path: "vortex-profile-dashboard.css" });
   await page.addScriptTag({ path: "vortex-profile-compact.js" });
   await page.addScriptTag({ path: "vortex-profile-dashboard.js" });
   await page.addScriptTag({ path: "vortex-profile-rating-switcher.js" });
@@ -102,4 +104,9 @@ test("defers the tournament iframe and respects reduced-motion preferences", asy
   await page.addStyleTag({ path: "vortex-performance.css" });
   const duration = await page.locator("#motion-check").evaluate(node => getComputedStyle(node).transitionDuration);
   expect(duration).toBe("1e-05s");
+});
+
+test("hides the experimental player DNA identity block", async ({ page }) => {
+  await expect(page.locator("#view-profile .vortex-dna")).toBeHidden();
+  await expect(page.locator("#view-profile .vortex-dna")).toHaveCSS("display", "none");
 });
