@@ -38,3 +38,6 @@
 #view-profile .vortex-dashboard-task-details>div{min-width:0;padding:9px 10px;border:1px solid rgba(151,124,202,.17);border-radius:11px;background:rgba(12,10,23,.24)}
 #view-profile .vortex-dashboard-task-details strong{font-size:10px}
 #view-profile .vortex-dashboard-task-details small{font-size:8px}
+
+/* Remove the experimental player identity / DNA block from the profile. */
+#view-profile .vortex-dna{display:none!important}
