@@ -4,6 +4,7 @@
   const INIT = () => window.Telegram?.WebApp?.initData || "";
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const num = v => Number.isFinite(Number(v)) ? Number(v) : 0;
+  const kdText = v => { const n = Number(v); return Number.isFinite(n) ? (Math.round(n * 100) / 100).toFixed(2).replace(/\\.?0+$/, "") : "—"; };
   const dateText = v => {
     if (!v) return "Дата не указана";
     const raw = String(v).replace(" ", "T");
