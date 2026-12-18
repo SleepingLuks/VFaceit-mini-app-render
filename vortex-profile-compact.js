@@ -50,7 +50,7 @@
     if (!list) return;
     const cards = [...list.querySelectorAll(".vortex-history-card")];
     const signature = cards.map(card => card.getAttribute("data-match-id") || "").join("|");
-    if (list.dataset.compactSignature === signature) return;
+    if (list.dataset.compactSignature === signature && (cards.length <= 3 || list.querySelector(".vortex-compact-more"))) return;
     list.dataset.compactSignature = signature;
     list.querySelectorAll(".vortex-compact-more").forEach(node => node.remove());
     cards.forEach((card, index) => { card.hidden = index >= 3; });
