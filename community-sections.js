@@ -125,7 +125,7 @@
       friendsCard.hidden = !isFriends;
       search.hidden = !isFriends;
       clansCard.hidden = !isClans;
-      if (clanRating) clanRating.hidden = !isClans || clanRating.dataset.loaded !== "true";
+      if (clanRating) clanRating.hidden = !isClans;
     };
     const titleNode = document.getElementById("players-page-title");
     if (titleNode) new MutationObserver(syncSocialSections).observe(titleNode, { childList: true, characterData: true, subtree: true });
