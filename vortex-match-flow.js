@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const MODES={
- "1v1":{title:"1 × 1",name:"ПОЕДИНОК",total:2,team:1,slot:0},
+ "1v1":{title:"1 × 1",name:"COMPACT",total:2,team:1,slot:0},
  "4v4":{title:"4 × 4",name:"BOMB",total:8,team:4,slot:1},
  "5v5":{title:"5 × 5",name:"BOMB",total:10,team:5,slot:1},
  "melee1v1":{title:"1 × 1",name:"MELEE",total:2,team:1,slot:0},
