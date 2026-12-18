@@ -3,6 +3,7 @@
 #vortex-player-match-history .vortex-history-head{margin-bottom:9px}
 #vortex-player-match-history .vortex-history-head h2{font-size:14px}
 #vortex-player-match-history .vortex-history-summary{display:block;margin:0 0 10px}
+#vortex-player-match-history .vortex-history-summary>.vortex-compact-primary,#vortex-player-match-history .vortex-history-summary>.vortex-compact-secondary{padding:0;border:0;background:none;text-align:left}
 #vortex-player-match-history .vortex-compact-primary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #vortex-player-match-history .vortex-compact-primary>div{padding:8px 3px}
 #vortex-player-match-history .vortex-compact-primary strong{font-size:16px}
