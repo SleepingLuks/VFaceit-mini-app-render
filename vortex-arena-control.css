@@ -1,0 +1,61 @@
+/* VORTEX ARENA CONTROL — home screen, scoped to the lobby */
+#view-lobby{background:radial-gradient(ellipse at 80% 4%,#39265d 0,transparent 32%),radial-gradient(ellipse at 5% 45%,#202c46 0,transparent 33%),#11101c!important;color:#f6f2ff!important}
+#vortex-arena-home{--vac-bg:#11101c;--vac-surface:#1b1929;--vac-surface2:#242039;--vac-line:#ffffff18;--vac-text:#f6f2ff;--vac-muted:#aaa4bc;--vac-violet:#a78bfa;--vac-ice:#80e4d0;--vac-amber:#f1c985;display:block;width:100%;max-width:680px;margin:0 auto;padding:4px 0 26px;color:var(--vac-text);font:14px/1.4 Inter,system-ui,sans-serif}
+#vortex-arena-home[hidden],#vortex-mode-picker[hidden]{display:none!important}
+#vortex-arena-home button{font:inherit;color:inherit;cursor:pointer}
+#vortex-arena-home .vac-top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 25px}
+#vortex-arena-home .vac-brand{display:flex;gap:10px;align-items:center}
+#vortex-arena-home .vac-symbol{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#bca6ff,#6445b8 55%,#28203f);display:grid;place-items:center;position:relative;box-shadow:0 0 28px #9770ff55}
+#vortex-arena-home .vac-symbol:before{content:"";width:19px;height:19px;border:3px solid #171326;border-left-color:transparent;border-radius:50%;transform:rotate(-35deg)}
+#vortex-arena-home .vac-brand b{font-size:13px;letter-spacing:2.4px}
+#vortex-arena-home .vac-brand small{display:block;font-size:9px;letter-spacing:2px;color:var(--vac-muted)}
+#vortex-arena-home .vac-season{font-size:9px;color:#c8c0d9;border:1px solid var(--vac-line);padding:7px 9px;border-radius:8px;letter-spacing:.8px}
+#vortex-arena-home .vac-kicker{font-size:9px;letter-spacing:2.3px;color:var(--vac-ice);font-weight:850}
+#vortex-arena-home .vac-hero{position:relative;min-height:245px;padding:22px 20px;border:1px solid #b69aff38;border-radius:25px;background:linear-gradient(120deg,#29213f 0%,#1b1a2c 55%,#172630 100%);overflow:hidden}
+#vortex-arena-home .vac-hero:after{content:"";position:absolute;width:255px;height:255px;border:1px solid #bba2ff33;border-radius:50%;right:-72px;top:14px;box-shadow:0 0 0 16px #a78bfa08,0 0 0 34px #a78bfa07,0 0 65px #a78bfa1c;pointer-events:none}
+#vortex-arena-home .vac-orbit{position:absolute;width:185px;height:185px;right:-35px;top:47px;border:2px dashed #a78bfa77;border-radius:50%;transform:rotate(-24deg);pointer-events:none}
+#vortex-arena-home .vac-orbit:before{content:"";position:absolute;width:12px;height:12px;background:var(--vac-ice);border-radius:50%;top:17px;left:27px;box-shadow:0 0 18px var(--vac-ice)}
+#vortex-arena-home .vac-hero h1{font-size:34px;line-height:.98;letter-spacing:-1.7px;margin:13px 0 9px;max-width:250px;position:relative;z-index:1;color:var(--vac-text)}
+#vortex-arena-home .vac-hero p{max-width:235px;color:#c1bad1;font-size:11px;position:relative;z-index:1;margin:0 0 19px}
+#vortex-arena-home .vac-actions{display:flex;gap:8px;position:relative;z-index:1;flex-wrap:wrap}
+#vortex-arena-home .vac-btn-main,#vortex-arena-home .vac-btn-quiet{border-radius:11px;padding:11px 13px;font-size:10px;font-weight:850}
+#vortex-arena-home .vac-btn-main{border:0;background:var(--vac-ice);color:#10201f}
+#vortex-arena-home .vac-btn-quiet{background:#ffffff0d;border:1px solid #ffffff22;color:var(--vac-text)}
+#vortex-arena-home .vac-quickstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 27px}
+#vortex-arena-home .vac-stat{padding:11px 12px;border-left:2px solid #9c7bea;background:linear-gradient(90deg,#a78bfa12,transparent)}
+#vortex-arena-home .vac-stat b{display:block;font-size:16px;letter-spacing:-.5px}
+#vortex-arena-home .vac-stat small{font-size:8px;color:var(--vac-muted);letter-spacing:.2px}
+#vortex-arena-home .vac-sectionline{display:flex;justify-content:space-between;align-items:center;margin:0 1px 13px}
+#vortex-arena-home .vac-sectionline h2{font-size:18px;letter-spacing:-.6px;margin:0;color:var(--vac-text)}
+#vortex-arena-home .vac-live-label{font-size:8px;color:var(--vac-ice);letter-spacing:1.1px;font-weight:850}
+#vortex-arena-home .vac-live-label:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--vac-ice);margin:0 6px 1px 0;box-shadow:0 0 9px var(--vac-ice)}
+#vortex-arena-home .vac-feature{position:relative;border-radius:20px;padding:16px;border:1px solid #a78bfa3d;background:linear-gradient(110deg,#28213e,#1c1b2d);overflow:hidden;margin-bottom:11px}
+#vortex-arena-home .vac-feature:after{content:attr(data-index);position:absolute;right:8px;top:-21px;font-size:100px;font-weight:1000;color:#ffffff07;letter-spacing:-9px;pointer-events:none}
+#vortex-arena-home .vac-featuretop{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;gap:8px}
+#vortex-arena-home .vac-tag{font-size:8px;font-weight:850;letter-spacing:1px;color:#d7caff;background:#a78bfa20;border:1px solid #a78bfa45;border-radius:6px;padding:5px 7px}
+#vortex-arena-home .vac-time{font-size:8px;color:var(--vac-muted);text-align:right}
+#vortex-arena-home .vac-featuregrid{display:grid;grid-template-columns:1fr 108px;gap:10px;align-items:center;margin-top:14px;position:relative;z-index:1}
+#vortex-arena-home .vac-feature h3{font-size:23px;line-height:1.03;margin:0 0 6px;letter-spacing:-1px;color:var(--vac-text)}
+#vortex-arena-home .vac-feature p{font-size:10px;color:var(--vac-muted);margin:0}
+#vortex-arena-home .vac-ring{width:103px;height:103px;border-radius:50%;border:1px solid #a78bfa55;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#a78bfa1a 0 40%,transparent 41%)}
+#vortex-arena-home .vac-ring:before,#vortex-arena-home .vac-ring:after{content:"";position:absolute;border:1px solid #a78bfa55;border-radius:50%;inset:10px;transform:rotate(35deg) scaleX(.55)}
+#vortex-arena-home .vac-ring:after{inset:20px;transform:rotate(-35deg) scaleX(.55);border-color:#80e4d077}
+#vortex-arena-home .vac-ring b{font-size:17px}
+#vortex-arena-home .vac-featurebottom{display:flex;justify-content:space-between;align-items:center;margin-top:14px;position:relative;z-index:1;gap:8px}
+#vortex-arena-home .vac-smallcta{border:0;background:none;color:var(--vac-ice);font-size:9px;font-weight:850;text-align:right;padding:7px 0}
+#vortex-arena-home .vac-queuehead{display:flex;align-items:center;justify-content:space-between;margin:24px 1px 11px}
+#vortex-arena-home .vac-queuehead h2{font-size:18px;margin:0;color:var(--vac-text)}
+#vortex-arena-home .vac-viewall{border:0;background:none;color:#c1b1f3;font-size:9px}
+#vortex-arena-home .vac-eventlist{display:flex;flex-direction:column;gap:8px}
+#vortex-arena-home .vac-event{display:grid;grid-template-columns:56px 1fr auto;gap:11px;align-items:center;padding:10px;border-radius:15px;background:#ffffff07;border:1px solid var(--vac-line)}
+#vortex-arena-home .vac-eventicon{height:54px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#4a3d69,#202538);position:relative;overflow:hidden}
+#vortex-arena-home .vac-eventicon:before{content:"";width:26px;height:26px;border:1px solid #c9b6ff77;border-radius:50%;box-shadow:0 0 0 7px #a78bfa12,0 0 0 14px #a78bfa0a}
+#vortex-arena-home .vac-eventicon span{position:absolute;font-size:8px;font-weight:900;letter-spacing:1px}
+#vortex-arena-home .vac-eventinfo b{display:block;font-size:11px;color:var(--vac-text)}
+#vortex-arena-home .vac-eventinfo small{display:block;color:var(--vac-muted);font-size:8px;margin-top:3px}
+#vortex-arena-home .vac-eventcount{text-align:right}
+#vortex-arena-home .vac-eventcount b{display:block;font-size:10px}
+#vortex-arena-home .vac-eventcount small{font-size:7px;color:var(--vac-muted)}
+#vortex-arena-home .vac-eventcount button{display:block;border:1px solid #a78bfa55;color:#d7caff;background:#a78bfa12;border-radius:7px;padding:5px 8px;font-size:8px;margin-top:6px}
+#vortex-arena-home .vac-create{width:100%;margin-top:12px;padding:14px;border-radius:14px;border:1px dashed #80e4d077;background:#80e4d009;color:var(--vac-ice);font-weight:850;font-size:10px;letter-spacing:.5px}
+@media(max-width:390px){#vortex-arena-home .vac-hero h1{font-size:31px}#vortex-arena-home .vac-featuregrid{grid-template-columns:1fr 88px}#vortex-arena-home .vac-ring{width:85px;height:85px}#vortex-arena-home .vac-stat{padding:9px 7px}#vortex-arena-home .vac-event{grid-template-columns:48px 1fr auto;gap:8px}}
