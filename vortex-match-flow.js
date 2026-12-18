@@ -82,14 +82,14 @@ function renderModeSelection(){
  '</div></section>'+
  '<p class="vortex-mode-footnote">Количество игроков в очереди обновляется автоматически.</p>';
  const picker=$("#vortex-mode-picker",selection),homeButton=$("#vortex-open-mode-picker",selection),searchButton=$("#vortex-start-search",selection);
- homeButton.addEventListener("click",()=>{picker.hidden=false;});
- $("#vortex-close-mode-picker",selection).addEventListener("click",()=>{picker.hidden=true;});
+ homeButton.addEventListener("click",()=>{selection.classList.add("is-picker-open");picker.hidden=false;selection.scrollIntoView({block:"start",behavior:"smooth"});});
+ $("#vortex-close-mode-picker",selection).addEventListener("click",()=>{picker.hidden=true;selection.classList.remove("is-picker-open");});
  selection.querySelectorAll("[data-vortex-mode]").forEach(button=>button.addEventListener("click",()=>{
   const mode=button.dataset.vortexMode,cfg=MODES[mode];if(!cfg)return;
   selection.dataset.selectedMode=mode;
   homeButton.innerHTML=esc(cfg.name)+' · '+esc(cfg.title)+' <span>⌄</span>';
   searchButton.disabled=false;
-  picker.hidden=true;
+  picker.hidden=true;selection.classList.remove("is-picker-open");
   selection.querySelectorAll(".vortex-mode-image-card").forEach(card=>card.classList.toggle("is-selected",card===button));
  }));
  searchButton.addEventListener("click",()=>{const mode=selection.dataset.selectedMode;if(mode)start(mode);});
