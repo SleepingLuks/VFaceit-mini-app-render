@@ -122,7 +122,21 @@
     const profile = document.getElementById("view-profile");
     if (!profile || profile.dataset.vortexHistoryObserver) return;
     profile.dataset.vortexHistoryObserver = "1";
-    const observer = new MutationObserver(() => { if (!profile.hidden) load(false); });
+    let wasVisible = !profile.hidden;
+    const observer = new MutationObserver(() => {
+      const isVisible = !profile.hidden;
+      if (!isVisible) {
+        // Invalidate the cached history while the profile is away so the next
+        // visit fetches matches completed since the previous visit.
+        if (wasVisible) loaded = false;
+        wasVisible = false;
+        return;
+      }
+      if (!wasVisible) {
+        wasVisible = true;
+        load(false);
+      }
+    });
     observer.observe(profile,{attributes:true,attributeFilter:["hidden","class","style"]});
     if (!profile.hidden) load(false);
   }
