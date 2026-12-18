@@ -41,3 +41,6 @@
 
 /* Remove the experimental player identity / DNA block from the profile. */
 #view-profile .vortex-dna{display:none!important}
+
+/* The user no longer wants the Titles & Achievements block in the profile. */
+#view-profile .profile-extra-section:has(.profile-honors-grid){display:none!important}
