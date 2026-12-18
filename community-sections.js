@@ -37,10 +37,7 @@
     const cards = document.createElement("div");
     cards.className = "community-section-grid";
     cards.append(
-      makeCard("friends", "◎", "ДРУЗЬЯ", "Поиск игроков, друзья и заявки", "ОТКРЫТЬ РАЗДЕЛ"),
-      makeCard("clans", "⬡", "КЛАНЫ", "Состав, сообщества и рейтинг кланов", "ОТКРЫТЬ РАЗДЕЛ"),
-      makeCard("leaderboard", "♛", "ЛИДЕРБОРД", "Личные рейтинги по режимам", "ТОП ИГРОКОВ"),
-      makeCard("championship", "✦", "VORTEX CHAMPIONSHIP", "Чемпионы и архив сезонов", "ИТОГИ СЕЗОНА")
+      makeCard("friends", "◎", "СООБЩЕСТВО", "Друзья и входящие или исходящие заявки", "ОТКРЫТЬ")
     );
     hub.append(hero, cards);
 
@@ -52,36 +49,15 @@
     const friendsFoot = friendsCard.querySelector(".players-preview-foot");
     if (friendsFoot) friendsFoot.textContent = "Быстрый список друзей · заявки и управление внутри раздела";
 
-    socialPage.insertBefore(search, placeholder);
-    socialPage.insertBefore(clansCard, placeholder);
-    if (clanRating) socialPage.insertBefore(clanRating, placeholder);
-    clansCard.querySelector(".players-preview-head strong").textContent = "МОЙ КЛАН И СООБЩЕСТВА";
-    const clansFoot = clansCard.querySelector(".players-preview-foot");
-    if (clansFoot) clansFoot.textContent = "Состав, поиск кланов и клановый рейтинг";
+    // The Community destination contains only the friends list and friend requests.
+    // Keep legacy search, clan and competitive DOM nodes in the hidden legacy container
+    // so their existing loaders/handlers are not destroyed.
+    search.hidden = true;
+    clansCard.hidden = true;
+    if (clanRating) clanRating.hidden = true;
 
-    // A separate container for the two competitive sections.
-    more.replaceChildren();
-    const makeScreen = (id, heading, subtitle) => {
-      const section = document.createElement("section");
-      section.className = "community-detail-screen";
-      section.id = id;
-      const back = document.createElement("button");
-      back.type = "button";
-      back.className = "manage-button secondary community-back";
-      back.textContent = "← СООБЩЕСТВО";
-      back.addEventListener("click", showHub);
-      const title = document.createElement("div");
-      title.className = "community-detail-heading";
-      title.innerHTML = '<div class="eyebrow">VORTEX FACEIT · COMMUNITY</div><h2>' + heading + '</h2><p>' + subtitle + '</p>';
-      section.append(back, title);
-      return section;
-    };
-    const leaderboardScreen = makeScreen("community-leaderboard-screen", "ЛИДЕРБОРД", "Личные рейтинги игроков по каждому режиму.");
-    const championshipScreen = makeScreen("community-championship-screen", "VORTEX CHAMPIONSHIP", "История сезонов, чемпионы и лучшие результаты.");
-    if (leaderboardTitle) leaderboardScreen.append(leaderboardTitle);
-    leaderboardScreen.append(leaderboard);
-    championshipScreen.append(seasonEntry, seasonPanel);
-    more.append(leaderboardScreen, championshipScreen);
+    // Competitive pages remain in the hidden legacy container and are not exposed
+    // from the Community destination.
 
     function showHub() {
       more.hidden = true;
@@ -111,7 +87,7 @@
       });
     });
 
-    // The existing back action returns to the new four-section landing page.
+    // The existing back action returns to the Community landing page.
     document.getElementById("players-back")?.addEventListener("click", () => {
       more.hidden = true;
       hub.hidden = false;
@@ -123,9 +99,9 @@
       const isFriends = title.includes("ДРУЗ");
       const isClans = title.includes("КЛАН");
       friendsCard.hidden = !isFriends;
-      search.hidden = !isFriends;
-      clansCard.hidden = !isClans;
-      if (clanRating) clanRating.hidden = !isClans;
+      search.hidden = true;
+      clansCard.hidden = true;
+      if (clanRating) clanRating.hidden = true;
     };
     const titleNode = document.getElementById("players-page-title");
     if (titleNode) new MutationObserver(syncSocialSections).observe(titleNode, { childList: true, characterData: true, subtree: true });
