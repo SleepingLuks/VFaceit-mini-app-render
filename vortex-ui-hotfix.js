@@ -94,48 +94,6 @@
     panel.id = 'vortex-more-panel';
     panel.hidden = true;
     panel.setAttribute('aria-label', 'Дополнительные разделы');
-    const communityItems = [
-      ['search', '⌕', 'Поиск игрока'],
-      ['clans', '♧', 'Кланы'],
-      ['leaderboard', '♜', 'Лидерборд'],
-      ['clan-rating', '◈', 'Клановый рейтинг'],
-      ['championship', '✦', 'VORTEX Championship']
-    ];
-    const communityHeading = document.createElement('div');
-    communityHeading.textContent = 'СООБЩЕСТВО';
-    communityHeading.style.cssText = 'grid-column:1/-1;padding:3px 5px 0;color:#b99cf5;font-size:9px;font-weight:900;letter-spacing:.16em';
-    panel.appendChild(communityHeading);
-    communityItems.forEach(function (item) {
-      const entry = document.createElement('button');
-      entry.type = 'button';
-      entry.className = 'navitem';
-      entry.dataset.vortexCommunityTarget = item[0];
-      entry.innerHTML = '<i aria-hidden="true">' + item[1] + '</i><span class="nav-label">' + item[2] + '</span>';
-      entry.addEventListener('click', function () {
-        const ratingButton = document.querySelector('nav [data-tab="rating"]');
-        if (ratingButton) ratingButton.click();
-        const friendsHub = document.getElementById('players-hub');
-        const moreHub = document.getElementById('players-more-hub');
-        const friendsSubpage = document.getElementById('players-subpage');
-        if (!friendsHub || !moreHub) return;
-        friendsHub.hidden = true;
-        if (friendsSubpage) friendsSubpage.hidden = true;
-        moreHub.hidden = false;
-        more.classList.add('active');
-        const targets = {
-          search: 'vortex-community-search',
-          clans: 'players-clans-card',
-          leaderboard: 'leaderboard-controls',
-          'clan-rating': 'clan-rating-panel',
-          championship: 'vortex-season-entry'
-        };
-        const targetNode = document.getElementById(targets[item[0]]);
-        if (targetNode) window.setTimeout(function () {
-          targetNode.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 60);
-      });
-      panel.appendChild(entry);
-    });
     const projectHeading = document.createElement('div');
     projectHeading.textContent = 'ПРОЕКТ';
     projectHeading.style.cssText = 'grid-column:1/-1;padding:9px 5px 0;color:#b99cf5;font-size:9px;font-weight:900;letter-spacing:.16em';
