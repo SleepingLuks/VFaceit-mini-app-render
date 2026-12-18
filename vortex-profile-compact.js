@@ -48,8 +48,11 @@
   const enhanceMatches = section => {
     const list = section.querySelector(".vortex-history-list");
     if (!list) return;
-    list.querySelectorAll(".vortex-compact-more").forEach(node => node.remove());
     const cards = [...list.querySelectorAll(".vortex-history-card")];
+    const signature = cards.map(card => card.getAttribute("data-match-id") || "").join("|");
+    if (list.dataset.compactSignature === signature) return;
+    list.dataset.compactSignature = signature;
+    list.querySelectorAll(".vortex-compact-more").forEach(node => node.remove());
     cards.forEach((card, index) => { card.hidden = index >= 3; });
     if (cards.length <= 3) return;
     const more = document.createElement("button");
