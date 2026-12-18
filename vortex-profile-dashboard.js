@@ -1,0 +1,83 @@
+(() => {
+  "use strict";
+  const root = document.getElementById("view-profile");
+  if (!root || root.dataset.vortexDashboardCompact === "1") return;
+  root.dataset.vortexDashboardCompact = "1";
+
+  const makeToggle = (host, panel, label, count) => {
+    if (!host || !panel || host.querySelector(":scope > .vortex-dashboard-toggle")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "vortex-dashboard-toggle";
+    button.setAttribute("aria-expanded", "false");
+    button.innerHTML = '<span>' + label + (count ? ' <small>' + count + '</small>' : '') + '</span><b>＋</b>';
+    panel.hidden = true;
+    host.append(button);
+    host.append(panel);
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      panel.hidden = !open;
+      button.querySelector("b").textContent = open ? "−" : "＋";
+    });
+  };
+
+  const compactHonors = () => {
+    root.querySelectorAll(".profile-honors-grid").forEach(grid => {
+      const cards = [...grid.children];
+      if (cards.length <= 2 || grid.dataset.compact === "1") return;
+      const wrap = document.createElement("div");
+      wrap.className = "vortex-dashboard-hidden-honors";
+      cards.slice(2).forEach(card => wrap.append(card));
+      cards.slice(2).forEach(card => { card.hidden = true; });
+      const host = grid.parentElement;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "vortex-dashboard-toggle";
+      button.setAttribute("aria-expanded", "false");
+      button.innerHTML = '<span>Все достижения <small>' + cards.length + '</small></span><b>＋</b>';
+      grid.after(button, wrap);
+      wrap.hidden = true;
+      button.addEventListener("click", () => {
+        const open = button.getAttribute("aria-expanded") !== "true";
+        button.setAttribute("aria-expanded", String(open));
+        wrap.hidden = !open;
+        cards.slice(2).forEach(card => { card.hidden = !open; });
+        button.querySelector("b").textContent = open ? "−" : "＋";
+      });
+      grid.dataset.compact = "1";
+    });
+  };
+
+  const compactCareer = () => {
+    root.querySelectorAll(".profile-career-card").forEach(card => {
+      const stages = card.querySelector(".profile-career-stages");
+      if (!stages || card.dataset.compact === "1") return;
+      makeToggle(card, stages, "Детали игрового пути", stages.children.length);
+      card.dataset.compact = "1";
+    });
+  };
+
+  const compactElo = () => {
+    root.querySelectorAll("#profile-elo-trend").forEach(card => {
+      const chart = card.querySelector("#profile-elo-chart");
+      const insights = card.querySelector(".profile-elo-insights");
+      if (!chart || card.dataset.compact === "1") return;
+      const panel = document.createElement("div");
+      panel.className = "vortex-dashboard-elo-details";
+      panel.append(chart);
+      if (insights) panel.append(insights);
+      makeToggle(card, panel, "Подробная динамика ELO", insights?.children.length || 0);
+      card.dataset.compact = "1";
+    });
+  };
+
+  const compact = () => {
+    compactHonors();
+    compactCareer();
+    compactElo();
+  };
+  const observer = new MutationObserver(compact);
+  observer.observe(root, { childList: true, subtree: true });
+  compact();
+})();
