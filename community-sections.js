@@ -48,14 +48,16 @@
     const socialTitle = socialPage.querySelector("#players-page-title")?.closest(".section-title");
     if (socialTitle) socialTitle.insertAdjacentElement("afterend", friendsCard);
     else socialPage.insertBefore(friendsCard, placeholder);
-    friendsCard.querySelector(".players-preview-head strong").textContent = "МОИ ДРУЗЬЯ";
+    const friendsHeading = friendsCard.querySelector(".players-preview-head strong");
+    if (friendsHeading) friendsHeading.textContent = "МОИ ДРУЗЬЯ";
     const friendsFoot = friendsCard.querySelector(".players-preview-foot");
     if (friendsFoot) friendsFoot.textContent = "Быстрый список друзей · заявки и управление внутри раздела";
 
     socialPage.insertBefore(search, placeholder);
     socialPage.insertBefore(clansCard, placeholder);
     if (clanRating) socialPage.insertBefore(clanRating, placeholder);
-    clansCard.querySelector(".players-preview-head strong").textContent = "МОЙ КЛАН И СООБЩЕСТВА";
+    const clansHeading = clansCard.querySelector(".players-preview-head strong");
+    if (clansHeading) clansHeading.textContent = "МОЙ КЛАН И СООБЩЕСТВА";
     const clansFoot = clansCard.querySelector(".players-preview-foot");
     if (clansFoot) clansFoot.textContent = "Состав, поиск кланов и клановый рейтинг";
 
