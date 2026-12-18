@@ -46,8 +46,10 @@
       button.setAttribute("aria-selected", String(index === active));
       button.setAttribute("aria-label", "Выбрать режим " + name);
       button.innerHTML = '<span class="vortex-rating-mode-icon" aria-hidden="true">' + modeIcon(name) + '</span><span class="vortex-rating-mode-copy"><strong></strong><small></small></span>';
-      button.querySelector("strong").textContent = name;
-      button.querySelector("small").textContent = eloValue(row) + " ELO";
+      const strong = button.querySelector("strong");
+      if (strong) strong.textContent = name;
+      const small = button.querySelector("small");
+      if (small) small.textContent = eloValue(row) + " ELO";
       button.addEventListener("click", () => select(index, true));
       buttons.push(button);
       rail.append(button);
