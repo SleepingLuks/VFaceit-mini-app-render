@@ -1,5 +1,6 @@
 /* VORTEX FACEIT Community — four clear destinations, violet glass surfaces. */
 #view-rating #players-hub{display:block}
+#view-rating #players-hub[hidden],#view-rating #players-more-hub[hidden],#view-rating #players-subpage[hidden]{display:none!important}
 #view-rating .community-hero{margin:4px 0 20px;padding:8px 2px 2px}
 #view-rating .community-hero h2{margin:7px 0 5px;font-size:27px;line-height:1.1;font-weight:900;letter-spacing:.025em;color:#f1eff9}
 #view-rating .community-hero p{margin:0;color:#a49ab9;font-size:12px;line-height:1.5}
