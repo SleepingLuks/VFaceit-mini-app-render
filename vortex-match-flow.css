@@ -157,3 +157,24 @@
 #view-lobby .vortex-mode-image-card.is-selected{border-color:#c5a2ff;box-shadow:0 0 0 2px rgba(166,119,241,.25),0 10px 26px rgba(95,59,151,.3)}
 @media(min-width:650px){#view-lobby .vortex-mode-cards{grid-template-columns:repeat(3,minmax(0,1fr))}#view-lobby .vortex-mode-picker{padding:18px}}
 @media(max-width:390px){#view-lobby .vortex-mode-picker{padding:9px}#view-lobby .vortex-mode-cards{gap:8px}#view-lobby .vortex-mode-card-copy{left:9px;bottom:9px}#view-lobby .vortex-mode-card-copy strong{font-size:19px}#view-lobby .vortex-mode-home-button,#view-lobby .vortex-mode-search-button{min-height:52px;font-size:12px}}
+
+
+/* R51 — centered modal mode picker and concise queue statistics */
+#view-lobby .vortex-mode-selected{display:none!important}
+#view-lobby .vortex-mode-picker{
+ position:fixed!important;z-index:10050!important;left:50%!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;width:min( min(760px, calc(100vw - 28px)), calc(100vw - 28px))!important;
+ max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;margin:0!important;
+ overscroll-behavior:contain;box-sizing:border-box;
+ box-shadow:0 0 0 100vmax rgba(7,5,14,.78),0 24px 70px rgba(0,0,0,.58)!important;
+}
+#view-lobby .vortex-mode-picker[hidden]{display:none!important}
+#view-lobby .vortex-mode-card-copy small{
+ display:block;line-height:1.45;white-space:normal;font-size:8px;letter-spacing:0;
+}
+#view-lobby .vortex-mode-home-button{justify-content:center;text-align:center}
+#view-lobby .vortex-mode-home-button span{margin-left:auto}
+@media(max-width:390px){
+ #view-lobby .vortex-mode-picker{width:calc(100vw - 18px)!important;max-height:calc(100dvh - 18px)!important;padding:9px}
+ #view-lobby .vortex-mode-card-copy small{font-size:7px}
+}

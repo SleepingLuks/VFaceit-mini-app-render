@@ -69,7 +69,6 @@ function renderModeSelection(){
  '<div class="vortex-mode-heading"><div class="vortex-mode-kicker">VORTEX COMPETITIVE</div><h2>ПОИСК МАТЧА</h2><p>Выбери режим и найди соперников.</p></div>'+
  '<div class="vortex-mode-home">'+
  '<button class="vortex-mode-home-button" id="vortex-open-mode-picker" type="button">ВЫБРАТЬ РЕЖИМ <span>⌄</span></button>'+
- '<div class="vortex-mode-selected" id="vortex-selected-mode" hidden></div>'+
  '<button class="vortex-mode-search-button" id="vortex-start-search" type="button" disabled>НАЧАТЬ ПОИСК</button>'+
  '</div>'+
  '<section class="vortex-mode-picker" id="vortex-mode-picker" hidden>'+
@@ -82,14 +81,12 @@ function renderModeSelection(){
  '<button class="vortex-mode-image-card" type="button" data-vortex-mode="melee2v2"><img src="./assets/modes/melee-2v2.jpg" alt="MELEE 2 на 2"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>MELEE</b><strong>2 × 2</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
  '</div></section>'+
  '<p class="vortex-mode-footnote">Количество игроков в очереди обновляется автоматически.</p>';
- const picker=$("#vortex-mode-picker",selection),homeButton=$("#vortex-open-mode-picker",selection),searchButton=$("#vortex-start-search",selection),selected=$("#vortex-selected-mode",selection);
+ const picker=$("#vortex-mode-picker",selection),homeButton=$("#vortex-open-mode-picker",selection),searchButton=$("#vortex-start-search",selection);
  homeButton.addEventListener("click",()=>{picker.hidden=false;});
  $("#vortex-close-mode-picker",selection).addEventListener("click",()=>{picker.hidden=true;});
  selection.querySelectorAll("[data-vortex-mode]").forEach(button=>button.addEventListener("click",()=>{
   const mode=button.dataset.vortexMode,cfg=MODES[mode];if(!cfg)return;
   selection.dataset.selectedMode=mode;
-  selected.hidden=false;
-  selected.innerHTML='<span>ВЫБРАНО</span><strong>'+esc(cfg.name)+' · '+esc(cfg.title)+'</strong>';
   homeButton.innerHTML=esc(cfg.name)+' · '+esc(cfg.title)+' <span>⌄</span>';
   searchButton.disabled=false;
   picker.hidden=true;
@@ -100,12 +97,14 @@ function renderModeSelection(){
 function refreshModeCounts(){
  if(!window.Telegram?.WebApp?.initData)return;
  api("/api/v1/matches").then(data=>{
-  const counts=new Map((Array.isArray(data?.lobbies)?data.lobbies:[]).map(item=>[item.mode,Number(item.players)||0]));
+  const lobbies=Array.isArray(data?.lobbies)?data.lobbies:[];
+  const getCount=item=>{const value=item?.players_count??item?.player_count??item?.players??item?.count??0;return Array.isArray(value)?value.length:(Number(value)||0);};
+  const totalWaiting=lobbies.reduce((sum,item)=>sum+getCount(item),0);
+  const counts=new Map(lobbies.map(item=>[item.mode,getCount(item)]));
   selection.querySelectorAll("[data-vortex-mode]").forEach(card=>{
    const mode=card.dataset.vortexMode,count=counts.get(mode)||0;
-   let label=$("[data-queue-count]",card);
-   if(!label){label=document.createElement("small");label.className="vortex-mode-queue-count";label.dataset.queueCount="";card.appendChild(label);}
-   label.textContent=count+" / "+(MODES[mode]?.total||0)+" В ОЧЕРЕДИ";
+   const label=$("[data-queue-count]",card);
+   if(label)label.textContent="ОЖИДАЮТ: "+count+"/"+(MODES[mode]?.total||0)+" · ВСЕГО В ОЧЕРЕДИ: "+totalWaiting;
   });
  }).catch(()=>{});
 }
