@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { readFileSync } = require("node:fs");
 
 const fixture = `
   <main id="view-profile">
@@ -80,4 +81,25 @@ test("switches rating modes in a compact horizontal rail", async ({ page }) => {
   await expect(page.locator(".vortex-rating-mode").nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".vortex-rating-details .profile-rating-row:visible .profile-rating-elo")).toContainText("1100");
   await expect(page.locator(".vortex-rating-details .profile-rating-row")).toHaveCount(3);
+});
+
+
+test("defers the tournament iframe and respects reduced-motion preferences", async ({ page }) => {
+  const html = readFileSync("index.html", "utf8");
+  const css = readFileSync("vortex-performance.css", "utf8");
+  const backgrounds = readFileSync("backgrounds/index.js", "utf8");
+
+  expect(html).toContain('id="vortex-tournaments-app"');
+  expect(html).toMatch(/id="vortex-tournaments-app"[^>]*loading="lazy"/);
+  expect(html).toContain("./vortex-performance.css");
+  expect(css).toContain("prefers-reduced-motion: reduce");
+  expect(css).toContain(":focus-visible");
+  expect(backgrounds).toContain('matchMedia("(prefers-reduced-motion: reduce)")');
+  expect(backgrounds).toContain('motionPreference.addEventListener?.("change"');
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setContent('<button id="motion-check" style="transition: opacity 1s">Open</button>');
+  await page.addStyleTag({ path: "vortex-performance.css" });
+  const duration = await page.locator("#motion-check").evaluate(node => getComputedStyle(node).transitionDuration);
+  expect(duration).toBe("1e-05s");
 });
