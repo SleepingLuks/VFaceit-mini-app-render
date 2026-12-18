@@ -82,7 +82,7 @@ function renderModeSelection(){
  '</div></section>'+
  '<p class="vortex-mode-footnote">Количество игроков в очереди обновляется автоматически.</p>';
  const picker=$("#vortex-mode-picker",selection),homeButton=$("#vortex-open-mode-picker",selection),searchButton=$("#vortex-start-search",selection);
- pickerScreen=document.createElement("section");pickerScreen.className="vortex-mode-screen";pickerScreen.id="vortex-mode-screen";pickerScreen.hidden=true;selection.after(pickerScreen);pickerScreen.appendChild(picker);
+ pickerScreen=document.createElement("section");pickerScreen.className="vortex-mode-screen";pickerScreen.id="vortex-mode-screen";pickerScreen.hidden=true;selection.after(pickerScreen);pickerScreen.appendChild(picker);picker.hidden=false;
   homeButton.addEventListener("click",()=>{selection.hidden=true;pickerScreen.hidden=false;pickerScreen.scrollTop=0;pickerScreen.scrollIntoView({block:"start"});});
  $("#vortex-close-mode-picker",pickerScreen).addEventListener("click",()=>{pickerScreen.hidden=true;selection.hidden=false;selection.scrollIntoView({block:"start",behavior:"smooth"});});
  pickerScreen.querySelectorAll("[data-vortex-mode]").forEach(button=>button.addEventListener("click",()=>{
