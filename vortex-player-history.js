@@ -98,7 +98,8 @@
       const teams = [1,2].map(team => {
         const rows = (data.players || []).filter(p => Number(p.team) === team);
         if (!rows.length) return "";
-        return '<div class="vortex-history-team"><div class="vortex-history-team-title">КОМАНДА '+(team===1?"A":"B")+(Number(m.winner_team)===team?' · ПОБЕДИТЕЛЬ':'')+'</div><div class="vortex-history-player-head"><span>ИГРОК</span><span>УБ.</span><span>СМ.</span><span>K/D</span></div>'+playerRows(rows)+'</div>';
+        const side = m.team_sides?.[String(team)] || (team===1 ? "КТ" : "Т");
+        return '<div class="vortex-history-team"><div class="vortex-history-team-title">'+esc(side)+(Number(m.winner_team)===team?' · ПОБЕДИТЕЛЬ':'')+'</div><div class="vortex-history-player-head"><span>ИГРОК</span><span>УБ.</span><span>СМ.</span><span>K/D</span></div>'+playerRows(rows)+'</div>';
       }).join("");
       let ai = "";
       if (report) {
