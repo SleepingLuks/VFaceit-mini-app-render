@@ -1,0 +1,40 @@
+/* Compact lower profile dashboard */
+#view-profile .profile-extra-section{margin-top:12px}
+#view-profile .profile-about-card,#view-profile .profile-career-card{padding:12px;margin:10px 0;border-radius:15px}
+#view-profile .profile-honors-grid{gap:7px}
+#view-profile .profile-honor{min-height:58px;padding:9px 10px;border-radius:12px}
+#view-profile .profile-honor-icon{width:32px;height:32px;border-radius:10px;font-size:16px}
+#view-profile .profile-honor-copy{padding-right:32px}
+#view-profile .profile-honor-copy strong{font-size:9px}
+#view-profile .profile-honor-copy small{font-size:8px}
+#view-profile .profile-career-top{margin-bottom:8px}
+#view-profile .profile-career-track{margin-bottom:8px}
+#view-profile .profile-elo-head{margin-bottom:6px}
+#view-profile #profile-elo-trend{margin:10px 0;padding:11px;border-radius:14px}
+#view-profile .vortex-dna{margin:10px 0;padding:13px;border-radius:15px}
+#view-profile .vortex-dna-metrics{gap:5px}
+#view-profile .vortex-dna-metrics>div{padding:8px 6px}
+#view-profile .vortex-dashboard-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:10px 11px;border:1px solid rgba(139,111,204,.17);border-radius:11px;background:rgba(12,10,23,.25);color:#cdb9ee;text-align:left;font:800 9px Inter,system-ui,sans-serif;letter-spacing:.07em}
+#view-profile .vortex-dashboard-toggle small{margin-left:6px;color:#8e87a4;font-size:8px;letter-spacing:0}
+#view-profile .vortex-dashboard-toggle>b{color:#a98bd8;font-size:15px}
+#view-profile .vortex-dashboard-elo-details{margin-top:8px}
+#view-profile .vortex-dashboard-elo-details #profile-elo-chart{margin-top:4px}
+#view-profile .vortex-dashboard-hidden-honors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}
+#view-profile .profile-honors-grid>.profile-honor[hidden],#view-profile .vortex-dashboard-hidden-honors[hidden],#view-profile .profile-career-stages[hidden],#view-profile .vortex-dashboard-elo-details[hidden]{display:none!important}
+@media(max-width:390px){
+ #view-profile .profile-honors-grid,#view-profile .vortex-dashboard-hidden-honors{grid-template-columns:1fr}
+ #view-profile .profile-about-card,#view-profile .profile-career-card{padding:10px}
+}
+
+#view-profile .profile-competitive-panel{margin-bottom:16px!important}
+#view-profile{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#view-profile .vortex-reputation{gap:6px;margin-top:8px;padding:10px;border-radius:12px}
+#view-profile .vortex-reputation-head b{font-size:19px}
+#view-profile .vortex-reputation-track{height:6px}
+#view-profile .vortex-reputation-stats{gap:5px}
+#view-profile .vortex-reputation-stats span{padding:6px 7px;font-size:7px}
+#view-profile .competitive-rank-up{margin:8px 0 3px;padding:7px 9px;font-size:9px}
+#view-profile .vortex-dashboard-task-details{display:grid;gap:6px;margin-top:7px}
+#view-profile .vortex-dashboard-task-details>div{min-width:0;padding:9px 10px;border:1px solid rgba(151,124,202,.17);border-radius:11px;background:rgba(12,10,23,.24)}
+#view-profile .vortex-dashboard-task-details strong{font-size:10px}
+#view-profile .vortex-dashboard-task-details small{font-size:8px}

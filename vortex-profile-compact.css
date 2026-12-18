@@ -1,0 +1,31 @@
+/* Compact VORTEX profile history layout */
+#vortex-player-match-history{margin:12px 0 24px;padding:12px;border-radius:17px}
+#vortex-player-match-history .vortex-history-head{margin-bottom:9px}
+#vortex-player-match-history .vortex-history-head h2{font-size:14px}
+#vortex-player-match-history .vortex-history-summary{display:block;margin:0 0 10px}
+#vortex-player-match-history .vortex-history-summary>.vortex-compact-primary,#vortex-player-match-history .vortex-history-summary>.vortex-compact-secondary{padding:0;border:0;background:none;text-align:left}
+#vortex-player-match-history .vortex-compact-primary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#vortex-player-match-history .vortex-compact-primary>div{min-width:0;padding:8px 3px;border:1px solid rgba(139,111,204,.15);border-radius:10px;background:rgba(13,11,25,.24);text-align:center}
+#vortex-player-match-history .vortex-compact-primary>div{padding:8px 3px}
+#vortex-player-match-history .vortex-compact-primary strong{font-size:16px}
+#vortex-player-match-history .vortex-compact-secondary{display:flex;justify-content:space-between;gap:6px;margin-top:7px;padding:8px 9px;border:1px solid rgba(139,111,204,.13);border-radius:10px;background:rgba(13,11,25,.2)}
+#vortex-player-match-history .vortex-compact-secondary>div{display:flex;align-items:center;gap:4px;padding:0;border:0;background:none;text-align:left}
+#vortex-player-match-history .vortex-compact-secondary strong{font-size:11px}
+#vortex-player-match-history .vortex-compact-secondary small{margin:0;font-size:7px}
+#vortex-player-match-history .vortex-compact-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid rgba(139,111,204,.16);border-radius:11px;background:rgba(12,10,23,.22);color:#cdb9ee;text-align:left;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.06em}
+#vortex-player-match-history .vortex-compact-toggle small{margin-left:6px;color:#8e87a4;font-size:9px;letter-spacing:0}
+#vortex-player-match-history .vortex-compact-toggle>b{color:#a98bd8;font-size:15px}
+#vortex-player-match-history .vortex-compact-panel{margin-top:7px}
+#vortex-player-match-history .vortex-history-map-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#vortex-player-match-history .vortex-history-list{gap:6px}
+#vortex-player-match-history .vortex-history-subhead{margin:12px 0 7px}
+#vortex-player-match-history .vortex-history-card{padding:9px;gap:6px}
+#vortex-player-match-history .vortex-history-card[hidden]{display:none!important}
+#vortex-player-match-history .vortex-compact-more{margin-top:2px}
+@media(max-width:370px){
+ #vortex-player-match-history{padding:10px}
+ #vortex-player-match-history .vortex-compact-primary{gap:4px}
+ #vortex-player-match-history .vortex-compact-primary strong{font-size:14px}
+ #vortex-player-match-history .vortex-compact-secondary{gap:3px;padding:7px 5px}
+ #vortex-player-match-history .vortex-compact-secondary small{font-size:6px}
+}

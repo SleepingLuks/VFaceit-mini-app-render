@@ -1,0 +1,10 @@
+{
+  "name": "vortex-faceit-mini-app",
+  "private": true,
+  "scripts": {
+    "test:profile": "playwright test tests/profile-compact.spec.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
