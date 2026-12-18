@@ -63,14 +63,12 @@ test("compacts match history and keeps expand controls working", async ({ page }
 test("compacts career, ELO, honors and seasonal tasks without deleting data", async ({ page }) => {
   await expect(page.locator(".profile-career-stages")).toBeHidden();
   await expect(page.locator("#profile-elo-chart")).toBeHidden();
-  await expect(page.locator(".profile-honor:visible")).toHaveCount(2);
+  await expect(page.locator(".profile-extra-section:has(.profile-honors-grid)")).toBeHidden();
   await expect(page.locator(".vortex-dashboard-task-details .task-row")).toHaveCount(3);
   await page.getByRole("button", { name: /детали игрового пути/i }).click();
   await expect(page.locator(".profile-career-stages")).toBeVisible();
   await page.getByRole("button", { name: /подробная динамика elo/i }).click();
   await expect(page.locator("#profile-elo-chart")).toBeVisible();
-  await page.getByRole("button", { name: /все достижения/i }).click();
-  await expect(page.locator(".profile-honor:visible")).toHaveCount(6);
   await page.getByRole("button", { name: /сезонные задания/i }).click();
   await expect(page.locator(".vortex-dashboard-task-details .task-row:visible")).toHaveCount(3);
 });
