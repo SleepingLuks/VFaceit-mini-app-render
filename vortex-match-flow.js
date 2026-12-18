@@ -8,7 +8,7 @@ const MODES={
  "melee2v2":{title:"2 × 2",name:"MELEE",total:4,team:2,slot:0}
 };
 const $=(s,r=document)=>r.querySelector(s);
-let root,selection,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null;
+let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null;
 function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
 function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
 async function api(path,options={}){
@@ -82,14 +82,15 @@ function renderModeSelection(){
  '</div></section>'+
  '<p class="vortex-mode-footnote">Количество игроков в очереди обновляется автоматически.</p>';
  const picker=$("#vortex-mode-picker",selection),homeButton=$("#vortex-open-mode-picker",selection),searchButton=$("#vortex-start-search",selection);
- homeButton.addEventListener("click",()=>{selection.classList.add("is-picker-open");picker.hidden=false;selection.scrollIntoView({block:"start",behavior:"smooth"});});
- $("#vortex-close-mode-picker",selection).addEventListener("click",()=>{picker.hidden=true;selection.classList.remove("is-picker-open");});
- selection.querySelectorAll("[data-vortex-mode]").forEach(button=>button.addEventListener("click",()=>{
+ pickerScreen=document.createElement("section");pickerScreen.className="vortex-mode-screen";pickerScreen.id="vortex-mode-screen";pickerScreen.hidden=true;selection.after(pickerScreen);pickerScreen.appendChild(picker);
+  homeButton.addEventListener("click",()=>{selection.hidden=true;pickerScreen.hidden=false;pickerScreen.scrollTop=0;pickerScreen.scrollIntoView({block:"start"});});
+ $("#vortex-close-mode-picker",pickerScreen).addEventListener("click",()=>{pickerScreen.hidden=true;selection.hidden=false;selection.scrollIntoView({block:"start",behavior:"smooth"});});
+ pickerScreen.querySelectorAll("[data-vortex-mode]").forEach(button=>button.addEventListener("click",()=>{
   const mode=button.dataset.vortexMode,cfg=MODES[mode];if(!cfg)return;
   selection.dataset.selectedMode=mode;
   homeButton.innerHTML=esc(cfg.name)+' · '+esc(cfg.title)+' <span>⌄</span>';
   searchButton.disabled=false;
-  picker.hidden=true;selection.classList.remove("is-picker-open");
+  pickerScreen.hidden=true;selection.hidden=false;
   selection.querySelectorAll(".vortex-mode-image-card").forEach(card=>card.classList.toggle("is-selected",card===button));
  }));
  searchButton.addEventListener("click",()=>{const mode=selection.dataset.selectedMode;if(mode)start(mode);});
