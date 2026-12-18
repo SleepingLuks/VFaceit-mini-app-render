@@ -28,11 +28,6 @@ function init(){
  refreshModeCounts();if(queueCountTimer)clearInterval(queueCountTimer);queueCountTimer=setInterval(()=>{if(!selection.hidden)refreshModeCounts();},10000);
  root=$("#vortex-live-room",view);
  if(!root){root=document.createElement("section");root.id="vortex-live-room";root.className="vortex-live-room";root.hidden=true;view.appendChild(root);}
- document.addEventListener("click",event=>{
-  const confirm=event.target.closest("#vortex-mode-confirm");if(!confirm)return;
-  const selected=$(".vortex-mode-card.selected",selection);const mode=selected?.dataset?.vortexMode;if(!mode)return;
-  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();start(mode);
- },true);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!root.hidden&&currentMode)poll();});
  resume();
 }
@@ -71,15 +66,36 @@ function shell(){
 }
 function renderModeSelection(){
  selection.innerHTML=
- '<div class="vortex-mode-heading"><div class="vortex-mode-kicker">VORTEX COMPETITIVE</div><h2>ВЫБЕРИ РЕЖИМ</h2><p>Выбери очередь — поиск начнётся сразу.</p></div>'+
- '<div class="vortex-mode-list">'+
- '<button class="vortex-mode-row" type="button" data-vortex-mode="1v1"><span class="vortex-mode-row-main"><b>1 × 1</b><small>COMPACT</small></span><span class="vortex-mode-row-queue" data-queue-count>ЗАГРУЗКА…</span><span class="vortex-mode-row-arrow">›</span></button>'+
- '<button class="vortex-mode-row" type="button" data-vortex-mode="4v4"><span class="vortex-mode-row-main"><b>4 × 4</b><small>BOMB</small></span><span class="vortex-mode-row-queue" data-queue-count>ЗАГРУЗКА…</span><span class="vortex-mode-row-arrow">›</span></button>'+
- '<button class="vortex-mode-row" type="button" data-vortex-mode="5v5"><span class="vortex-mode-row-main"><b>5 × 5</b><small>BOMB</small></span><span class="vortex-mode-row-queue" data-queue-count>ЗАГРУЗКА…</span><span class="vortex-mode-row-arrow">›</span></button>'+
- '<button class="vortex-mode-row" type="button" data-vortex-mode="melee1v1"><span class="vortex-mode-row-main"><b>1 × 1</b><small>MELEE</small></span><span class="vortex-mode-row-queue" data-queue-count>ЗАГРУЗКА…</span><span class="vortex-mode-row-arrow">›</span></button>'+
- '<button class="vortex-mode-row" type="button" data-vortex-mode="melee2v2"><span class="vortex-mode-row-main"><b>2 × 2</b><small>MELEE</small></span><span class="vortex-mode-row-queue" data-queue-count>ЗАГРУЗКА…</span><span class="vortex-mode-row-arrow">›</span></button>'+
- '</div><p class="vortex-mode-footnote">Количество игроков обновляется автоматически.</p>';
- selection.querySelectorAll("[data-vortex-mode]").forEach(button=>button.addEventListener("click",()=>start(button.dataset.vortexMode)));
+ '<div class="vortex-mode-heading"><div class="vortex-mode-kicker">VORTEX COMPETITIVE</div><h2>ПОИСК МАТЧА</h2><p>Выбери режим и найди соперников.</p></div>'+
+ '<div class="vortex-mode-home">'+
+ '<button class="vortex-mode-home-button" id="vortex-open-mode-picker" type="button">ВЫБРАТЬ РЕЖИМ <span>⌄</span></button>'+
+ '<div class="vortex-mode-selected" id="vortex-selected-mode" hidden></div>'+
+ '<button class="vortex-mode-search-button" id="vortex-start-search" type="button" disabled>НАЧАТЬ ПОИСК</button>'+
+ '</div>'+
+ '<section class="vortex-mode-picker" id="vortex-mode-picker" hidden>'+
+ '<div class="vortex-mode-picker-head"><div><span>VORTEX / COMPETITIVE</span><h3>ВЫБОР РЕЖИМА</h3></div><button type="button" id="vortex-close-mode-picker" aria-label="Назад">← НАЗАД</button></div>'+
+ '<div class="vortex-mode-cards">'+
+ '<button class="vortex-mode-image-card" type="button" data-vortex-mode="1v1"><img src="./assets/modes/compact-1v1.jpg" alt="COMPACT 1 на 1"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>COMPACT</b><strong>1 × 1</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
+ '<button class="vortex-mode-image-card" type="button" data-vortex-mode="4v4"><img src="./assets/modes/bomb-4v4.jpg" alt="BOMB 4 на 4"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>BOMB</b><strong>4 × 4</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
+ '<button class="vortex-mode-image-card" type="button" data-vortex-mode="5v5"><img src="./assets/modes/bomb-5v5.jpg" alt="BOMB 5 на 5"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>BOMB</b><strong>5 × 5</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
+ '<button class="vortex-mode-image-card" type="button" data-vortex-mode="melee1v1"><img src="./assets/modes/melee-1v1.jpg" alt="MELEE 1 на 1"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>MELEE</b><strong>1 × 1</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
+ '<button class="vortex-mode-image-card" type="button" data-vortex-mode="melee2v2"><img src="./assets/modes/melee-2v2.jpg" alt="MELEE 2 на 2"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>MELEE</b><strong>2 × 2</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
+ '</div></section>'+
+ '<p class="vortex-mode-footnote">Количество игроков в очереди обновляется автоматически.</p>';
+ const picker=$("#vortex-mode-picker",selection),homeButton=$("#vortex-open-mode-picker",selection),searchButton=$("#vortex-start-search",selection),selected=$("#vortex-selected-mode",selection);
+ homeButton.addEventListener("click",()=>{picker.hidden=false;});
+ $("#vortex-close-mode-picker",selection).addEventListener("click",()=>{picker.hidden=true;});
+ selection.querySelectorAll("[data-vortex-mode]").forEach(button=>button.addEventListener("click",()=>{
+  const mode=button.dataset.vortexMode,cfg=MODES[mode];if(!cfg)return;
+  selection.dataset.selectedMode=mode;
+  selected.hidden=false;
+  selected.innerHTML='<span>ВЫБРАНО</span><strong>'+esc(cfg.name)+' · '+esc(cfg.title)+'</strong>';
+  homeButton.innerHTML=esc(cfg.name)+' · '+esc(cfg.title)+' <span>⌄</span>';
+  searchButton.disabled=false;
+  picker.hidden=true;
+  selection.querySelectorAll(".vortex-mode-image-card").forEach(card=>card.classList.toggle("is-selected",card===button));
+ }));
+ searchButton.addEventListener("click",()=>{const mode=selection.dataset.selectedMode;if(mode)start(mode);});
 }
 function refreshModeCounts(){
  if(!window.Telegram?.WebApp?.initData)return;
