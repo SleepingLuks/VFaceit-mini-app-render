@@ -4,6 +4,7 @@
   if (!root || root.dataset.vortexDashboardCompact === "1") return;
   root.dataset.vortexDashboardCompact = "1";
 
+  const setText = (node, value) => { if (node) node.textContent = value; };
   const makeToggle = (host, panel, label, count) => {
     if (!host || !panel || host.querySelector(":scope > .vortex-dashboard-toggle")) return;
     const button = document.createElement("button");
@@ -18,7 +19,7 @@
       const open = button.getAttribute("aria-expanded") !== "true";
       button.setAttribute("aria-expanded", String(open));
       panel.hidden = !open;
-      button.querySelector("b").textContent = open ? "−" : "＋";
+      setText(button.querySelector("b"), open ? "−" : "＋");
     });
   };
 
@@ -30,7 +31,6 @@
       wrap.className = "vortex-dashboard-hidden-honors";
       cards.slice(2).forEach(card => wrap.append(card));
       cards.slice(2).forEach(card => { card.hidden = true; });
-      const host = grid.parentElement;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "vortex-dashboard-toggle";
@@ -43,7 +43,7 @@
         button.setAttribute("aria-expanded", String(open));
         wrap.hidden = !open;
         cards.slice(2).forEach(card => { card.hidden = !open; });
-        button.querySelector("b").textContent = open ? "−" : "＋";
+        setText(button.querySelector("b"), open ? "−" : "＋");
       });
       grid.dataset.compact = "1";
     });
