@@ -19,7 +19,7 @@
     section.id = "vortex-player-match-history";
     section.className = "vortex-history";
     section.innerHTML = '<div class="vortex-history-head"><div><span class="vortex-history-kicker">VORTEX COMPETITIVE</span><h2>ИСТОРИЯ МАТЧЕЙ</h2></div><button type="button" class="vortex-history-refresh" aria-label="Обновить историю">↻</button></div><div class="vortex-history-summary"><span>Загрузка статистики…</span></div><div class="vortex-history-maps"></div><div class="vortex-history-list"></div><div class="vortex-history-modal-root"></div>';
-    const anchor = document.getElementById("profile-elo-trend");
+    const anchor = document.getElementById("profile-ratings-list");
     (anchor?.parentNode || profile).insertBefore(section, anchor?.nextSibling || null);
     section.querySelector(".vortex-history-refresh").addEventListener("click", () => load(true));
     section.addEventListener("click", event => {
