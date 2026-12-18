@@ -72,10 +72,27 @@
     });
   };
 
+  const compactTasks = () => {
+    const heading = [...root.querySelectorAll("*")].find(node =>
+      node.children.length === 0 && node.textContent.trim() === "ЗАДАНИЯ"
+    );
+    if (!heading) return;
+    const host = heading.parentElement?.parentElement;
+    if (!host || host.dataset.compactTasks === "1") return;
+    const rows = [...host.children].filter(node => node !== heading.parentElement);
+    if (!rows.length) return;
+    const panel = document.createElement("div");
+    panel.className = "vortex-dashboard-task-details";
+    rows.forEach(row => panel.append(row));
+    makeToggle(host, panel, "Сезонные задания", rows.length);
+    host.dataset.compactTasks = "1";
+  };
+
   const compact = () => {
     compactHonors();
     compactCareer();
     compactElo();
+    compactTasks();
   };
   const observer = new MutationObserver(compact);
   observer.observe(root, { childList: true, subtree: true });
