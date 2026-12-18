@@ -271,3 +271,34 @@
 #vortex-mode-screen .vortex-mode-picker-head button:focus-visible{
   outline:2px solid #d1b1ff;outline-offset:3px;
 }
+
+
+/* R62 — restore square mode artwork and leave the COMPACT row intentionally open */
+#vortex-mode-screen .vortex-mode-cards{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:14px!important;
+  align-items:start!important;
+}
+#vortex-mode-screen .vortex-mode-image-card{
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:1/1!important;
+}
+#vortex-mode-screen .vortex-mode-image-card:nth-child(1){grid-column:1;grid-row:1}
+#vortex-mode-screen .vortex-mode-image-card:nth-child(2){grid-column:1;grid-row:2}
+#vortex-mode-screen .vortex-mode-image-card:nth-child(3){grid-column:2;grid-row:2}
+#vortex-mode-screen .vortex-mode-image-card:nth-child(4){grid-column:1;grid-row:3}
+#vortex-mode-screen .vortex-mode-image-card:nth-child(5){grid-column:2;grid-row:3}
+#vortex-mode-screen .vortex-mode-card-copy{
+  left:16px!important;right:12px!important;bottom:14px!important;gap:5px!important;
+}
+#vortex-mode-screen .vortex-mode-card-copy strong{font-size:clamp(22px,2.3vw,32px)!important}
+@media(max-width:700px){
+  #vortex-mode-screen .vortex-mode-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  #vortex-mode-screen .vortex-mode-image-card{aspect-ratio:1/1!important}
+  #vortex-mode-screen .vortex-mode-card-copy{left:10px!important;right:8px!important;bottom:10px!important}
+  #vortex-mode-screen .vortex-mode-card-copy strong{font-size:clamp(18px,4vw,24px)!important}
+}
