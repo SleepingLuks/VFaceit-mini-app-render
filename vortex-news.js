@@ -40,7 +40,8 @@
     const modal = $("#vx-news-modal", view);
     const editor = $("#vx-news-editor", view);
     const form = $("#vx-news-form", view);
-    const showStatus = message => { status.textContent = message || ""; };
+    const setText = (node, value) => { if (node) node.textContent = value ?? ""; };
+    const showStatus = message => setText(status, message || "");
     const openView = () => {
       document.querySelectorAll("#wrap > .view").forEach(el => { el.hidden = el !== view; });
       nav.querySelectorAll(".navitem").forEach(el => el.classList.toggle("active", el === button));
@@ -51,7 +52,7 @@
     button.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); openView(); });
 
     function render() {
-      $("#vx-news-count", view).textContent = items.length ? `${items.length} ПУБЛИКАЦИЙ` : "ПОКА НЕТ ПУБЛИКАЦИЙ";
+      setText($("#vx-news-count", view), items.length ? `${items.length} ПУБЛИКАЦИЙ` : "ПОКА НЕТ ПУБЛИКАЦИЙ");
       $("#vx-news-create", view).hidden = !admin;
       if (!items.length) {
         track.innerHTML = '<div class="vx-news-empty"><span>✦</span><strong>Здесь появятся новости VORTEX</strong><small>Новых публикаций пока нет.</small></div>';
@@ -95,7 +96,7 @@
       $("#vx-news-dialog-body", view).innerHTML = `
         ${item.cover_url ? `<img class="vx-news-article-cover" src="${esc(item.cover_url)}" alt="">` : ""}
         <div class="vx-news-kicker">VORTEX / NEWS</div><div class="vx-news-date">${esc(date(item.created_at))}</div><h2 id="vx-news-dialog-title">${esc(item.title)}</h2><div class="vx-news-article-text"></div>`;
-      $(".vx-news-article-text", view).textContent = item.content;
+      setText($(".vx-news-article-text", view), item.content);
       modal.hidden = false;
     }
     track.addEventListener("click", event => {
@@ -109,11 +110,11 @@
     function startEdit(id=null) {
       editing = id;
       const item = id ? items.find(x => Number(x.id) === id) : null;
-      $("#vx-news-editor-title", view).textContent = item ? "РЕДАКТИРОВАТЬ НОВОСТЬ" : "НОВАЯ ПУБЛИКАЦИЯ";
+      setText($("#vx-news-editor-title", view), item ? "РЕДАКТИРОВАТЬ НОВОСТЬ" : "НОВАЯ ПУБЛИКАЦИЯ");
       $("#vx-news-title", view).value = item?.title || "";
       $("#vx-news-content", view).value = item?.content || "";
       $("#vx-news-cover", view).value = item?.cover_url || "";
-      $(".vx-news-save", view).textContent = item ? "СОХРАНИТЬ" : "ОПУБЛИКОВАТЬ";
+      setText($(".vx-news-save", view), item ? "СОХРАНИТЬ" : "ОПУБЛИКОВАТЬ");
       editor.hidden = false;
     }
     async function removeNews(id) {
