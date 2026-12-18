@@ -2,6 +2,11 @@ const { test, expect } = require("@playwright/test");
 
 const fixture = `
   <main id="view-profile">
+    <div id="profile-ratings-list" class="profile-ratings-list">
+      <article class="profile-rating-row"><div class="profile-rating-name">Режим 1</div><div class="profile-rating-elo">1000 ELO</div></article>
+      <article class="profile-rating-row"><div class="profile-rating-name">Режим 2</div><div class="profile-rating-elo">1100 ELO</div></article>
+      <article class="profile-rating-row"><div class="profile-rating-name">Режим 3</div><div class="profile-rating-elo">1200 ELO</div></article>
+    </div>
     <section id="vortex-player-match-history">
       <div class="vortex-history-summary">
         ${Array.from({length:8},(_,i)=>'<div><strong>'+i+'</strong><small>STAT '+i+'</small></div>').join("")}
@@ -38,6 +43,7 @@ test.beforeEach(async ({ page }) => {
   await page.setContent(fixture);
   await page.addScriptTag({ path: "vortex-profile-compact.js" });
   await page.addScriptTag({ path: "vortex-profile-dashboard.js" });
+  await page.addScriptTag({ path: "vortex-profile-rating-switcher.js" });
 });
 
 test("compacts match history and keeps expand controls working", async ({ page }) => {
@@ -64,4 +70,14 @@ test("compacts career, ELO, honors and seasonal tasks without deleting data", as
   await expect(page.locator(".profile-honor:visible")).toHaveCount(6);
   await page.getByRole("button", { name: /сезонные задания/i }).click();
   await expect(page.locator(".vortex-dashboard-task-details .task-row:visible")).toHaveCount(3);
+});
+
+test("switches rating modes in a compact horizontal rail", async ({ page }) => {
+  await expect(page.locator(".vortex-rating-mode")).toHaveCount(3);
+  await expect(page.locator(".vortex-rating-details .profile-rating-row:visible")).toHaveCount(1);
+  await expect(page.locator(".vortex-rating-details .profile-rating-row:visible .profile-rating-elo")).toContainText("1000");
+  await page.getByRole("tab", { name: /режим 2/i }).click();
+  await expect(page.locator(".vortex-rating-mode").nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".vortex-rating-details .profile-rating-row:visible .profile-rating-elo")).toContainText("1100");
+  await expect(page.locator(".vortex-rating-details .profile-rating-row")).toHaveCount(3);
 });
