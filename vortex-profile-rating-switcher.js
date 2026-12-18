@@ -19,7 +19,7 @@
     const textNode = [...node.childNodes].find(child => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
     return (textNode?.textContent || node.textContent).trim().replace(/\s+/g, " ");
   };
-  const eloValue = row => row.querySelector(".profile-rating-elo")?.textContent.trim().replace(/\s+/g, " ") || "—";
+  const eloValue = row => row.querySelector(".profile-rating-elo")?.textContent.trim().replace(/\s+/g, " ").replace(/\s*ELO$/i, "") || "—";
 
   const render = () => {
     if (list.querySelector(":scope > .vortex-rating-switcher")) return;
