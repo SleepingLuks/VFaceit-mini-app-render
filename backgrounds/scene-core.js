@@ -1,45 +1,53 @@
 const e=2*Math.PI,t=(e,t)=>e+Math.random()*(t-e),l=(e,t=1)=>{const l=parseInt(e.slice(1),16);return"rgba("+(l>>16&255)+","+(l>>8&255)+","+(255&l)+","+t+")"},o=(e,t,l)=>Math.max(t,Math.min(l,e)),a={cosmos:["#05010f","#3a1c71","#d76d77","#ffaf7b"],singularity:["#000000","#ff1a1a","#ff6a00","#ffd0a0"],vortex:["#0a001f","#6a00ff","#00c3ff","#ff00e6"],rift:["#07030f","#7b2cff","#00e5ff","#ffffff"],"neon-city":["#0b0f2a","#ff2bd6","#00e5ff","#1a1f4d"],lava:["#0d0402","#ff3d00","#ff9100","#ffd54f"],aurora:["#02101f","#00ffa3","#00b4ff","#b388ff"],thunderstorm:["#0a0d14","#1c2433","#6c7a99","#e8f1ff"],"magic-forest":["#04140f","#0f5132","#7CFFB2","#fff59d"],desert:["#2b0f1a","#ff6b35","#f7c59f","#ffd166"],ocean:["#001d3d","#0077b6","#00b4d8","#caf0f8"],"digital-rain":["#000a00","#00ff41","#b9ffb9","#eaffea"],"neon-mist":["#07051b","#6846c8","#27c9ef","#e8d8ff"],"obsidian-phoenix":["#080512","#8b35c8","#ff6b45","#ffe4b5"],"opal-tide":["#050817","#6046c8","#35d9df","#f6d6ff"],"solar-flare":["#160604","#9c251c","#ff7438","#ffe6a1"],"crystal-shards":["#071321","#416cba","#9ce8ff","#ffffff"],"plasma-arcs":["#09051c","#5b35cc","#29c9ff","#f4e8ff"],"spectral-waves":["#080b1c","#3c4cc8","#b65be7","#a7f7ff"],"void-pulse":["#02030b","#25204f","#7560d8","#d7d0ff"],stardust:["#050818","#263d79","#8b9cff","#fff2cf"],"inferno-core":["#100302","#7f160d","#f04a1d","#ffd17a"],"electric-network":["#020817","#006bff","#00e5ff","#e7fbff"],synthwave:["#120626","#7b2cff","#ff4f9a","#ffd166"],violet:["#090014","#4c1d95","#a855f7","#e9d5ff"],"golden-champion":["#160e02","#8a5a12","#fbbf24","#fff2b2"],"cyber-glitch":["#080018","#ff00a8","#00f5ff","#ffffff"],"ice-storm":["#041321","#287da8","#8cecff","#f4ffff"],"emerald-fog":["#03140e","#0d5b3c","#48e3a0","#d7ffe9"],abyss:["#000814","#001f3f","#0077b6","#a8eaff"],sakura:["#160713","#8f285a","#ff8fba","#ffe5f0"],"golden-rain":["#100b02","#98620d","#ffd34d","#fff1a8"],"rain-city":["#050b1b","#263c73","#28c9e8","#e9f7ff"],"meteor-shower":["#020611","#101d3b","#7ca9e8","#f3f7ff"]};function i(e,t,o,a,i,r=1){let f=e.createRadialGradient(t,o,0,t,o,a);f.addColorStop(0,l(i,r)),f.addColorStop(.3,l(i,.3*r)),f.addColorStop(1,l(i,0)),e.fillStyle=f,e.fillRect(t-a,o-a,2*a,2*a)}function r(e,t,l,o=1,a=1){e.save(),e.globalAlpha=a,e.strokeStyle=l,e.lineWidth=o,e.lineCap="round",e.beginPath(),t.forEach((t,l)=>l?e.lineTo(...t):e.moveTo(...t)),e.stroke(),e.restore()}function f(l,o,a){return{x:t(0,l),y:t(0,o),z:a,vx:t(-.1,.1)*(1+2*a),vy:t(-.1,.1)*(1+2*a),r:t(.35,1.5)*(1+a),a:t(.2,.8),ph:t(0,e)}}function n(e,l,o){e.w=l,e.h=o,e.layers=Array.from({length:5},(t,a)=>Array.from({length:Math.max("neon-mist"===e.id?5:12,Math.round(e.count/5))},()=>f(l,o,a/4))),e.stars="neon-mist"===e.id?[]:Array.from({length:Math.max(30,Math.round(.25*e.count))},()=>f(l,o,0)),e.cols=Array.from({length:Math.max(25,Math.floor(l/9))},(e,a)=>({x:a*l/Math.max(25,Math.floor(l/9)),y:t(-o,0),v:t(1,3),len:t(6,22),seed:t(0,40)}))}export function createScene(f,s,d){let c=null,h=null,p=null,b=0;return{id:f,name:s,rarity:d,renderer:"2d",init(e){c=e,h=e.getContext("2d",{alpha:!1,desynchronized:!0}),b=0;let t=e.clientWidth||360,l=e.clientHeight||180;p={id:f,pal:a[f],count:"opal-tide"===f?36:"obsidian-phoenix"===f?40:matchMedia("(pointer: coarse)").matches?58:46,px:0,py:0,bolt:0},p.baseCount=p.count,n(p,t,l),p.pointer=e=>{let t=c.parentElement.getBoundingClientRect();p.px=o((e.clientX-t.left)/t.width-.5,-.5,.5),p.py=o((e.clientY-t.top)/t.height-.5,-.5,.5)},c.parentElement?.addEventListener("pointermove",p.pointer,{passive:!0}),p.tilt=e=>{null!=e.gamma&&(p.px=o(e.gamma/90,-.5,.5)),null!=e.beta&&(p.py=o(e.beta/180,-.5,.5))},window.addEventListener("deviceorientation",p.tilt,{passive:!0}),p.events=window.VortexBackgroundEvents?.createEventScheduler(f)},resize(e,t){p&&e>0&&t>0&&(e!==p.w||t!==p.h)&&n(p,e,t)},update(a=0){if(!h||!p)return;const n=p.w||360,s=p.h||180;a=o(a,0,.05),b+=a,p.events?.update(a),p.event=p.events?.current,("thunderstorm"===f||"rain-city"===f)&&(p.bolt=Math.max(0,p.bolt-2.2*a),p.nextBolt||(p.nextBolt=b+t(3,6)),b>p.nextBolt&&(p.bolt=1,p.nextBolt=b+t(3,6))),h.save(),h.setTransform(1,0,0,1,0,0),h.clearRect(0,0,c.width,c.height);let d=c.width/(c.clientWidth||360);h.setTransform(d,0,0,d,0,0),h.translate(5*p.px,3*p.py),function(e,t,o,a,r){e.fillStyle=a[0],e.fillRect(0,0,t,o);let f=e.createLinearGradient(0,0,t,o);f.addColorStop(0,l(a[1],.17)),f.addColorStop(.55,l(a[0],.12)),f.addColorStop(1,l(a[2],.08)),e.fillStyle=f,e.fillRect(0,0,t,o);let n=e.createLinearGradient(0,0,.78*t,0);n.addColorStop(0,"rgba(0,0,0,.5)"),n.addColorStop(.56,"rgba(0,0,0,.2)"),n.addColorStop(1,"rgba(0,0,0,0)"),e.fillStyle=n,e.fillRect(0,0,t,o),i(e,.56*t,.48*o,.55*Math.max(t,o),a[1],.13+.035*Math.sin(.35*r))}(h,n,s,p.pal,b),function(t,o,a){const{w:f,h:n,pal:s}=o,d=.62*f,c=.48*n,h=Math.min(f,n);switch(t.save(),t.globalCompositeOperation="lighter",o.id){case"cosmos":{for(let e=0;e<5;e++){let o=.02*a+1.1*e,i=t.createRadialGradient(d+Math.sin(o)*f*.03,c+Math.cos(o)*n*.03,2,d,c,f*(.22+.035*e));i.addColorStop(0,l(s[3],.2)),i.addColorStop(.35,l(s[2],.16)),i.addColorStop(.7,l(s[1],.1)),i.addColorStop(1,l(s[0],0)),t.fillStyle=i,t.fillRect(0,0,f,n)}for(let l=0;l<2;l++){let o=[];for(let t=0;t<90;t++){let i=t/89,r=i*e*1.8+l*Math.PI+.02*a,s=i*f*.19;o.push([.25*f+Math.cos(r)*s,.53*n+Math.sin(r)*s*.35])}r(t,o,s[2],1,.35)}let o=.1*h;i(t,.88*f,.18*n,2*o,s[2],.35),t.fillStyle=s[1],t.beginPath(),t.arc(.88*f,.18*n,o,0,e),t.fill(),t.save(),t.translate(.88*f,.18*n),t.rotate(-.3),t.strokeStyle=s[3],t.lineWidth=2,t.beginPath(),t.ellipse(0,0,1.8*o,.45*o,0,0,e),t.stroke(),t.restore();break}case"meteor-shower":{for(let j=0;j<7;j++){const phase=(a*(.16+.025*(j%3))+j*.173)%1,x=f*(.08+((j*37)%83)/100),y=n*(.08+((j*29)%65)/100),sx=x+phase*f*.34,sy=y+phase*n*.42,tail=Math.min(1,phase*2.4);const g=t.createLinearGradient(sx-tail*f*.13,sy-tail*n*.16,sx,sy);g.addColorStop(0,l(s[2],0)),g.addColorStop(.72,l(s[2],.45)),g.addColorStop(1,l(s[3],.95));t.strokeStyle=g;t.lineWidth=1.2+(j%3)*.45;t.beginPath(),t.moveTo(sx-tail*f*.13,sy-tail*n*.16),t.lineTo(sx,sy),t.stroke();i(t,sx,sy,5+j%3*2,s[3],.42)}for(let j=0;j<34;j++){const x=(j*73)%f,y=(j*47)%n;t.fillStyle=l(s[3],.25+.45*((j%5)/5));t.fillRect(x,y,1,1)}break}case"singularity":{let o=.22*h;t.save(),t.translate(d,c);for(let i=0;i<6;i++){t.save(),t.rotate(a*(.18+.02*i)),t.scale(1,.28+.04*i);let r=t.createRadialGradient(0,0,.2*o,0,0,o*(1+.15*i));r.addColorStop(0,s[3]),r.addColorStop(.35,s[2]),r.addColorStop(.7,l(s[1],.55)),r.addColorStop(1,l(s[1],0)),t.fillStyle=r,t.beginPath(),t.ellipse(0,0,o*(1+.15*i),.48*o,0,0,e),t.fill(),t.restore()}t.fillStyle="#000",t.beginPath(),t.arc(0,0,.67*o,0,e),t.fill(),t.strokeStyle=s[3],t.stroke(),t.restore();break}case"vortex":{let l=.78*Math.max(f,n);for(let o=0;o<12;o++){let i=[];for(let t=0;t<=100;t++){let r=t/100*e,s=l*(.08+.075*o);i.push([.53*f+Math.cos(r+a*(.35+.025*o)+.2*o)*s,.5*n+Math.sin(r+a*(.35+.025*o)+.2*o)*s*.35])}r(t,i,s[1+o%3],1+.07*o,.22+.012*o)}i(t,.53*f,.5*n,.14*h,s[2],.85);break}case"rift":{let e=[];for(let t=0;t<18;t++)e.push([.56*f+Math.sin(2.1*t+1.4*a)*f*.045,n*t/17]);for(let l=-2;l<=2;l++)r(t,e.map(([e,t])=>[e+3*l,t]),l%2?s[2]:s[3],0===l?3:1,.55);for(let l=0;l<9;l++){let o=e[2+l],a=l%2?1:-1;r(t,[o,[o[0]+a*f*.035,o[1]+(l%3-1)*n*.05],[o[0]+a*f*.14,o[1]+(l%3-1)*n*.16]],s[2],1,.7)}i(t,.56*f,.5*n,.2*f,s[1],.3);break}case"neon-city":{for(let e=0;e<3;e++){let i=n*(.57+.1*e);for(let r=0;r<13;r++){let d=.045*f+13*r%7,c=(r*f/11+(o.px||0)*(e+1)*3)%(f+d)-d,h=n*(.2+(23*r+9*e)%11/40);t.fillStyle=0===e?"#171b45":1===e?"#101536":"#080d25",t.fillRect(c,i-h,d,h);for(let e=i-h+4;e<i-3;e+=8)t.fillStyle=Math.sin(2*a+r+e)>.1?s[2]:l(s[1],.55),t.fillRect(c+4,e,2,3)}}let e=t.createLinearGradient(0,.72*n,0,n);e.addColorStop(0,"#1a2350"),e.addColorStop(1,"#050817"),t.fillStyle=e,t.fillRect(0,.72*n,f,.28*n),r(t,[[.68*f,.25*n],[.79*f,.27*n],[.76*f,.33*n],[.85*f,.31*n]],s[1],2,.9);break}case"lava":for(let e=0;e<4;e++){let l=n*(.5+.13*e);t.fillStyle=e%2?"#170805":"#0d0402",t.beginPath(),t.moveTo(0,l+.1*n);for(let o=0;o<=f;o+=8)t.lineTo(o,l+Math.sin(.025*o+e)*n*.035);t.lineTo(f,n),t.lineTo(0,n),t.fill()}for(let e=0;e<8;e++){let l=f*(.08+.12*e),o=n*(.55+e%3*.1);r(t,[[l,o],[l+8,o+8],[l+3,o+18],[l+16,o+28]],s[1],1.5,.85),i(t,l,o,12,s[2],.45)}break;case"aurora":for(let e=0;e<5;e++){t.beginPath();for(let l=0;l<=f;l+=4){let o=n*(.17+.065*e)+Math.sin(l/f*5+.24*a+e)*n*.07+Math.sin(l/f*12-.16*a)*n*.02;l?t.lineTo(l,o):t.moveTo(l,o)}t.lineTo(f,.65*n),t.lineTo(0,.65*n),t.closePath();let o=t.createLinearGradient(0,.1*n,0,.65*n);o.addColorStop(0,l(s[1],0)),o.addColorStop(.4,l(s[1],.2)),o.addColorStop(.75,l(s[2],.12)),o.addColorStop(1,l(s[3],0)),t.fillStyle=o,t.fill()}for(let e=0;e<3;e++){let l=n*(.76+.08*e);t.fillStyle="#071a2b",t.beginPath(),t.moveTo(0,l);for(let o=0;o<=f;o+=8)t.lineTo(o,l+Math.sin(.018*o+e)*n*.025);t.lineTo(f,n),t.lineTo(0,n),t.fill()}break;case"thunderstorm":for(let l=0;l<8;l++){let o=f*l/7+Math.sin(.08*a+l)*f*.03,r=n*(.18+l%3*.07);i(t,o,r,.22*f,s[2],.16),t.fillStyle="rgba(16,24,40,.55)",t.beginPath(),t.ellipse(o,r,.19*f,.13*n,0,0,e),t.fill()}if(o.bolt>0){let e=.3*f+Math.sin(.13*a)*f*.25;r(t,[[e,0],[e-12,.2*n],[e+8,.28*n],[e-22,.47*n]],s[3],2.5,o.bolt),i(t,e,.3*n,.6*f,s[3],.5*o.bolt)}break;case"magic-forest":{let e=t.createLinearGradient(.35*f,0,.65*f,n);e.addColorStop(0,l(s[3],.22)),e.addColorStop(1,l(s[1],0)),t.fillStyle=e,t.fillRect(.25*f,0,.55*f,n);for(let e=0;e<12;e++){let l=f*e/11+7*Math.sin(e+.08*a);t.fillStyle=e%2?"#061b13":"#0a281a",t.fillRect(l,0,5+e%3*3,.9*n),r(t,[[l+3,.2*n],[l+(e%2?1:-1)*f*.08,.05*n]],"#17452b",2,.7)}for(let e=0;e<4;e++)i(t,.5*f,n*(.68+.08*e),.6*f,s[2],.08);break}case"sakura":{
-// Recognizable sakura tree: exposed dark wood, curved boughs, separated flower clusters.
-const sway=Math.sin(a*.22)*2.2;
+// A recognizable overhanging sakura bough with long pendant flowering branches.
+const sway=Math.sin(a*.22)*1.8;
 t.save();t.lineCap="round";t.lineJoin="round";
-// Main trunk enters from the upper-right edge and bends down toward the right side.
-const wood=(pts,w,col)=>{t.beginPath();t.moveTo(pts[0][0]*f,pts[0][1]*n);for(let q=1;q<pts.length;q++)t.quadraticCurveTo(pts[q][0]*f,pts[q][1]*n,pts[q+1]?.[0]*f??pts[q][0]*f,pts[q+1]?.[1]*n??pts[q][1]*n);t.strokeStyle=col;t.lineWidth=w;t.stroke()};
-wood([[1.04,.02],[.91,.14],[.88,.27],[.76,.39],[.69,.55]],Math.max(8,.036*n),"#35232a");
-wood([[1.04,.02],[.91,.14],[.88,.27],[.76,.39],[.69,.55]],Math.max(2,.009*n),"#8a6260");
-// Distinct limbs fork outward; keep visible gaps between the flowering crowns.
-wood([[.91,.18],[.78,.12],[.67,.13],[.57,.08]],Math.max(4,.018*n),"#493039");
-wood([[.88,.27],[.98,.20],[1.04,.13]],Math.max(3,.014*n),"#493039");
-wood([[.80,.36],[.68,.29],[.57,.27],[.48,.19]],Math.max(3,.013*n),"#493039");
-wood([[.76,.40],[.83,.49],[.91,.51],[.99,.47]],Math.max(3,.012*n),"#493039");
-wood([[.73,.48],[.62,.48],[.54,.43]],Math.max(2,.009*n),"#493039");
+const wood=(pts,w,col)=>{
+ t.beginPath();t.moveTo(pts[0][0]*f,pts[0][1]*n);
+ for(let q=1;q<pts.length;q++){const p=pts[q],next=pts[q+1];t.quadraticCurveTo(p[0]*f,p[1]*n,(next?.[0]??p[0])*f,(next?.[1]??p[1])*n)}
+ t.strokeStyle=col;t.lineWidth=w;t.stroke()
+};
+// Main bough clearly enters from the right edge and sweeps left in a shallow arch.
+wood([[1.04,.015],[.91,.10],[.83,.19],[.70,.25],[.55,.22]],Math.max(10,.042*n),"#302129");
+wood([[1.04,.015],[.91,.10],[.83,.19],[.70,.25],[.55,.22]],Math.max(2,.009*n),"#90636a");
+// Upward fork and smaller side branches establish a tree-like branching structure.
+wood([[.91,.105],[.82,.045],[.70,.055],[.61,.105]],Math.max(4,.017*n),"#493039");
+wood([[.84,.18],[.94,.15],[1.04,.19]],Math.max(3,.013*n),"#493039");
+wood([[.73,.24],[.65,.16],[.55,.14],[.46,.18]],Math.max(3,.012*n),"#493039");
+// Long hanging branches descend from the bough; their curved stems remain visible.
+wood([[.91,.13],[.88,.25],[.91,.40],[.87,.59]],Math.max(4,.016*n),"#493039");
+wood([[.81,.19],[.77,.31],[.79,.46],[.75,.64]],Math.max(3,.013*n),"#493039");
+wood([[.70,.24],[.66,.36],[.69,.49],[.65,.62]],Math.max(3,.012*n),"#493039");
+wood([[.98,.16],[.99,.28],[.96,.40],[.99,.53]],Math.max(2.5,.010*n),"#493039");
+wood([[.58,.22],[.53,.31],[.55,.42],[.51,.51]],Math.max(2.5,.010*n),"#493039");
 const blossom=(x,y,r,seed)=>{
- // Each flower remains individually readable, with five separated rounded petals.
  for(let q=0;q<5;q++){const ang=q*e/5+seed*.31,rr=r*.48;
- t.globalAlpha=.92;t.fillStyle=(q+seed)%6===0?"#fff3f6":(q+seed)%3===0?"#f4a7c3":(q+seed)%2?"#e987ad":"#d96f98";
+ t.globalAlpha=.93;t.fillStyle=(q+seed)%6===0?"#fff3f6":(q+seed)%3===0?"#f4a7c3":(q+seed)%2?"#e987ad":"#d96f98";
  t.beginPath();t.ellipse(x+Math.cos(ang)*rr,y+Math.sin(ang)*rr*.82,r*.43,r*.31,ang,0,e);t.fill()}
  t.globalAlpha=.95;t.fillStyle="#ffe8a9";t.beginPath();t.arc(x,y,Math.max(.55,r*.12),0,e);t.fill()
 };
 const cluster=(cx,cy,rx,ry,count,seed)=>{
- // Irregular, broken-edged sprays rather than a filled oval or solid pink cloud.
- for(let j=0;j<count;j++){const ang=j*2.399+seed,rad=Math.sqrt((j+.5)/count),wave=1+.13*Math.sin(j*1.7+seed);
+ for(let j=0;j<count;j++){const ang=j*2.399+seed,rad=Math.sqrt((j+.5)/count),wave=1+.2*Math.sin(j*1.7+seed);
  const x=cx*f+Math.cos(ang)*rx*f*rad*wave+sway,y=cy*n+Math.sin(ang)*ry*n*rad*wave;
  if(j%5!==0)blossom(x,y,2.1+(j%4)*.48,seed*31+j)}
- // A few larger flowers define the outer contour of each spray.
- for(let q=0;q<7;q++){const ang=q*e/7+seed;blossom(cx*f+Math.cos(ang)*rx*f*.91+sway,cy*n+Math.sin(ang)*ry*n*.91,3.1+(q%3)*.4,seed+q*13)}
+ for(let q=0;q<8;q++){const ang=q*e/8+seed;blossom(cx*f+Math.cos(ang)*rx*f*.94+sway,cy*n+Math.sin(ang)*ry*n*.94,3+(q%3)*.4,seed+q*13)}
 };
-// Five separate flowering sprays follow the branch structure; wood remains visible.
-cluster(.65,.105,.105,.075,48,2);
-cluster(.91,.105,.095,.075,42,5);
-cluster(.99,.255,.085,.105,44,8);
-cluster(.53,.235,.105,.085,48,11);
-cluster(.91,.485,.095,.075,40,14);
-cluster(.55,.425,.075,.065,34,17);
-// Fine twigs connect each flower spray to its bough without hiding the silhouette.
-const twig=(x,y,dx,dy)=>{t.beginPath();t.moveTo(x*f,y*n);t.quadraticCurveTo((x+dx*.55)*f,(y+dy*.5)*n,(x+dx)*f,(y+dy)*n);t.strokeStyle="#513541";t.lineWidth=Math.max(1,.004*n);t.stroke()};
-twig(.78,.12,-.11,-.04);twig(.91,.18,.08,-.09);twig(.68,.29,-.12,-.08);twig(.83,.48,.12,.02);twig(.62,.47,-.08,-.06);
+// Flowering canopy sits along the bough, then narrows into pendant tassels.
+cluster(.69,.105,.12,.075,45,2);
+cluster(.87,.085,.105,.07,42,5);
+cluster(.99,.22,.075,.105,38,8);
+cluster(.55,.17,.105,.075,40,11);
+cluster(.90,.43,.065,.15,42,14);
+cluster(.78,.48,.07,.16,42,17);
+cluster(.66,.46,.065,.14,38,20);
+cluster(.98,.40,.055,.13,34,23);
+cluster(.53,.37,.055,.11,30,26);
+// Short offshoots make each hanging cluster visibly grow from its branch.
+const twig=(x,y,dx,dy)=>{t.beginPath();t.moveTo(x*f,y*n);t.quadraticCurveTo((x+dx*.45)*f,(y+dy*.55)*n,(x+dx)*f,(y+dy)*n);t.strokeStyle="#513541";t.lineWidth=Math.max(1.2,.005*n);t.stroke()};
+twig(.91,.18,-.015,.16);twig(.88,.31,.025,.17);twig(.81,.24,-.025,.18);twig(.78,.39,.015,.19);twig(.70,.29,-.02,.17);twig(.67,.43,.02,.16);twig(.98,.24,.015,.16);twig(.55,.29,-.015,.13);
 t.restore();
-// A light drift of individual petals crosses the open left half of the scene.
-for(let j=0;j<26;j++){const seed=j*19.31,fall=(a*(10+(j%6)*2)+seed*29)%(n+24)-12,x=f*(.10+((j*37)%48)/100)+Math.sin(a*.6+seed)*(.012*f);
+// A few loose petals drift through the open left side.
+for(let j=0;j<24;j++){const seed=j*19.31,fall=(a*(10+(j%6)*2)+seed*29)%(n+24)-12,x=f*(.08+((j*37)%39)/100)+Math.sin(a*.6+seed)*(.012*f);
 t.save();t.translate(x,fall);t.rotate(seed+a*(.55+(j%4)*.12));t.globalAlpha=.38+.3*(.5+.5*Math.sin(a+seed));t.fillStyle=j%3===0?"#fff0f5":j%2?"#f5a9c8":"#df78a2";t.beginPath();t.ellipse(0,0,2.8+(j%3)*.4,1.4,0,0,e);t.fill();t.restore()}
 break}case"golden-rain":{for(const p of o.cols){const y=(p.y+a*(18+p.v*20))%(n+30)-15,x=p.x+Math.sin(a*.7+p.seed)*4,g=t.createLinearGradient(x,y-p.len,x,y);g.addColorStop(0,l(s[1],0)),g.addColorStop(.65,l(s[2],.7)),g.addColorStop(1,l(s[3],.95)),t.strokeStyle=g,t.lineWidth=1+p.v*.35,t.beginPath(),t.moveTo(x,y-p.len),t.lineTo(x,y),t.stroke()}break}case"rain-city":{
 for(let layer=0;layer<3;layer++){const horizon=n*(.57+.105*layer);for(let j=0;j<17;j++){const bw=.035*f+8*(j%6),x=(j*f/15+(o.px||0)*(layer+1)*3)%(f+bw)-bw,bh=n*(.22+(19*j+7*layer)%13/42);t.fillStyle=layer===0?"#26365f":layer===1?"#111f3d":"#080e20";t.fillRect(x,horizon-bh,bw,bh);t.fillStyle=layer===0?"#f6bd65":"#55cce8";for(let wy=horizon-bh+5;wy<horizon-4;wy+=9){if((j*7+Math.floor(wy)+layer)%4!==0){t.globalAlpha=.45+.35*Math.sin(a*1.7+j+wy);t.fillRect(x+4,wy,2.5,3.5)}}t.globalAlpha=1}}
