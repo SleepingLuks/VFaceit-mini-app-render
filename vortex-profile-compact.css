@@ -5,6 +5,7 @@
 #vortex-player-match-history .vortex-history-summary{display:block;margin:0 0 10px}
 #vortex-player-match-history .vortex-history-summary>.vortex-compact-primary,#vortex-player-match-history .vortex-history-summary>.vortex-compact-secondary{padding:0;border:0;background:none;text-align:left}
 #vortex-player-match-history .vortex-compact-primary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#vortex-player-match-history .vortex-compact-primary>div{min-width:0;padding:8px 3px;border:1px solid rgba(139,111,204,.15);border-radius:10px;background:rgba(13,11,25,.24);text-align:center}
 #vortex-player-match-history .vortex-compact-primary>div{padding:8px 3px}
 #vortex-player-match-history .vortex-compact-primary strong{font-size:16px}
 #vortex-player-match-history .vortex-compact-secondary{display:flex;justify-content:space-between;gap:6px;margin-top:7px;padding:8px 9px;border:1px solid rgba(139,111,204,.13);border-radius:10px;background:rgba(13,11,25,.2)}
