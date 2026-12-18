@@ -1,5 +1,5 @@
 /* VORTEX ARENA CONTROL — home screen, scoped to the lobby */
-#view-lobby{background:radial-gradient(ellipse at 80% 4%,#39265d 0,transparent 32%),radial-gradient(ellipse at 5% 45%,#202c46 0,transparent 33%),#11101c!important;color:#f6f2ff!important}
+body #view-lobby.vortex-mode-screen{background:radial-gradient(ellipse at 80% 4%,#39265d 0,transparent 32%),radial-gradient(ellipse at 5% 45%,#202c46 0,transparent 33%),#11101c!important;color:#f6f2ff!important}
 #vortex-arena-home{--vac-bg:#11101c;--vac-surface:#1b1929;--vac-surface2:#242039;--vac-line:#ffffff18;--vac-text:#f6f2ff;--vac-muted:#aaa4bc;--vac-violet:#a78bfa;--vac-ice:#80e4d0;--vac-amber:#f1c985;display:block;width:100%;max-width:680px;margin:0 auto;padding:4px 0 26px;color:var(--vac-text);font:14px/1.4 Inter,system-ui,sans-serif}
 #vortex-arena-home[hidden],#vortex-mode-picker[hidden]{display:none!important}
 #vortex-arena-home button{font:inherit;color:inherit;cursor:pointer}
