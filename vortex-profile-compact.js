@@ -4,6 +4,8 @@
   if (!root || root.dataset.vortexCompactProfile === "1") return;
   root.dataset.vortexCompactProfile = "1";
 
+  const setText = (node, value) => { if (node) node.textContent = value; };
+
   const enhanceSummary = section => {
     const summary = section.querySelector(".vortex-history-summary");
     if (!summary || summary.dataset.compact === "1") return;
@@ -40,7 +42,7 @@
       const open = toggle.getAttribute("aria-expanded") !== "true";
       toggle.setAttribute("aria-expanded", String(open));
       panel.hidden = !open;
-      toggle.querySelector("b").textContent = open ? "−" : "＋";
+      setText(toggle.querySelector("b"), open ? "−" : "＋");
     });
     maps.dataset.compact = "1";
   };
@@ -65,8 +67,9 @@
       const open = more.getAttribute("aria-expanded") !== "true";
       more.setAttribute("aria-expanded", String(open));
       cards.forEach((card, index) => { card.hidden = !open && index >= 3; });
-      more.querySelector("span").childNodes[0].textContent = open ? "Свернуть список " : "Показать все матчи ";
-      more.querySelector("b").textContent = open ? "−" : "＋";
+      const label = more.querySelector("span");
+      if (label?.firstChild) label.firstChild.textContent = open ? "Свернуть список " : "Показать все матчи ";
+      setText(more.querySelector("b"), open ? "−" : "＋");
     });
   };
 
