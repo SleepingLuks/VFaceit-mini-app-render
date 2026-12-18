@@ -168,3 +168,37 @@
 #view-lobby{overflow-y:auto!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
 @media(min-width:650px){#view-lobby .vortex-mode-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:390px){#view-lobby .vortex-mode-screen{padding:8px 0}#view-lobby .vortex-mode-screen .vortex-mode-picker{padding:10px!important}#view-lobby .vortex-mode-cards{gap:8px}#view-lobby .vortex-mode-card-copy{left:9px;bottom:9px}#view-lobby .vortex-mode-card-copy strong{font-size:19px}#view-lobby .vortex-mode-card-copy small{font-size:7px}}
+
+/* R58 — dedicated full-viewport mode selection page, outside the app shell */
+#vortex-mode-screen{
+  position:fixed!important;inset:0!important;z-index:2147483000!important;
+  display:block!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-height:100vh!important;max-height:100dvh!important;overflow-y:auto!important;
+  margin:0!important;padding:clamp(20px,4vh,48px) clamp(16px,4vw,64px) 36px!important;
+  box-sizing:border-box!important;background:#100d19!important;color:#f1eff9!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+#vortex-mode-screen[hidden]{display:none!important}
+#vortex-mode-screen .vortex-mode-picker{
+  display:block!important;position:relative!important;inset:auto!important;transform:none!important;
+  width:100%!important;max-width:1180px!important;max-height:none!important;height:auto!important;
+  overflow:visible!important;margin:0 auto!important;padding:clamp(16px,2.5vw,30px)!important;
+  box-sizing:border-box!important;border:1px solid rgba(177,145,235,.28)!important;
+  border-radius:20px!important;background:linear-gradient(145deg,#1d192c,#11101c)!important;
+  box-shadow:0 22px 70px rgba(0,0,0,.38)!important;
+}
+#vortex-mode-screen .vortex-mode-picker-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px}
+#vortex-mode-screen .vortex-mode-picker-head span{color:#a98cdb;font-size:10px;font-weight:900;letter-spacing:.16em}
+#vortex-mode-screen .vortex-mode-picker-head h3{margin:6px 0 0;color:#f7f2ff;font-size:clamp(21px,2.2vw,30px);font-weight:950}
+#vortex-mode-screen .vortex-mode-picker-head button{flex:none;min-height:40px;padding:0 15px;border:1px solid rgba(177,145,235,.3);border-radius:10px;background:#28213a;color:#d9c8f5;font-size:10px;font-weight:900;cursor:pointer}
+#vortex-mode-screen .vortex-mode-cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(12px,1.5vw,20px)!important}
+#vortex-mode-screen .vortex-mode-image-card{position:relative;display:block;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1.15/1;min-width:0;padding:0;border:1px solid rgba(190,164,239,.23);border-radius:15px;background:#211b32;color:#fff;text-align:left;cursor:pointer;box-shadow:0 9px 26px rgba(0,0,0,.25);box-sizing:border-box}
+#vortex-mode-screen .vortex-mode-image-card img{position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;object-fit:cover}
+#vortex-mode-screen .vortex-mode-card-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,7,17,.03) 10%,rgba(9,7,17,.24) 42%,rgba(8,6,16,.94) 100%)}
+#vortex-mode-screen .vortex-mode-card-copy{position:absolute;left:clamp(12px,1.5vw,20px);right:10px;bottom:clamp(12px,1.5vw,20px);display:grid;gap:5px}
+#vortex-mode-screen .vortex-mode-card-copy b{color:#d7c0ff;font-size:10px;font-weight:950;letter-spacing:.17em}
+#vortex-mode-screen .vortex-mode-card-copy strong{font-size:clamp(22px,2.3vw,32px);line-height:1.05;font-weight:950}
+#vortex-mode-screen .vortex-mode-card-copy small{margin-top:4px;color:#e4d9f7;font-size:10px;font-weight:800;letter-spacing:.04em}
+#vortex-mode-screen .vortex-mode-image-card.is-selected{border-color:#c5a2ff;box-shadow:0 0 0 2px rgba(166,119,241,.25),0 12px 30px rgba(95,59,151,.35)}
+@media(min-width:1100px){#vortex-mode-screen .vortex-mode-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}#vortex-mode-screen .vortex-mode-image-card{aspect-ratio:1.28/1}}
+@media(max-width:700px){#vortex-mode-screen{padding:16px 12px 24px!important}#vortex-mode-screen .vortex-mode-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#vortex-mode-screen .vortex-mode-picker{padding:12px!important;border-radius:14px!important}#vortex-mode-screen .vortex-mode-image-card{aspect-ratio:1/1}#vortex-mode-screen .vortex-mode-card-copy{left:9px;bottom:9px}#vortex-mode-screen .vortex-mode-card-copy strong{font-size:19px}#vortex-mode-screen .vortex-mode-card-copy small{font-size:8px}}
