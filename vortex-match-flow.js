@@ -68,11 +68,11 @@ function renderModeSelection(){
  selection.innerHTML=
  '<div class="vortex-mode-heading"><div class="vortex-mode-kicker">VORTEX COMPETITIVE</div><h2>ПОИСК МАТЧА</h2><p>Выбери режим и найди соперников.</p></div>'+
  '<div class="vortex-mode-home">'+
- '<button class="vortex-mode-home-button" id="vortex-open-mode-picker" type="button">ВЫБРАТЬ РЕЖИМ <span>⌄</span></button>'+
+ '<button class="vortex-mode-home-button" id="vortex-open-mode-picker" type="button">ВЫБРАТЬ РЕЖИМ <span class="vortex-chevron-down" aria-hidden="true"></span></button>'+
  '<button class="vortex-mode-search-button" id="vortex-start-search" type="button" disabled>НАЧАТЬ ПОИСК</button>'+
  '</div>'+
  '<section class="vortex-mode-picker" id="vortex-mode-picker" hidden>'+
- '<div class="vortex-mode-picker-head"><div><span>VORTEX / COMPETITIVE</span><h3>ВЫБОР РЕЖИМА</h3></div><button type="button" id="vortex-close-mode-picker" aria-label="Назад">← НАЗАД</button></div>'+
+ '<div class="vortex-mode-picker-head"><div><span>VORTEX / COMPETITIVE</span><h3>ВЫБОР РЕЖИМА</h3></div><button type="button" id="vortex-close-mode-picker" aria-label="Назад"><span class="vortex-chevron-left" aria-hidden="true"></span><span>НАЗАД</span></button></div>'+
  '<div class="vortex-mode-cards">'+
  '<button class="vortex-mode-image-card" type="button" data-vortex-mode="1v1"><img src="./assets/modes/compact-1v1.jpg" alt="COMPACT 1 на 1"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>COMPACT</b><strong>1 × 1</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
  '<button class="vortex-mode-image-card" type="button" data-vortex-mode="4v4"><img src="./assets/modes/bomb-4v4.jpg" alt="BOMB 4 на 4"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>BOMB</b><strong>4 × 4</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
@@ -88,7 +88,7 @@ function renderModeSelection(){
  pickerScreen.querySelectorAll("[data-vortex-mode]").forEach(button=>button.addEventListener("click",()=>{
   const mode=button.dataset.vortexMode,cfg=MODES[mode];if(!cfg)return;
   selection.dataset.selectedMode=mode;
-  homeButton.innerHTML=esc(cfg.name)+' · '+esc(cfg.title)+' <span>⌄</span>';
+  homeButton.innerHTML=esc(cfg.name)+' · '+esc(cfg.title)+' <span class="vortex-chevron-down" aria-hidden="true"></span>';
   searchButton.disabled=false;
   pickerScreen.hidden=true;document.body.classList.remove("vortex-mode-picker-open");selection.hidden=false;
   selection.querySelectorAll(".vortex-mode-image-card").forEach(card=>card.classList.toggle("is-selected",card===button));
