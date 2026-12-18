@@ -54,3 +54,6 @@ jobs:
           for file in /tmp/vortex-inline-*.js; do
             node --check "$file"
           done
+
+      - name: Check background ES module syntax
+        run: node --input-type=module --check < backgrounds/index.js
