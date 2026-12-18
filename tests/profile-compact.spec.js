@@ -61,7 +61,7 @@ test("compacts career, ELO, honors and seasonal tasks without deleting data", as
   await page.getByRole("button", { name: /подробная динамика elo/i }).click();
   await expect(page.locator("#profile-elo-chart")).toBeVisible();
   await page.getByRole("button", { name: /все достижения/i }).click();
-  await expect(page.locator(".profile-honors-grid .profile-honor:visible")).toHaveCount(6);
+  await expect(page.locator(".profile-honor:visible")).toHaveCount(6);
   await page.getByRole("button", { name: /сезонные задания/i }).click();
   await expect(page.locator(".vortex-dashboard-task-details .task-row:visible")).toHaveCount(3);
 });
