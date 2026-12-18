@@ -25,3 +25,16 @@
  #view-profile .profile-honors-grid,#view-profile .vortex-dashboard-hidden-honors{grid-template-columns:1fr}
  #view-profile .profile-about-card,#view-profile .profile-career-card{padding:10px}
 }
+
+#view-profile .profile-competitive-panel{margin-bottom:16px!important}
+#view-profile{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#view-profile .vortex-reputation{gap:6px;margin-top:8px;padding:10px;border-radius:12px}
+#view-profile .vortex-reputation-head b{font-size:19px}
+#view-profile .vortex-reputation-track{height:6px}
+#view-profile .vortex-reputation-stats{gap:5px}
+#view-profile .vortex-reputation-stats span{padding:6px 7px;font-size:7px}
+#view-profile .competitive-rank-up{margin:8px 0 3px;padding:7px 9px;font-size:9px}
+#view-profile .vortex-dashboard-task-details{display:grid;gap:6px;margin-top:7px}
+#view-profile .vortex-dashboard-task-details>div{min-width:0;padding:9px 10px;border:1px solid rgba(151,124,202,.17);border-radius:11px;background:rgba(12,10,23,.24)}
+#view-profile .vortex-dashboard-task-details strong{font-size:10px}
+#view-profile .vortex-dashboard-task-details small{font-size:8px}
