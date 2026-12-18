@@ -25,7 +25,8 @@
     section.addEventListener("click", event => {
       const card = event.target.closest("[data-match-id]");
       if (card) openMatch(card.getAttribute("data-match-id"));
-      if (event.target.closest("[data-history-close]")) closeMatch();
+      if (event.target.closest("button[data-history-close]")) closeMatch();
+      else if (event.target.classList.contains("vortex-history-backdrop") && !event.target.closest("[data-dialog]")) closeMatch();
     });
   }
   function headers() { return {"X-Telegram-Init-Data": INIT()}; }
