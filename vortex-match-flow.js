@@ -21,7 +21,10 @@ async function api(path,options={}){
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function init(){
  const view=$("#view-lobby");if(!view)return;
- selection=$(".vortex-mode-main",view);toast=$("#vortex-mode-toast",view);if(!selection)return;
+ selection=$(".vortex-mode-main",view);toast=$("#vortex-mode-toast",view);
+ if(!selection){selection=document.createElement("section");selection.className="vortex-mode-main";selection.id="vortex-mode-selection";view.appendChild(selection);}
+ renderModeSelection();
+ if(!selection)return;
  refreshModeCounts();if(queueCountTimer)clearInterval(queueCountTimer);queueCountTimer=setInterval(()=>{if(!selection.hidden)refreshModeCounts();},10000);
  root=$("#vortex-live-room",view);
  if(!root){root=document.createElement("section");root.id="vortex-live-room";root.className="vortex-live-room";root.hidden=true;view.appendChild(root);}
@@ -66,6 +69,18 @@ function shell(){
  $("#vl-report-button",root).addEventListener("click",()=>$("#vl-report-file",root).click());
  $("#vl-report-file",root).addEventListener("change",submitMatchReport);
 }
+function renderModeSelection(){
+ selection.innerHTML=
+ '<div class="vortex-mode-heading"><div class="vortex-mode-kicker">VORTEX COMPETITIVE</div><h2>ВЫБЕРИ РЕЖИМ</h2><p>Выбери очередь — поиск начнётся сразу.</p></div>'+
+ '<div class="vortex-mode-list">'+
+ '<button class="vortex-mode-row" type="button" data-vortex-mode="1v1"><span class="vortex-mode-row-main"><b>1 × 1</b><small>COMPACT</small></span><span class="vortex-mode-row-queue" data-queue-count>ЗАГРУЗКА…</span><span class="vortex-mode-row-arrow">›</span></button>'+
+ '<button class="vortex-mode-row" type="button" data-vortex-mode="4v4"><span class="vortex-mode-row-main"><b>4 × 4</b><small>BOMB</small></span><span class="vortex-mode-row-queue" data-queue-count>ЗАГРУЗКА…</span><span class="vortex-mode-row-arrow">›</span></button>'+
+ '<button class="vortex-mode-row" type="button" data-vortex-mode="5v5"><span class="vortex-mode-row-main"><b>5 × 5</b><small>BOMB</small></span><span class="vortex-mode-row-queue" data-queue-count>ЗАГРУЗКА…</span><span class="vortex-mode-row-arrow">›</span></button>'+
+ '<button class="vortex-mode-row" type="button" data-vortex-mode="melee1v1"><span class="vortex-mode-row-main"><b>1 × 1</b><small>MELEE</small></span><span class="vortex-mode-row-queue" data-queue-count>ЗАГРУЗКА…</span><span class="vortex-mode-row-arrow">›</span></button>'+
+ '<button class="vortex-mode-row" type="button" data-vortex-mode="melee2v2"><span class="vortex-mode-row-main"><b>2 × 2</b><small>MELEE</small></span><span class="vortex-mode-row-queue" data-queue-count>ЗАГРУЗКА…</span><span class="vortex-mode-row-arrow">›</span></button>'+
+ '</div><p class="vortex-mode-footnote">Количество игроков обновляется автоматически.</p>';
+ selection.querySelectorAll("[data-vortex-mode]").forEach(button=>button.addEventListener("click",()=>start(button.dataset.vortexMode)));
+}
 function refreshModeCounts(){
  if(!window.Telegram?.WebApp?.initData)return;
  api("/api/v1/matches").then(data=>{
@@ -74,7 +89,7 @@ function refreshModeCounts(){
    const mode=card.dataset.vortexMode,count=counts.get(mode)||0;
    let label=$("[data-queue-count]",card);
    if(!label){label=document.createElement("small");label.className="vortex-mode-queue-count";label.dataset.queueCount="";card.appendChild(label);}
-   label.textContent="В очереди: "+count+" / "+(MODES[mode]?.total||0);
+   label.textContent=count+" / "+(MODES[mode]?.total||0)+" В ОЧЕРЕДИ";
   });
  }).catch(()=>{});
 }

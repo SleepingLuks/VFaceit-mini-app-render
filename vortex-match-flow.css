@@ -106,3 +106,22 @@
 .vl-room-card button,.vl-report-card button{min-height:40px;padding:9px 12px;border:1px solid rgba(184,151,245,.5);border-radius:10px;background:linear-gradient(110deg,#7650b8,#573b91);color:#fff;font-size:9px;font-weight:900;letter-spacing:.06em}
 .vl-room-card p,.vl-report-card p{margin:0;color:#aaa1bd;font-size:10px;line-height:1.55}
 .vl-report-card button:disabled{opacity:.55}
+
+/* R46 — compact, fully clickable mode queue list */
+#view-lobby .vortex-mode-main{max-width:650px;width:100%;margin:0 auto}
+#view-lobby .vortex-mode-heading{margin:5px 0 24px}
+#view-lobby .vortex-mode-kicker{margin-bottom:9px;color:#b69aef;font-size:10px;font-weight:800;letter-spacing:2.2px}
+#view-lobby .vortex-mode-heading h2{margin:0;color:#f7f3ff;font-size:27px;font-weight:900;letter-spacing:.4px}
+#view-lobby .vortex-mode-heading p{margin:8px 0 0;color:#a49bb8;font-size:12px;line-height:1.5}
+#view-lobby .vortex-mode-list{display:flex;flex-direction:column;gap:10px}
+#view-lobby .vortex-mode-row{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:14px 16px;border:1px solid rgba(160,137,211,.28);border-radius:14px;background:linear-gradient(110deg,rgba(48,40,76,.94),rgba(29,27,48,.96));color:#f5f0ff;text-align:left;cursor:pointer;transition:border-color .16s,transform .16s,background .16s;box-sizing:border-box}
+#view-lobby .vortex-mode-row:active{transform:scale(.985)}
+#view-lobby .vortex-mode-row:focus-visible{outline:2px solid #c5a7ff;outline-offset:2px}
+#view-lobby .vortex-mode-row:hover{border-color:rgba(190,158,255,.72);background:linear-gradient(110deg,rgba(65,49,100,.98),rgba(36,30,59,.98))}
+#view-lobby .vortex-mode-row-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+#view-lobby .vortex-mode-row-main b{font-size:20px;font-weight:900;line-height:1.1}
+#view-lobby .vortex-mode-row-main small{color:#b9a5e6;font-size:10px;font-weight:800;letter-spacing:1.5px}
+#view-lobby .vortex-mode-row-queue{flex:none;color:#c9b5f3;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#view-lobby .vortex-mode-row-arrow{color:#b69aef;font-size:25px;line-height:1}
+#view-lobby .vortex-mode-footnote{margin:17px 2px 0;color:#837b98;font-size:10px;text-align:center}
+@media(max-width:380px){#view-lobby .vortex-mode-row{min-height:72px;padding:12px}#view-lobby .vortex-mode-row-main b{font-size:18px}#view-lobby .vortex-mode-row-queue{font-size:10px}}
