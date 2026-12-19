@@ -65,8 +65,8 @@ jobs:
 
           html = Path("index.html").read_text(encoding="utf-8")
           files = []
-          for attributes in re.findall(r"<script\\b([^>]*)>", html, flags=re.IGNORECASE):
-              match = re.search(r"""\\bsrc\\s*=\\s*["']([^"']+)["']""", attributes, flags=re.IGNORECASE)
+          for attributes in re.findall(r"<script\b([^>]*)>", html, flags=re.IGNORECASE):
+              match = re.search(r"""\bsrc\s*=\s*["']([^"']+)["']""", attributes, flags=re.IGNORECASE)
               if not match:
                   continue
               src = match.group(1)
@@ -78,7 +78,7 @@ jobs:
           files = sorted(set(files))
           if not files:
               raise SystemExit("No local JavaScript files found.")
-          Path("/tmp/vortex-external-js.txt").write_text("\\n".join(files), encoding="utf-8")
+          Path("/tmp/vortex-external-js.txt").write_text("\n".join(files), encoding="utf-8")
           print(f"Found {len(files)} local JavaScript files.")
           PY
       - name: Check external JavaScript syntax
