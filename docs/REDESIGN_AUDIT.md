@@ -25,6 +25,7 @@ Base branch: `standalone-app-migration`
 - Restyle the lobby mode picker and live lobby cards with translucent violet surfaces.
 - Restrict queue selection to Compact 1×1, Bomb 4×4, Bomb 5×5, and Melee 2×2 while preserving labels for historical match modes.
 - Remove the unnecessary document-wide observer from match history; retain the observer scoped to profile visibility.
+- Throttle repeated match-report status requests to at most once per match per 15 seconds while the lobby refreshes more frequently.
 - Keep Profile, Lobby, News, and Settings visible in primary navigation; move other destinations into More.
 - Apply the same violet design language to store wallet surfaces and the existing admin control center.
 - Add Playwright regression tests for lobby selection and navigation, and check local external JavaScript syntax in CI.
@@ -42,3 +43,10 @@ Base branch: `standalone-app-migration`
 3. Refine shop/settings and the admin interface while preserving all existing actions and permission checks.
 4. Add auth/session, report, and API compatibility tests.
 5. Validate mobile behavior and performance before any production release.
+
+## Current regression coverage
+- Playwright verifies the standalone session cookie is forwarded to API requests and the compatibility sentinel is installed only as a client hint.
+- Playwright verifies the lobby exposes the four approved modes and the selected mode is submitted to the existing queue endpoint.
+- Playwright verifies report status is not fetched on every three-second lobby refresh.
+- Playwright verifies Profile, Lobby, News, and Settings remain in primary navigation.
+- Backend tests verify that a valid standalone session cookie authenticates legacy API dependencies and that the sentinel alone is rejected.
