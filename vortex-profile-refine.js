@@ -30,7 +30,7 @@
     if (["loss", "lost", "defeat"].includes(value) || match.is_win === false || match.won === false) return "loss";
     return "neutral";
   };
-  const modeOf = match => modeNames[match.mode || match.game_mode] || safeText(match.mode || match.game_mode || "Матч");
+  const modeOf = match => modeNames[match.mode || match.game_mode] || ((match.mode || match.game_mode) ? "Архивный режим" : "Матч");
   const signed = value => {
     if (value == null || value === "") return "—";
     const number = Number(value);
@@ -94,10 +94,11 @@
     panel.append(head, score, meta, personalTitle, personal, playersTitle, players);
     overlay.append(panel);
     document.body.append(overlay);
-    const closeDialog = () => overlay.remove();
+    let onKey;
+    const closeDialog = () => { overlay.remove(); if (onKey) document.removeEventListener("keydown", onKey); };
     close.addEventListener("click", closeDialog);
     overlay.addEventListener("click", event => { if (event.target === overlay) closeDialog(); });
-    const onKey = event => { if (event.key === "Escape" && overlay.isConnected) { closeDialog(); document.removeEventListener("keydown", onKey); } };
+    onKey = event => { if (event.key === "Escape" && overlay.isConnected) closeDialog(); };
     document.addEventListener("keydown", onKey);
 
     request("/api/v1/history/me/matches/" + encodeURIComponent(match.match_id ?? match.id)).then(detail => {
