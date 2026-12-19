@@ -67,7 +67,7 @@ function shell(){
  '<section id="vl-room-card" class="vl-room-card" hidden><small>КОМНАТА BLOCK STRIKE</small><strong>ПАРОЛЬ КОМНАТЫ</strong><div><b id="vl-room-password">----</b><button id="vl-copy-room-password" type="button">КОПИРОВАТЬ</button></div><p id="vl-room-note">Пароль создан сервером VORTEX.</p></section>'+
  '<section id="vl-veto-card" class="vl-veto-card" hidden><div class="vl-veto-head"><small>ВЫБОР КАРТЫ</small><strong id="vl-veto-status">ОЖИДАНИЕ</strong><span id="vl-veto-timer"></span></div><p id="vl-veto-copy">Ожидаем капитанов.</p><div id="vl-veto-maps" class="vl-veto-maps"></div><small id="vl-veto-history" class="vl-veto-history"></small></section>'+
  '<section id="vl-report-card" class="vl-report-card" hidden><small>ПОСЛЕ ЗАВЕРШЕНИЯ ИГРЫ</small><strong id="vl-report-title">ОТЧЁТ МАТЧА</strong><p id="vl-report-copy">Прикрепи один или два скриншота итоговой таблицы.</p><input id="vl-report-file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden><button id="vl-report-button" type="button">ВЫБРАТЬ 1–2 СКРИНШОТА</button></section>'+
- '<p class="vl-footnote">Состав и готовность обновляются автоматически.</p><div class="vl-error" id="vl-error" role="alert" hidden></div>';
+ '<div class="vl-error" id="vl-error" role="alert" hidden></div>';
  $("[data-vl-cancel]",root).addEventListener("click",leaveQueue);
  $("#vl-ready-button",root).addEventListener("click",acceptOffer);
  $("#vl-copy-room-password",root).addEventListener("click",async()=>{const value=$("#vl-room-password",root)?.textContent||"";try{await navigator.clipboard.writeText(value);setText($("#vl-copy-room-password",root),"СКОПИРОВАНО");}catch(_){error("Не удалось скопировать пароль. Выдели его вручную.");}});
@@ -233,7 +233,7 @@ function renderQueue(q){
  setText($("#vl-subtitle",root),count>=required?"Все места заполнены. Сервер формирует предложение матча.":"Ожидаем игроков · осталось мест: "+Math.max(0,required-count));
  setText($("#vl-status-note",root),"Состав обновлён с сервера");
  setText($("#vl-ready-title",root),count>=required?"ИГРОКИ СОБРАЛИСЬ":"ОЖИДАНИЕ ИГРОКОВ");
- setText($("#vl-ready-copy",root),count>=required?"Ожидаем предложение матча и подтверждение участников.":"Подтверждение станет доступно после формирования матча.");
+ setText($("#vl-ready-copy",root),count>=required?"Ожидаем предложение матча и подтверждение участников.":"Ждём полный состав.");
  $("#vl-ready-button",root).disabled=true;setText($("#vl-ready-button",root),"ГОТОВ");
 }
 function renderOffer(o){
@@ -258,7 +258,7 @@ function renderOffer(o){
  setText($("#vl-count",root),accepted+" / "+players.length+" готовы");
  $("#vl-progress-bar",root).style.width=(players.length?accepted/players.length*100:0)+"%";
  setText($("#vl-status",root),o.match_status==="pending"?"МАТЧ ПОДТВЕРЖДЁН":"МАТЧ НАЙДЕН");
- setText($("#vl-subtitle",root),"MATCH #"+o.match_id+" · "+cfg.title);
+ setText($("#vl-subtitle",root),"МАТЧ №"+o.match_id+" · "+cfg.title);
  setText($("#vl-status-note",root),o.room?.map?"Карта: "+o.room.map:"Подтвердите участие в матче");
  setText($("#vl-ready-title",root),accepted===players.length?"ВСЕ ИГРОКИ ГОТОВЫ":"ПОДТВЕРЖДЕНИЕ МАТЧА");
  setText($("#vl-ready-copy",root),accepted===players.length?"Все участники подтвердили матч.":"Подтвердите готовность, чтобы начать матч.");
