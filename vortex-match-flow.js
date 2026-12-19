@@ -217,12 +217,15 @@ function blanks(n){let s="";for(let i=0;i<Math.max(0,n);i++)s+='<div class="vl-p
 function renderQueue(q){
  $("[data-vl-cancel]",root).disabled=false;
  setText($("[data-vl-cancel]",root),"← ОТМЕНИТЬ ПОИСК");
- setText($("#vl-team-heading",root),"ПРЕДВАРИТЕЛЬНОЕ РАСПРЕДЕЛЕНИЕ");
+ setText($("#vl-team-heading",root),"ИГРОКИ В ОЧЕРЕДИ");
  const cfg=MODES[currentMode],players=Array.isArray(q?.found_players)?q.found_players:[];
- const a=players.filter((_,i)=>i%2===0).slice(0,cfg.team),b=players.filter((_,i)=>i%2===1).slice(0,cfg.team);
- $("#vl-ct-players",root).innerHTML=a.map(p=>card(p,"В ПОИСКЕ","")).join("")+blanks(cfg.team-a.length);
- $("#vl-t-players",root).innerHTML=b.map(p=>card(p,"В ПОИСКЕ","")).join("")+blanks(cfg.team-b.length);
- setText($("#vl-ct-count",root),a.length+" / "+cfg.team);setText($("#vl-t-count",root),b.length+" / "+cfg.team);
+ const teamGrid=$(".vl-teams",root),teamOne=$(".vl-ct header b",root),teamTwo=$(".vl-t",root);
+ if(teamGrid)teamGrid.classList.add("is-searching");
+ setText(teamOne,"ИГРОКИ");if(teamTwo)teamTwo.hidden=true;
+ const roster=players.slice(0,cfg.total);
+ $("#vl-ct-players",root).innerHTML=roster.map(p=>card(p,"В ПОИСКЕ","")).join("");
+ $("#vl-t-players",root).innerHTML="";
+ setText($("#vl-ct-count",root),roster.length+" / "+cfg.total);setText($("#vl-t-count",root),"");
  const count=Number(q?.players||players.length||0),required=Number(q?.required||cfg.total);
  setText($("#vl-count",root),count+" / "+required);
  $("#vl-progress-bar",root).style.width=Math.min(100,count/required*100)+"%";
@@ -239,6 +242,9 @@ function renderOffer(o){
  const reportCard=$("#vl-report-card",root);
  if(reportCard){reportCard.hidden=false;refreshReportStatus(o.match_id);}
  setText($("#vl-team-heading",root),"КОМАНДЫ МАТЧА");
+ const teamGrid=$(".vl-teams",root),teamOne=$(".vl-ct header b",root),teamTwo=$(".vl-t",root);
+ if(teamGrid)teamGrid.classList.remove("is-searching");
+ setText(teamOne,"КТ");if(teamTwo)teamTwo.hidden=false;
  $("[data-vl-cancel]",root).disabled=true;
  setText($("[data-vl-cancel]",root),"МАТЧ НАЙДЕН");
  currentOffer=o;const cfg=MODES[currentMode]||MODES[o.mode]||MODES["1v1"],players=Array.isArray(o.players)?o.players:[];
