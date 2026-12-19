@@ -7,7 +7,7 @@ const MODES={
  "melee2v2":{title:"2 × 2",name:"MELEE",total:4,team:2,slot:0}
 };
 const $=(s,r=document)=>r.querySelector(s);
-let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false,pollBusy=false;
+let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false,pollBusy=false,mapVetoMatchId=null,mapVetoLastAt=0,mapVetoBusy=false,mapVetoActionBusy=false,mapVetoState=null;
 function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
 function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
 async function api(path,options={}){
@@ -30,6 +30,8 @@ function init(){
  if(!root.dataset.vortexPlayerProfileHandler){
   root.dataset.vortexPlayerProfileHandler="1";
   root.addEventListener("click",event=>{
+   const mapButton=event.target.closest("[data-veto-map-index]");
+   if(mapButton&&root.contains(mapButton)){event.preventDefault();submitMapBan(Number(mapButton.dataset.vetoMapIndex));return;}
    const button=event.target.closest("[data-vortex-player-id]");
    if(!button||!root.contains(button))return;
    event.preventDefault();openPlayerProfile(button.dataset.vortexPlayerId,button);
@@ -63,6 +65,7 @@ function shell(){
  '<div class="vl-ready-state"><span class="vl-ready-dot"></span><div><strong id="vl-ready-title">ОЖИДАНИЕ ИГРОКОВ</strong><small id="vl-ready-copy">Кнопка готовности появится, когда сервер найдёт матч.</small></div></div>'+
  '<button class="vl-ready-button" id="vl-ready-button" type="button" disabled>ГОТОВ</button>'+
  '<section id="vl-room-card" class="vl-room-card" hidden><small>КОМНАТА BLOCK STRIKE</small><strong>ПАРОЛЬ КОМНАТЫ</strong><div><b id="vl-room-password">----</b><button id="vl-copy-room-password" type="button">КОПИРОВАТЬ</button></div><p id="vl-room-note">Пароль создан сервером VORTEX.</p></section>'+
+ '<section id="vl-veto-card" class="vl-veto-card" hidden><div class="vl-veto-head"><small>ВЫБОР КАРТЫ</small><strong id="vl-veto-status">ОЖИДАНИЕ</strong><span id="vl-veto-timer"></span></div><p id="vl-veto-copy">Ожидаем капитанов.</p><div id="vl-veto-maps" class="vl-veto-maps"></div><small id="vl-veto-history" class="vl-veto-history"></small></section>'+
  '<section id="vl-report-card" class="vl-report-card" hidden><small>ПОСЛЕ ЗАВЕРШЕНИЯ ИГРЫ</small><strong id="vl-report-title">ОТЧЁТ МАТЧА</strong><p id="vl-report-copy">Прикрепи один или два скриншота итоговой таблицы.</p><input id="vl-report-file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden><button id="vl-report-button" type="button">ВЫБРАТЬ 1–2 СКРИНШОТА</button></section>'+
  '<p class="vl-footnote">Состав и готовность обновляются автоматически.</p><div class="vl-error" id="vl-error" role="alert" hidden></div>';
  $("[data-vl-cancel]",root).addEventListener("click",leaveQueue);
@@ -239,6 +242,7 @@ function renderOffer(o){
  $("[data-vl-cancel]",root).disabled=true;
  setText($("[data-vl-cancel]",root),"МАТЧ НАЙДЕН");
  currentOffer=o;const cfg=MODES[currentMode]||MODES[o.mode]||MODES["1v1"],players=Array.isArray(o.players)?o.players:[];
+ if(o.match_status==="pending"&&currentMode!=="1v1")refreshMapVetoStatus(o.match_id);
  const a=players.filter(p=>Number(p.team)===1),b=players.filter(p=>Number(p.team)===2);
  const status=p=>p.status==="accepted"?"ГОТОВ":(Number(p.user_id)===Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id)?"ВАШ ОТВЕТ":"ОЖИДАНИЕ");
  $("#vl-ct-players",root).innerHTML=a.map(p=>card(p,status(p),p.status==="accepted"?"is-ready":"is-waiting")).join("")+blanks(cfg.team-a.length);
@@ -281,6 +285,60 @@ async function refreshReportStatus(matchId,force=false){
  }catch(e){setText(title,"ОТЧЁТ МАТЧА");setText(copy,"Статус отчёта пока недоступен. Повтори проверку позже.");button.disabled=true;}
  finally{reportStatusBusy=false;}
 }
+function renderMapVeto(state){
+ const card=$("#vl-veto-card",root),title=$("#vl-veto-status",root),copy=$("#vl-veto-copy",root),timer=$("#vl-veto-timer",root),maps=$("#vl-veto-maps",root),history=$("#vl-veto-history",root);
+ if(!card||!state||currentMode==="1v1"||state.status==="cancelled"){if(card)card.hidden=true;return;}
+ card.hidden=false;
+ const bans=Array.isArray(state.bans)?state.bans:[];
+ setText(history,bans.map((ban,i)=>(i+1)+". "+ban.map_name+" · "+(Number(ban.team)===1?"КТ":"Т")).join("  /  "));
+ if(state.status==="waiting"){
+  setText(title,"СОСТАВЫ");setText(copy,"Ожидаем готовность команд.");setText(timer,"");maps.innerHTML="";return;
+ }
+ if(state.status==="finished"){
+  setText(title,"КАРТА ВЫБРАНА");setText(copy,state.selected_map||"Карта определена.");setText(timer,"ГОТОВО");
+  maps.innerHTML=(state.maps||[]).map(item=>'<div class="vl-veto-map is-banned"><b>'+esc(item.name)+'</b><small>'+(item.banned?(Number(item.banned_by_team)===1?"КТ":"Т"):"ОСТАЛАСЬ")+'</small></div>').join("");
+  return;
+ }
+ const myTurn=Boolean(state.is_my_turn);
+ setText(title,myTurn?"ВАШ ХОД":(Number(state.current_team)===1?"ХОД КТ":"ХОД Т"));
+ setText(copy,myTurn?"Выбери карту для бана.":"Ожидаем выбор капитана.");
+ setText(timer,state.seconds_left==null?"—":String(state.seconds_left)+" с");
+ maps.innerHTML=(state.maps||[]).map(item=>{
+  const disabled=!myTurn||Boolean(item.banned)||mapVetoActionBusy;
+  const klass=item.banned?"is-banned":(myTurn?"is-selectable":"");
+  const label=item.banned?(Number(item.banned_by_team)===1?"ЗАБАНЕНА · КТ":"ЗАБАНЕНА · Т"):"ВЫБРАТЬ";
+  return '<button type="button" class="vl-veto-map '+klass+'" data-veto-map-index="'+Number(item.index)+'" '+(disabled?"disabled":"")+'><b>'+esc(item.name)+'</b><small>'+label+'</small></button>';
+ }).join("");
+}
+async function refreshMapVetoStatus(matchId,force=false){
+ if(!root||root.hidden||!matchId||currentMode==="1v1"||mapVetoBusy)return;
+ const key=String(matchId),now=Date.now();
+ if(!force&&key===mapVetoMatchId&&now-mapVetoLastAt<2500)return;
+ if(!force&&key===mapVetoMatchId&&mapVetoState?.status==="finished")return;
+ mapVetoBusy=true;mapVetoMatchId=key;mapVetoLastAt=now;
+ try{
+  const state=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/veto");
+  mapVetoState=state;renderMapVeto(state);
+  if(state.status==="finished"&&!currentOffer?.room?.password){
+   const latest=await api("/api/v1/competitive/matches/offer");
+   if(latest?.offer){currentOffer=latest.offer;const room=$("#vl-room-card",root);if(room){room.hidden=!Boolean(latest.offer.room?.password);setText($("#vl-room-password",root),String(latest.offer.room?.password||""));setText($("#vl-room-note",root),latest.offer.room?.map?("Карта: "+latest.offer.room.map):"Пароль комнаты создан сервером VORTEX.");}}
+  }
+ }catch(_){
+  const card=$("#vl-veto-card",root);if(card){card.hidden=false;setText($("#vl-veto-status",root),"НЕТ СВЯЗИ");setText($("#vl-veto-copy",root),"Не удалось загрузить выбор карты.");}
+ }finally{mapVetoBusy=false;}
+}
+async function submitMapBan(mapIndex){
+ if(mapVetoActionBusy||!currentOffer?.match_id||!mapVetoState?.is_my_turn)return;
+ const matchId=currentOffer.match_id,expected=(mapVetoState.bans||[]).length+1;
+ const map=(mapVetoState.maps||[]).find(item=>Number(item.index)===Number(mapIndex));
+ if(!map||map.banned)return;
+ mapVetoActionBusy=true;renderMapVeto(mapVetoState);clearError();
+ try{
+  await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/veto/ban",{method:"POST",body:JSON.stringify({map_index:Number(mapIndex),expected_ban_order:expected})});
+  await refreshMapVetoStatus(matchId,true);
+ }catch(e){error(e.message||"Не удалось заблокировать карту.");await refreshMapVetoStatus(matchId,true);}
+ finally{mapVetoActionBusy=false;if(mapVetoState)renderMapVeto(mapVetoState);}
+}
 async function submitMatchReport(){
  const input=$("#vl-report-file",root),files=Array.from(input?.files||[]),button=$("#vl-report-button",root);
  if(!files.length||!currentOffer?.match_id)return;
@@ -315,7 +373,7 @@ async function leaveQueue(){
  if(busy)return;busy=true;clearError();
  try{if(queueJoined)await api("/api/v1/matches/queue",{method:"DELETE"});}
  catch(e){error(e.message||"Не удалось отменить поиск.");busy=false;return;}
- stop();queueJoined=false;currentOffer=null;root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;busy=false;
+ stop();queueJoined=false;currentOffer=null;mapVetoMatchId=null;mapVetoState=null;mapVetoLastAt=0;root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;busy=false;
 }
 async function poll(){
  if(!currentMode||busy||pollBusy)return;
@@ -333,8 +391,9 @@ async function poll(){
   }else{
    stop();queueJoined=false;currentOffer=null;
    const back=$("[data-vl-cancel]",root);if(back){back.disabled=false;setText(back,"← К РЕЖИМАМ");}
-   const room=$("#vl-room-card",root),report=$("#vl-report-card",root);
-   if(room)room.hidden=true;if(report)report.hidden=true;
+   const room=$("#vl-room-card",root),report=$("#vl-report-card",root),veto=$("#vl-veto-card",root);
+   if(room)room.hidden=true;if(report)report.hidden=true;if(veto)veto.hidden=true;
+   mapVetoMatchId=null;mapVetoState=null;mapVetoLastAt=0;
    setText($("#vl-status",root),"ПОИСК ЗАВЕРШЁН");setText($("#vl-subtitle",root),"Очередь закрыта.");
    setText($("#vl-ready-title",root),"НЕТ АКТИВНОГО МАТЧА");setText($("#vl-ready-copy",root),"Выбери режим, чтобы начать поиск.");
    $("#vl-ready-button",root).disabled=true;
@@ -345,7 +404,7 @@ async function poll(){
 }
 function stop(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;}
 async function start(mode){
- if(!MODES[mode]||busy)return;currentMode=mode;attemptSent=false;currentOffer=null;queueJoined=false;busy=true;
+ if(!MODES[mode]||busy)return;currentMode=mode;attemptSent=false;currentOffer=null;queueJoined=false;mapVetoMatchId=null;mapVetoLastAt=0;mapVetoState=null;mapVetoActionBusy=false;busy=true;
  selection.hidden=true;if(toast)toast.hidden=true;root.hidden=false;shell();
  setText($("#vl-status",root),"ПОДКЛЮЧЕНИЕ…");setText($("#vl-subtitle",root),"Создаём поисковую комнату.");
  try{
