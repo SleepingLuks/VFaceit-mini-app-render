@@ -7,7 +7,7 @@ const MODES={
  "melee2v2":{title:"2 × 2",name:"MELEE",total:4,team:2,slot:0}
 };
 const $=(s,r=document)=>r.querySelector(s);
-let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false;
+let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false,pollBusy=false;
 function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
 function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
 async function api(path,options={}){
@@ -54,9 +54,9 @@ async function resume(){
 function shell(){
  const cfg=MODES[currentMode];
  root.innerHTML=
- '<div class="vl-topline"><button class="vl-back" type="button" data-vl-cancel>← ОТМЕНИТЬ ПОИСК</button><span class="vl-live"><i></i> VORTEX MATCH</span></div>'+
- '<div class="vl-heading"><div class="vl-kicker">MATCH LOBBY / '+esc(cfg.name)+'</div><h2>'+esc(cfg.title)+'</h2><p id="vl-subtitle">Подключаемся к поиску игроков…</p></div>'+
- '<section class="vl-status-card"><div class="vl-status-row"><strong id="vl-status">ПОИСК ИГРОКОВ</strong><span id="vl-count">0 / '+cfg.total+'</span></div><div class="vl-progress"><i id="vl-progress-bar"></i></div><small id="vl-status-note">Состав обновляется автоматически</small></section>'+
+ '<div class="vl-topline"><button class="vl-back" type="button" data-vl-cancel>← ОТМЕНИТЬ ПОИСК</button><span class="vl-live"><i></i> МАТЧ</span></div>'+
+ '<div class="vl-heading"><div class="vl-kicker">ЛОББИ / '+esc(cfg.name)+'</div><h2>'+esc(cfg.title)+'</h2><p id="vl-subtitle">Подключаемся к поиску игроков…</p></div>'+
+ '<section class="vl-status-card"><div class="vl-status-row"><strong id="vl-status">ПОИСК ИГРОКОВ</strong><span id="vl-count">0 / '+cfg.total+'</span></div><div class="vl-progress"><i id="vl-progress-bar"></i></div><small id="vl-status-note">Автообновление состава</small></section>'+
  '<div class="vl-team-title"><span id="vl-team-heading">ОЖИДАЮЩИЕ ИГРОКИ</span><small>КТ / Т</small></div>'+
  '<div class="vl-teams"><section class="vl-team vl-ct"><header><b>КТ</b><span id="vl-ct-count">0 / '+cfg.team+'</span></header><div id="vl-ct-players" class="vl-player-list"></div></section>'+
  '<section class="vl-team vl-t"><header><b>Т</b><span id="vl-t-count">0 / '+cfg.team+'</span></header><div id="vl-t-players" class="vl-player-list"></div></section></div>'+
@@ -64,7 +64,7 @@ function shell(){
  '<button class="vl-ready-button" id="vl-ready-button" type="button" disabled>ГОТОВ</button>'+
  '<section id="vl-room-card" class="vl-room-card" hidden><small>КОМНАТА BLOCK STRIKE</small><strong>ПАРОЛЬ КОМНАТЫ</strong><div><b id="vl-room-password">----</b><button id="vl-copy-room-password" type="button">КОПИРОВАТЬ</button></div><p id="vl-room-note">Пароль создан сервером VORTEX.</p></section>'+
  '<section id="vl-report-card" class="vl-report-card" hidden><small>ПОСЛЕ ЗАВЕРШЕНИЯ ИГРЫ</small><strong id="vl-report-title">ОТЧЁТ МАТЧА</strong><p id="vl-report-copy">Прикрепи один или два скриншота итоговой таблицы.</p><input id="vl-report-file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden><button id="vl-report-button" type="button">ВЫБРАТЬ 1–2 СКРИНШОТА</button></section>'+
- '<p class="vl-footnote">Игроки и готовность синхронизируются с сервером VORTEX.</p><div class="vl-error" id="vl-error" role="alert" hidden></div>';
+ '<p class="vl-footnote">Состав и готовность обновляются автоматически.</p><div class="vl-error" id="vl-error" role="alert" hidden></div>';
  $("[data-vl-cancel]",root).addEventListener("click",leaveQueue);
  $("#vl-ready-button",root).addEventListener("click",acceptOffer);
  $("#vl-copy-room-password",root).addEventListener("click",async()=>{const value=$("#vl-room-password",root)?.textContent||"";try{await navigator.clipboard.writeText(value);setText($("#vl-copy-room-password",root),"СКОПИРОВАНО");}catch(_){error("Не удалось скопировать пароль. Выдели его вручную.");}});
@@ -73,7 +73,7 @@ function shell(){
 }
 function renderModeSelection(){
  selection.innerHTML=
- '<div class="vortex-mode-heading"><div class="vortex-mode-kicker">VORTEX COMPETITIVE</div><h2>ПОИСК МАТЧА</h2><p>Выбери режим и найди соперников.</p></div>'+
+ '<div class="vortex-mode-heading"><div class="vortex-mode-kicker">FACEIT</div><h2>ПОИСК МАТЧА</h2><p>Выбери режим.</p></div>'+
  '<div class="vortex-mode-home">'+
  '<button class="vortex-mode-home-button" id="vortex-open-mode-picker" type="button">ВЫБРАТЬ РЕЖИМ <span class="vortex-chevron-down" aria-hidden="true"></span></button>'+
  '<button class="vortex-mode-search-button" id="vortex-start-search" type="button" disabled>НАЧАТЬ ПОИСК</button>'+
@@ -86,7 +86,7 @@ function renderModeSelection(){
  '<button class="vortex-mode-image-card" type="button" data-vortex-mode="5v5"><img src="./assets/modes/bomb-5v5.jpg" alt="BOMB 5 на 5"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>BOMB</b><strong>5 × 5</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
  '<button class="vortex-mode-image-card" type="button" data-vortex-mode="melee2v2"><img src="./assets/modes/melee-2v2.jpg" alt="MELEE 2 на 2"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>MELEE</b><strong>2 × 2</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
  '</div></section>'+
- '<p class="vortex-mode-footnote">Количество игроков в очереди обновляется автоматически.</p>';
+ '<p class="vortex-mode-footnote">Очередь обновляется автоматически.</p>';
  const picker=$("#vortex-mode-picker",selection),homeButton=$("#vortex-open-mode-picker",selection),searchButton=$("#vortex-start-search",selection);
  pickerScreen=document.createElement("section");pickerScreen.className="vortex-mode-screen";pickerScreen.id="vortex-mode-screen";pickerScreen.hidden=true;document.body.appendChild(pickerScreen);pickerScreen.appendChild(picker);picker.hidden=false;
   homeButton.addEventListener("click",()=>{selection.hidden=true;pickerScreen.hidden=false;pickerScreen.scrollTop=0;document.body.classList.add("vortex-mode-picker-open");});
@@ -275,9 +275,9 @@ async function refreshReportStatus(matchId,force=false){
  reportStatusBusy=true;reportStatusMatchId=String(matchId);reportStatusLastAt=now;
  try{
   const status=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/reports/status");
-  if(status.already_sent){setText(title,"ОТЧЁТ ПОЛУЧЕН");setText(copy,"Скриншот принят сервером. Следующий поиск доступен.");button.disabled=true;setText(button,"ОТЧЁТ ОТПРАВЛЕН");return;}
+  if(status.already_sent){setText(title,"ОТЧЁТ ПОЛУЧЕН");setText(copy,"Отчёт принят. Ожидает проверки.");button.disabled=true;setText(button,"ОТЧЁТ ОТПРАВЛЕН");return;}
   if(!status.is_captain||!status.can_submit){setText(title,"ОТЧЁТ МАТЧА");setText(copy,"Скриншот отправляет капитан вашей команды.");button.disabled=true;setText(button,"ОЖИДАНИЕ ОТЧЁТА КАПИТАНА");return;}
-  setText(title,"ОТЧЁТ МАТЧА");setText(copy,"После игры прикрепи один или два скриншота итоговой таблицы. ИИ объединит данные в один отчёт.");button.disabled=false;setText(button,"ВЫБРАТЬ 1–2 СКРИНШОТА");
+  setText(title,"ОТЧЁТ МАТЧА");setText(copy,"После игры загрузи 1–2 скриншота итоговой таблицы.");button.disabled=false;setText(button,"ВЫБРАТЬ 1–2 СКРИНШОТА");
  }catch(e){setText(title,"ОТЧЁТ МАТЧА");setText(copy,"Статус отчёта пока недоступен. Повтори проверку позже.");button.disabled=true;}
  finally{reportStatusBusy=false;}
 }
@@ -318,7 +318,8 @@ async function leaveQueue(){
  stop();queueJoined=false;currentOffer=null;root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;busy=false;
 }
 async function poll(){
- if(!currentMode||busy)return;
+ if(!currentMode||busy||pollBusy)return;
+ pollBusy=true;
  try{
   const results=await Promise.all([api("/api/v1/matches"),api("/api/v1/competitive/matches/offer")]);
   const matches=results[0],offer=results[1]?.offer;
@@ -330,12 +331,17 @@ async function poll(){
    queueJoined=true;renderQueue(matches.queue);
    
   }else{
-   setText($("#vl-status",root),"ПОИСК ЗАВЕРШЁН");setText($("#vl-subtitle",root),"Очередь больше не активна.");
-   setText($("#vl-ready-title",root),"ОЖИДАНИЕ");setText($("#vl-ready-copy",root),"Можно вернуться к выбору режима.");
+   stop();queueJoined=false;currentOffer=null;
+   const back=$("[data-vl-cancel]",root);if(back){back.disabled=false;setText(back,"← К РЕЖИМАМ");}
+   const room=$("#vl-room-card",root),report=$("#vl-report-card",root);
+   if(room)room.hidden=true;if(report)report.hidden=true;
+   setText($("#vl-status",root),"ПОИСК ЗАВЕРШЁН");setText($("#vl-subtitle",root),"Очередь закрыта.");
+   setText($("#vl-ready-title",root),"НЕТ АКТИВНОГО МАТЧА");setText($("#vl-ready-copy",root),"Выбери режим, чтобы начать поиск.");
    $("#vl-ready-button",root).disabled=true;
   }
   clearError();
- }catch(e){error(e.message||"Не удалось обновить состояние лобби.");}
+ }catch(e){error(e.message||"Не удалось обновить лобби.");}
+ finally{pollBusy=false;}
 }
 function stop(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;}
 async function start(mode){
