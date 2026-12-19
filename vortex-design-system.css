@@ -284,3 +284,58 @@ nav .navitem.active i {
   border-color: var(--vx-stroke-strong) !important;
   background: rgba(39, 31, 60, .98) !important;
 }
+
+
+/* Profile dashboard: consistent hierarchy across stats, ratings and match history. */
+#view-profile .stats .stat {
+  border-color: rgba(158, 133, 211, .26) !important;
+  border-radius: 15px !important;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(139, 101, 202, .12), transparent 62%),
+    linear-gradient(145deg, rgba(43, 36, 66, .94), rgba(24, 21, 41, .96)) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .035), 0 8px 22px rgba(5, 4, 16, .16) !important;
+}
+
+#view-profile .profile-ratings-title h2,
+#view-profile .vortex-profile-matches-copy strong,
+#view-profile .vortex-history-head h2 {
+  color: #f1ecfb;
+  letter-spacing: .035em;
+}
+
+#view-profile .vortex-rating-details {
+  border-color: rgba(169, 143, 220, .32);
+  background: linear-gradient(145deg, rgba(42, 34, 65, .92), rgba(24, 21, 41, .96));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .04), 0 8px 22px rgba(5, 4, 16, .16);
+}
+
+#view-profile .vortex-profile-matches,
+#view-profile .vortex-history {
+  border-color: rgba(158, 133, 211, .28);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(130, 95, 192, .1), transparent 54%),
+    linear-gradient(145deg, rgba(38, 32, 59, .92), rgba(23, 20, 39, .96));
+  box-shadow: 0 10px 26px rgba(5, 4, 16, .16), inset 0 1px rgba(255, 255, 255, .035);
+}
+
+#view-profile .vortex-profile-match,
+#view-profile .vortex-history-card {
+  border-color: rgba(151, 128, 207, .2);
+  background: linear-gradient(115deg, rgba(52, 43, 77, .62), rgba(25, 22, 42, .78));
+}
+
+#view-profile .profile-about-card,
+#view-profile .profile-career-card,
+#view-profile #profile-elo-trend {
+  border-color: rgba(158, 133, 211, .25);
+  background: linear-gradient(145deg, rgba(40, 33, 61, .88), rgba(24, 21, 40, .94));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .035);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #view-profile .vortex-profile-match:hover,
+  #view-profile .vortex-history-card:hover {
+    border-color: rgba(187, 157, 245, .5);
+    background: linear-gradient(115deg, rgba(68, 52, 101, .72), rgba(31, 26, 51, .88));
+  }
+}
