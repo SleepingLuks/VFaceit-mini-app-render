@@ -1,1 +1,1 @@
-import{createScene as e}from"./scene-core.js?v=36";export const id="sakura",name="Сакура",rarity="epic";export const create=()=>e(id,name,rarity);export default{id:id,name:name,rarity:rarity,create:create,renderer:"2d"};
+import S from"./new-collection/sakura-tree.js?v=1";export const id="sakura",name="Сакура",rarity="epic";export const create=()=>S.create();export default{id:id,name:name,rarity:rarity,create:create,renderer:"2d"};

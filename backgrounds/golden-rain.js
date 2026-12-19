@@ -1,1 +1,1 @@
-import{createScene as e}from"./scene-core.js?v=26";export const id="golden-rain",name="Золотой дождь",rarity="legendary";export const create=()=>e(id,name,rarity);export default{id:id,name:name,rarity:rarity,create:create,renderer:"2d"};
+import S from"./new-collection/gold-rain.js?v=1";export const id="golden-rain",name="Золотой дождь",rarity="legendary";export const create=()=>S.create();export default{id:id,name:name,rarity:rarity,create:create,renderer:"2d"};
