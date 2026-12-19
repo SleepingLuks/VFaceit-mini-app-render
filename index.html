@@ -170,16 +170,28 @@ main#wrap.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important
  const start=()=>{
   const root=document.getElementById('view-profile');
   if(!root)return;
-  const removeTasks=()=>{
-   root.querySelectorAll('*').forEach(node=>{
-    if(node.children.length===0&&node.textContent.trim()==='ЗАДАНИЯ'){
-     const host=node.parentElement?.parentElement;
+  const removeFrom=(node)=>{
+   if(!node||node.nodeType!==1)return;
+   const check=(el)=>{
+    if(el.children.length===0&&el.textContent.trim()==='ЗАДАНИЯ'){
+     const host=el.parentElement?.parentElement;
      if(host&&root.contains(host))host.remove();
     }
-   });
+   };
+   check(node);
+   node.querySelectorAll?.('*').forEach(check);
   };
-  new MutationObserver(removeTasks).observe(root,{childList:true,subtree:true});
-  removeTasks();
+  root.querySelectorAll('*').forEach(el=>{
+   if(el.children.length===0&&el.textContent.trim()==='ЗАДАНИЯ'){
+    const host=el.parentElement?.parentElement;
+    if(host&&root.contains(host))host.remove();
+   }
+  });
+  new MutationObserver(records=>{
+   for(const record of records){
+    record.addedNodes.forEach(removeFrom);
+   }
+  }).observe(root,{childList:true,subtree:true});
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
