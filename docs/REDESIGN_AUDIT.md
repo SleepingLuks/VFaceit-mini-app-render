@@ -46,7 +46,7 @@ Base branch: `standalone-app-migration`
 
 ## Current regression coverage
 - Playwright verifies the standalone session cookie is forwarded to API requests and the compatibility sentinel is installed only as a client hint.
-- Playwright verifies the lobby and active rating selector expose the four approved modes, while retired rating data remains untouched in storage; the selected queue mode is submitted to the existing endpoint.
+- Playwright verifies the lobby and active rating selector expose the four approved modes, while retired rating data remains untouched in storage; the selected queue mode is submitted to the existing endpoint. It also opens a lobby player's real profile modal.
 - Playwright verifies report status is not fetched on every three-second lobby refresh.
 - Playwright verifies Profile, Lobby, News, and Settings remain in primary navigation.
-- Backend tests verify that a valid standalone session cookie authenticates legacy API dependencies and that the sentinel alone is rejected.
+- Backend tests verify that a valid standalone session cookie authenticates legacy API dependencies and that the sentinel alone is rejected; the public player profile response includes rank metadata without changing ELO values.
