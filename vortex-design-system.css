@@ -156,3 +156,131 @@ nav .navitem.active i {
     transition: none !important;
   }
 }
+
+
+/* Profile and store: keep competitive highlights in the violet family. */
+#view-profile .profile-quick-tile {
+  border-color: rgba(171, 146, 224, .24);
+  background: linear-gradient(145deg, rgba(58, 45, 87, .62), rgba(25, 22, 43, .62));
+}
+
+#view-profile #profile-win-streak {
+  color: #c7a9ff;
+}
+
+.vortex-store-panel {
+  border-color: var(--vx-stroke);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(138, 102, 202, .13), transparent 52%),
+    linear-gradient(145deg, rgba(39, 33, 60, .94), rgba(23, 20, 39, .96));
+  box-shadow: 0 12px 28px rgba(5, 4, 16, .2), inset 0 1px rgba(255, 255, 255, .035);
+}
+
+.vortex-store-wallet {
+  border-color: rgba(177, 145, 231, .34) !important;
+  background: rgba(126, 91, 190, .16) !important;
+  color: #ddcbff !important;
+}
+
+.vortex-store-wallet small {
+  color: #b6a0df !important;
+}
+
+.vortex-store-tabs,
+.vortex-store-filter-panel {
+  border-color: rgba(151, 128, 207, .22);
+  background: rgba(17, 14, 31, .38);
+}
+
+/* Admin control center: replace legacy black/red styling with VORTEX violet glass. */
+#vc-root {
+  background:
+    radial-gradient(ellipse at 85% 0, rgba(120, 85, 181, .18), transparent 48%),
+    linear-gradient(145deg, #211b34, #171426 72%, #211a32) !important;
+  color: var(--vx-copy) !important;
+}
+
+#vc-root .vc-side {
+  background: rgba(28, 23, 45, .88) !important;
+  border-right-color: var(--vx-stroke) !important;
+}
+
+#vc-root .vc-brand {
+  color: #c7a9ff !important;
+}
+
+#vc-root .vc-btn,
+#vc-root .vc-nav,
+#vc-root .vc-open-entry {
+  border-color: var(--vx-stroke) !important;
+  background: linear-gradient(145deg, rgba(63, 49, 93, .78), rgba(34, 29, 53, .92)) !important;
+  color: #eee7fb !important;
+}
+
+#vc-root .vc-btn:hover,
+#vc-root .vc-nav:hover,
+#vc-root .vc-open-entry:hover {
+  border-color: var(--vx-stroke-strong) !important;
+  background: linear-gradient(145deg, rgba(91, 68, 132, .82), rgba(43, 34, 67, .96)) !important;
+}
+
+#vc-root .vc-top {
+  border-bottom-color: var(--vx-stroke) !important;
+}
+
+#vc-root .vc-card,
+#vc-root .vc-stat {
+  border-color: var(--vx-stroke) !important;
+  background: linear-gradient(145deg, rgba(42, 35, 64, .82), rgba(25, 22, 41, .9)) !important;
+}
+
+#vc-root .vc-card h3 {
+  color: #c5a7ff !important;
+}
+
+#vc-root .vc-muted,
+#vc-root .vc-stat span,
+#vc-root .vc-item small {
+  color: var(--vx-copy-muted) !important;
+}
+
+#vc-root .vc-item,
+#vc-root .vc-row {
+  border-color: rgba(151, 128, 207, .2) !important;
+  background: rgba(32, 27, 49, .74) !important;
+}
+
+#vc-root .vc-input {
+  border-color: rgba(151, 128, 207, .3) !important;
+  background: rgba(19, 16, 33, .9) !important;
+  color: var(--vx-copy) !important;
+}
+
+#vc-root .vc-input:focus {
+  border-color: var(--vx-stroke-strong) !important;
+  outline: 2px solid rgba(177, 145, 239, .14);
+}
+
+#vc-root .vc-modal-backdrop {
+  background: rgba(8, 6, 17, .78) !important;
+}
+
+#vc-root .vc-modal {
+  border-color: var(--vx-stroke-strong) !important;
+  background: linear-gradient(145deg, rgba(46, 37, 70, .99), rgba(23, 20, 39, .99)) !important;
+  box-shadow: 0 24px 80px rgba(5, 4, 16, .58) !important;
+}
+
+#vc-root .vc-modal-head h3 {
+  color: #d4bdff !important;
+}
+
+#vc-root .vc-modal-submit {
+  border-color: rgba(177, 145, 239, .52) !important;
+  background: linear-gradient(110deg, #7651b6, #9a70d9) !important;
+}
+
+#vc-root .vc-toast {
+  border-color: var(--vx-stroke-strong) !important;
+  background: rgba(39, 31, 60, .98) !important;
+}
