@@ -7,7 +7,7 @@ const MODES={
  "melee2v2":{title:"2 × 2",name:"MELEE",total:4,team:2,slot:0}
 };
 const $=(s,r=document)=>r.querySelector(s);
-let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null;
+let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false;
 function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
 function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
 async function api(path,options={}){
@@ -173,15 +173,19 @@ function renderOffer(o){
   }
  }
 }
-async function refreshReportStatus(matchId){
+async function refreshReportStatus(matchId,force=false){
  const card=$("#vl-report-card",root),button=$("#vl-report-button",root),title=$("#vl-report-title",root),copy=$("#vl-report-copy",root);
- if(!card||!matchId||!title||!copy||!button)return;
+ if(!card||!matchId||!title||!copy||!button||reportStatusBusy)return;
+ const now=Date.now();
+ if(!force&&String(matchId)===String(reportStatusMatchId)&&now-reportStatusLastAt<15000)return;
+ reportStatusBusy=true;reportStatusMatchId=String(matchId);reportStatusLastAt=now;
  try{
   const status=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/reports/status");
   if(status.already_sent){setText(title,"ОТЧЁТ ПОЛУЧЕН");setText(copy,"Скриншот принят сервером. Следующий поиск доступен.");button.disabled=true;setText(button,"ОТЧЁТ ОТПРАВЛЕН");return;}
   if(!status.is_captain||!status.can_submit){setText(title,"ОТЧЁТ МАТЧА");setText(copy,"Скриншот отправляет капитан вашей команды.");button.disabled=true;setText(button,"ОЖИДАНИЕ ОТЧЁТА КАПИТАНА");return;}
   setText(title,"ОТЧЁТ МАТЧА");setText(copy,"После игры прикрепи один или два скриншота итоговой таблицы. ИИ объединит данные в один отчёт.");button.disabled=false;setText(button,"ВЫБРАТЬ 1–2 СКРИНШОТА");
  }catch(e){setText(title,"ОТЧЁТ МАТЧА");setText(copy,"Статус отчёта пока недоступен. Повтори проверку позже.");button.disabled=true;}
+ finally{reportStatusBusy=false;}
 }
 async function submitMatchReport(){
  const input=$("#vl-report-file",root),files=Array.from(input?.files||[]),button=$("#vl-report-button",root);
