@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { readFileSync } = require("node:fs");
 
 test("shows only the four approved competitive modes and submits the selected mode", async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 820 });
@@ -7,7 +8,7 @@ test("shows only the four approved competitive modes and submits the selected mo
     window.FACEIT_API_BASE = "https://api.test";
     window.Telegram = {
       WebApp: {
-        initData: "test-init-data",
+        initData: "vortex_standalone",
         initDataUnsafe: { user: { id: 17 } }
       }
     };
@@ -35,6 +36,9 @@ test("shows only the four approved competitive modes and submits the selected mo
     contentType: "application/json",
     body: JSON.stringify({ offer: null })
   }));
+
+  const standaloneAuthSource = readFileSync("standalone-auth.js", "utf8");
+  expect(standaloneAuthSource).toContain('initData: "vortex_standalone"');
 
   await page.addScriptTag({ path: "vortex-match-flow.js" });
 
