@@ -56,3 +56,4 @@
 @media(min-width:600px){.vortex-match-detail-backdrop{align-items:center}.vortex-match-detail{max-height:86vh}}
 @media(max-width:370px){#view-profile .vortex-profile-match{grid-template-columns:28px minmax(0,1fr) auto;gap:7px}.vortex-profile-match-elo{display:none}.vortex-match-detail-personal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#view-profile .vortex-profile-match{transition:none}}
+\n#view-profile .profile-ratings-title>span{display:none!important}\n
