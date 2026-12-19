@@ -66,12 +66,47 @@
     var message = reason && reason.message ? reason.message : String(reason);
     formatError("Необработанный Promise rejection", message, reason instanceof Error ? reason : null, "", "", "", "Причина: " + String(reason));
   });
+  // R68: show an explicit heartbeat so we can distinguish a stale page from a missed error.
+  function heartbeat() {
+    formatError("Диагностика активна", "Панель R68 загружена. Ожидание ошибки…", null, location.href, "", "", "Если ошибка уже появилась, её текст будет перехвачен при появлении на странице.");
+  }
+  var originalConsoleError = console.error;
+  console.error = function() {
+    try {
+      var args = Array.prototype.slice.call(arguments);
+      var text = args.map(function(value) {
+        return value && value.stack ? String(value.stack) : String(value);
+      }).join(" ");
+      if (/textContent|Cannot set properties of null/i.test(text)) {
+        formatError("console.error", text, args.find(function(value){return value instanceof Error;}) || null, "", "", "", "Перехвачено через console.error");
+      }
+    } catch (_) {}
+    return originalConsoleError.apply(console, arguments);
+  };
+  function watchVisibleError() {
+    if (!document.documentElement || window.__VORTEX_VISIBLE_ERROR_OBSERVER__) return;
+    var observer = new MutationObserver(function() {
+      var text = document.body ? document.body.innerText || "" : "";
+      var match = text.match(/Cannot set properties of null \(setting ['"]textContent['"]\)/i);
+      if (match && (!window.__VORTEX_LAST_ERROR__ || !window.__VORTEX_LAST_ERROR__.includes(match[0]))) {
+        formatError("Сообщение на странице", match[0], null, location.href, "", "", "Текст ошибки найден в интерфейсе; исходный стек недоступен.");
+      }
+    });
+    observer.observe(document.documentElement, {subtree:true,childList:true,characterData:true});
+    window.__VORTEX_VISIBLE_ERROR_OBSERVER__ = observer;
+  }
   window.addEventListener("DOMContentLoaded", function() {
     window.__VORTEX_DIAGNOSTICS_READY__ = true;
+    watchVisibleError();
+    heartbeat();
   }, {once:true});
+  if (document.readyState !== "loading") {
+    watchVisibleError();
+    heartbeat();
+  }
 })();
 </script>
-<script src="./app.js?v=20261219-diagnostics-r67" defer="defer"></script> <script src="./vortex-match-flow.js?v=20261219-r67" defer="defer"></script> <script src="./vortex-control.js?v=20261214-2" defer="defer"></script> <script src="./vortex-news.js?v=20261219-r65" defer="defer"></script> <script src="./vortex-player-history.js?v=20261219-5" defer="defer"></script> <script src="./vortex-profile-compact.js?v=20261219-2" defer="defer"></script> <script src="./vortex-profile-dashboard.js?v=20261219-2" defer="defer"></script> <script src="./vortex-profile-rating-switcher.js?v=20261219-r64" defer="defer"></script> <link rel="stylesheet" href="./styles.css?v=20261218-friends-more-01">
+<script src="./app.js?v=20261219-diagnostics-r68" defer="defer"></script> <script src="./vortex-match-flow.js?v=20261219-r67" defer="defer"></script> <script src="./vortex-control.js?v=20261214-2" defer="defer"></script> <script src="./vortex-news.js?v=20261219-r65" defer="defer"></script> <script src="./vortex-player-history.js?v=20261219-5" defer="defer"></script> <script src="./vortex-profile-compact.js?v=20261219-2" defer="defer"></script> <script src="./vortex-profile-dashboard.js?v=20261219-2" defer="defer"></script> <script src="./vortex-profile-rating-switcher.js?v=20261219-r64" defer="defer"></script> <link rel="stylesheet" href="./styles.css?v=20261218-friends-more-01">
 <link rel="stylesheet" href="./vortex-performance.css?v=20261219-2">
 <link rel="stylesheet" href="./vortex-match-flow.css?v=20261219-r62"> <link rel="stylesheet" href="./vortex-control.css?v=20261214-2"> <link rel="stylesheet" href="./vortex-news.css?v=20261216-2"> <link rel="stylesheet" href="./vortex-player-history.css?v=20261219-3"> <link rel="stylesheet" href="./vortex-profile-compact.css?v=20261219-1"> <link rel="stylesheet" href="./vortex-profile-dashboard.css?v=20261219-3"> <link rel="stylesheet" href="./vortex-profile-rating-switcher.css?v=20261219-2"> <style id="vortex-orbit-lobby-inline">#vortex-mode-screen{position:fixed!important;inset:0!important;z-index:100000!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;background:#100d19!important;margin:0!important;padding:calc(20px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom))!important;background:transparent!important;background-color:transparent!important;color:#f1eff9!important}#vortex-mode-screen[hidden]{display:none!important}.vortex-mode-main{width:100%;max-width:650px;margin:0 auto}.vortex-mode-header{display:flex;align-items:center;justify-content:flex-end;margin-bottom:30px}.vortex-mode-logo{font-size:25px;font-weight:900;letter-spacing:4px}.vortex-mode-logo span{color:#9a72e8}.vortex-mode-status{font-size:10px;color:#8c87a0;letter-spacing:2px}.vortex-mode-main h2{margin:0 0 7px;color:#f1eff9;font-size:27px;line-height:1.2}.vortex-mode-subtitle{margin-bottom:27px;color:#89849d;font-size:13px}.vortex-mode-group{margin:23px 0}.vortex-mode-group-title{margin-bottom:12px;color:#a99dbf;font-size:11px;letter-spacing:3px}.vortex-mode-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.vortex-mode-card{position:relative;display:flex;min-width:0;min-height:105px;flex-direction:column;align-items:flex-start;justify-content:center;padding:19px 16px;border:1px solid #302b43;border-radius:16px;background:linear-gradient(145deg,#211d30,#191725);color:#f1eff9;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}.vortex-mode-card:active{transform:scale(.98)}.vortex-mode-card.selected{border-color:#a47aff;background:linear-gradient(145deg,#38275a,#211a35);box-shadow:0 0 22px #8855d52b}.vortex-mode-name{display:block;margin-bottom:7px;font-size:21px;font-weight:900}.vortex-mode-description{display:block;color:#aaa3ba;font-size:11px;line-height:1.35}.vortex-mode-check{position:absolute;top:13px;right:13px;display:none;color:#c6a8ff}.vortex-mode-card.selected .vortex-mode-check{display:block}.vortex-mode-duel{width:100%;min-height:115px}.vortex-mode-duel .vortex-mode-name{font-size:29px}.vortex-mode-footer{margin-top:28px;padding:17px;border:1px solid #302b43;border-radius:17px;background:#191725}.vortex-mode-footer>small{font-size:10px;letter-spacing:2px;color:#89849d}.vortex-mode-choice{margin:9px 0 15px;font-size:19px;font-weight:900}.vortex-mode-confirm{width:100%;min-height:50px;padding:15px;border:0;border-radius:12px;background:linear-gradient(100deg,#8051c6,#a16fe8);color:#fff;font-size:13px;font-weight:900;letter-spacing:1px;cursor:pointer}.vortex-mode-confirm:active{transform:scale(.99)}.vortex-mode-note{margin-top:15px;color:#716b83;font-size:10px;text-align:center}.vortex-mode-toast{position:fixed;z-index:100000;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));left:16px;width:max-content;max-width:calc(100% - 32px);margin:auto;padding:13px 19px;border:1px solid #7652ad;border-radius:12px;background:#29223b;color:#fff;font-size:13px;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}.vortex-mode-toast.show{opacity:1;transform:translateY(0)}@media(max-width:380px){#vortex-mode-screen{padding:17px 12px 22px!important}.vortex-mode-card{padding:15px 12px}.vortex-mode-name{font-size:18px}}@media(min-width:700px){#vortex-mode-screen{display:flex;align-items:center;justify-content:center}}#vortex-mode-screen:not([hidden]){display:block!important;width:100%;box-sizing:border-box}#vortex-mode-screen .vortex-mode-main{box-sizing:border-box}#vortex-mode-screen .vortex-mode-card{box-sizing:border-box}#vortex-mode-screen{background:transparent!important;background-color:transparent!important}
 #vortex-mode-screen .vortex-mode-card,
