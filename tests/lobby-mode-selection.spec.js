@@ -15,14 +15,13 @@ test("shows only the four approved competitive modes and submits the selected mo
 
   let joinedMode = null;
   let joined = false;
+  await page.route("https://api.test/api/v1/matches/queue", async route => {
+    const body = route.request().postDataJSON();
+    joinedMode = body.mode;
+    joined = true;
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
   await page.route("https://api.test/api/v1/matches", async route => {
-    if (route.request().method() === "POST") {
-      const body = route.request().postDataJSON();
-      joinedMode = body.mode;
-      joined = true;
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
-      return;
-    }
     await route.fulfill({
       status: 200,
       contentType: "application/json",
