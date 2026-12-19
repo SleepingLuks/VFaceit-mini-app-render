@@ -8,6 +8,12 @@ test("keeps Profile, Lobby, News and Settings in the primary mobile navigation",
 
   const primaryTabs = await page.locator('nav > button[data-tab]').evaluateAll(nodes => nodes.map(node => node.dataset.tab));
   expect(primaryTabs).toEqual(["profile", "lobby", "news", "settings"]);
+  const navLayout = await page.locator("nav").evaluate(node => ({
+    columns: node.style.getPropertyValue("grid-template-columns"),
+    height: node.style.height
+  }));
+  expect(navLayout.columns).toBe("repeat(5, minmax(0, 1fr))");
+  expect(navLayout.height).toBe("62px");
   await expect(page.locator("#vortex-more-button")).toBeVisible();
 
   await page.locator("#vortex-more-button").click();
