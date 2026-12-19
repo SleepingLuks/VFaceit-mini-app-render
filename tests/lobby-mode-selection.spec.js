@@ -149,3 +149,51 @@ test("does not poll match report status on every three-second lobby refresh", as
   await page.waitForTimeout(3400);
   expect(reportStatusCalls).toBe(1);
 });
+
+
+test("returns to mode selection when the matchmaking queue ends", async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 820 });
+  await page.setContent('<main id="view-lobby"></main>');
+  await page.evaluate(() => {
+    window.FACEIT_API_BASE = "https://api.test";
+    window.Telegram = {
+      WebApp: {
+        initData: "vortex_standalone",
+        initDataUnsafe: { user: { id: 17 } }
+      }
+    };
+  });
+
+  let queueActive = true;
+  await page.route("https://api.test/api/v1/matches/queue", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ ok: true })
+  }));
+  await page.route("https://api.test/api/v1/matches", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify(queueActive
+      ? { queue: { players: 1, required: 2, found_players: [{ user_id: 17, nickname: "TestPlayer" }] }, lobbies: [] }
+      : { lobbies: [] })
+  }));
+  await page.route("https://api.test/api/v1/competitive/matches/offer", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ offer: null })
+  }));
+
+  await page.addScriptTag({ path: "vortex-match-flow.js" });
+  await page.locator("#vortex-open-mode-picker").click();
+  await page.locator('#vortex-mode-screen [data-vortex-mode="1v1"]').click();
+  await page.locator("#vortex-start-search").click();
+  await expect(page.locator("#vl-status")).toHaveText("ПОИСК ИГРОКОВ");
+
+  queueActive = false;
+  await expect(page.locator("#vl-status")).toHaveText("ПОИСК ЗАВЕРШЁН", { timeout: 5000 });
+  const back = page.locator("[data-vl-cancel]");
+  await expect(back).toBeEnabled();
+  await back.click();
+  await expect(page.locator("#vortex-mode-selection")).toBeVisible();
+  await expect(page.locator("#vortex-start-search")).toBeEnabled();
+});
