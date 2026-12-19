@@ -57,3 +57,17 @@
 @media(max-width:370px){#view-profile .vortex-profile-match{grid-template-columns:28px minmax(0,1fr) auto;gap:7px}.vortex-profile-match-elo{display:none}.vortex-match-detail-personal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#view-profile .vortex-profile-match{transition:none}}
 \n#view-profile .profile-ratings-title>span{display:none!important}\n
+/* Compact the summary tiles so the profile remains short on mobile. */
+#view-profile .stats{gap:7px!important;margin:10px 0 12px!important}
+#view-profile .stats .stat{min-height:88px!important;height:88px!important;padding:9px 10px!important;border-radius:14px!important;gap:5px!important}
+#view-profile .stats .stat-top{min-height:20px!important;gap:6px!important}
+#view-profile .stats .stat-top small{font-size:9px!important;letter-spacing:.025em!important}
+#view-profile .stats .stat svg{width:18px!important;height:18px!important}
+#view-profile .stats .stat b{font-size:24px!important}
+#view-profile .stats .stat-context{font-size:7px!important}
+#view-profile .profile-ratings-list{gap:6px!important;padding:8px!important;border-radius:15px!important}
+#view-profile .profile-rating-row{min-height:48px!important;padding:8px 10px!important;border-radius:11px!important}
+.vortex-match-detail-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px}
+.vortex-match-detail-team{display:grid;gap:5px;padding:10px;border:1px solid rgba(174,145,235,.16);border-radius:12px;background:rgba(255,255,255,.035)}
+.vortex-match-detail-team strong{color:#d9c6ff;font-size:11px;font-weight:900}
+.vortex-match-detail-team small{color:#9d94b1;font-size:9px}
