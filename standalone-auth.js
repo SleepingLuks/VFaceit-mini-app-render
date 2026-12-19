@@ -7,11 +7,6 @@
   var releaseRequests;
   var authReady = new Promise(function (resolve) { releaseRequests = resolve; });
   var storageKey = "vortex-standalone-user";
-  var tokenKey = "vortex-standalone-token";
-  function saveSession(result) {
-    if (result && result.session_token) localStorage.setItem(tokenKey, result.session_token);
-    if (result && result.user) localStorage.setItem(storageKey, JSON.stringify(result.user));
-  }
 
   function readCachedUser() {
     try { return JSON.parse(localStorage.getItem(storageKey) || "null"); }
@@ -22,6 +17,7 @@
     user = user || {};
     var noop = function () {};
     var webApp = {
+      // Backend recognizes this sentinel only when a valid vortex_session cookie is present.
       initData: "vortex_standalone",
       initDataUnsafe: {
         user: {
@@ -71,7 +67,7 @@
     var root = document.createElement("section");
     root.id = "vortex-standalone-auth";
     root.style.cssText = "position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 15%,rgba(115,75,180,.28),transparent 55%),rgba(13,11,22,.98);color:#f4efff;font-family:Inter,Arial,sans-serif";
-    root.innerHTML = '<div style="width:min(100%,390px);box-sizing:border-box;padding:25px 21px;border:1px solid rgba(174,139,235,.28);border-radius:22px;background:linear-gradient(145deg,rgba(36,29,53,.98),rgba(20,18,32,.99));box-shadow:0 22px 70px rgba(0,0,0,.5)"><div style="font-size:12px;letter-spacing:.22em;color:#bda1f4;font-weight:800">VORTEX FACEIT</div><h1 id="vortex-auth-title" style="margin:10px 0 6px;font-size:25px">Вход в аккаунт</h1><p id="vortex-auth-description" style="margin:0 0 20px;color:#bcb4ce;font-size:13px;line-height:1.5">Войди по логину и паролю. Старые профили могут использовать код аккаунта из защиты аккаунта.</p><form id="vortex-login-form"><label style="display:block;margin:0 0 7px;font-size:12px;color:#d8cfee">Логин или код аккаунта</label><input name="login" autocomplete="username" required minlength="3" maxlength="64" placeholder="Логин или BS-код" style="width:100%;box-sizing:border-box;padding:14px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px;outline:none"><label style="display:block;margin:15px 0 7px;font-size:12px;color:#d8cfee">Пароль</label><input name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="256" placeholder="Пароль аккаунта" style="width:100%;box-sizing:border-box;padding:14px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px;outline:none"><button id="vortex-login-submit" type="submit" style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#8054c8,#a16be3);color:white;font-size:14px;font-weight:800">ВОЙТИ</button></form><form id="vortex-register-form" hidden><label style="display:block;margin:12px 0 7px;font-size:12px;color:#d8cfee">Новый логин</label><input name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]{3,24}" placeholder="3–24 символа: латиница, цифры, . _ -" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px"><label style="display:block;margin:12px 0 7px;font-size:12px;color:#d8cfee">Пароль (от 10 символов)</label><input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="256" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px"><label style="display:block;margin:12px 0 7px;font-size:12px;color:#d8cfee">Ник Block Strike</label><input name="nickname" required minlength="2" maxlength="12" placeholder="Твой игровой ник" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px"><label style="display:block;margin:12px 0 7px;font-size:12px;color:#d8cfee">Block Strike ID</label><input name="bs_id" inputmode="numeric" pattern="[0-9]{3,32}" required minlength="3" maxlength="32" placeholder="Твой игровой ID" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px"><button id="vortex-register-submit" type="submit" style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#8054c8,#a16be3);color:white;font-size:14px;font-weight:800">СОЗДАТЬ АККАУНТ</button></form><div id="vortex-auth-error" role="alert" style="min-height:18px;margin:10px 0;color:#ff9da8;font-size:12px"></div><button id="vortex-auth-toggle" type="button" style="width:100%;padding:11px;border:1px solid rgba(183,154,230,.2);border-radius:11px;background:rgba(255,255,255,.035);color:#d9c9f4;font-size:12px;font-weight:700">НЕТ АККАУНТА? ЗАРЕГИСТРИРОВАТЬСЯ</button><p style="margin:14px 0 0;color:#928aa5;font-size:11px;line-height:1.5">Регистрация открыта. Логин, игровой ник и Block Strike ID должны быть уникальными.</p></div>';
+    root.innerHTML = '<div style="width:min(100%,390px);box-sizing:border-box;padding:25px 21px;border:1px solid rgba(174,139,235,.28);border-radius:22px;background:linear-gradient(145deg,rgba(36,29,53,.98),rgba(20,18,32,.99));box-shadow:0 22px 70px rgba(0,0,0,.5)"><div style="font-size:12px;letter-spacing:.22em;color:#bda1f4;font-weight:800">VORTEX FACEIT</div><h1 id="vortex-auth-title" style="margin:10px 0 6px;font-size:25px">Вход в аккаунт</h1><p id="vortex-auth-description" style="margin:0 0 20px;color:#bcb4ce;font-size:13px;line-height:1.5">Войди по логину и паролю. Старые профили могут использовать код аккаунта из защиты аккаунта.</p><form id="vortex-login-form"><label style="display:block;margin:0 0 7px;font-size:12px;color:#d8cfee">Логин или код аккаунта</label><input name="login" autocomplete="username" required minlength="3" maxlength="64" placeholder="Логин или BS-код" style="width:100%;box-sizing:border-box;padding:14px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px;outline:none"><label style="display:block;margin:15px 0 7px;font-size:12px;color:#d8cfee">Пароль</label><input name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="256" placeholder="Пароль аккаунта" style="width:100%;box-sizing:border-box;padding:14px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px;outline:none"><button id="vortex-login-submit" type="submit" style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#8054c8,#a16be3);color:white;font-size:14px;font-weight:800">ВОЙТИ</button></form><form id="vortex-register-form" hidden><label style="display:block;margin:0 0 7px;font-size:12px;color:#d8cfee">Код приглашения</label><input name="invite_code" required minlength="10" maxlength="64" placeholder="VX-..." style="width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px"><label style="display:block;margin:12px 0 7px;font-size:12px;color:#d8cfee">Новый логин</label><input name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]{3,24}" placeholder="3–24 символа: латиница, цифры, . _ -" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px"><label style="display:block;margin:12px 0 7px;font-size:12px;color:#d8cfee">Пароль (от 10 символов)</label><input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="256" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px"><label style="display:block;margin:12px 0 7px;font-size:12px;color:#d8cfee">Ник Block Strike</label><input name="nickname" required minlength="2" maxlength="12" placeholder="Твой игровой ник" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px"><label style="display:block;margin:12px 0 7px;font-size:12px;color:#d8cfee">Block Strike ID</label><input name="bs_id" inputmode="numeric" pattern="[0-9]{3,32}" required minlength="3" maxlength="32" placeholder="Твой игровой ID" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;color:#fff;font-size:14px"><button id="vortex-register-submit" type="submit" style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#8054c8,#a16be3);color:white;font-size:14px;font-weight:800">СОЗДАТЬ АККАУНТ</button></form><div id="vortex-auth-error" role="alert" style="min-height:18px;margin:10px 0;color:#ff9da8;font-size:12px"></div><button id="vortex-auth-toggle" type="button" style="width:100%;padding:11px;border:1px solid rgba(183,154,230,.2);border-radius:11px;background:rgba(255,255,255,.035);color:#d9c9f4;font-size:12px;font-weight:700">ЕСТЬ ПРИГЛАШЕНИЕ? СОЗДАТЬ АККАУНТ</button><p style="margin:14px 0 0;color:#928aa5;font-size:11px;line-height:1.5">Новый аккаунт создаётся по одноразовому приглашению. Игровой ник и Block Strike ID должны быть уникальными.</p></div>';
     document.body.appendChild(root);
     var loginForm = root.querySelector("#vortex-login-form");
     var registerForm = root.querySelector("#vortex-register-form");
@@ -88,8 +84,8 @@
       title.textContent = registering ? "Вход в аккаунт" : "Регистрация";
       description.textContent = registering
         ? "Войди по логину и паролю. Старые профили могут использовать код аккаунта из защиты аккаунта."
-        : "Создай аккаунт VORTEX FACEIT и привяжи свой игровой профиль Block Strike.";
-      toggle.textContent = registering ? "НЕТ АККАУНТА? ЗАРЕГИСТРИРОВАТЬСЯ" : "УЖЕ ЕСТЬ АККАУНТ? ВОЙТИ";
+        : "Создай новый игровой профиль по приглашению администратора.";
+      toggle.textContent = registering ? "ЕСТЬ ПРИГЛАШЕНИЕ? СОЗДАТЬ АККАУНТ" : "УЖЕ ЕСТЬ АККАУНТ? ВОЙТИ";
       error.textContent = "";
     });
 
@@ -114,7 +110,7 @@
           if (response.status === 429) throw new Error("Слишком много попыток. Попробуй позже.");
           throw new Error("Неверный логин или пароль.");
         }
-        saveSession(result);
+        localStorage.setItem(storageKey, JSON.stringify(result.user));
         window.location.reload();
       } catch (err) {
         error.textContent = err && err.message ? err.message : "Не удалось войти. Проверь соединение.";
@@ -135,7 +131,8 @@
           method: "POST", credentials: "include", cache: "no-store",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-                        username: String(data.get("username") || "").trim(),
+            invite_code: String(data.get("invite_code") || "").trim(),
+            username: String(data.get("username") || "").trim(),
             password: String(data.get("password") || ""),
             nickname: String(data.get("nickname") || "").trim(),
             bs_id: String(data.get("bs_id") || "").trim()
@@ -144,20 +141,13 @@
         var result = await response.json().catch(function () { return {}; });
         if (!response.ok) {
           var messages = {
-            PLAYER_NICKNAME_OR_ID_TAKEN: "Этот ник или Block Strike ID уже зарегистрирован. Проверь данные или войди в существующий аккаунт.",
-            USERNAME_TAKEN: "Такой логин уже занят. Придумай другой.",
-            REGISTRATION_CONFLICT: "Аккаунт с такими данными уже существует.",
-            INVALID_USERNAME: "Логин: 3–24 символа, только латиница, цифры и . _ -.",
-            INVALID_NICKNAME: "Ник Block Strike должен быть 2–12 символов.",
-            INVALID_BS_ID: "Block Strike ID должен содержать только цифры.",
-            REGISTRATION_RATE_LIMITED: "Слишком много регистраций с этого подключения. Попробуй позже.",
-            AUTH_DATABASE_UNAVAILABLE: "Сервер базы данных временно недоступен. Попробуй позже.",
-            PLAYER_ID_ALLOCATION_FAILED: "Не удалось выделить ID профиля. Попробуй ещё раз.",
-            ORIGIN_NOT_ALLOWED: "Обнови страницу VORTEX FACEIT и попробуй снова."
+            INVALID_OR_EXPIRED_INVITE: "Приглашение неверное или уже использовано.",
+            PLAYER_NICKNAME_OR_ID_TAKEN: "Этот ник или Block Strike ID уже занят.",
+            USERNAME_TAKEN: "Такой логин уже занят."
           };
-          throw new Error(messages[result.detail] || ("Ошибка регистрации (" + response.status + "): " + String(result.detail || "сервер не принял данные")));
+          throw new Error(messages[result.detail] || "Не удалось создать аккаунт. Проверь данные.");
         }
-        saveSession(result);
+        localStorage.setItem(storageKey, JSON.stringify(result.user));
         window.location.reload();
       } catch (err) {
         error.textContent = err && err.message ? err.message : "Не удалось зарегистрироваться.";
@@ -174,10 +164,6 @@
     if (requestUrl.origin !== API_ORIGIN) return nativeFetch(input, init);
     return authReady.then(function () {
       var options = Object.assign({}, init || {}, { credentials: "include" });
-      var headers = new Headers(options.headers || (input && input.headers) || {});
-      var token = localStorage.getItem(tokenKey);
-      if (token) headers.set("Authorization", "Bearer " + token);
-      options.headers = headers;
       return nativeFetch(input, options);
     });
   };
@@ -185,37 +171,27 @@
   installTelegramCompatibility(readCachedUser());
   window.VORTEX_STANDALONE_LOGOUT = async function () {
     try {
-      var logoutHeaders = new Headers();
-      var logoutToken = localStorage.getItem(tokenKey);
-      if (logoutToken) logoutHeaders.set("Authorization", "Bearer " + logoutToken);
-      await nativeFetch(API + "/api/v1/auth/logout", { method: "POST", credentials: "include", headers: logoutHeaders });
+      await nativeFetch(API + "/api/v1/auth/logout", { method: "POST", credentials: "include" });
     } finally {
       localStorage.removeItem(storageKey);
-      localStorage.removeItem(tokenKey);
       window.location.reload();
     }
   };
 
   (async function verifySession() {
     try {
-      var sessionHeaders = new Headers();
-      var savedToken = localStorage.getItem(tokenKey);
-      if (savedToken) sessionHeaders.set("Authorization", "Bearer " + savedToken);
       var response = await nativeFetch(API + "/api/v1/auth/session", {
         credentials: "include",
-        cache: "no-store",
-        headers: sessionHeaders
+        cache: "no-store"
       });
       if (!response.ok) throw new Error("SESSION_REQUIRED");
       var result = await response.json();
-      saveSession(result);
+      localStorage.setItem(storageKey, JSON.stringify(result.user));
       installTelegramCompatibility(result.user);
       releaseRequests();
     } catch (_) {
       localStorage.removeItem(storageKey);
-      localStorage.removeItem(tokenKey);
       installTelegramCompatibility(null);
-      releaseRequests();
       showLogin();
     }
   })();

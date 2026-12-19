@@ -2,9 +2,16 @@ name: Build VORTEX FACEIT APK
 
 on:
   push:
-    branches: [standalone-app-migration]
+    branches:
+      - standalone-app-migration
+      - redesign/vortex-platform-standalone-2026-12
     paths:
       - 'android/**'
+      - 'index.html'
+      - 'api-config.js'
+      - 'standalone-auth.js'
+      - 'vortex-match-flow.js'
+      - 'vortex-match-flow.css'
       - '.github/workflows/build-vortex-faceit-apk.yml'
   workflow_dispatch:
 

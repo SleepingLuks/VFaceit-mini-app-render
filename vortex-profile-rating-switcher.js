@@ -87,30 +87,24 @@
     side?.classList.add("vortex-rating-source-side");
 
     const sync = () => {
-      const currentElo = eloValue(row);
-      if (centerValue.textContent !== currentElo) centerValue.textContent = currentElo;
+      const nextElo = eloValue(row);
+      if (centerValue.textContent !== nextElo) centerValue.textContent = nextElo;
 
       const rate = winring?.querySelector("strong")?.textContent.trim() || "—";
       if (winrateValue.textContent !== rate) winrateValue.textContent = rate;
 
       const numericRate = Number.parseFloat(rate.replace(",", "."));
       if (Number.isFinite(numericRate)) {
-        const angle = (180 + Math.max(0, Math.min(100, numericRate)) * 1.8) + "deg";
-        if (ring.style.getPropertyValue("--a") !== angle) {
-          ring.style.setProperty("--a", angle);
+        const nextAngle = (180 + Math.max(0, Math.min(100, numericRate)) * 1.8) + "deg";
+        if (ring.style.getPropertyValue("--a") !== nextAngle) {
+          ring.style.setProperty("--a", nextAngle);
         }
       }
     };
     sync();
-
-    // Observe only the original rating values. Observing the whole row also
-    // observes the ring elements updated by sync(), creating a self-triggering
-    // MutationObserver loop that can lock the browser's main thread.
-    const sourceObserver = new MutationObserver(sync);
-    sourceObserver.observe(elo, { childList: true, subtree: true, characterData: true });
-    if (winring) {
-      sourceObserver.observe(winring, { childList: true, subtree: true, characterData: true });
-    }
+    new MutationObserver(sync).observe(row, {
+      childList: true, subtree: true, characterData: true, attributes: true
+    });
     row.dataset.vortexCoreEnhanced = "1";
   }
 
@@ -120,9 +114,17 @@
     if (!root || !list || list.dataset.vortexModeSwitcher === "1") return false;
     list.dataset.vortexModeSwitcher = "1";
 
+    const isRetiredMode = row => {
+      const key = String(row.dataset.mode || row.dataset.modeLabel || "").toLowerCase();
+      const name = modeName(row).toLowerCase();
+      return key === "melee1v1" ||
+        /резня\s*1\s*[×x]\s*1|melee\s*1\s*[×x]\s*1|melee\s*1\s*v\s*1/.test(name);
+    };
+
     const rowsInList = () => {
       const direct = [...list.children].filter(node => node.classList?.contains("profile-rating-row"));
-      return direct.length ? direct : [...list.querySelectorAll(".profile-rating-row")];
+      const rows = direct.length ? direct : [...list.querySelectorAll(".profile-rating-row")];
+      return rows.filter(row => !isRetiredMode(row));
     };
 
     const render = () => {
