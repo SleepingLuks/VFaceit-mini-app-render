@@ -323,3 +323,8 @@
 .vl-veto-map:disabled{cursor:default}
 .vl-veto-history{color:#8f86a3;font-size:9px;line-height:1.5}
 @media(max-width:360px){.vl-veto-maps{grid-template-columns:1fr}.vl-veto-map{min-height:46px}}
+
+
+.vl-teams.is-searching{grid-template-columns:1fr}
+.vl-teams.is-searching .vl-team{min-width:0}
+.vl-teams.is-searching .vl-player-list{grid-template-columns:1fr}
