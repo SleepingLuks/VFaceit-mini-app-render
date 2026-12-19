@@ -12,7 +12,7 @@ test("keeps Profile, Lobby, News and Settings in the primary mobile navigation",
     columns: node.style.getPropertyValue("grid-template-columns"),
     height: node.style.height
   }));
-  expect(navLayout.columns).toMatch(/repeat\\(5, minmax\\(0(?:px)?, 1fr\\)\\)/);
+  expect(navLayout.columns).toMatch(/repeat\(5, minmax\(0(?:px)?, 1fr\)\)/);
   expect(navLayout.height).toBe("62px");
   await expect(page.locator("#vortex-more-button")).toBeVisible();
 
