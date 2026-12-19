@@ -56,3 +56,64 @@ test("shows only the four approved competitive modes and submits the selected mo
   await expect(page.locator("#vl-count")).toHaveText("1 / 4");
   await expect(page.locator("#vl-ct-players")).toContainText("TestPlayer");
 });
+
+
+test("does not poll match report status on every three-second lobby refresh", async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 820 });
+  await page.setContent('<main id="view-lobby"></main>');
+  await page.evaluate(() => {
+    window.FACEIT_API_BASE = "https://api.test";
+    window.Telegram = {
+      WebApp: {
+        initData: "vortex_standalone",
+        initDataUnsafe: { user: { id: 17 } }
+      }
+    };
+  });
+
+  let joined = false;
+  let reportStatusCalls = 0;
+  const offer = {
+    match_id: 42,
+    mode: "4v4",
+    match_status: "pending",
+    can_accept: false,
+    room: { password: "VX42" },
+    players: [
+      { user_id: 17, nickname: "TestPlayer", team: 1, status: "accepted" },
+      { user_id: 18, nickname: "Opponent", team: 2, status: "accepted" }
+    ]
+  };
+
+  await page.route("https://api.test/api/v1/matches/queue", async route => {
+    joined = true;
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+  await page.route("https://api.test/api/v1/matches", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify(joined ? { queue: { players: 1, required: 8, found_players: [] }, lobbies: [] } : { lobbies: [] })
+  }));
+  await page.route("https://api.test/api/v1/competitive/matches/offer", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ offer: joined ? offer : null })
+  }));
+  await page.route("https://api.test/api/v1/matches/42/reports/status", async route => {
+    reportStatusCalls += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ already_sent: false, is_captain: true, can_submit: true })
+    });
+  });
+
+  await page.addScriptTag({ path: "vortex-match-flow.js" });
+  await page.locator("#vortex-open-mode-picker").click();
+  await page.locator('#vortex-mode-screen [data-vortex-mode="4v4"]').click();
+  await page.locator("#vortex-start-search").click();
+
+  await expect.poll(() => reportStatusCalls).toBe(1);
+  await page.waitForTimeout(3400);
+  expect(reportStatusCalls).toBe(1);
+});
