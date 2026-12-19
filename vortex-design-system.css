@@ -95,3 +95,64 @@ nav .navitem.active i {
 
 /* Motion remains on transform/opacity only; the existing reduced-motion
    rules in vortex-performance.css remain authoritative. */
+
+
+/* Dedicated mode picker: translucent violet glass, never a flat black screen. */
+#vortex-mode-screen {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(126, 91, 190, .30), transparent 48%),
+    radial-gradient(ellipse at 92% 78%, rgba(88, 83, 158, .22), transparent 46%),
+    linear-gradient(145deg, rgba(39, 31, 61, .985), rgba(27, 23, 45, .985)) !important;
+}
+
+#vortex-mode-screen .vortex-mode-picker {
+  border-color: rgba(181, 151, 235, .34) !important;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(135, 100, 196, .16), transparent 54%),
+    linear-gradient(145deg, rgba(47, 38, 72, .94), rgba(29, 25, 47, .96)) !important;
+  box-shadow: 0 22px 70px rgba(8, 5, 20, .32), inset 0 1px rgba(255, 255, 255, .045) !important;
+}
+
+#vortex-mode-screen .vortex-mode-image-card {
+  border-color: rgba(188, 160, 238, .32);
+  box-shadow: 0 10px 26px rgba(8, 5, 20, .22), inset 0 1px rgba(255, 255, 255, .04);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+#vortex-mode-screen .vortex-mode-image-card.is-selected {
+  border-color: rgba(203, 176, 255, .9);
+  box-shadow: 0 0 0 1px rgba(184, 147, 245, .38), 0 12px 30px rgba(91, 61, 143, .28);
+}
+
+#vortex-mode-screen .vortex-mode-picker-head button,
+#vortex-mode-screen .vortex-mode-image-card:focus-visible {
+  outline-color: var(--vx-accent-light);
+}
+
+#view-lobby .vortex-live-room .vl-status-card,
+#view-lobby .vortex-live-room .vl-team,
+#view-lobby .vortex-live-room .vl-ready-state,
+#view-lobby .vortex-live-room .vl-room-card,
+#view-lobby .vortex-live-room .vl-report-card {
+  border-color: var(--vx-stroke);
+  background: linear-gradient(145deg, rgba(43, 36, 67, .84), rgba(27, 24, 44, .9));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .035);
+}
+
+#view-lobby .vortex-live-room .vl-player {
+  border-color: rgba(153, 129, 204, .18);
+  background: rgba(72, 59, 103, .34);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #vortex-mode-screen .vortex-mode-image-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(203, 176, 255, .7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #vortex-mode-screen .vortex-mode-image-card {
+    transition: none !important;
+  }
+}
