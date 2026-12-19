@@ -17,7 +17,8 @@
     user = user || {};
     var noop = function () {};
     var webApp = {
-      initData: "",
+      // Backend recognizes this sentinel only when a valid vortex_session cookie is present.
+      initData: "vortex_standalone",
       initDataUnsafe: {
         user: {
           id: Number(user.id || 0),
