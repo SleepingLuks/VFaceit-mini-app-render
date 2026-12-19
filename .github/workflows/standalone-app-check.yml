@@ -1,0 +1,30 @@
+name: Standalone app syntax checks
+
+on:
+  push:
+    branches: [standalone-app-migration]
+    paths:
+      - 'standalone-auth.js'
+      - 'service-worker.js'
+      - 'index.html'
+      - '.github/workflows/standalone-app-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check standalone login script
+        run: node --check standalone-auth.js
+      - name: Check service worker
+        run: node --check service-worker.js
+      - name: Verify standalone entry and API base
+        run: |
+          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');if(h.includes('https://t.me/VFaceitBot?start=vortex'))process.exit(1);if(!h.includes('standalone-auth.js'))process.exit(1);if(h.includes('vortex-runtime-diagnostics-r67'))process.exit(1);"
