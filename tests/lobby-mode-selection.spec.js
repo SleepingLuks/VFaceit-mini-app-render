@@ -55,6 +55,11 @@ test("shows only the four approved competitive modes and submits the selected mo
   await expect(page.locator("#vl-status")).toHaveText("ПОИСК ИГРОКОВ");
   await expect(page.locator("#vl-count")).toHaveText("1 / 4");
   await expect(page.locator("#vl-ct-players")).toContainText("TestPlayer");
+
+  const reportFile = page.locator("#vl-report-file");
+  await expect(reportFile).toHaveAttribute("accept", "image/png,image/jpeg,image/webp");
+  await expect(reportFile).toHaveAttribute("multiple", "");
+  await expect(page.locator("#vl-kills, #vl-deaths, #vl-score-ct, #vl-score-t")).toHaveCount(0);
 });
 
 
