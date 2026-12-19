@@ -3,7 +3,9 @@
   "private": true,
   "scripts": {
     "test:profile-match-center": "playwright test tests/profile-match-center.spec.js",
-    "test:profile": "playwright test tests/profile-compact.spec.js"
+    "test:profile": "playwright test tests/profile-compact.spec.js",
+    "test:lobby-mode": "playwright test tests/lobby-mode-selection.spec.js",
+    "test:ui": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"
