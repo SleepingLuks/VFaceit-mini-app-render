@@ -87,12 +87,18 @@
     side?.classList.add("vortex-rating-source-side");
 
     const sync = () => {
-      centerValue.textContent = eloValue(row);
+      const nextElo = eloValue(row);
+      if (centerValue.textContent !== nextElo) centerValue.textContent = nextElo;
+
       const rate = winring?.querySelector("strong")?.textContent.trim() || "—";
-      winrateValue.textContent = rate;
+      if (winrateValue.textContent !== rate) winrateValue.textContent = rate;
+
       const numericRate = Number.parseFloat(rate.replace(",", "."));
       if (Number.isFinite(numericRate)) {
-        ring.style.setProperty("--a", (180 + Math.max(0, Math.min(100, numericRate)) * 1.8) + "deg");
+        const nextAngle = (180 + Math.max(0, Math.min(100, numericRate)) * 1.8) + "deg";
+        if (ring.style.getPropertyValue("--a") !== nextAngle) {
+          ring.style.setProperty("--a", nextAngle);
+        }
       }
     };
     sync();
