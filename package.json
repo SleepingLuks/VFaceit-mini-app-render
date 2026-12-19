@@ -7,7 +7,8 @@
     "test:lobby-mode": "playwright test tests/lobby-mode-selection.spec.js",
     "test:navigation": "playwright test tests/navigation-layout.spec.js",
     "test:ui": "playwright test",
-    "test:standalone-auth": "playwright test tests/standalone-auth-compat.spec.js"
+    "test:standalone-auth": "playwright test tests/standalone-auth-compat.spec.js",
+    "test:retired-mode": "playwright test tests/profile-retired-mode.spec.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"
