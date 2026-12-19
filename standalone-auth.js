@@ -157,7 +157,7 @@
           };
           throw new Error(messages[result.detail] || ("Ошибка регистрации (" + response.status + "): " + String(result.detail || "сервер не принял данные")));
         }
-        localStorage.setItem(storageKey, JSON.stringify(result.user));
+        saveSession(result);
         window.location.reload();
       } catch (err) {
         error.textContent = err && err.message ? err.message : "Не удалось зарегистрироваться.";
@@ -185,7 +185,10 @@
   installTelegramCompatibility(readCachedUser());
   window.VORTEX_STANDALONE_LOGOUT = async function () {
     try {
-      await nativeFetch(API + "/api/v1/auth/logout", { method: "POST", credentials: "include" });
+      var logoutHeaders = new Headers();
+      var logoutToken = localStorage.getItem(tokenKey);
+      if (logoutToken) logoutHeaders.set("Authorization", "Bearer " + logoutToken);
+      await nativeFetch(API + "/api/v1/auth/logout", { method: "POST", credentials: "include", headers: logoutHeaders });
     } finally {
       localStorage.removeItem(storageKey);
       localStorage.removeItem(tokenKey);
