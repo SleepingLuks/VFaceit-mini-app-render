@@ -215,6 +215,7 @@
       localStorage.removeItem(storageKey);
       localStorage.removeItem(tokenKey);
       installTelegramCompatibility(null);
+      releaseRequests();
       showLogin();
     }
   })();
