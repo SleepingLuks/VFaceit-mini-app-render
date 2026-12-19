@@ -441,3 +441,57 @@ test("restores a 1x1 match without showing a Map Veto panel", async ({ page }) =
   await expect(page.locator("#vl-veto-card")).toBeHidden();
   await expect(page.locator("#vl-status")).toHaveText("МАТЧ ПОДТВЕРЖДЁН");
 });
+
+
+test("restores captain Map Veto after reopening an accepted team match", async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 820 });
+  await page.setContent('<main id="view-lobby"></main>');
+  await page.evaluate(() => {
+    window.FACEIT_API_BASE = "https://api.test";
+    window.Telegram = { WebApp: { initData: "vortex_standalone", initDataUnsafe: { user: { id: 17 } } } };
+  });
+  await page.route("https://api.test/api/v1/matches", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ lobbies: [] })
+  }));
+  await page.route("https://api.test/api/v1/competitive/matches/offer", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      offer: {
+        match_id: 44,
+        mode: "4v4",
+        match_status: "pending",
+        players: [
+          { user_id: 17, nickname: "Captain", team: 1, status: "accepted" },
+          { user_id: 18, nickname: "Player", team: 2, status: "accepted" }
+        ]
+      }
+    })
+  }));
+  await page.route("https://api.test/api/v1/matches/44/veto", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      match_id: 44,
+      mode: "4v4",
+      status: "banning",
+      current_team: 1,
+      is_my_turn: true,
+      seconds_left: 17,
+      bans: [],
+      maps: [{ index: 0, name: "Mirage", banned: false }]
+    })
+  }));
+  await page.route("https://api.test/api/v1/matches/44/reports/status", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ already_sent: false, is_captain: true, can_submit: true })
+  }));
+
+  await page.addScriptTag({ path: "vortex-match-flow.js" });
+  await expect(page.locator("#vl-veto-card")).toBeVisible();
+  await expect(page.locator("#vl-veto-status")).toHaveText("ВАШ ХОД");
+  await expect(page.locator('[data-veto-map-index="0"]')).toBeEnabled();
+});
