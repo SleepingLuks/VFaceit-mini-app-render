@@ -253,8 +253,7 @@ async function start(mode){
  }catch(e){
   error(e.message||"Не удалось начать поиск.");setText($("#vl-status",root),"НЕ УДАЛОСЬ НАЧАТЬ ПОИСК");
   setText($("#vl-subtitle",root),"Проверь подключение и попробуй ещё раз.");
-  const b=$("#vl-ready-button",root);if(b){b.disabled=false;setText(b,"НАЗАД К РЕЖИМАМ");}
-  b.onclick=()=>{stop();root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;};
+  const b=$("#vl-ready-button",root);if(b){b.disabled=false;setText(b,"НАЗАД К РЕЖИМАМ");b.onclick=()=>{stop();root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;};}
  }finally{busy=false;}
  if(queueJoined){await poll();stop();pollTimer=setInterval(poll,3000);}
 }
