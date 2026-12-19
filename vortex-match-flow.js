@@ -4,7 +4,6 @@ const MODES={
  "1v1":{title:"1 × 1",name:"COMPACT",total:2,team:1,slot:0},
  "4v4":{title:"4 × 4",name:"BOMB",total:8,team:4,slot:1},
  "5v5":{title:"5 × 5",name:"BOMB",total:10,team:5,slot:1},
- "melee1v1":{title:"1 × 1",name:"MELEE",total:2,team:1,slot:0},
  "melee2v2":{title:"2 × 2",name:"MELEE",total:4,team:2,slot:0}
 };
 const $=(s,r=document)=>r.querySelector(s);
@@ -77,7 +76,7 @@ function renderModeSelection(){
  '<button class="vortex-mode-image-card" type="button" data-vortex-mode="1v1"><img src="./assets/modes/compact-1v1.jpg" alt="COMPACT 1 на 1"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>COMPACT</b><strong>1 × 1</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
  '<button class="vortex-mode-image-card" type="button" data-vortex-mode="4v4"><img src="./assets/modes/bomb-4v4.jpg" alt="BOMB 4 на 4"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>BOMB</b><strong>4 × 4</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
  '<button class="vortex-mode-image-card" type="button" data-vortex-mode="5v5"><img src="./assets/modes/bomb-5v5.jpg" alt="BOMB 5 на 5"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>BOMB</b><strong>5 × 5</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
- '<button class="vortex-mode-image-card" type="button" data-vortex-mode="melee1v1"><img src="./assets/modes/melee-1v1.jpg" alt="MELEE 1 на 1"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>MELEE</b><strong>1 × 1</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
+ '
  '<button class="vortex-mode-image-card" type="button" data-vortex-mode="melee2v2"><img src="./assets/modes/melee-2v2.jpg" alt="MELEE 2 на 2"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>MELEE</b><strong>2 × 2</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
  '</div></section>'+
  '<p class="vortex-mode-footnote">Количество игроков в очереди обновляется автоматически.</p>';
