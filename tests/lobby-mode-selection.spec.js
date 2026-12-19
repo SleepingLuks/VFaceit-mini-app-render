@@ -366,3 +366,78 @@ test("submits both match screenshots and keeps the receipt visible", async ({ pa
   expect(uploadBody).toContain('name="image"; filename="score-1.png"');
   expect(uploadBody).toContain('name="image"; filename="score-2.png"');
 });
+
+
+test("restores an active queue after reopening the Mini App", async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 820 });
+  await page.setContent('<main id="view-lobby"></main>');
+  await page.evaluate(() => {
+    window.FACEIT_API_BASE = "https://api.test";
+    window.Telegram = { WebApp: { initData: "vortex_standalone", initDataUnsafe: { user: { id: 17 } } } };
+  });
+  await page.route("https://api.test/api/v1/matches", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      queue: {
+        mode: "4v4",
+        players: 3,
+        required: 8,
+        found_players: [{ user_id: 17, nickname: "TestPlayer" }]
+      },
+      lobbies: []
+    })
+  }));
+  await page.route("https://api.test/api/v1/competitive/matches/offer", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ offer: null })
+  }));
+
+  await page.addScriptTag({ path: "vortex-match-flow.js" });
+  await expect(page.locator("#vl-status")).toHaveText("ПОИСК ИГРОКОВ");
+  await expect(page.locator("#vl-count")).toHaveText("3 / 8");
+  await expect(page.locator(".vl-t")).toBeHidden();
+  await expect(page.locator("#vortex-mode-selection")).toBeHidden();
+});
+
+test("restores a 1x1 match without showing a Map Veto panel", async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 820 });
+  await page.setContent('<main id="view-lobby"></main>');
+  await page.evaluate(() => {
+    window.FACEIT_API_BASE = "https://api.test";
+    window.Telegram = { WebApp: { initData: "vortex_standalone", initDataUnsafe: { user: { id: 17 } } } };
+  });
+  await page.route("https://api.test/api/v1/matches", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ lobbies: [] })
+  }));
+  await page.route("https://api.test/api/v1/competitive/matches/offer", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      offer: {
+        match_id: 43,
+        mode: "1v1",
+        match_status: "pending",
+        room: { password: "4321", map: "Compact" },
+        players: [
+          { user_id: 17, nickname: "TestPlayer", team: 1, status: "accepted" },
+          { user_id: 18, nickname: "Opponent", team: 2, status: "accepted" }
+        ]
+      }
+    })
+  }));
+  await page.route("https://api.test/api/v1/matches/43/reports/status", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ already_sent: false, is_captain: true, can_submit: true })
+  }));
+
+  await page.addScriptTag({ path: "vortex-match-flow.js" });
+  await expect(page.locator("#vl-room-card")).toBeVisible();
+  await expect(page.locator("#vl-room-password")).toHaveText("4321");
+  await expect(page.locator("#vl-veto-card")).toBeHidden();
+  await expect(page.locator("#vl-status")).toHaveText("МАТЧ ПОДТВЕРЖДЁН");
+});
