@@ -100,30 +100,31 @@
     const onKey = event => { if (event.key === "Escape" && overlay.isConnected) { closeDialog(); document.removeEventListener("keydown", onKey); } };
     document.addEventListener("keydown", onKey);
 
-    request("/api/v1/history/matches/" + encodeURIComponent(match.match_id)).then(detail => {
+    request("/api/v1/history/me/matches/" + encodeURIComponent(match.match_id ?? match.id)).then(detail => {
       if (!overlay.isConnected) return;
+      const matchData = detail.match || {};
       personal.replaceChildren();
-      const me = (detail.players || []).find(player => player.is_you);
-      const values = me ? [
-        ["УБИЙСТВА", me.kills], ["СМЕРТИ", me.deaths],
-        ["K/D", me.kd == null ? "—" : Number(me.kd).toFixed(2)],
-        ["НАГРАДА", me.award || "—"]
-      ] : [["УБИЙСТВА", "—"], ["СМЕРТИ", "—"], ["K/D", "—"], ["НАГРАДА", "—"]];
+      const values = [
+        ["УБИЙСТВА", matchData.kills],
+        ["СМЕРТИ", matchData.deaths],
+        ["K/D", matchData.kd == null ? "—" : Number(matchData.kd).toFixed(2)],
+        ["ИЗМЕНЕНИЕ ELO", signed(matchData.elo_change)]
+      ];
       values.forEach(([label, value]) => {
         const cell = make("div", "vortex-match-detail-stat");
         cell.append(make("small", "", label), make("strong", "", safeText(value)));
         personal.append(cell);
       });
       players.replaceChildren();
-      if (detail.mvp?.nickname) players.append(make("div", "vortex-match-detail-mvp", "★ MVP · " + detail.mvp.nickname));
       const table = make("div", "vortex-match-detail-table");
       const headerRow = make("div", "vortex-match-detail-player-row is-header");
-      ["ИГРОК", "K", "D", "K/D", "НАГРАДА"].forEach(label => headerRow.append(make("span", "", label)));
+      ["ИГРОК / СТОРОНА", "K", "D", "K/D", "ELO"].forEach(label => headerRow.append(make("span", "", label)));
       table.append(headerRow);
       (detail.players || []).forEach(player => {
-        const row = make("div", "vortex-match-detail-player-row" + (player.is_you ? " is-you" : ""));
+        const row = make("div", "vortex-match-detail-player-row" + (player.is_me ? " is-you" : ""));
         const kd = player.kd == null ? "—" : Number(player.kd).toFixed(2);
-        [player.nickname, player.kills, player.deaths, kd, player.is_mvp ? "★ MVP" : (player.award || "—")].forEach(value => row.append(make("span", "", safeText(value))));
+        const side = matchData.team_sides?.[String(player.team)] || ("Команда " + safeText(player.team));
+        [safeText(player.nickname) + " · " + side, player.kills, player.deaths, kd, signed(player.elo_change)].forEach(value => row.append(make("span", "", safeText(value))));
         table.append(row);
       });
       if (!(detail.players || []).length) players.append(make("div", "vortex-match-detail-empty", "Статистика игроков пока не подтверждена."));
@@ -151,15 +152,16 @@
     }
     rows.forEach(match => {
       const result = resultOf(match);
+      const matchId = match.match_id ?? match.id;
       const card = make("button", "vortex-profile-match " + result);
       card.type = "button";
       const outcome = make("span", "vortex-profile-match-result", result === "win" ? "В" : result === "loss" ? "П" : "—");
       const info = make("span", "vortex-profile-match-info");
-      info.append(make("strong", "", "#" + safeText(match.match_id) + " · " + modeOf(match)), make("small", "", safeText(match.map) + " · " + dateText(match.played_at || match.date || match.created_at)));
+      info.append(make("strong", "", "#" + safeText(matchId) + " · " + modeOf(match)), make("small", "", safeText(match.map) + " · " + dateText(match.played_at || match.date || match.created_at)));
       const score = make("strong", "vortex-profile-match-score", safeText(match.score));
       const elo = make("span", "vortex-profile-match-elo " + (Number(match.elo_change) > 0 ? "positive" : Number(match.elo_change) < 0 ? "negative" : ""), signed(match.elo_change));
       card.append(outcome, info, score, elo);
-      card.addEventListener("click", () => openDetail(match));
+      card.addEventListener("click", () => openDetail({ ...match, match_id: matchId }));
       list.append(card);
     });
   }
@@ -171,8 +173,8 @@
       return;
     }
     try {
-      const data = await request("/api/v1/me");
-      renderMatches(data.recent_matches || []);
+      const data = await request("/api/v1/history/me");
+      renderMatches(data.matches || []);
     } catch (error) {
       $(".vortex-profile-match-list", section).replaceChildren(make("div", "vortex-profile-match-state", "Не удалось загрузить историю матчей."));
       console.warn("[VORTEX profile matches]", error);
