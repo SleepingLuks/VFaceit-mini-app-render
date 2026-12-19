@@ -39,11 +39,10 @@ Base branch: `standalone-app-migration`
 - Keep API changes additive and backward-compatible.
 
 ## Next stages
-1. Finish profile and rating hierarchy and verify historical match details.
-2. Redesign match center and lobby states without changing server-authoritative team assignments, ready checks, room passwords, or reports.
-3. Refine shop/settings and the admin interface while preserving all existing actions and permission checks.
-4. Add auth/session, report, and API compatibility tests.
-5. Validate mobile behavior and performance before any production release.
+1. Finish the match center: report lifecycle, result state, history details, and edge cases around reconnecting to an active match.
+2. Refine settings and admin actions without changing permissions, account data, ELO, or report approvals.
+3. Validate all match modes, captain turns, room-password delivery, screenshot uploads, and report submission on Android.
+4. Run the complete frontend/backend regression suite and package the change report before any production release.
 
 ## Current regression coverage
 - Playwright verifies the standalone session cookie is forwarded to API requests and the compatibility sentinel is installed only as a client hint.
@@ -51,3 +50,21 @@ Base branch: `standalone-app-migration`
 - Playwright verifies report status is not fetched on every three-second lobby refresh.
 - Playwright verifies Profile, Lobby, News, and Settings remain in primary navigation.
 - Backend tests verify that a valid standalone session cookie authenticates legacy API dependencies and that the sentinel alone is rejected; the public player profile response includes rank metadata without changing ELO values.
+
+
+## FACEIT flow and Android follow-up — 2026-12-20
+- The live queue now shows one unassigned roster. CT/T labels appear only after the server returns the actual match teams; the waiting list no longer implies a team assignment before match creation.
+- Added the Mini App Map Veto screen for team modes. It reads the existing authenticated /api/v1/matches/{match_id}/veto state, exposes map bans only when the server says the current player is the captain for the active turn, and posts the server's expected ban order. Non-captains and already-banned maps are disabled.
+- The Map Veto panel shows current turn, remaining seconds, ban history, and the selected map. The room password is refreshed from the existing match-offer endpoint once the final map creates the room.
+- Kept 1×1 Compact on its fixed map; no redundant veto screen is shown.
+- Prevent overlapping three-second lobby polls. When a queue ends, stop polling, clear stale room/report/veto state, and restore a working return-to-modes action.
+- Shortened lobby copy and removed promotional filler. FACEIT status, roster, ready state, map choice, password, and screenshot report are the focus.
+- Android WebView now opens https://vortex-faceit-mini-app.onrender.com/ instead of the retired control-center URL.
+- Android WebView now implements onShowFileChooser so the screenshot report's multiple-image input can open the Android file picker. External HTTPS links open outside the app; the frontend and API hosts stay inside the WebView.
+- Android app version bumped to 0.3.0 (versionCode 3). APK CI now runs for this redesign branch.
+- The Android debug APK build completed successfully from commit 8cc430a5; its workflow artifact is retained for 14 days. A later web-only lobby update does not change the wrapper APK because the WebView loads the remote FACEIT frontend.
+
+## Additional regression coverage
+- Playwright verifies a queue-ending state returns to the mode picker and does not leave the user stuck.
+- Playwright verifies only the current captain can submit a map ban and that the UI disables map choices for the next team after a ban.
+- Backend tests verify Map Veto timers do not expire during the 30-second match-acceptance window and begin after every player has accepted.
