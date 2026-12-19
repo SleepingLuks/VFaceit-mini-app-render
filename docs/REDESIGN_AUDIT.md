@@ -15,6 +15,7 @@ Base branch: `standalone-app-migration`
 - Static HTML/CSS/JavaScript frontend.
 - `standalone-auth.js` is loaded before the application and verifies the cookie session through `/api/v1/auth/session`.
 - Standalone login and registration use `/api/v1/auth/login` and `/api/v1/auth/register`; the session cookie is HTTP-only and requests to the API include credentials.
+- The standalone Telegram compatibility shim uses the `vortex_standalone` initData sentinel. The backend accepts it only when a valid `vortex_session` cookie or supported bearer session is present; the sentinel alone never authenticates a request.
 - The existing API base remains configured in `api-config.js`.
 - The main application remains a large legacy JavaScript bundle. New UI work should use readable, isolated modules and avoid rewriting the legacy bundle.
 - Profile, match history, rating switcher, news, community, lobby, shop, and admin modules already exist and should be extended rather than replaced.
