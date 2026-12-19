@@ -68,3 +68,11 @@ Base branch: `standalone-app-migration`
 - Playwright verifies a queue-ending state returns to the mode picker and does not leave the user stuck.
 - Playwright verifies only the current captain can submit a map ban and that the UI disables map choices for the next team after a ban.
 - Backend tests verify Map Veto timers do not expire during the 30-second match-acceptance window and begin after every player has accepted.
+
+
+## Reconnect and report receipt — 2026-12-20
+- Restoring an in-progress queue now restores its actual mode before rendering, so reopening the Mini App does not lose the queue screen.
+- Restoring an active match now restores its mode before rendering room/report/Map Veto state. A resumed Compact 1×1 match does not show a redundant team Map Veto panel; a resumed team match restores the captain's current turn.
+- After both screenshots are accepted by the API, the lobby preserves a clear receipt state while the match leaves the active queue. It tells the player the report is awaiting admin review and keeps the report button disabled to prevent accidental duplicate submission.
+- The queue-exit action returns to the lobby home screen with the previous mode selected; the user can change mode or start a new search.
+- Regression coverage now includes screenshot upload of both images, the visible report receipt, queue restoration, active 1×1 restoration, team Map Veto restoration, and return-to-mode behavior.
