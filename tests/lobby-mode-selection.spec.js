@@ -358,7 +358,7 @@ test("submits both match screenshots and keeps the receipt visible", async ({ pa
     { name: "score-2.png", mimeType: "image/png", buffer: Buffer.from([4, 5, 6]) }
   ]);
 
-  await expect(page.locator("#vl-report-title")).toHaveText("ОТЧЁТ ОТПРАВЛЕН");
+  await expect(page.locator("#vl-report-title")).toHaveText("ОТЧЁТ ПОЛУЧЕН");
   await expect(page.locator("#vl-report-card")).toBeVisible();
   await expect(page.locator("#vl-report-copy")).toContainText("Ожидает проверки администратора");
   await expect(page.locator("#vl-report-button")).toBeDisabled();
