@@ -13,7 +13,7 @@ test("renders a simple match list and opens full match statistics", async ({ pag
     window.FACEIT_API_BASE = "https://api.test";
     window.Telegram = { WebApp: { initData: "test-init-data" } };
   });
-  await page.route("https://api.test/api/v1/me", route => route.fulfill({
+  await page.route("https://api.test/api/v1/history/me", route => route.fulfill({
     status: 200, contentType: "application/json",
     body: JSON.stringify({ matches: [{
       match_id: 42, result: "win", mode: "4v4", score: "20:17",
