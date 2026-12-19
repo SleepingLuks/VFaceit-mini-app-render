@@ -390,3 +390,27 @@ nav .navitem.active i {
   outline: 2px solid #c8b2ff;
   outline-offset: 2px;
 }
+
+
+/* Store cards and seasonal rewards use violet accents; rarity colors stay semantic. */
+.vortex-store-item {
+  border-color: rgba(158, 133, 211, .26);
+  background: linear-gradient(150deg, rgba(48, 39, 71, .84), rgba(25, 22, 42, .96));
+  box-shadow: 0 8px 20px rgba(5, 4, 16, .14), inset 0 1px rgba(255, 255, 255, .03);
+}
+
+.vortex-store-action {
+  border-color: rgba(177, 145, 231, .4);
+  background: linear-gradient(110deg, rgba(104, 73, 157, .42), rgba(73, 55, 112, .46));
+  color: #eee5ff;
+}
+
+.vortex-store-price,
+.vortex-task-reward {
+  color: #d8c4ff !important;
+}
+
+.vortex-tasks-panel {
+  border-color: rgba(158, 133, 211, .26);
+  background: linear-gradient(145deg, rgba(39, 33, 60, .92), rgba(23, 20, 39, .96));
+}
