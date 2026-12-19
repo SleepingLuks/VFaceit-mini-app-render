@@ -23,7 +23,7 @@ Base branch: `standalone-app-migration`
 ## Changes in this initial redesign pass
 - Add a readable shared violet-glass design foundation, loaded after existing feature styles.
 - Restyle the lobby mode picker and live lobby cards with translucent violet surfaces.
-- Restrict queue selection to Compact 1×1, Bomb 4×4, Bomb 5×5, and Melee 2×2 while preserving labels for historical match modes.
+- Restrict queue selection and the active rating selector to Compact 1×1, Bomb 4×4, Bomb 5×5, and Melee 2×2. Retired Melee 1×1 rating rows are hidden from the active selector only; database records and historical match labels are preserved.
 - Remove the unnecessary document-wide observer from match history; retain the observer scoped to profile visibility.
 - Throttle repeated match-report status requests to at most once per match per 15 seconds while the lobby refreshes more frequently.
 - Keep Profile, Lobby, News, and Settings visible in primary navigation; move other destinations into More.
@@ -46,7 +46,7 @@ Base branch: `standalone-app-migration`
 
 ## Current regression coverage
 - Playwright verifies the standalone session cookie is forwarded to API requests and the compatibility sentinel is installed only as a client hint.
-- Playwright verifies the lobby exposes the four approved modes and the selected mode is submitted to the existing queue endpoint.
+- Playwright verifies the lobby and active rating selector expose the four approved modes, while retired rating data remains untouched in storage; the selected queue mode is submitted to the existing endpoint.
 - Playwright verifies report status is not fetched on every three-second lobby refresh.
 - Playwright verifies Profile, Lobby, News, and Settings remain in primary navigation.
 - Backend tests verify that a valid standalone session cookie authenticates legacy API dependencies and that the sentinel alone is rejected.
