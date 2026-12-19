@@ -302,3 +302,24 @@
   #vortex-mode-screen .vortex-mode-card-copy{left:10px!important;right:8px!important;bottom:10px!important}
   #vortex-mode-screen .vortex-mode-card-copy strong{font-size:clamp(18px,4vw,24px)!important}
 }
+
+
+/* Compact captain-only Map Veto panel */
+.vl-veto-card{display:grid;gap:10px;margin:14px 0;padding:15px;border:1px solid rgba(159,126,218,.34);border-radius:15px;background:linear-gradient(145deg,rgba(48,39,76,.9),rgba(28,25,47,.94));color:#f1eff9}
+.vl-veto-card[hidden]{display:none!important}
+.vl-veto-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vl-veto-head small{color:#b69be9;font-size:9px;font-weight:900;letter-spacing:.16em}
+.vl-veto-head strong{margin-left:auto;color:#eee7fa;font-size:10px;letter-spacing:.08em}
+.vl-veto-head span{min-width:34px;padding:5px 8px;border:1px solid rgba(184,151,245,.24);border-radius:8px;background:rgba(10,9,20,.28);color:#d9c5ff;text-align:center;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.vl-veto-card>p{margin:0;color:#aaa1bd;font-size:11px}
+.vl-veto-maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vl-veto-map{display:flex;min-width:0;min-height:52px;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid rgba(155,135,205,.22);border-radius:11px;background:rgba(68,57,99,.3);color:#f1eff9;text-align:left}
+.vl-veto-map b{min-width:0;overflow:hidden;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.vl-veto-map small{flex:none;color:#a99cbd;font-size:8px;font-weight:900}
+.vl-veto-map.is-selectable{border-color:rgba(180,145,255,.56);background:linear-gradient(145deg,rgba(79,57,122,.5),rgba(40,32,64,.7))}
+.vl-veto-map.is-selectable:active{transform:scale(.985)}
+.vl-veto-map.is-banned{opacity:.5;background:rgba(18,16,28,.48)}
+.vl-veto-map.is-banned b{text-decoration:line-through}
+.vl-veto-map:disabled{cursor:default}
+.vl-veto-history{color:#8f86a3;font-size:9px;line-height:1.5}
+@media(max-width:360px){.vl-veto-maps{grid-template-columns:1fr}.vl-veto-map{min-height:46px}}
