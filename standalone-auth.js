@@ -7,6 +7,11 @@
   var releaseRequests;
   var authReady = new Promise(function (resolve) { releaseRequests = resolve; });
   var storageKey = "vortex-standalone-user";
+  var tokenKey = "vortex-standalone-token";
+  function saveSession(result) {
+    if (result && result.session_token) localStorage.setItem(tokenKey, result.session_token);
+    if (result && result.user) localStorage.setItem(storageKey, JSON.stringify(result.user));
+  }
 
   function readCachedUser() {
     try { return JSON.parse(localStorage.getItem(storageKey) || "null"); }
@@ -109,7 +114,7 @@
           if (response.status === 429) throw new Error("Слишком много попыток. Попробуй позже.");
           throw new Error("Неверный логин или пароль.");
         }
-        localStorage.setItem(storageKey, JSON.stringify(result.user));
+        saveSession(result);
         window.location.reload();
       } catch (err) {
         error.textContent = err && err.message ? err.message : "Не удалось войти. Проверь соединение.";
@@ -169,6 +174,10 @@
     if (requestUrl.origin !== API_ORIGIN) return nativeFetch(input, init);
     return authReady.then(function () {
       var options = Object.assign({}, init || {}, { credentials: "include" });
+      var headers = new Headers(options.headers || (input && input.headers) || {});
+      var token = localStorage.getItem(tokenKey);
+      if (token) headers.set("Authorization", "Bearer " + token);
+      options.headers = headers;
       return nativeFetch(input, options);
     });
   };
@@ -179,23 +188,29 @@
       await nativeFetch(API + "/api/v1/auth/logout", { method: "POST", credentials: "include" });
     } finally {
       localStorage.removeItem(storageKey);
+      localStorage.removeItem(tokenKey);
       window.location.reload();
     }
   };
 
   (async function verifySession() {
     try {
+      var sessionHeaders = new Headers();
+      var savedToken = localStorage.getItem(tokenKey);
+      if (savedToken) sessionHeaders.set("Authorization", "Bearer " + savedToken);
       var response = await nativeFetch(API + "/api/v1/auth/session", {
         credentials: "include",
-        cache: "no-store"
+        cache: "no-store",
+        headers: sessionHeaders
       });
       if (!response.ok) throw new Error("SESSION_REQUIRED");
       var result = await response.json();
-      localStorage.setItem(storageKey, JSON.stringify(result.user));
+      saveSession(result);
       installTelegramCompatibility(result.user);
       releaseRequests();
     } catch (_) {
       localStorage.removeItem(storageKey);
+      localStorage.removeItem(tokenKey);
       installTelegramCompatibility(null);
       showLogin();
     }
