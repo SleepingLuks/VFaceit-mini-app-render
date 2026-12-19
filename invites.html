@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15131f">
+<title>VORTEX FACEIT — Приглашения</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 10%,rgba(115,75,180,.25),transparent 55%),#11101b;color:#f4efff;font-family:Inter,Arial,sans-serif}.panel{width:min(100%,420px);padding:25px 22px;border:1px solid rgba(174,139,235,.25);border-radius:22px;background:linear-gradient(145deg,rgba(36,29,53,.98),rgba(20,18,32,.99));box-shadow:0 22px 70px #0008}.brand{font-size:12px;letter-spacing:.2em;color:#bda1f4;font-weight:800}h1{font-size:24px;margin:12px 0 8px}p{color:#bcb4ce;font-size:13px;line-height:1.5}.button{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#8054c8,#a16be3);color:#fff;font-weight:800;font-size:13px}.code{margin:16px 0;padding:16px;border:1px solid rgba(183,154,230,.25);border-radius:12px;background:#171423;text-align:center;font-size:18px;font-weight:800;letter-spacing:.08em;overflow-wrap:anywhere}.secondary{display:block;text-align:center;margin-top:18px;color:#cbb4f2;text-decoration:none;font-size:13px}.status{min-height:20px;color:#ff9da8;font-size:12px;margin:12px 0}
+</style>
+</head>
+<body>
+<main class="panel">
+<div class="brand">VORTEX FACEIT</div>
+<h1>Приглашения игроков</h1>
+<p id="description">Проверяем доступ администратора…</p>
+<div id="status" class="status"></div>
+<div id="code" class="code" hidden></div>
+<button id="create" class="button" hidden>СОЗДАТЬ ПРИГЛАШЕНИЕ</button>
+<button id="copy" class="button" hidden style="margin-top:8px">СКОПИРОВАТЬ КОД</button>
+<a class="secondary" href="/">Вернуться в VORTEX FACEIT</a>
+</main>
+<script src="./api-config.js"></script>
+<script>
+(function(){
+  const api=String(window.FACEIT_API_BASE||"https://vortex-api-kyu4.onrender.com").replace(/\/$/,"");
+  const description=document.getElementById("description");
+  const status=document.getElementById("status");
+  const create=document.getElementById("create");
+  const copy=document.getElementById("copy");
+  const code=document.getElementById("code");
+  let currentCode="";
+  fetch(api+"/api/v1/auth/session",{credentials:"include",cache:"no-store"})
+    .then(async response=>{if(!response.ok)throw new Error("Сначала войди в приложение.");return response.json();})
+    .then(data=>{
+      if(!data.user||!data.user.is_admin)throw new Error("Создавать приглашения может только администратор.");
+      description.textContent="Одноразовый код действует 7 дней. Передавай его только игроку, которого приглашаешь.";
+      create.hidden=false;
+    })
+    .catch(error=>{description.textContent=error.message;});
+  create.addEventListener("click",async()=>{
+    create.disabled=true;status.textContent="Создаём код…";
+    try{
+      const response=await fetch(api+"/api/v1/auth/invites",{method:"POST",credentials:"include"});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error("Не удалось создать приглашение.");
+      currentCode=data.invite_code||"";
+      code.textContent=currentCode;code.hidden=!currentCode;copy.hidden=!currentCode;
+      status.textContent="Код создан. Он одноразовый и действует 7 дней.";
+    }catch(error){status.textContent=error.message;}
+    finally{create.disabled=false;}
+  });
+  copy.addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(currentCode);status.textContent="Код скопирован.";}
+    catch(_){status.textContent="Выдели и скопируй код вручную.";}
+  });
+})();
+</script>
+</body>
+</html>
