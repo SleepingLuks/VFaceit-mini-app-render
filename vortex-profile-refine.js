@@ -6,7 +6,6 @@
     "4v4": "Бомба 4×4",
     "5v5": "Бомба 5×5",
     "melee2v2": "Резня 2×2",
-    "melee1v1": "Резня 1×1"
   };
   const apiBase = String(window.FACEIT_API_BASE || "").replace(/\/$/, "");
   const initData = () => window.Telegram?.WebApp?.initData || "";
@@ -33,6 +32,7 @@
   };
   const modeOf = match => modeNames[match.mode || match.game_mode] || safeText(match.mode || match.game_mode || "Матч");
   const signed = value => {
+    if (value == null || value === "") return "—";
     const number = Number(value);
     return Number.isFinite(number) ? (number > 0 ? "+" : "") + number : "—";
   };
@@ -104,10 +104,11 @@
       if (!overlay.isConnected) return;
       const matchData = detail.match || {};
       personal.replaceChildren();
+      const me = (detail.players || []).find(player => player.is_me);
       const values = [
-        ["УБИЙСТВА", matchData.kills],
-        ["СМЕРТИ", matchData.deaths],
-        ["K/D", matchData.kd == null ? "—" : Number(matchData.kd).toFixed(2)],
+        ["УБИЙСТВА", me?.kills],
+        ["СМЕРТИ", me?.deaths],
+        ["K/D", me?.kd == null ? "—" : Number(me.kd).toFixed(2)],
         ["ИЗМЕНЕНИЕ ELO", signed(matchData.elo_change)]
       ];
       values.forEach(([label, value]) => {
@@ -129,7 +130,7 @@
       });
       if (!(detail.players || []).length) players.append(make("div", "vortex-match-detail-empty", "Статистика игроков пока не подтверждена."));
       else players.append(table);
-      if (!(detail.players || []).some(player => player.stats_available)) players.append(make("p", "vortex-match-detail-note", "Для этого матча ещё нет подтверждённой статистики K/D."));
+      if (!(detail.players || []).some(player => player.kills != null && player.deaths != null)) players.append(make("p", "vortex-match-detail-note", "Для этого матча ещё нет подтверждённой статистики K/D."));
     }).catch(() => {
       personal.replaceChildren(make("div", "vortex-match-detail-empty", "Подробная статистика временно недоступна."));
       players.replaceChildren();
