@@ -82,8 +82,8 @@
   function restoreSettingsNavigation() {
     const nav = document.querySelector('main#wrap')?.parentElement?.querySelector('nav') || document.querySelector('nav');
     if (!nav || nav.dataset.vortexPremiumNav === '1') return;
-    const primary = ['profile', 'lobby', 'rating', 'shop', 'settings'];
-    const secondary = ['support', 'rules', 'tournaments', 'news'];
+    const primary = ['profile', 'lobby', 'news', 'settings'];
+    const secondary = ['rating', 'shop', 'support', 'rules', 'tournaments'];
     const buttons = new Map(Array.from(nav.querySelectorAll(':scope > [data-tab]')).map(function (button) {
       return [button.dataset.tab, button];
     }));
@@ -133,7 +133,7 @@
     nav.appendChild(buttons.get('settings'));
     nav.appendChild(panel);
     nav.dataset.vortexPremiumNav = '1';
-    nav.style.setProperty('grid-template-columns', 'repeat(6, minmax(0, 1fr))', 'important');
+    nav.style.setProperty('grid-template-columns', 'repeat(5, minmax(0, 1fr))', 'important');
     nav.style.setProperty('grid-template-rows', '54px', 'important');
     nav.style.setProperty('height', '62px', 'important');
     nav.style.setProperty('min-height', '62px', 'important');
