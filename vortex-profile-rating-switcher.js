@@ -15,12 +15,12 @@
     const textNode = [...node.childNodes].find(child =>
       child.nodeType === Node.TEXT_NODE && child.textContent.trim()
     );
-    return (textNode?.textContent || node.textContent).trim().replace(/\\s+/g, " ");
+    return (textNode?.textContent || node.textContent).trim().replace(/\s+/g, " ");
   };
 
   const eloValue = row =>
     row.querySelector(".profile-rating-elo")?.textContent.trim()
-      .replace(/\\s+/g, " ").replace(/\\s*ELO$/i, "") || "—";
+      .replace(/\s+/g, " ").replace(/\s*ELO$/i, "") || "—";
 
   function enhanceRow(row) {
     if (row.dataset.vortexCoreEnhanced === "1") return;
