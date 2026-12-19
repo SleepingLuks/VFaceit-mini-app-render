@@ -23,7 +23,7 @@ Base branch: `standalone-app-migration`
 ## Changes in this initial redesign pass
 - Add a readable shared violet-glass design foundation, loaded after existing feature styles.
 - Restyle the lobby mode picker and live lobby cards with translucent violet surfaces.
-- Restrict queue selection and the active rating selector to Compact 1×1, Bomb 4×4, Bomb 5×5, and Melee 2×2. Retired Melee 1×1 rating rows are hidden from the active selector only; database records and historical match labels are preserved.
+- Restrict queue selection and the active rating selector to Compact 1×1, Bomb 4×4, Bomb 5×5, and Melee 2×2. New accounts receive only these four active rating rows; retired Melee 1×1 rows on existing accounts remain in storage and are hidden from the active selector only. Historical match labels are preserved.
 - Remove the unnecessary document-wide observer from match history; retain the observer scoped to profile visibility.
 - Fix a self-triggering MutationObserver in the rating switcher: it now writes ELO, win-rate text, and ring progress only when values actually change. This prevents its observer from endlessly observing its own writes.
 - Throttle repeated match-report status requests to at most once per match per 15 seconds while the lobby refreshes more frequently.
