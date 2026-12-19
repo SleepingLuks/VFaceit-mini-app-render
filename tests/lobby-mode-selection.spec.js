@@ -290,3 +290,79 @@ test("only the active captain can ban a map in the FACEIT lobby", async ({ page 
   await expect(page.locator('[data-veto-map-index="0"]')).toBeDisabled();
   await expect(page.locator('[data-veto-map-index="1"]')).toBeDisabled();
 });
+
+
+test("submits both match screenshots and keeps the receipt visible", async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 820 });
+  await page.setContent('<main id="view-lobby"></main>');
+  await page.evaluate(() => {
+    window.FACEIT_API_BASE = "https://api.test";
+    window.Telegram = {
+      WebApp: {
+        initData: "vortex_standalone",
+        initDataUnsafe: { user: { id: 17 } }
+      }
+    };
+  });
+
+  let joined = false;
+  let reportSent = false;
+  let uploadBody = "";
+  await page.route("https://api.test/api/v1/matches/queue", route => {
+    joined = true;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+  await page.route("https://api.test/api/v1/matches", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify(reportSent ? { lobbies: [] } : joined
+      ? { queue: { players: 2, required: 2, found_players: [] }, lobbies: [] }
+      : { lobbies: [] })
+  }));
+  await page.route("https://api.test/api/v1/competitive/matches/offer", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ offer: joined && !reportSent ? {
+      match_id: 42,
+      mode: "1v1",
+      match_status: "pending",
+      players: [
+        { user_id: 17, nickname: "TestPlayer", team: 1, status: "accepted" },
+        { user_id: 18, nickname: "Opponent", team: 2, status: "accepted" }
+      ]
+    } : null })
+  }));
+  await page.route("https://api.test/api/v1/matches/42/reports/status", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ already_sent: false, is_captain: true, can_submit: true })
+  }));
+  await page.route("https://api.test/api/v1/matches/42/reports/ai", async route => {
+    uploadBody = route.request().postDataBuffer().toString("latin1");
+    reportSent = true;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ screenshots_received: 2, screenshots_analyzed: 2, manual_review_required: true })
+    });
+  });
+
+  await page.addScriptTag({ path: "vortex-match-flow.js" });
+  await page.locator("#vortex-open-mode-picker").click();
+  await page.locator('#vortex-mode-screen [data-vortex-mode="1v1"]').click();
+  await page.locator("#vortex-start-search").click();
+  await expect(page.locator("#vl-report-card")).toBeVisible();
+
+  await page.locator("#vl-report-file").setInputFiles([
+    { name: "score-1.png", mimeType: "image/png", buffer: Buffer.from([1, 2, 3]) },
+    { name: "score-2.png", mimeType: "image/png", buffer: Buffer.from([4, 5, 6]) }
+  ]);
+
+  await expect(page.locator("#vl-report-title")).toHaveText("ОТЧЁТ ОТПРАВЛЕН");
+  await expect(page.locator("#vl-report-card")).toBeVisible();
+  await expect(page.locator("#vl-report-copy")).toContainText("Ожидает проверки администратора");
+  await expect(page.locator("#vl-report-button")).toBeDisabled();
+  expect(uploadBody).toContain('name="screenshot_count"');
+  expect(uploadBody).toContain('name="image"; filename="score-1.png"');
+  expect(uploadBody).toContain('name="image"; filename="score-2.png"');
+});
