@@ -202,14 +202,35 @@
     }
   }
 
+  function removeLegacyHistory() {
+    const profile = $("#view-profile");
+    if (!profile) return;
+    const headings = Array.from(profile.querySelectorAll("*")).filter(node =>
+      (node.textContent || "").replace(/\\s+/g, " ").trim().toLocaleUpperCase("ru-RU") === "ИСТОРИЯ МАТЧЕЙ"
+    );
+    headings.forEach(heading => {
+      let container = heading;
+      while (container && container !== profile) {
+        const text = (container.textContent || "").replace(/\\s+/g, " ").toLocaleUpperCase("ru-RU");
+        if (text.includes("ЗАВЕРШЁННЫЕ МАТЧИ") && text.includes("СТАТИСТИКА ПО КАРТАМ")) {
+          container.remove();
+          break;
+        }
+        container = container.parentElement;
+      }
+    });
+  }
+
   function start() {
     if (!$("#view-profile")) return;
+    removeLegacyHistory();
     makeSection();
     load();
     const profile = $("#view-profile");
     if (profile && !profile.dataset.vortexMatchObserver) {
       profile.dataset.vortexMatchObserver = "1";
       const observer = new MutationObserver(() => {
+        removeLegacyHistory();
         if (!$("#vortex-profile-matches")) makeSection();
       });
       observer.observe(profile, { childList: true, subtree: true });
