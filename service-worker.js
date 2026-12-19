@@ -1,6 +1,6 @@
 "use strict";
 
-const STATIC_CACHE = "vortex-static-v2";
+const STATIC_CACHE = "vortex-static-v3";
 const MAX_STATIC_ENTRIES = 120;
 
 self.addEventListener("install", event => {
@@ -24,6 +24,10 @@ function isCacheableStatic(request, url) {
   return /\.(?:js|css|png|jpe?g|webp|avif|svg|woff2?|ttf|otf)$/i.test(url.pathname);
 }
 
+function isCodeAsset(url) {
+  return /\.(?:js|css)$/i.test(url.pathname);
+}
+
 async function trimCache(cache) {
   const keys = await cache.keys();
   if (keys.length > MAX_STATIC_ENTRIES) {
@@ -43,8 +47,24 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     const cache = await caches.open(STATIC_CACHE);
     const cached = await cache.match(request);
-    if (cached) return cached;
 
+    // Always revalidate application code so website fixes reach installed APKs
+    // without reinstalling. The browser can use 304 responses to limit traffic.
+    if (isCodeAsset(url)) {
+      try {
+        const response = await fetch(new Request(request, { cache: "no-cache" }));
+        if (response.ok && response.type === "basic") {
+          await cache.put(request, response.clone());
+          await trimCache(cache);
+        }
+        return response;
+      } catch (error) {
+        if (cached) return cached;
+        throw error;
+      }
+    }
+
+    if (cached) return cached;
     const response = await fetch(request);
     if (response.ok && response.type === "basic") {
       await cache.put(request, response.clone());
