@@ -27,6 +27,11 @@ test("keeps retired Melee 1x1 rating data out of the active four-mode selector",
       </div>
     </main>
   `);
+  await page.evaluate(() => {
+    window.__ratingMutations = 0;
+    new MutationObserver(records => { window.__ratingMutations += records.length; })
+      .observe(document.querySelector("#profile-ratings-list"), { childList: true, subtree: true, characterData: true, attributes: true });
+  });
   await page.addScriptTag({ path: "vortex-profile-rating-switcher.js" });
 
   await expect(page.locator(".vortex-rating-mode")).toHaveCount(4);
@@ -34,4 +39,8 @@ test("keeps retired Melee 1x1 rating data out of the active four-mode selector",
     "Компакт 1×1", "Бомба 4×4", "Бомба 5×5", "Резня 2×2"
   ]);
   await expect(page.locator('#profile-ratings-list [data-mode="melee1v1"]')).toHaveCount(0);
+  const stableMutationCount = await page.evaluate(() => window.__ratingMutations);
+  await page.waitForTimeout(120);
+  const nextMutationCount = await page.evaluate(() => window.__ratingMutations);
+  expect(nextMutationCount - stableMutationCount).toBeLessThan(5);
 });
