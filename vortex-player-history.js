@@ -143,5 +143,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
-  new MutationObserver(start).observe(document.documentElement,{childList:true,subtree:true});
+  // The profile view is part of index.html, so a document-wide observer is unnecessary.
+  // Start once after parsing and observe only the profile visibility attribute above.
 })();
