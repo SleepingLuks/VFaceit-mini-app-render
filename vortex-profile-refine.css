@@ -71,3 +71,63 @@
 .vortex-match-detail-team{display:grid;gap:5px;padding:10px;border:1px solid rgba(174,145,235,.16);border-radius:12px;background:rgba(255,255,255,.035)}
 .vortex-match-detail-team strong{color:#d9c6ff;font-size:11px;font-weight:900}
 .vortex-match-detail-team small{color:#9d94b1;font-size:9px}
+
+
+/* Match history: designed as a polished, closed-by-default profile accordion. */
+#view-profile .vortex-profile-matches{
+  position:relative;overflow:hidden;margin:15px 0 20px;padding:9px;
+  border:1px solid rgba(174,145,235,.24);border-radius:19px;
+  background:radial-gradient(ellipse at 4% 0,rgba(137,94,205,.24),transparent 48%),
+    linear-gradient(135deg,rgba(43,34,67,.94),rgba(20,17,34,.97));
+  box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.045);
+}
+#view-profile .vortex-profile-matches:before{
+  content:"";position:absolute;top:0;left:18px;right:18px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(199,166,255,.65),transparent);
+  pointer-events:none;
+}
+#view-profile .vortex-profile-matches-toggle{
+  position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:70px;
+  padding:11px 12px;border:1px solid rgba(191,159,245,.17);border-radius:14px;
+  background:linear-gradient(110deg,rgba(105,73,155,.22),rgba(255,255,255,.025) 58%,rgba(94,66,141,.12));
+  color:#f4efff;text-align:left;font:inherit;cursor:pointer;
+  transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;
+}
+#view-profile .vortex-profile-matches-toggle:active{transform:scale(.99)}
+#view-profile .vortex-profile-matches-toggle:focus-visible{outline:2px solid #b99af0;outline-offset:3px}
+#view-profile .vortex-profile-matches-emblem{
+  position:relative;display:grid;place-items:center;flex:0 0 41px;height:41px;
+  border:1px solid rgba(198,166,255,.32);border-radius:13px;
+  background:radial-gradient(circle at 35% 25%,rgba(203,173,255,.32),rgba(104,70,157,.2) 65%);
+  color:#d9c1ff;font-size:20px;text-shadow:0 0 16px rgba(190,145,255,.8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 5px 15px rgba(0,0,0,.15);
+}
+#view-profile .vortex-profile-matches-copy{display:grid;gap:4px;min-width:0;flex:1}
+#view-profile .vortex-profile-matches-copy strong{font-size:14px;font-weight:900;letter-spacing:.01em}
+#view-profile .vortex-profile-matches-copy small{overflow:hidden;color:#a99bbf;font-size:9px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+#view-profile .vortex-profile-matches-count{
+  display:grid;place-items:center;min-width:34px;height:29px;padding:0 8px;
+  border:1px solid rgba(191,159,245,.28);border-radius:9px;
+  background:rgba(137,94,205,.19);color:#e1ceff;font-size:11px;font-weight:950;
+  font-variant-numeric:tabular-nums;box-shadow:0 0 18px rgba(137,94,205,.1);
+}
+#view-profile .vortex-profile-matches-chevron{
+  display:grid;place-items:center;width:25px;height:25px;border-radius:8px;
+  color:#bda5e5;font-size:19px;transition:transform .24s ease,background .2s;
+}
+#view-profile .vortex-profile-matches-toggle:hover{border-color:rgba(198,166,255,.4);box-shadow:0 5px 18px rgba(0,0,0,.14)}
+#view-profile .vortex-profile-matches.is-open .vortex-profile-matches-toggle{
+  border-color:rgba(191,159,245,.3);background:linear-gradient(110deg,rgba(105,73,155,.28),rgba(255,255,255,.035));
+}
+#view-profile .vortex-profile-matches.is-open .vortex-profile-matches-chevron{
+  transform:rotate(180deg);background:rgba(137,94,205,.15);
+}
+#view-profile .vortex-profile-match-list{
+  display:grid;grid-template-rows:1fr;gap:7px;margin-top:9px;padding:2px 1px 1px;
+  animation:vortexMatchReveal .24s ease both;
+}
+#view-profile .vortex-profile-matches:not(.is-open) .vortex-profile-match-list{display:none}
+#view-profile .vortex-profile-match{background:linear-gradient(110deg,rgba(48,38,70,.5),rgba(13,11,23,.4));}
+#view-profile .vortex-profile-match:hover{border-color:rgba(183,151,237,.3);background:rgba(107,77,153,.15)}
+@keyframes vortexMatchReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#view-profile .vortex-profile-matches-toggle,#view-profile .vortex-profile-matches-chevron{transition:none}#view-profile .vortex-profile-match-list{animation:none}}

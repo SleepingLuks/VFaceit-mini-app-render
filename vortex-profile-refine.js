@@ -49,11 +49,29 @@
     if (existing) return existing;
     const section = make("section", "vortex-profile-matches");
     section.id = "vortex-profile-matches";
-    const heading = make("div", "vortex-profile-matches-head");
-    heading.append(make("h2", "", "Матчи"));
+    const heading = make("button", "vortex-profile-matches-toggle");
+    heading.type = "button";
+    heading.setAttribute("aria-expanded", "false");
+    heading.setAttribute("aria-controls", "vortex-profile-match-list");
+    const emblem = make("span", "vortex-profile-matches-emblem", "✦");
+    const headingCopy = make("span", "vortex-profile-matches-copy");
+    headingCopy.append(make("strong", "", "Матчи"), make("small", "", "История выступлений"));
+    const count = make("span", "vortex-profile-matches-count", "…");
+    count.setAttribute("aria-label", "Количество матчей");
+    const chevron = make("span", "vortex-profile-matches-chevron", "⌄");
+    chevron.setAttribute("aria-hidden", "true");
+    heading.append(emblem, headingCopy, count, chevron);
     const list = make("div", "vortex-profile-match-list");
+    list.id = "vortex-profile-match-list";
     list.setAttribute("aria-live", "polite");
+    list.setAttribute("aria-hidden", "true");
     list.append(make("div", "vortex-profile-match-state", "Загружаем матчи…"));
+    heading.addEventListener("click", () => {
+      const expanded = heading.getAttribute("aria-expanded") !== "true";
+      heading.setAttribute("aria-expanded", String(expanded));
+      list.setAttribute("aria-hidden", String(!expanded));
+      section.classList.toggle("is-open", expanded);
+    });
     section.append(heading, list);
     const ratings = $("#profile-ratings-list");
     const stats = $("#view-profile .stats");
@@ -162,6 +180,10 @@
     if (!list) return;
     list.replaceChildren();
     const rows = Array.isArray(matches) ? matches.slice() : [];
+    const count = $(".vortex-profile-matches-count");
+    if (count) count.textContent = String(rows.length).padStart(2, "0");
+    const subtitle = $(".vortex-profile-matches-copy small");
+    if (subtitle) subtitle.textContent = rows.length ? "Завершённых матчей · нажми, чтобы открыть" : "История выступлений";
     rows.sort((a, b) => {
       const da = Date.parse(a.played_at || a.date || a.created_at || "");
       const db = Date.parse(b.played_at || b.date || b.created_at || "");
