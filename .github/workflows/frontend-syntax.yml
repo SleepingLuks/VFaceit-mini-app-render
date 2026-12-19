@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - 'redesign/**'
   pull_request:
     branches:
       - main
@@ -54,6 +55,37 @@ jobs:
           for file in /tmp/vortex-inline-*.js; do
             node --check "$file"
           done
+
+      - name: Extract local external JavaScript files
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          from urllib.parse import urlsplit
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          files = []
+          for attributes in re.findall(r"<script\b([^>]*)>", html, flags=re.IGNORECASE):
+              match = re.search(r"""\bsrc\s*=\s*["']([^"']+)["']""", attributes, flags=re.IGNORECASE)
+              if not match:
+                  continue
+              src = match.group(1)
+              if not src.startswith("./"):
+                  continue
+              path = Path(urlsplit(src).path)
+              if path.suffix == ".js" and path.is_file():
+                  files.append(path.as_posix())
+          files = sorted(set(files))
+          if not files:
+              raise SystemExit("No local JavaScript files found.")
+          Path("/tmp/vortex-external-js.txt").write_text("\n".join(files), encoding="utf-8")
+          print(f"Found {len(files)} local JavaScript files.")
+          PY
+      - name: Check external JavaScript syntax
+        run: |
+          while IFS= read -r file; do
+            node --check "$file"
+          done < /tmp/vortex-external-js.txt
 
       - name: Check background ES module syntax
         run: node --input-type=module --check < backgrounds/index.js
