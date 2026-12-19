@@ -87,18 +87,30 @@
     side?.classList.add("vortex-rating-source-side");
 
     const sync = () => {
-      centerValue.textContent = eloValue(row);
+      const currentElo = eloValue(row);
+      if (centerValue.textContent !== currentElo) centerValue.textContent = currentElo;
+
       const rate = winring?.querySelector("strong")?.textContent.trim() || "—";
-      winrateValue.textContent = rate;
+      if (winrateValue.textContent !== rate) winrateValue.textContent = rate;
+
       const numericRate = Number.parseFloat(rate.replace(",", "."));
       if (Number.isFinite(numericRate)) {
-        ring.style.setProperty("--a", (180 + Math.max(0, Math.min(100, numericRate)) * 1.8) + "deg");
+        const angle = (180 + Math.max(0, Math.min(100, numericRate)) * 1.8) + "deg";
+        if (ring.style.getPropertyValue("--a") !== angle) {
+          ring.style.setProperty("--a", angle);
+        }
       }
     };
     sync();
-    new MutationObserver(sync).observe(row, {
-      childList: true, subtree: true, characterData: true, attributes: true
-    });
+
+    // Observe only the original rating values. Observing the whole row also
+    // observes the ring elements updated by sync(), creating a self-triggering
+    // MutationObserver loop that can lock the browser's main thread.
+    const sourceObserver = new MutationObserver(sync);
+    sourceObserver.observe(elo, { childList: true, subtree: true, characterData: true });
+    if (winring) {
+      sourceObserver.observe(winring, { childList: true, subtree: true, characterData: true });
+    }
     row.dataset.vortexCoreEnhanced = "1";
   }
 
