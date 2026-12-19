@@ -112,7 +112,7 @@
       const key = String(row.dataset.mode || row.dataset.modeLabel || "").toLowerCase();
       const name = modeName(row).toLowerCase();
       return key === "melee1v1" ||
-        /резня\\s*1\\s*[×x]\\s*1|melee\\s*1\\s*[×x]\\s*1|melee\\s*1\\s*v\\s*1/.test(name);
+        /резня\s*1\s*[×x]\s*1|melee\s*1\s*[×x]\s*1|melee\s*1\s*v\s*1/.test(name);
     };
 
     const rowsInList = () => {
