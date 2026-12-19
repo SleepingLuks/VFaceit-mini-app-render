@@ -16,7 +16,7 @@ import android.view.Window;
 import android.view.WindowManager;
 
 public class MainActivity extends Activity {
-    private static final String APP_URL = "https://vortex-faceit-mini-app.onrender.com/";
+    private static final String APP_URL = "https://vortex-control-center.onrender.com/";
     private static final String API_HOST = "vortex-api-kyu4.onrender.com";
     private static final int FILE_CHOOSER_REQUEST_CODE = 4201;
 
@@ -24,7 +24,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
 
     private boolean isInternalHost(String host) {
-        return "vortex-faceit-mini-app.onrender.com".equals(host)
+        return "vortex-control-center.onrender.com".equals(host)
             || API_HOST.equals(host);
     }
 
