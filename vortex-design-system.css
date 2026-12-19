@@ -1,0 +1,97 @@
+/* VORTEX FACEIT shared visual foundation — readable source, no build transforms. */
+:root {
+  --vx-glass: rgba(31, 28, 52, .76);
+  --vx-glass-raised: rgba(39, 34, 64, .82);
+  --vx-glass-deep: rgba(21, 19, 38, .88);
+  --vx-stroke: rgba(151, 128, 207, .28);
+  --vx-stroke-strong: rgba(177, 149, 239, .48);
+  --vx-accent: #9872df;
+  --vx-accent-light: #c8b2ff;
+  --vx-copy: #f1eff9;
+  --vx-copy-muted: #a29bbd;
+  --vx-radius-card: 18px;
+  --vx-ease-out: cubic-bezier(.2, .75, .25, 1);
+}
+
+/* Shared surfaces use restrained glass rather than heavy blur on every card. */
+.profile,
+.players-friends-preview,
+.profile-ratings-list,
+.manage-card,
+.empty,
+.match-mode-wrap {
+  border-color: var(--vx-stroke);
+}
+
+.profile {
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(142, 103, 213, .12), transparent 56%),
+    linear-gradient(125deg, rgba(38, 33, 62, .9), rgba(23, 21, 41, .84));
+  box-shadow: 0 12px 32px rgba(5, 4, 16, .2), inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+.profile-ratings-list,
+.manage-card {
+  background: linear-gradient(145deg, var(--vx-glass), var(--vx-glass-deep));
+}
+
+.empty {
+  background: linear-gradient(145deg, rgba(36, 31, 58, .74), rgba(22, 20, 39, .82));
+}
+
+.match-mode-wrap {
+  background: linear-gradient(125deg, rgba(76, 53, 116, .34), rgba(24, 21, 42, .94));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+/* Keep the bottom navigation compact while making the active destination clear. */
+nav .navitem {
+  border-radius: 13px;
+  transition:
+    color .18s ease,
+    background-color .18s ease,
+    border-color .18s ease,
+    filter .18s ease;
+}
+
+nav .navitem.active {
+  color: var(--vx-accent-light);
+  border-color: rgba(169, 139, 231, .24);
+  background: linear-gradient(180deg, rgba(127, 91, 190, .18), rgba(75, 55, 116, .12));
+}
+
+nav .navitem.active i {
+  filter: drop-shadow(0 0 7px rgba(171, 136, 245, .25));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  nav .navitem:not(.active):hover {
+    color: var(--vx-copy);
+    background: rgba(137, 111, 190, .08);
+  }
+}
+
+/* Narrow Android screens: preserve touch targets and prevent horizontal overflow. */
+@media (max-width: 390px) {
+  .wrap {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .profile {
+    gap: 10px;
+    padding: 13px;
+    border-radius: 19px;
+  }
+
+  .section-title {
+    gap: 8px;
+  }
+
+  .section-title span {
+    letter-spacing: .08em;
+  }
+}
+
+/* Motion remains on transform/opacity only; the existing reduced-motion
+   rules in vortex-performance.css remain authoritative. */
