@@ -27,6 +27,14 @@ function init(){
  refreshModeCounts();if(queueCountTimer)clearInterval(queueCountTimer);queueCountTimer=setInterval(()=>{if(!selection.hidden)refreshModeCounts();},10000);
  root=$("#vortex-live-room",view);
  if(!root){root=document.createElement("section");root.id="vortex-live-room";root.className="vortex-live-room";root.hidden=true;view.appendChild(root);}
+ if(!root.dataset.vortexPlayerProfileHandler){
+  root.dataset.vortexPlayerProfileHandler="1";
+  root.addEventListener("click",event=>{
+   const button=event.target.closest("[data-vortex-player-id]");
+   if(!button||!root.contains(button))return;
+   event.preventDefault();openPlayerProfile(button.dataset.vortexPlayerId,button);
+  });
+ }
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!root.hidden&&currentMode)poll();});
  resume();
 }
@@ -114,7 +122,93 @@ function card(p,status,cls){
  const name=p.nickname||p.name||("Игрок #"+(p.user_id||"?"));
  const me=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
  const self=p.is_self||(me&&String(p.user_id)===String(me));
- return '<div class="vl-player"><span class="vl-avatar">'+esc(name.trim().slice(0,1).toUpperCase()||"V")+'</span><span class="vl-player-name">'+esc(name)+(self?'<small>ВЫ</small>':"")+'</span><span class="vl-player-status '+(cls||"")+'">'+esc(status)+'</span></div>';
+ const playerId=Number(p.user_id);
+ const canOpen=Number.isSafeInteger(playerId)&&playerId>0;
+ const tag=canOpen?"button":"div";
+ const attrs=canOpen?' type="button" data-vortex-player-id="'+playerId+'" aria-haspopup="dialog" aria-label="Открыть профиль '+esc(name)+'"':"";
+ return '<'+tag+' class="vl-player'+(canOpen?' vl-player-button':'')+'"'+attrs+'><span class="vl-avatar">'+esc(name.trim().slice(0,1).toUpperCase()||"V")+'</span><span class="vl-player-name">'+esc(name)+(self?'<small>ВЫ</small>':"")+'</span><span class="vl-player-status '+(cls||"")+'">'+esc(status)+'</span></'+tag+'>';
+}
+function profileNode(tag,className,text){
+ const node=document.createElement(tag);
+ if(className)node.className=className;
+ if(text!==undefined)node.textContent=String(text);
+ return node;
+}
+function openPlayerProfile(playerId,trigger){
+ const id=Number(playerId);
+ if(!Number.isSafeInteger(id)||id<=0)return;
+ $(".vl-profile-backdrop")?.remove();
+ const overlay=profileNode("div","vl-profile-backdrop");
+ overlay.setAttribute("role","dialog");
+ overlay.setAttribute("aria-modal","true");
+ overlay.setAttribute("aria-label","Профиль игрока");
+ const panel=profileNode("section","vl-profile-modal");
+ const header=profileNode("header","vl-profile-modal-head");
+ const heading=profileNode("div","vl-profile-modal-heading");
+ heading.append(profileNode("small","","VORTEX PLAYER CARD"),profileNode("strong","","ПРОФИЛЬ ИГРОКА"));
+ const close=profileNode("button","vl-profile-modal-close","×");
+ close.type="button";close.setAttribute("aria-label","Закрыть профиль");
+ header.append(heading,close);
+ const content=profileNode("div","vl-profile-modal-content");
+ content.append(profileNode("div","vl-profile-modal-loading","ЗАГРУЖАЕМ ПРОФИЛЬ…"));
+ panel.append(header,content);overlay.append(panel);document.body.append(overlay);
+ const closeDialog=()=>{
+  overlay.remove();
+  document.removeEventListener("keydown",onKey);
+  if(trigger?.isConnected)trigger.focus();
+ };
+ const onKey=event=>{if(event.key==="Escape"&&overlay.isConnected)closeDialog();};
+ close.addEventListener("click",closeDialog);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)closeDialog();});
+ document.addEventListener("keydown",onKey);
+ api("/api/v1/players/"+id).then(data=>{
+  if(!overlay.isConnected)return;
+  const player=data.player||{},stats=data.stats||{};
+  const ratings=(Array.isArray(data.ratings)?data.ratings:[]).filter(row=>row.mode!=="melee1v1");
+  const primary=ratings.find(row=>row.mode==="1v1")||ratings[0]||null;
+  const rank=primary?.rank||{};
+  const hero=profileNode("div","vl-profile-modal-hero");
+  const avatar=profileNode("div","vl-profile-modal-avatar");
+  avatar.append(profileNode("span","vl-profile-modal-avatar-fallback",String(player.nickname||"V").trim().slice(0,1).toUpperCase()||"V"));
+  if(player.avatar_url){
+   const image=profileNode("img","");image.alt="Аватар "+String(player.nickname||"игрок");
+   image.src=/^https?:\/\//i.test(String(player.avatar_url))?String(player.avatar_url):base()+String(player.avatar_url);
+   image.onerror=()=>image.remove();avatar.append(image);
+  }
+  const identity=profileNode("div","vl-profile-modal-identity");
+  identity.append(profileNode("strong","",player.nickname||"Игрок"));
+  identity.append(profileNode("small","","BS ID · "+(player.bs_id||"не указан")));
+  const tags=profileNode("div","vl-profile-modal-tags");
+  if(player.clan)tags.append(profileNode("span","vl-profile-modal-clan",(player.clan.tag?"["+player.clan.tag+"] ":"")+player.clan.name));
+  else tags.append(profileNode("span","vl-profile-modal-clan","БЕЗ КЛАНА"));
+  if(player.is_admin)tags.append(profileNode("span","vl-profile-modal-admin","АДМИН"));
+  identity.append(tags);
+  const level=profileNode("div","vl-profile-modal-level");
+  level.append(profileNode("strong","","УР. "+(rank.level??"—")),profileNode("small","",rank.name||"РАНГ"));
+  hero.append(avatar,identity,level);
+  const metrics=profileNode("div","vl-profile-modal-metrics");
+  const metric=(label,value)=>{const tile=profileNode("div","vl-profile-modal-metric");tile.append(profileNode("small","",label),profileNode("strong","",value));return tile;};
+  metrics.append(
+   metric("ОСНОВНОЙ ELO",primary?String(primary.elo??0):"—"),
+   metric("ПОБЕДЫ",String(stats.wins??0)),
+   metric("WIN RATE",String(stats.win_rate??0)+"%")
+  );
+  const ratingSection=profileNode("section","vl-profile-modal-ratings");
+  ratingSection.append(profileNode("strong","vl-profile-modal-section-title","РЕЙТИНГИ РЕЖИМОВ"));
+  const ratingGrid=profileNode("div","vl-profile-modal-rating-grid");
+  const labels={"1v1":"КОМПАКТ 1×1","4v4":"БОМБА 4×4","5v5":"БОМБА 5×5","melee2v2":"РЕЗНЯ 2×2"};
+  ratings.filter(row=>labels[row.mode]).forEach(row=>{
+   const tile=profileNode("div","vl-profile-modal-rating");
+   tile.append(profileNode("small","",labels[row.mode]),profileNode("strong","",String(row.elo??0)+" ELO"));
+   ratingGrid.append(tile);
+  });
+  if(!ratingGrid.childElementCount)ratingGrid.append(profileNode("div","vl-profile-modal-empty","Рейтинги пока не опубликованы."));
+  ratingSection.append(ratingGrid);
+  content.replaceChildren(hero,metrics,ratingSection);
+ }).catch(()=>{
+  if(!overlay.isConnected)return;
+  content.replaceChildren(profileNode("div","vl-profile-modal-error","Не удалось загрузить профиль. Попробуй открыть его позже."));
+ });
 }
 function blanks(n){let s="";for(let i=0;i<Math.max(0,n);i++)s+='<div class="vl-player vl-empty-player"><span class="vl-avatar">＋</span><span class="vl-player-name">ОЖИДАНИЕ ИГРОКА</span><span class="vl-player-status">—</span></div>';return s;}
 function renderQueue(q){
