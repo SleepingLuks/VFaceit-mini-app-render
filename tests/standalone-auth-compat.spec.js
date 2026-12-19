@@ -1,6 +1,11 @@
 const { test, expect } = require("@playwright/test");
+const { readFileSync } = require("node:fs");
 
 test("restores standalone session and forwards the HTTP-only session cookie to API requests", async ({ page }) => {
+  const indexSource = readFileSync("index.html", "utf8");
+  expect(indexSource).toContain("standalone-auth.js");
+  expect(indexSource).not.toContain("t.me/VFaceitBot");
+
   await page.context().addCookies([{
     name: "vortex_session",
     value: "fixture-session-token",
