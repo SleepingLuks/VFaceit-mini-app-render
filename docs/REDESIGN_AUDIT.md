@@ -61,8 +61,8 @@ Base branch: `standalone-app-migration`
 - Shortened lobby copy and removed promotional filler. FACEIT status, roster, ready state, map choice, password, and screenshot report are the focus.
 - Android WebView now opens https://vortex-faceit-mini-app.onrender.com/ instead of the retired control-center URL.
 - Android WebView now implements onShowFileChooser so the screenshot report's multiple-image input can open the Android file picker. External HTTPS links open outside the app; the frontend and API hosts stay inside the WebView.
-- Android app version bumped to 0.3.0 (versionCode 3). APK CI now runs for this redesign branch.
-- The Android debug APK build completed successfully from commit 8cc430a5; its workflow artifact is retained for 14 days. A later web-only lobby update does not change the wrapper APK because the WebView loads the remote FACEIT frontend.
+- Android app version bumped to 0.3.0 (versionCode 3). Added a custom violet adaptive launcher icon. APK CI now runs for this redesign branch.
+- The Android debug APK build completed successfully from commit 182765f0; its workflow artifact is retained for 14 days at https://github.com/SleepingLuks/VFaceit-mini-app-render/actions/runs/50550074928/artifacts/17335150573. A later web-only lobby update does not change the wrapper APK because the WebView loads the remote FACEIT frontend.
 
 ## Additional regression coverage
 - Playwright verifies a queue-ending state returns to the mode picker and does not leave the user stuck.
