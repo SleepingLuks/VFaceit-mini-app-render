@@ -7,7 +7,7 @@ const MODES={
  "melee2v2":{title:"2 × 2",name:"MELEE",total:4,team:2,slot:0}
 };
 const $=(s,r=document)=>r.querySelector(s);
-let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false,pollBusy=false,mapVetoMatchId=null,mapVetoLastAt=0,mapVetoBusy=false,mapVetoActionBusy=false,mapVetoState=null;
+let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false,pollBusy=false,mapVetoMatchId=null,mapVetoLastAt=0,mapVetoBusy=false,mapVetoActionBusy=false,mapVetoState=null,reportSubmittedMatchId=null;
 function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
 function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
 async function api(path,options={}){
@@ -362,6 +362,7 @@ async function submitMatchReport(){
   if(!response.ok){const detail=data.detail||data.message||("Ошибка сервера ("+response.status+")");throw new Error(typeof detail==="string"?detail:JSON.stringify(detail));}
   const received=Number(data.screenshots_received??0),analyzed=Number(data.screenshots_analyzed??data.ai_result?.screenshots_analyzed??0);
   if(received!==files.length||analyzed!==files.length)throw new Error("Сервер обработал "+analyzed+" из "+files.length+" выбранных скриншотов. Отчёт не считается успешно принятым — отправь оба изображения повторно.");
+  reportSubmittedMatchId=String(currentOffer.match_id);
   setText($("#vl-report-title",root),"ОТЧЁТ ПОЛУЧЕН");
   setText($("#vl-report-copy",root),data.manual_review_required?"ИИ объединил оба скриншота. Есть неуверенные или противоречивые данные — отчёт ожидает проверки.":"ИИ объединил "+analyzed+" скриншота в один отчёт. Отчёт сохранён.");
   setText(button,"ОТЧЁТ ОТПРАВЛЕН");button.disabled=true;input.value="";
@@ -379,7 +380,7 @@ async function leaveQueue(){
  if(busy)return;busy=true;clearError();
  try{if(queueJoined)await api("/api/v1/matches/queue",{method:"DELETE"});}
  catch(e){error(e.message||"Не удалось отменить поиск.");busy=false;return;}
- stop();queueJoined=false;currentOffer=null;mapVetoMatchId=null;mapVetoState=null;mapVetoLastAt=0;root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;busy=false;
+ stop();queueJoined=false;currentOffer=null;mapVetoMatchId=null;mapVetoState=null;mapVetoLastAt=0;reportSubmittedMatchId=null;root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;busy=false;
 }
 async function poll(){
  if(!currentMode||busy||pollBusy)return;
@@ -395,13 +396,16 @@ async function poll(){
    queueJoined=true;renderQueue(matches.queue);
    
   }else{
-   stop();queueJoined=false;currentOffer=null;
+   stop();queueJoined=false;
+   const endedMatchId=currentOffer?.match_id;
+   const showSubmittedReport=Boolean(reportSubmittedMatchId&&String(endedMatchId)===reportSubmittedMatchId);
    const back=$("[data-vl-cancel]",root);if(back){back.disabled=false;setText(back,"← К РЕЖИМАМ");}
    const room=$("#vl-room-card",root),report=$("#vl-report-card",root),veto=$("#vl-veto-card",root);
-   if(room)room.hidden=true;if(report)report.hidden=true;if(veto)veto.hidden=true;
-   mapVetoMatchId=null;mapVetoState=null;mapVetoLastAt=0;
-   setText($("#vl-status",root),"ПОИСК ЗАВЕРШЁН");setText($("#vl-subtitle",root),"Очередь закрыта.");
-   setText($("#vl-ready-title",root),"НЕТ АКТИВНОГО МАТЧА");setText($("#vl-ready-copy",root),"Выбери режим, чтобы начать поиск.");
+   if(room)room.hidden=true;if(report)report.hidden=!showSubmittedReport;if(veto)veto.hidden=true;
+   if(showSubmittedReport){setText($("#vl-report-title",root),"ОТЧЁТ ПРИНЯТ");setText($("#vl-report-copy",root),"Ожидает проверки администратора.");const reportButton=$("#vl-report-button",root);if(reportButton){reportButton.disabled=true;setText(reportButton,"ОТПРАВЛЕНО");}}
+   currentOffer=null;mapVetoMatchId=null;mapVetoState=null;mapVetoLastAt=0;
+   setText($("#vl-status",root),showSubmittedReport?"ОТЧЁТ ОТПРАВЛЕН":"ПОИСК ЗАВЕРШЁН");setText($("#vl-subtitle",root),showSubmittedReport?"Матч закрыт для нового отчёта.":"Очередь закрыта.");
+   setText($("#vl-ready-title",root),showSubmittedReport?"ОТЧЁТ СОХРАНЁН":"НЕТ АКТИВНОГО МАТЧА");setText($("#vl-ready-copy",root),showSubmittedReport?"Можно начать следующий поиск.":"Выбери режим, чтобы начать поиск.");
    $("#vl-ready-button",root).disabled=true;
   }
   clearError();
@@ -410,7 +414,7 @@ async function poll(){
 }
 function stop(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;}
 async function start(mode){
- if(!MODES[mode]||busy)return;currentMode=mode;attemptSent=false;currentOffer=null;queueJoined=false;mapVetoMatchId=null;mapVetoLastAt=0;mapVetoState=null;mapVetoActionBusy=false;busy=true;
+ if(!MODES[mode]||busy)return;currentMode=mode;attemptSent=false;currentOffer=null;queueJoined=false;mapVetoMatchId=null;mapVetoLastAt=0;mapVetoState=null;mapVetoActionBusy=false;reportSubmittedMatchId=null;busy=true;
  selection.hidden=true;if(toast)toast.hidden=true;root.hidden=false;shell();
  setText($("#vl-status",root),"ПОДКЛЮЧЕНИЕ…");setText($("#vl-subtitle",root),"Создаём поисковую комнату.");
  try{
