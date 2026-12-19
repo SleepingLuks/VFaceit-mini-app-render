@@ -2,6 +2,7 @@
   "name": "vortex-faceit-mini-app",
   "private": true,
   "scripts": {
+    "test:profile-match-center": "playwright test tests/profile-match-center.spec.js",
     "test:profile": "playwright test tests/profile-compact.spec.js"
   },
   "devDependencies": {
