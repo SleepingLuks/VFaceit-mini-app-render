@@ -34,6 +34,10 @@ async function trimCache(cache) {
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
+  if (url.origin === "https://vortex-api-kyu4.onrender.com") {
+    event.respondWith(fetch(new Request(request, { credentials: "include" })));
+    return;
+  }
   if (!isCacheableStatic(request, url)) return;
 
   event.respondWith((async () => {
