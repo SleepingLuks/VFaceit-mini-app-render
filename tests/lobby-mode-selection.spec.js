@@ -197,3 +197,92 @@ test("returns to mode selection when the matchmaking queue ends", async ({ page 
   await expect(page.locator("#vortex-mode-selection")).toBeVisible();
   await expect(page.locator("#vortex-start-search")).toBeEnabled();
 });
+
+
+test("only the active captain can ban a map in the FACEIT lobby", async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 820 });
+  await page.setContent('<main id="view-lobby"></main>');
+  await page.evaluate(() => {
+    window.FACEIT_API_BASE = "https://api.test";
+    window.Telegram = {
+      WebApp: {
+        initData: "vortex_standalone",
+        initDataUnsafe: { user: { id: 17 } }
+      }
+    };
+  });
+
+  let joined = false;
+  let banPayload = null;
+  let vetoState = {
+    match_id: 42,
+    mode: "4v4",
+    status: "banning",
+    current_team: 1,
+    is_my_turn: true,
+    seconds_left: 20,
+    bans: [],
+    maps: [
+      { index: 0, name: "Mirage", banned: false },
+      { index: 1, name: "Train", banned: false }
+    ]
+  };
+
+  await page.route("https://api.test/api/v1/matches/queue", route => {
+    joined = true;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+  await page.route("https://api.test/api/v1/matches", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify(joined ? { queue: { players: 1, required: 8, found_players: [] }, lobbies: [] } : { lobbies: [] })
+  }));
+  await page.route("https://api.test/api/v1/competitive/matches/offer", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      offer: {
+        match_id: 42,
+        mode: "4v4",
+        match_status: "pending",
+        players: [
+          { user_id: 17, nickname: "Captain", team: 1, status: "accepted" },
+          { user_id: 18, nickname: "Player", team: 2, status: "accepted" }
+        ]
+      }
+    })
+  }));
+  await page.route("https://api.test/api/v1/matches/42/veto", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify(vetoState)
+  }));
+  await page.route("https://api.test/api/v1/matches/42/veto/ban", async route => {
+    banPayload = route.request().postDataJSON();
+    vetoState = {
+      ...vetoState,
+      current_team: 2,
+      is_my_turn: false,
+      seconds_left: 20,
+      bans: [{ ban_order: 1, team: 1, map_name: "Mirage", banned_by: 17 }],
+      maps: [
+        { index: 0, name: "Mirage", banned: true, banned_by_team: 1 },
+        { index: 1, name: "Train", banned: false }
+      ]
+    };
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, status: "banning" }) });
+  });
+
+  await page.addScriptTag({ path: "vortex-match-flow.js" });
+  await page.locator("#vortex-open-mode-picker").click();
+  await page.locator('#vortex-mode-screen [data-vortex-mode="4v4"]').click();
+  await page.locator("#vortex-start-search").click();
+
+  await expect(page.locator("#vl-veto-card")).toBeVisible();
+  await expect(page.locator("#vl-veto-status")).toHaveText("ВАШ ХОД");
+  await page.locator('[data-veto-map-index="0"]').click();
+  await expect.poll(() => banPayload).toEqual({ map_index: 0, expected_ban_order: 1 });
+  await expect(page.locator("#vl-veto-status")).toHaveText("ХОД Т");
+  await expect(page.locator('[data-veto-map-index="0"]')).toBeDisabled();
+  await expect(page.locator('[data-veto-map-index="1"]')).toBeDisabled();
+});
