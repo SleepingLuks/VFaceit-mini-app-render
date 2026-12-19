@@ -215,10 +215,11 @@ function openPlayerProfile(playerId,trigger){
 }
 function blanks(n){let s="";for(let i=0;i<Math.max(0,n);i++)s+='<div class="vl-player vl-empty-player"><span class="vl-avatar">＋</span><span class="vl-player-name">ОЖИДАНИЕ ИГРОКА</span><span class="vl-player-status">—</span></div>';return s;}
 function renderQueue(q){
+ currentMode=q?.mode||currentMode||"1v1";
  $("[data-vl-cancel]",root).disabled=false;
  setText($("[data-vl-cancel]",root),"← ОТМЕНИТЬ ПОИСК");
  setText($("#vl-team-heading",root),"ИГРОКИ В ОЧЕРЕДИ");
- const cfg=MODES[currentMode],players=Array.isArray(q?.found_players)?q.found_players:[];
+ const cfg=MODES[currentMode]||MODES["1v1"],players=Array.isArray(q?.found_players)?q.found_players:[];
  const teamGrid=$(".vl-teams",root),teamOne=$(".vl-ct header b",root),teamTwo=$(".vl-t",root);
  if(teamGrid)teamGrid.classList.add("is-searching");
  setText(teamOne,"ИГРОКИ");if(teamTwo)teamTwo.hidden=true;
@@ -237,6 +238,7 @@ function renderQueue(q){
  $("#vl-ready-button",root).disabled=true;setText($("#vl-ready-button",root),"ГОТОВ");
 }
 function renderOffer(o){
+ currentMode=o?.mode||currentMode||"1v1";
  const roomCard=$("#vl-room-card",root),roomPassword=$("#vl-room-password",root),roomNote=$("#vl-room-note",root);
  if(roomCard){roomCard.hidden=!Boolean(o.room?.password);if(o.room?.password){setText(roomPassword,String(o.room.password));setText(roomNote,o.room.map?("Карта: "+o.room.map):"Пароль комнаты создан сервером VORTEX.");}}
  const reportCard=$("#vl-report-card",root);
