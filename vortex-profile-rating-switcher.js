@@ -21,6 +21,89 @@
   };
   const eloValue = row => row.querySelector(".profile-rating-elo")?.textContent.trim().replace(/\s+/g, " ").replace(/\s*ELO$/i, "") || "—";
 
+  const enhanceRow = row => {
+    if (row.dataset.vortexCoreEnhanced === "1") return;
+    const main = row.querySelector(".profile-rating-main");
+    const side = row.querySelector(".profile-rating-side");
+    const elo = row.querySelector(".profile-rating-elo");
+    const stats = row.querySelector(".profile-rating-stats");
+    if (!main || !elo || !stats) return;
+
+    const heading = row.querySelector(".profile-rating-heading");
+    const winring = row.querySelector(".profile-mode-winring");
+    const ring = document.createElement("div");
+    ring.className = "ring vortex-rating-elo-ring";
+    ring.style.setProperty("--rs", "68px");
+    ring.style.setProperty("--rt", "5px");
+    ring.style.setProperty("--lc", "#a77be5");
+    ring.style.setProperty("--lcr", "167,126,231");
+    ring.style.setProperty("--s", "180deg");
+    ring.style.setProperty("--a", "300deg");
+    ring.style.setProperty("--e", "3deg");
+
+    ["disc", "track", "arcglow", "arc"].forEach(name => {
+      const layer = document.createElement("span");
+      layer.className = name;
+      ring.append(layer);
+    });
+    const center = document.createElement("span");
+    center.className = "vortex-rating-ring-center";
+    const centerValue = document.createElement("strong");
+    const centerLabel = document.createElement("small");
+    centerLabel.textContent = "ELO";
+    center.append(centerValue, centerLabel);
+    ring.append(center);
+
+    const layout = document.createElement("div");
+    layout.className = "vortex-rating-core-layout";
+    const ringWrap = document.createElement("div");
+    ringWrap.className = "vortex-rating-core-ring-wrap";
+    ringWrap.append(ring);
+
+    const data = document.createElement("div");
+    data.className = "vortex-rating-core-data";
+    if (heading) {
+      heading.classList.add("vortex-rating-core-heading");
+      data.append(heading);
+    }
+    const metricGrid = document.createElement("div");
+    metricGrid.className = "vortex-rating-core-metrics";
+    metricGrid.append(stats);
+
+    const winrate = document.createElement("div");
+    winrate.className = "vortex-rating-core-winrate";
+    const winrateValue = document.createElement("strong");
+    const winrateLabel = document.createElement("small");
+    winrateLabel.textContent = "WIN RATE";
+    winrate.append(winrateValue, winrateLabel);
+    metricGrid.append(winrate);
+    data.append(metricGrid);
+
+    layout.append(ringWrap, data);
+    row.append(layout);
+
+    elo.classList.add("vortex-rating-source-elo");
+    if (main) main.classList.add("vortex-rating-source-main");
+    if (side) side.classList.add("vortex-rating-source-side");
+
+    const sync = () => {
+      const nextElo = eloValue(row);
+      if (centerValue.textContent !== nextElo) centerValue.textContent = nextElo;
+      const rate = winring?.querySelector("strong")?.textContent.trim() || "—";
+      if (winrateValue.textContent !== rate) winrateValue.textContent = rate;
+      const numericRate = Number.parseFloat(rate.replace(",", "."));
+      if (Number.isFinite(numericRate)) {
+        const progress = Math.max(0, Math.min(100, numericRate));
+        ring.style.setProperty("--a", (180 + progress * 1.8) + "deg");
+      }
+    };
+    sync();
+    new MutationObserver(sync).observe(row, {
+      childList: true, subtree: true, characterData: true, attributes: true
+    });
+    row.dataset.vortexCoreEnhanced = "1";
+  };
+
   const render = () => {
     if (list.querySelector(":scope > .vortex-rating-switcher")) return;
     const rows = directRows();
@@ -39,6 +122,7 @@
     const buttons = [];
     rows.forEach((row, index) => {
       const name = modeName(row);
+      enhanceRow(row);
       const button = document.createElement("button");
       button.type = "button";
       button.className = "vortex-rating-mode";
