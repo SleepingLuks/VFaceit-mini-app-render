@@ -28,7 +28,7 @@ test("renders a simple match list and opens full match statistics", async ({ pag
     ] })
   }));
   await page.addScriptTag({ path: "vortex-profile-refine.js" });
-  await expect(page.locator("#vortex-profile-matches h2")).toHaveText("Матчи");
+  await expect(page.locator("#vortex-profile-matches .vortex-profile-matches-copy strong")).toHaveText("Матчи");
   await expect(page.locator(".vortex-profile-match")).toHaveCount(1);
   await expect(page.locator(".vortex-profile-match")).toContainText("20:17");
   await page.locator(".vortex-profile-match").click();
