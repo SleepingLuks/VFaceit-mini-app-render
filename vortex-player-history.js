@@ -143,5 +143,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
-  new MutationObserver(start).observe(document.documentElement,{childList:true,subtree:true});
+  // The profile view is static in index.html; observe only its own visibility state.
 })();
