@@ -118,6 +118,25 @@
         personal.append(cell);
       });
       players.replaceChildren();
+      const teamRows = new Map();
+      (detail.players || []).forEach(player => {
+        const key = String(player.team ?? "unknown");
+        const team = teamRows.get(key) || { count: 0, kills: 0, deaths: 0 };
+        team.count += 1;
+        if (player.kills != null) team.kills += Number(player.kills) || 0;
+        if (player.deaths != null) team.deaths += Number(player.deaths) || 0;
+        teamRows.set(key, team);
+      });
+      if (teamRows.size) {
+        const teams = make("div", "vortex-match-detail-teams");
+        teamRows.forEach((team, key) => {
+          const side = matchData.team_sides?.[key] || ("Команда " + key);
+          const tile = make("div", "vortex-match-detail-team");
+          tile.append(make("strong", "", side), make("small", "", team.count + " игроков · " + team.kills + " / " + team.deaths + " K/D"));
+          teams.append(tile);
+        });
+        players.append(teams);
+      }
       const table = make("div", "vortex-match-detail-table");
       const headerRow = make("div", "vortex-match-detail-player-row is-header");
       ["ИГРОК / СТОРОНА", "K", "D", "K/D", "ELO"].forEach(label => headerRow.append(make("span", "", label)));
