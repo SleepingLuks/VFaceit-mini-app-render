@@ -1,0 +1,43 @@
+# VORTEX FACEIT redesign audit — standalone app base
+
+Date: 2026-12-19
+Working branch: `redesign/vortex-platform-standalone-2026-12`
+Base branch: `standalone-app-migration`
+
+## Base selection and safety
+- This redesign is based on `standalone-app-migration`, not the older `main`.
+- Preserve `standalone-auth.js`, its cookie-backed session flow, login, registration, logout, and Telegram compatibility shim.
+- Do not restore Telegram-only redirects. The standalone application must remain accessible from an ordinary browser.
+- Preserve the existing API base, user IDs, PostgreSQL database, ELO, match history, and all server-owned permissions.
+- Do not deploy this branch or merge it until all UI and API regression tests pass.
+
+## Existing architecture
+- Static HTML/CSS/JavaScript frontend.
+- `standalone-auth.js` is loaded before the application and verifies the cookie session through `/api/v1/auth/session`.
+- Standalone login and registration use `/api/v1/auth/login` and `/api/v1/auth/register`; the session cookie is HTTP-only and requests to the API include credentials.
+- The existing API base remains configured in `api-config.js`.
+- The main application remains a large legacy JavaScript bundle. New UI work should use readable, isolated modules and avoid rewriting the legacy bundle.
+- Profile, match history, rating switcher, news, community, lobby, shop, and admin modules already exist and should be extended rather than replaced.
+
+## Changes in this initial redesign pass
+- Add a readable shared violet-glass design foundation, loaded after existing feature styles.
+- Restyle the lobby mode picker and live lobby cards with translucent violet surfaces.
+- Restrict queue selection to Compact 1×1, Bomb 4×4, Bomb 5×5, and Melee 2×2 while preserving labels for historical match modes.
+- Remove the unnecessary document-wide observer from match history; retain the observer scoped to profile visibility.
+- Keep Profile, Lobby, News, and Settings visible in primary navigation; move other destinations into More.
+- Apply the same violet design language to store wallet surfaces and the existing admin control center.
+- Add Playwright regression tests for lobby selection and navigation, and check local external JavaScript syntax in CI.
+
+## Backend protection
+- Backend work remains based on `render-postgresql`.
+- Do not create or reset databases, rewrite account IDs, migrate existing players, or change ELO/history calculations.
+- Preserve the existing PostgreSQL compatibility layer and idempotent schema initialization.
+- Review the open matchmaking/result-safety PR before changing queue concurrency, team assignment, or report idempotency.
+- Keep API changes additive and backward-compatible.
+
+## Next stages
+1. Finish profile and rating hierarchy and verify historical match details.
+2. Redesign match center and lobby states without changing server-authoritative team assignments, ready checks, room passwords, or reports.
+3. Refine shop/settings and the admin interface while preserving all existing actions and permission checks.
+4. Add auth/session, report, and API compatibility tests.
+5. Validate mobile behavior and performance before any production release.
