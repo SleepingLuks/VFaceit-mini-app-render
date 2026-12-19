@@ -245,7 +245,7 @@ test("only the active captain can ban a map in the FACEIT lobby", async ({ page 
     status: 200,
     contentType: "application/json",
     body: JSON.stringify({
-      offer: {
+      offer: joined ? {
         match_id: 42,
         mode: "4v4",
         match_status: "pending",
@@ -253,7 +253,7 @@ test("only the active captain can ban a map in the FACEIT lobby", async ({ page 
           { user_id: 17, nickname: "Captain", team: 1, status: "accepted" },
           { user_id: 18, nickname: "Player", team: 2, status: "accepted" }
         ]
-      }
+      } : null
     })
   }));
   await page.route("https://api.test/api/v1/matches/42/veto", route => route.fulfill({
