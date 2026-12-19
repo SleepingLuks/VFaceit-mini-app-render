@@ -22,7 +22,7 @@
     user = user || {};
     var noop = function () {};
     var webApp = {
-      initData: "",
+      initData: "vortex_standalone",
       initDataUnsafe: {
         user: {
           id: Number(user.id || 0),
