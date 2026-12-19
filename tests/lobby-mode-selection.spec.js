@@ -198,7 +198,7 @@ test("returns to mode selection when the matchmaking queue ends", async ({ page 
   const back = page.locator("[data-vl-cancel]");
   await expect(back).toBeEnabled();
   await back.click();
-  await expect(page.locator("#vortex-mode-screen")).toBeVisible();
+  await expect(page.locator("#vortex-open-mode-picker")).toBeVisible();
   await expect(page.locator("#vortex-start-search")).toBeEnabled();
 });
 
