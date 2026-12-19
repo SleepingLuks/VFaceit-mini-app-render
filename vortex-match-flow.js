@@ -169,7 +169,7 @@ function renderOffer(o){
   button.disabled=true;setText(button,"МАТЧ ПОДТВЕРЖДЁН");
   setText($("#vl-ready-copy",root),"Все участники приняли матч. Можно перейти в матч-центр.");
   if(!$("#vl-open-match",root)){
-   const open=document.createElement("button");open.id="vl-open-match";open.type="button";open.className="vl-open-match";open.textContent="ПЕРЕЙТИ К МАТЧУ";
+   const open=document.createElement("button");open.id="vl-open-match";open.type="button";open.className="vl-open-match";setText(open,"ПЕРЕЙТИ К МАТЧУ");
    open.addEventListener("click",()=>{const lobbyView=$("#view-lobby");if(!lobbyView)return;document.querySelectorAll("main#wrap .view").forEach(view=>{view.hidden=view!==lobbyView;view.classList.toggle("active",view===lobbyView);});root.hidden=false;selection.hidden=true;if(toast)toast.hidden=true;window.dispatchEvent(new Event("vortex:navigation-change"));window.scrollTo({top:0,behavior:"auto"});});
    button.insertAdjacentElement("afterend",open);
   }
