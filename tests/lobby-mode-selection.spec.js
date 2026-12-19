@@ -36,6 +36,22 @@ test("shows only the four approved competitive modes and submits the selected mo
     contentType: "application/json",
     body: JSON.stringify({ offer: null })
   }));
+  await page.route("https://api.test/api/v1/players/17", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      player: { user_id: 17, nickname: "TestPlayer", bs_id: "1234567", avatar_url: null, is_admin: false, clan: { tag: "VX", name: "Vortex" } },
+      ratings: [
+        { mode: "1v1", elo: 1400, rank: { level: 7, name: "Ветеран" } },
+        { mode: "4v4", elo: 1200, rank: { level: 5, name: "Боец" } },
+        { mode: "5v5", elo: 1250, rank: { level: 5, name: "Боец" } },
+        { mode: "melee2v2", elo: 1100, rank: { level: 4, name: "Рекрут" } },
+        { mode: "melee1v1", elo: 900, rank: { level: 3, name: "Архив" } }
+      ],
+      stats: { games: 12, wins: 8, losses: 4, win_rate: 67 },
+      cosmetics: {}
+    })
+  }));
 
   const standaloneAuthSource = readFileSync("standalone-auth.js", "utf8");
   expect(standaloneAuthSource).toContain('initData: "vortex_standalone"');
@@ -60,6 +76,17 @@ test("shows only the four approved competitive modes and submits the selected mo
   await expect(reportFile).toHaveAttribute("accept", "image/png,image/jpeg,image/webp");
   await expect(reportFile).toHaveAttribute("multiple", "");
   await expect(page.locator("#vl-kills, #vl-deaths, #vl-score-ct, #vl-score-t")).toHaveCount(0);
+
+  await page.locator('#vl-ct-players [data-vortex-player-id="17"]').click();
+  await expect(page.locator(".vl-profile-modal")).toBeVisible();
+  await expect(page.locator(".vl-profile-modal-identity")).toContainText("TestPlayer");
+  await expect(page.locator(".vl-profile-modal-level")).toContainText("УР. 7");
+  await expect(page.locator(".vl-profile-modal-metric").first()).toContainText("1400");
+  await expect(page.locator(".vl-profile-modal-clan")).toContainText("[VX] Vortex");
+  await expect(page.locator(".vl-profile-modal-rating")).toHaveCount(4);
+  await expect(page.locator(".vl-profile-modal-ratings")).not.toContainText("РЕЗНЯ 1×1");
+  await page.locator(".vl-profile-modal-close").click();
+  await expect(page.locator(".vl-profile-modal")).toHaveCount(0);
 });
 
 
