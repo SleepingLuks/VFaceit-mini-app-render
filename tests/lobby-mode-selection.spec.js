@@ -71,6 +71,8 @@ test("shows only the four approved competitive modes and submits the selected mo
   await expect(page.locator("#vl-status")).toHaveText("ПОИСК ИГРОКОВ");
   await expect(page.locator("#vl-count")).toHaveText("1 / 4");
   await expect(page.locator("#vl-ct-players")).toContainText("TestPlayer");
+  await expect(page.locator(".vl-ct header b")).toHaveText("ИГРОКИ");
+  await expect(page.locator(".vl-t")).toBeHidden();
 
   const reportFile = page.locator("#vl-report-file");
   await expect(reportFile).toHaveAttribute("accept", "image/png,image/jpeg,image/webp");
@@ -146,6 +148,8 @@ test("does not poll match report status on every three-second lobby refresh", as
   await page.locator("#vortex-start-search").click();
 
   await expect.poll(() => reportStatusCalls).toBe(1);
+  await expect(page.locator(".vl-ct header b")).toHaveText("КТ");
+  await expect(page.locator(".vl-t")).toBeVisible();
   await page.waitForTimeout(3400);
   expect(reportStatusCalls).toBe(1);
 });
