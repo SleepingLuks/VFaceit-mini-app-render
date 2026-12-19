@@ -339,3 +339,54 @@ nav .navitem.active i {
     background: linear-gradient(115deg, rgba(68, 52, 101, .72), rgba(31, 26, 51, .88));
   }
 }
+
+
+/* Match center and report detail surfaces. */
+.vortex-match-detail-backdrop {
+  background: rgba(8, 6, 18, .82);
+  backdrop-filter: blur(7px);
+}
+
+.vortex-match-detail {
+  border-color: rgba(169, 143, 220, .38);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(133, 97, 196, .16), transparent 52%),
+    linear-gradient(145deg, rgba(43, 35, 66, .99), rgba(23, 20, 39, .99));
+  box-shadow: 0 24px 76px rgba(5, 4, 16, .62), inset 0 1px rgba(255, 255, 255, .045);
+}
+
+.vortex-match-detail-score,
+.vortex-match-detail-meta-cell,
+.vortex-match-detail-stat,
+.vortex-match-detail-team,
+.vortex-match-detail-player-row {
+  border-color: rgba(158, 133, 211, .24);
+  background: linear-gradient(145deg, rgba(49, 40, 73, .72), rgba(27, 23, 44, .86));
+}
+
+.vortex-match-detail-player-row.is-you {
+  border-color: rgba(190, 160, 244, .48);
+  background: linear-gradient(110deg, rgba(91, 67, 135, .34), rgba(37, 30, 57, .88));
+}
+
+.vortex-match-detail-player-row.is-header {
+  background: rgba(17, 14, 29, .5);
+  color: #a99bc3;
+}
+
+.vortex-match-detail-title h2,
+.vortex-match-detail-score strong {
+  color: #f1ecfb;
+}
+
+.vortex-match-detail-close {
+  border-color: rgba(169, 143, 220, .28);
+  background: rgba(131, 98, 186, .16);
+  color: #e7dcf8;
+}
+
+.vortex-match-detail-close:focus-visible,
+.vortex-match-detail-player-row:focus-visible {
+  outline: 2px solid #c8b2ff;
+  outline-offset: 2px;
+}
