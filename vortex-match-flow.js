@@ -81,16 +81,16 @@ function renderModeSelection(){
  '</div>'+
  '<div class="vortex-match-mode-grid">'+
   '<button class="vortex-match-mode-card vortex-mode-compact" type="button" data-vortex-mode="1v1" aria-label="Найти матч Компакт 1 на 1">'+
-   '<img src="./assets/modes/compact-1v1.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>ДУЭЛЬ</small><strong>КОМПАКТ</strong><b>1 × 1</b><em data-queue-count>ОЧЕРЕДЬ: 0 / 2</em></span><span class="vmc-arrow">↗</span>'+
+   '<span class="vmc-art" aria-hidden="true"><i></i><b>01</b><small>PRECISION</small></span><span class="vmc-content"><small>ДУЭЛЬ · 1 НА 1</small><strong>КОМПАКТ</strong><em data-queue-count>ОЖИДАЮТ: 0 / 2</em></span><span class="vmc-arrow">↗</span>'+
   '</button>'+
   '<button class="vortex-match-mode-card vortex-mode-bomb" type="button" data-vortex-mode="4v4" aria-label="Найти матч Бомба 4 на 4">'+
-   '<img src="./assets/modes/bomb-4v4.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>КОМАНДНЫЙ РЕЖИМ</small><strong>БОМБА</strong><b>4 × 4</b><em data-queue-count>ОЧЕРЕДЬ: 0 / 8</em></span><span class="vmc-arrow">↗</span>'+
+   '<span class="vmc-art" aria-hidden="true"><i></i><b>04</b><small>TACTICAL</small></span><span class="vmc-content"><small>КОМАНДНЫЙ · 4 НА 4</small><strong>БОМБА</strong><em data-queue-count>ОЖИДАЮТ: 0 / 8</em></span><span class="vmc-arrow">↗</span>'+
   '</button>'+
   '<button class="vortex-match-mode-card vortex-mode-bomb" type="button" data-vortex-mode="5v5" aria-label="Найти матч Бомба 5 на 5">'+
-   '<img src="./assets/modes/bomb-5v5.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>КОМАНДНЫЙ РЕЖИМ</small><strong>БОМБА</strong><b>5 × 5</b><em data-queue-count>ОЧЕРЕДЬ: 0 / 10</em></span><span class="vmc-arrow">↗</span>'+
+   '<span class="vmc-art" aria-hidden="true"><i></i><b>05</b><small>TACTICAL</small></span><span class="vmc-content"><small>КОМАНДНЫЙ · 5 НА 5</small><strong>БОМБА</strong><em data-queue-count>ОЖИДАЮТ: 0 / 10</em></span><span class="vmc-arrow">↗</span>'+
   '</button>'+
   '<button class="vortex-match-mode-card vortex-mode-melee" type="button" data-vortex-mode="melee2v2" aria-label="Найти матч Резня 2 на 2">'+
-   '<img src="./assets/modes/melee-2v2.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>БЛИЖНИЙ БОЙ</small><strong>РЕЗНЯ</strong><b>2 × 2</b><em data-queue-count>ОЧЕРЕДЬ: 0 / 4</em></span><span class="vmc-arrow">↗</span>'+
+   '<span class="vmc-art" aria-hidden="true"><i></i><b>02</b><small>COMBAT</small></span><span class="vmc-content"><small>БЛИЖНИЙ БОЙ · 2 НА 2</small><strong>РЕЗНЯ</strong><em data-queue-count>ОЖИДАЮТ: 0 / 4</em></span><span class="vmc-arrow">↗</span>'+
   '</button>'+
  '</div>'+
  '<div class="vortex-match-center-foot"><span class="vmc-pulse"></span><span>Очереди обновляются автоматически</span><span class="vmc-foot-sep">·</span><span>Подбор по ELO</span></div>';
