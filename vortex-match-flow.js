@@ -101,8 +101,10 @@ function refreshModeCounts(){
   selection.querySelectorAll("[data-vortex-mode]").forEach(card=>{
    const mode=card.dataset.vortexMode,count=counts.get(mode)||0;
    const label=$("[data-queue-count]",card);
-   if(label)setText(label,"ОЖИДАЮТ: "+count+"/"+(MODES[mode]?.total||0)+" · ВСЕГО В ОЧЕРЕДИ: "+totalWaiting);
+   if(label)setText(label,count+" / "+(MODES[mode]?.total||0)+" В ОЧЕРЕДИ");
   });
+  const totalLabel=$(".vortex-match-center-foot span:last-child",selection);
+  if(totalLabel)setText(totalLabel,"Всего в очереди: "+totalWaiting);
  }).catch(()=>{});
 }
 function setText(node,value){if(node)node.textContent=value;}
