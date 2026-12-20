@@ -10,43 +10,38 @@
 #players-more-back{margin:0 0 14px}
 
 
-/* VORTEX mobile: restore native one-finger vertical page scrolling.
-   Keep horizontal carousels independently scrollable; the document itself
-   must never depend on a nested/two-finger scroll gesture. */
-@media (hover: none) and (pointer: coarse) {
+/* VORTEX mobile: keep the app's single native scroll surface.
+   The shell is intentionally fixed; main#wrap is the actual scroll container. */
+@media (max-width: 900px) {
   html {
-    height: auto !important;
-    min-height: 100% !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    touch-action: pan-y pinch-zoom !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    touch-action: auto !important;
   }
   body {
-    position: relative !important;
-    inset: auto !important;
+    position: fixed !important;
+    inset: 0 !important;
     width: 100% !important;
-    height: auto !important;
-    min-height: 100dvh !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    touch-action: pan-y pinch-zoom !important;
-    -webkit-overflow-scrolling: touch !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    touch-action: auto !important;
   }
   main#wrap.wrap,
+  body > .wrap,
   .wrap {
     position: relative !important;
-    height: auto !important;
-    min-height: 100dvh !important;
-    max-height: none !important;
-    overflow: visible !important;
-    overflow-x: clip !important;
-    overflow-y: visible !important;
-    overscroll-behavior-y: auto !important;
-    touch-action: pan-y pinch-zoom !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y !important;
     -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
   }
-  /* Prevent decorative/fixed layers from capturing the finger gesture. */
-  .bg, .winter-snow {
-    pointer-events: none !important;
-  }
+  main#wrap.wrap::-webkit-scrollbar,
+  .wrap::-webkit-scrollbar { display: none !important; }
+  .bg, .winter-snow { pointer-events: none !important; }
 }
