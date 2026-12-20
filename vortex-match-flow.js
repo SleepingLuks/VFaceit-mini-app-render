@@ -75,38 +75,75 @@ function shell(){
 }
 
 function renderModeSelection(){
+ const modeCards=[
+  {mode:"4v4",name:"БОМБА",format:"4 НА 4",symbol:"✦",description:"Тактика и командная игра",theme:"bomb"},
+  {mode:"5v5",name:"БОМБА",format:"5 НА 5",symbol:"⌖",description:"Полноценный соревновательный формат",theme:"bomb"},
+  {mode:"1v1",name:"КОМПАКТ",format:"1 НА 1",symbol:"◆",description:"Дуэль один на один",theme:"compact"},
+  {mode:"melee2v2",name:"РЕЗНЯ",format:"2 НА 2",symbol:"⚔",description:"Быстрый ближний бой",theme:"melee"}
+ ];
+ let selectedIndex=0;
  selection.innerHTML=
- '<div class="vmc-screen">'+
-  '<header class="vmc-header">'+
-   '<div class="vmc-overline"><span>VORTEX</span><i></i><span>COMPETITIVE</span></div>'+
-   '<h2>Найти матч<span>.</span></h2>'+
-   '<p>Выбери формат. Подбор начнётся сразу.</p>'+
-  '</header>'+
-  '<div class="vmc-list-heading"><span>РЕЖИМЫ</span><span>ПОДБОР ПО ELO</span></div>'+
-  '<div class="vortex-match-mode-grid">'+
-   '<button class="vortex-match-mode-card vmc-row vortex-mode-compact" type="button" data-vortex-mode="1v1" aria-label="Найти матч Компакт 1 на 1">'+
-    '<span class="vmc-index">01</span><span class="vmc-copy"><small>ДУЭЛЬ</small><strong>Компакт</strong><em data-queue-count>В ОЧЕРЕДИ: 0 / 2</em></span><span class="vmc-format"><b>1<span>×</span>1</b><small>ИГРОКА</small></span><span class="vmc-go">→</span>'+
-   '</button>'+
-   '<button class="vortex-match-mode-card vmc-row vortex-mode-bomb" type="button" data-vortex-mode="4v4" aria-label="Найти матч Бомба 4 на 4">'+
-    '<span class="vmc-index">02</span><span class="vmc-copy"><small>ТАКТИЧЕСКИЙ РЕЖИМ</small><strong>Бомба</strong><em data-queue-count>В ОЧЕРЕДИ: 0 / 8</em></span><span class="vmc-format"><b>4<span>×</span>4</b><small>ИГРОКОВ</small></span><span class="vmc-go">→</span>'+
-   '</button>'+
-   '<button class="vortex-match-mode-card vmc-row vortex-mode-bomb" type="button" data-vortex-mode="5v5" aria-label="Найти матч Бомба 5 на 5">'+
-    '<span class="vmc-index">03</span><span class="vmc-copy"><small>ТАКТИЧЕСКИЙ РЕЖИМ</small><strong>Бомба</strong><em data-queue-count>В ОЧЕРЕДИ: 0 / 10</em></span><span class="vmc-format"><b>5<span>×</span>5</b><small>ИГРОКОВ</small></span><span class="vmc-go">→</span>'+
-   '</button>'+
-   '<button class="vortex-match-mode-card vmc-row vortex-mode-melee" type="button" data-vortex-mode="melee2v2" aria-label="Найти матч Резня 2 на 2">'+
-    '<span class="vmc-index">04</span><span class="vmc-copy"><small>БЛИЖНИЙ БОЙ</small><strong>Резня</strong><em data-queue-count>В ОЧЕРЕДИ: 0 / 4</em></span><span class="vmc-format"><b>2<span>×</span>2</b><small>ИГРОКА</small></span><span class="vmc-go">→</span>'+
-   '</button>'+
-  '</div>'+
-  '<footer class="vmc-footer"><span class="vmc-live-dot"></span><span>Онлайн-подбор</span><i></i><span>Рейтинг ELO</span><i></i><span>Мгновенный старт</span></footer>'+
- '</div>';
- selection.querySelectorAll("[data-vortex-mode]").forEach(button=>{
-  button.addEventListener("click",()=>{
-   const mode=button.dataset.vortexMode;
-   if(!MODES[mode]||busy)return;
-   button.classList.add("is-launching");
-   start(mode);
+  '<div class="vmc-screen vmc-carousel-screen">'+
+   '<header class="vmc-picker-header"><div class="vmc-picker-kicker">VORTEX / MATCHMAKING</div><h2>Выбор режима</h2></header>'+
+   '<section class="vmc-carousel-stage" aria-label="Выбор игрового режима">'+
+    '<div class="vmc-ambient-orb vmc-orb-one"></div><div class="vmc-ambient-orb vmc-orb-two"></div>'+
+    '<div class="vmc-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
+    '<div class="vmc-carousel" id="vmc-carousel" aria-live="polite"></div>'+
+    '<div class="vmc-carousel-controls">'+
+     '<button class="vmc-carousel-arrow" type="button" data-vmc-prev aria-label="Предыдущий режим">‹</button>'+
+     '<button class="vmc-carousel-arrow" type="button" data-vmc-next aria-label="Следующий режим">›</button>'+
+    '</div>'+
+   '</section>'+
+   '<button class="vmc-search-button" type="button" id="vmc-search-button">ИСКАТЬ МАТЧ <span>→</span></button>'+
+  '</div>';
+ const carousel=$("#vmc-carousel",selection);
+ const searchButton=$("#vmc-search-button",selection);
+ function draw(){
+  carousel.innerHTML="";
+  modeCards.forEach((item,index)=>{
+   const card=document.createElement("button");
+   const offset=(index-selectedIndex+modeCards.length)%modeCards.length;
+   const position=offset===0?"active":offset===1?"right":offset===modeCards.length-1?"left":"far";
+   card.type="button";
+   card.className="vmc-mode-card vmc-"+item.theme+" "+position;
+   card.dataset.vortexMode=item.mode;
+   card.setAttribute("aria-label",item.name+" "+item.format);
+   card.setAttribute("aria-pressed",index===selectedIndex?"true":"false");
+   card.innerHTML=
+    '<span class="vmc-mode-card-top">VORTEX / MODE</span>'+
+    '<span class="vmc-mode-symbol" aria-hidden="true">'+item.symbol+'</span>'+
+    '<span class="vmc-mode-card-copy"><strong>'+item.name+' '+item.format+'</strong><small>'+item.description+'</small></span>';
+   card.addEventListener("click",()=>{
+    if(index!==selectedIndex){selectedIndex=index;draw();}
+   });
+   carousel.appendChild(card);
   });
+  searchButton.dataset.mode=modeCards[selectedIndex].mode;
+ }
+ function shift(direction){
+  selectedIndex=(selectedIndex+direction+modeCards.length)%modeCards.length;
+  draw();
+ }
+ $("[data-vmc-prev]",selection).addEventListener("click",()=>shift(-1));
+ $("[data-vmc-next]",selection).addEventListener("click",()=>shift(1));
+ searchButton.addEventListener("click",()=>{
+  const mode=modeCards[selectedIndex].mode;
+  if(!MODES[mode]||busy)return;
+  searchButton.classList.add("is-launching");
+  searchButton.disabled=true;
+  start(mode);
  });
+ let touchX=0,touchY=0;
+ carousel.addEventListener("touchstart",event=>{
+  touchX=event.touches[0].clientX;
+  touchY=event.touches[0].clientY;
+ },{passive:true});
+ carousel.addEventListener("touchend",event=>{
+  const dx=event.changedTouches[0].clientX-touchX;
+  const dy=event.changedTouches[0].clientY-touchY;
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy))shift(dx<0?1:-1);
+ },{passive:true});
+ draw();
 }
 
 function refreshModeCounts(){
