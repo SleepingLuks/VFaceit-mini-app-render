@@ -529,3 +529,39 @@
 /* One-finger vertical and horizontal swipe on the real mode picker */
 #view-lobby .vmc-carousel-stage{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #view-lobby .vmc-mode-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+
+/* R78 — expanded borderless mode carousel */
+#view-lobby .vmc-picker-header{display:none!important}
+#view-lobby .vmc-carousel-stage{
+  min-height:clamp(470px,68vh,650px)!important;
+  padding:10px 0 16px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#view-lobby .vmc-carousel{
+  height:clamp(380px,57vh,530px)!important;
+}
+#view-lobby .vmc-mode-card{
+  width:min(88%,440px)!important;
+  height:clamp(300px,48vh,410px)!important;
+  padding:clamp(22px,5vw,34px)!important;
+  border:0!important;
+  border-radius:26px!important;
+  box-shadow:0 22px 58px rgba(0,0,0,.34)!important;
+}
+#view-lobby .vmc-mode-card:before{display:none!important}
+#view-lobby .vmc-mode-card.active{
+  border:0!important;
+  box-shadow:0 24px 65px rgba(0,0,0,.42),0 0 38px var(--vmc-card-glow)!important;
+}
+#view-lobby .vmc-mode-card.left{transform:translateX(-86%) scale(.76)!important}
+#view-lobby .vmc-mode-card.right{transform:translateX(86%) scale(.76)!important}
+#view-lobby .vmc-search-button{margin-top:10px!important}
+@media(max-width:390px){
+  #view-lobby .vmc-carousel-stage{min-height:clamp(440px,64vh,570px)!important}
+  #view-lobby .vmc-carousel{height:clamp(350px,52vh,440px)!important}
+  #view-lobby .vmc-mode-card{width:90%!important;height:clamp(285px,43vh,360px)!important;padding:22px!important}
+}
