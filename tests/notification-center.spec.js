@@ -8,7 +8,7 @@ test("notification center aggregates friends, lobby invites, match offers and re
   await page.evaluate(() => { window.FACEIT_API_BASE = "https://api.test"; window.Telegram = { WebApp: { initData: "test" } }; });
   let friends = { incoming: [{ id: 1, nickname: "OldFriend" }] };
   let party = { incoming: [{ id: 3, nickname: "OldLeader", mode_name: "Бомба 4×4" }] };
-  let matches = { history: [{ match_id: 5, result: "win", mode: "4v4", score: "20:14", elo_change: 18 }] };
+  let matches = { history: [{ match_id: 5, result: "awaiting_review", mode: "4v4", score: "20:14", elo_change: null }] };
   let offer = { offer: null };
   await page.route("https://api.test/api/v1/social/friends", route => route.fulfill({ json: friends }));
   await page.route("https://api.test/api/v1/social/party", route => route.fulfill({ json: party }));
@@ -29,6 +29,7 @@ test("notification center aggregates friends, lobby invites, match offers and re
   await expect(page.locator("#vortex-notification-list")).toContainText("NewLeader");
   await expect(page.locator("#vortex-notification-list")).toContainText("Матч найден");
   await expect(page.locator("#vortex-notification-list")).toContainText("Победа");
+  await expect(page.locator("#vortex-notification-list")).toContainText("Результат подтверждён");
 
   offer = { offer: { match_id: 7, match_status: "pending", mode: "4v4", players: [] } };
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
