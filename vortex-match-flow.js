@@ -84,7 +84,7 @@ function renderModeSelection(){
  let selectedIndex=0;
  selection.innerHTML=
   '<div class="vmc-screen vmc-carousel-screen">'+
-   '<header class="vmc-picker-header"><div class="vmc-picker-kicker">VORTEX / MATCHMAKING</div><h2>Выбор режима</h2></header>'+
+   ''+
    '<section class="vmc-carousel-stage" aria-label="Выбор игрового режима">'+
     '<div class="vmc-ambient-orb vmc-orb-one"></div><div class="vmc-ambient-orb vmc-orb-two"></div>'+
     '<div class="vmc-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
