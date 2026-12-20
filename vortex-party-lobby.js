@@ -2,7 +2,8 @@
 "use strict";
 const API=()=>String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");
 const MODES={
- "1v1":{title:"Компакт",format:"1 × 1",kind:"ДУЭЛЬ",size:2,party:0},
+ "1v1":{title:"Компакт",format:"1 × 1",kind:"ДУЭЛЬ",size:2,party:1},
+ "melee1v1":{title:"Резня",format:"1 × 1",kind:"БЛИЖНИЙ БОЙ",size:2,party:1},
  "4v4":{title:"Бомба",format:"4 × 4",kind:"ТАКТИЧЕСКИЙ РЕЖИМ",size:8,party:4},
  "5v5":{title:"Бомба",format:"5 × 5",kind:"ТАКТИЧЕСКИЙ РЕЖИМ",size:10,party:5},
  "melee2v2":{title:"Резня",format:"2 × 2",kind:"БЛИЖНИЙ БОЙ",size:4,party:2}
@@ -86,7 +87,7 @@ function renderParty(){
   const openLobbies=Array.isArray(partyState?.open_lobbies)?partyState.open_lobbies:[];
   panel.innerHTML='<div class="vortex-party-create-hero"><div class="vortex-party-create-eyebrow"><span></span> VORTEX / PARTY SYSTEM</div><div class="vortex-party-create-title">СОЗДАТЬ ЛОББИ</div><p>Выбери формат команды и собери игроков перед матчем.</p></div>'+
   '<div class="vortex-party-mode-block"><div class="vortex-party-mode-heading"><b>ВЫБЕРИ РЕЖИМ</b><small>ФОРМАТ КОМАНДЫ</small></div><div class="vortex-party-mode-grid">'+
-  ['4v4','5v5','melee2v2'].map(mode=>{const m=MODES[mode];return '<button type="button" class="vortex-party-mode-option '+(partyCreateMode===mode?'selected':'')+'" data-party-mode="'+mode+'" aria-pressed="'+(partyCreateMode===mode?'true':'false')+'"><span class="vortex-party-mode-symbol">'+(mode==='4v4'?'✦':mode==='5v5'?'⌖':'⚔')+'</span><span class="vortex-party-mode-copy"><b>'+m.title.toUpperCase()+'</b><strong>'+m.format+'</strong><small>'+(mode==='4v4'?'Тактика и быстрые раунды':mode==='5v5'?'Полный соревновательный состав':'Ближний бой')+'</small></span><i>✓</i></button>';}).join('')+
+  ['1v1','4v4','5v5','melee1v1','melee2v2'].map(mode=>{const m=MODES[mode];return '<button type="button" class="vortex-party-mode-option '+(partyCreateMode===mode?'selected':'')+'" data-party-mode="'+mode+'" aria-pressed="'+(partyCreateMode===mode?'true':'false')+'"><span class="vortex-party-mode-symbol">'+(mode==='1v1'?'⌖':mode==='4v4'?'✦':mode==='5v5'?'⌖':'⚔')+'</span><span class="vortex-party-mode-copy"><b>'+m.title.toUpperCase()+'</b><strong>'+m.format+'</strong><small>'+(mode==='1v1'?'Дуэль один на один':mode==='4v4'?'Тактика и быстрые раунды':mode==='5v5'?'Полный соревновательный состав':mode==='melee1v1'?'Ближний бой один на один':'Ближний бой 2 на 2')+'</small></span><i>✓</i></button>';}).join('')+
   '</div></div><div class="vortex-party-create-settings"><label for="vortex-party-visibility">ДОСТУП К ЛОББИ</label><select id="vortex-party-visibility"><option value="public">Открытое — любой может войти</option><option value="invite">Только по приглашению</option></select></div><button type="button" id="vortex-party-create-inline" class="vortex-party-create-submit"><span>СОЗДАТЬ ЛОББИ</span><b>→</b></button>'+
   (incoming.length?'<div class="vortex-party-invites"><b>ПРИГЛАШЕНИЯ</b>'+incoming.map(i=>'<div class="vortex-party-invite"><span><strong>'+esc(i.nickname)+'</strong><small>'+esc(i.mode_name||"Лобби")+' · '+i.members+'/'+i.max_size+'</small></span><button type="button" data-party-accept="'+Number(i.id)+'">ПРИНЯТЬ</button></div>').join("")+'</div>':'')+
   (incoming.length?'<div class="vortex-party-invites"><b>ПРИГЛАШЕНИЯ</b>'+incoming.map(i=>'<div class="vortex-party-invite"><span><strong>'+esc(i.nickname)+'</strong><small>'+esc(i.mode_name||"Лобби")+' · '+i.members+'/'+i.max_size+'</small></span><button type="button" data-party-accept="'+Number(i.id)+'">ПРИНЯТЬ</button></div>').join("")+'</div>':'')+
