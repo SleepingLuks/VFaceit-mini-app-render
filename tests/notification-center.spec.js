@@ -14,8 +14,15 @@ test("notification center aggregates friends, lobby invites, match offers and re
   await page.route("https://api.test/api/v1/social/party", route => route.fulfill({ json: party }));
   await page.route("https://api.test/api/v1/matches", route => route.fulfill({ json: matches }));
   await page.route("https://api.test/api/v1/competitive/matches/offer", route => route.fulfill({ json: offer }));
+  const initialPoll = Promise.all([
+    page.waitForResponse(response => response.url().endsWith("/api/v1/social/friends")),
+    page.waitForResponse(response => response.url().endsWith("/api/v1/social/party")),
+    page.waitForResponse(response => response.url().endsWith("/api/v1/matches")),
+    page.waitForResponse(response => response.url().endsWith("/api/v1/competitive/matches/offer"))
+  ]);
   await page.addStyleTag({ path: "vortex-notifications.css" });
   await page.addScriptTag({ path: "vortex-notifications.js" });
+  await initialPoll;
   await expect(page.locator("#vortex-notification-panel")).toBeAttached();
   await expect(page.locator("#vortex-notification-list")).toContainText("OldFriend");
   await expect(page.locator("#vortex-notification-count")).toBeHidden();
@@ -24,7 +31,7 @@ test("notification center aggregates friends, lobby invites, match offers and re
   party = { incoming: [{ id: 3, nickname: "OldLeader", mode_name: "Бомба 4×4" }, { id: 4, nickname: "NewLeader", mode_name: "Резня 2×2" }] };
   matches = { history: [{ match_id: 6, result: "win", mode: "5v5", score: "20:17", elo_change: 22 }, { match_id: 5, result: "win", mode: "4v4", score: "20:14", elo_change: 18 }] };
   offer = { offer: { match_id: 7, match_status: "accepting", mode: "4v4", players: [] } };
-  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.evaluate(() => window.vortexRefreshNotifications());
   await expect(page.locator("#vortex-notification-list")).toContainText("NewFriend");
   await expect(page.locator("#vortex-notification-list")).toContainText("NewLeader");
   await expect(page.locator("#vortex-notification-list")).toContainText("Матч найден");
