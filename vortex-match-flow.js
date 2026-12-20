@@ -73,27 +73,32 @@ function shell(){
  $("#vl-report-button",root).addEventListener("click",()=>$("#vl-report-file",root).click());
  $("#vl-report-file",root).addEventListener("change",submitMatchReport);
 }
+
 function renderModeSelection(){
  selection.innerHTML=
- '<div class="vortex-match-center-head">'+
-  '<div class="vortex-match-center-kicker"><span></span> VORTEX COMPETITIVE</div>'+
-  '<div class="vortex-match-center-title-row"><div><h2>ИГРАТЬ</h2><p>Выбери режим — поиск начнётся сразу.</p></div><div class="vortex-match-center-mark">VX</div></div>'+
- '</div>'+
- '<div class="vortex-match-mode-grid">'+
-  '<button class="vortex-match-mode-card vortex-mode-compact" type="button" data-vortex-mode="1v1" aria-label="Найти матч Компакт 1 на 1">'+
-   '<span class="vmc-art" aria-hidden="true"><i></i><b>01</b><small>PRECISION</small></span><span class="vmc-content"><small>ДУЭЛЬ · 1 НА 1</small><strong>КОМПАКТ</strong><em data-queue-count>ОЖИДАЮТ: 0 / 2</em></span><span class="vmc-arrow">↗</span>'+
-  '</button>'+
-  '<button class="vortex-match-mode-card vortex-mode-bomb" type="button" data-vortex-mode="4v4" aria-label="Найти матч Бомба 4 на 4">'+
-   '<span class="vmc-art" aria-hidden="true"><i></i><b>04</b><small>TACTICAL</small></span><span class="vmc-content"><small>КОМАНДНЫЙ · 4 НА 4</small><strong>БОМБА</strong><em data-queue-count>ОЖИДАЮТ: 0 / 8</em></span><span class="vmc-arrow">↗</span>'+
-  '</button>'+
-  '<button class="vortex-match-mode-card vortex-mode-bomb" type="button" data-vortex-mode="5v5" aria-label="Найти матч Бомба 5 на 5">'+
-   '<span class="vmc-art" aria-hidden="true"><i></i><b>05</b><small>TACTICAL</small></span><span class="vmc-content"><small>КОМАНДНЫЙ · 5 НА 5</small><strong>БОМБА</strong><em data-queue-count>ОЖИДАЮТ: 0 / 10</em></span><span class="vmc-arrow">↗</span>'+
-  '</button>'+
-  '<button class="vortex-match-mode-card vortex-mode-melee" type="button" data-vortex-mode="melee2v2" aria-label="Найти матч Резня 2 на 2">'+
-   '<span class="vmc-art" aria-hidden="true"><i></i><b>02</b><small>COMBAT</small></span><span class="vmc-content"><small>БЛИЖНИЙ БОЙ · 2 НА 2</small><strong>РЕЗНЯ</strong><em data-queue-count>ОЖИДАЮТ: 0 / 4</em></span><span class="vmc-arrow">↗</span>'+
-  '</button>'+
- '</div>'+
- '<div class="vortex-match-center-foot"><span class="vmc-pulse"></span><span>Очереди обновляются автоматически</span><span class="vmc-foot-sep">·</span><span>Подбор по ELO</span></div>';
+ '<div class="vmc-screen">'+
+  '<header class="vmc-header">'+
+   '<div class="vmc-overline"><span>VORTEX</span><i></i><span>COMPETITIVE</span></div>'+
+   '<h2>Найти матч<span>.</span></h2>'+
+   '<p>Выбери формат. Подбор начнётся сразу.</p>'+
+  '</header>'+
+  '<div class="vmc-list-heading"><span>РЕЖИМЫ</span><span>ПОДБОР ПО ELO</span></div>'+
+  '<div class="vortex-match-mode-grid">'+
+   '<button class="vortex-match-mode-card vmc-row vortex-mode-compact" type="button" data-vortex-mode="1v1" aria-label="Найти матч Компакт 1 на 1">'+
+    '<span class="vmc-index">01</span><span class="vmc-copy"><small>ДУЭЛЬ</small><strong>Компакт</strong><em data-queue-count>В ОЧЕРЕДИ: 0 / 2</em></span><span class="vmc-format"><b>1<span>×</span>1</b><small>ИГРОКА</small></span><span class="vmc-go">→</span>'+
+   '</button>'+
+   '<button class="vortex-match-mode-card vmc-row vortex-mode-bomb" type="button" data-vortex-mode="4v4" aria-label="Найти матч Бомба 4 на 4">'+
+    '<span class="vmc-index">02</span><span class="vmc-copy"><small>ТАКТИЧЕСКИЙ РЕЖИМ</small><strong>Бомба</strong><em data-queue-count>В ОЧЕРЕДИ: 0 / 8</em></span><span class="vmc-format"><b>4<span>×</span>4</b><small>ИГРОКОВ</small></span><span class="vmc-go">→</span>'+
+   '</button>'+
+   '<button class="vortex-match-mode-card vmc-row vortex-mode-bomb" type="button" data-vortex-mode="5v5" aria-label="Найти матч Бомба 5 на 5">'+
+    '<span class="vmc-index">03</span><span class="vmc-copy"><small>ТАКТИЧЕСКИЙ РЕЖИМ</small><strong>Бомба</strong><em data-queue-count>В ОЧЕРЕДИ: 0 / 10</em></span><span class="vmc-format"><b>5<span>×</span>5</b><small>ИГРОКОВ</small></span><span class="vmc-go">→</span>'+
+   '</button>'+
+   '<button class="vortex-match-mode-card vmc-row vortex-mode-melee" type="button" data-vortex-mode="melee2v2" aria-label="Найти матч Резня 2 на 2">'+
+    '<span class="vmc-index">04</span><span class="vmc-copy"><small>БЛИЖНИЙ БОЙ</small><strong>Резня</strong><em data-queue-count>В ОЧЕРЕДИ: 0 / 4</em></span><span class="vmc-format"><b>2<span>×</span>2</b><small>ИГРОКА</small></span><span class="vmc-go">→</span>'+
+   '</button>'+
+  '</div>'+
+  '<footer class="vmc-footer"><span class="vmc-live-dot"></span><span>Онлайн-подбор</span><i></i><span>Рейтинг ELO</span><i></i><span>Мгновенный старт</span></footer>'+
+ '</div>';
  selection.querySelectorAll("[data-vortex-mode]").forEach(button=>{
   button.addEventListener("click",()=>{
    const mode=button.dataset.vortexMode;
@@ -103,6 +108,7 @@ function renderModeSelection(){
   });
  });
 }
+
 function refreshModeCounts(){
  api("/api/v1/matches").then(data=>{
   const lobbies=Array.isArray(data?.lobbies)?data.lobbies:[];
@@ -112,7 +118,7 @@ function refreshModeCounts(){
   selection.querySelectorAll("[data-vortex-mode]").forEach(card=>{
    const mode=card.dataset.vortexMode,count=counts.get(mode)||0;
    const label=$("[data-queue-count]",card);
-   if(label)setText(label,"ОЖИДАЮТ: "+count+"/"+(MODES[mode]?.total||0)+" · ВСЕГО В ОЧЕРЕДИ: "+totalWaiting);
+   if(label)setText(label,"В ОЧЕРЕДИ: "+count+" / "+(MODES[mode]?.total||0));
   });
  }).catch(()=>{});
 }
