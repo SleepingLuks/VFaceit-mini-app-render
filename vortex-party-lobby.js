@@ -121,7 +121,8 @@ async function partyAction(event){
  const join=event.target.closest("[data-party-join]");
  if(join){join.disabled=true;try{await api("/api/v1/social/party/join",{method:"POST",body:JSON.stringify({party_id:Number(join.dataset.partyJoin)})});await refresh();toast("Ты присоединился к открытому лобби.");}catch(e){join.disabled=false;toast(e.message||"Не удалось войти в лобби.");}return;}
  const accept=event.target.closest("[data-party-accept]");if(accept){accept.disabled=true;try{await api("/api/v1/social/party/invites/"+Number(accept.dataset.partyAccept)+"/accept",{method:"POST",body:"{}"});await refresh();toast("Ты присоединился к лобби.");}catch(e){toast(e.message);}return;}
- const modePick=event.target.closest("[data-party-mode]");if(modePick){partyCreateMode=modePick.dataset.partyMode;renderParty();return;}\n const create=event.target.closest("#vortex-party-create-inline");if(create){createParty();return;}
+ const modePick=event.target.closest("[data-party-mode]");if(modePick){partyCreateMode=modePick.dataset.partyMode;renderParty();return;}
+ const create=event.target.closest("#vortex-party-create-inline");if(create){createParty();return;}
  const invite=event.target.closest("[data-party-invite]");if(invite){invite.disabled=true;try{await api("/api/v1/social/party/invites",{method:"POST",body:JSON.stringify({target_user_id:Number(invite.dataset.partyInvite),mode:partyState?.party?.mode||selected})});await refresh();toast("Приглашение отправлено.");}catch(e){invite.disabled=false;toast(e.message||"Не удалось отправить приглашение.");}}
 }
 function boot(){mount();}
