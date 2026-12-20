@@ -1,0 +1,116 @@
+/* VORTEX FACEIT — matchmaking / lobby visual system */
+#view-lobby .vortex-mode-main{
+ --vx-text:#f4efff;--vx-muted:#a99cbd;--vx-line:rgba(188,157,245,.18);
+ width:100%;max-width:650px;margin:0 auto;padding:clamp(12px,3vw,22px)!important;
+ color:var(--vx-text);box-sizing:border-box;
+}
+#view-lobby .vortex-match-center-head{position:relative;margin:0 0 20px;padding:19px 18px 17px;border:1px solid rgba(184,151,240,.2);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 100% 0,rgba(151,110,220,.2),transparent 55%),linear-gradient(145deg,rgba(44,35,68,.88),rgba(20,17,34,.94));box-shadow:0 18px 44px rgba(4,2,14,.2),inset 0 1px rgba(255,255,255,.055)}
+#view-lobby .vortex-match-center-head:after{content:"";position:absolute;right:-55px;top:-90px;width:190px;height:190px;border:1px solid rgba(202,174,255,.11);border-radius:50%;box-shadow:0 0 0 22px rgba(202,174,255,.025),0 0 0 44px rgba(202,174,255,.02);pointer-events:none}
+#view-lobby .vortex-match-center-kicker{display:flex;align-items:center;gap:8px;color:#c4a9f0;font-size:9px;font-weight:900;letter-spacing:.2em}
+#view-lobby .vortex-match-center-kicker span{width:7px;height:7px;border-radius:50%;background:#a985eb;box-shadow:0 0 12px #a985eb}
+#view-lobby .vortex-match-center-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}
+#view-lobby .vortex-match-center-title-row h2{margin:0!important;color:#f6f0ff!important;font-size:clamp(25px,7vw,34px)!important;line-height:1!important;font-weight:950!important;letter-spacing:.015em}
+#view-lobby .vortex-match-center-title-row p{margin:7px 0 0!important;color:#a99cbd!important;font-size:11px!important;line-height:1.45}
+#view-lobby .vortex-match-center-mark{display:grid;place-items:center;flex:none;width:54px;height:54px;border:1px solid rgba(193,160,247,.28);border-radius:17px;background:linear-gradient(145deg,rgba(155,112,224,.24),rgba(61,43,97,.18));color:#e1caff;font-size:18px;font-weight:950;letter-spacing:-.08em;box-shadow:inset 0 1px rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.16)}
+#view-lobby .vortex-match-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#view-lobby .vortex-match-mode-card{
+ position:relative!important;display:grid!important;grid-template-columns:48px minmax(0,1fr) 16px!important;
+ grid-template-rows:auto auto auto auto!important;grid-template-areas:"symbol meta arrow" "symbol name arrow" "symbol mode arrow" "symbol count arrow"!important;
+ align-items:center!important;justify-items:start!important;gap:4px 11px!important;
+ width:100%!important;min-width:0!important;min-height:118px!important;padding:15px 13px!important;
+ border:1px solid rgba(181,149,236,.19)!important;border-radius:19px!important;
+ background:linear-gradient(145deg,rgba(47,37,71,.88),rgba(22,19,37,.96))!important;
+ color:#f4efff!important;text-align:left!important;overflow:hidden!important;isolation:isolate;
+ box-shadow:inset 0 1px rgba(255,255,255,.055),0 12px 28px rgba(0,0,0,.18)!important;
+ transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease!important;
+ animation:vx-card-enter .46s both;
+}
+#view-lobby .vortex-match-mode-card:nth-child(2){animation-delay:.05s}
+#view-lobby .vortex-match-mode-card:nth-child(3){animation-delay:.1s}
+#view-lobby .vortex-match-mode-card:nth-child(4){animation-delay:.15s}
+#view-lobby .vortex-match-mode-card img,#view-lobby .vortex-match-mode-card .vmc-shade{display:none!important}
+#view-lobby .vortex-match-mode-card:before{content:"";grid-area:symbol;display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(192,160,247,.25);border-radius:14px;background:linear-gradient(145deg,rgba(160,121,224,.25),rgba(78,55,121,.18));color:#dfc9ff;font-size:12px;font-weight:950;letter-spacing:-.04em;box-shadow:inset 0 1px rgba(255,255,255,.09)}
+#view-lobby .vortex-mode-compact:before{content:"1v1"}
+#view-lobby .vortex-mode-bomb:before{content:"4v4"}
+#view-lobby .vortex-match-mode-card:nth-child(3):before{content:"5v5"}
+#view-lobby .vortex-mode-melee:before{content:"✦";font-size:22px}
+#view-lobby .vortex-match-mode-card .vmc-content{display:contents!important}
+#view-lobby .vortex-match-mode-card .vmc-content small{grid-area:meta!important;display:block!important;margin:0!important;color:#ad9bc8!important;font-size:8px!important;font-weight:850!important;letter-spacing:.14em!important;line-height:1.2!important}
+#view-lobby .vortex-match-mode-card .vmc-content strong{grid-area:name!important;display:block!important;margin:0!important;color:#f5efff!important;font-size:13px!important;font-weight:950!important;letter-spacing:.07em!important;line-height:1.15!important}
+#view-lobby .vortex-match-mode-card .vmc-content b{grid-area:mode!important;display:block!important;margin:0!important;color:#d2b9f8!important;font-size:10px!important;font-weight:850!important;letter-spacing:.08em!important}
+#view-lobby .vortex-match-mode-card .vmc-content em{grid-area:count!important;display:block!important;margin-top:0!important;color:#a99cbd!important;font-size:8px!important;font-style:normal!important;font-weight:650!important;letter-spacing:.02em!important;line-height:1.2!important}
+#view-lobby .vortex-match-mode-card .vmc-arrow{grid-area:arrow!important;align-self:start!important;justify-self:end!important;color:#bba0e9!important;font-size:15px!important;opacity:.8}
+#view-lobby .vortex-match-mode-card:after{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:radial-gradient(circle at 0 0,rgba(175,136,239,.2),transparent 62%);transition:opacity .22s ease}
+#view-lobby .vortex-match-mode-card:active{transform:scale(.975)!important}
+#view-lobby .vortex-match-mode-card.is-launching{border-color:rgba(210,180,255,.85)!important;box-shadow:0 0 0 3px rgba(155,112,220,.12),0 16px 34px rgba(87,55,143,.28)!important}
+#view-lobby .vortex-match-center-foot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:15px 0 0;color:#9487aa;font-size:9px;line-height:1.4}
+#view-lobby .vmc-pulse{width:6px;height:6px;border-radius:50%;background:#8fdbb6;box-shadow:0 0 9px rgba(143,219,182,.65)}
+#view-lobby .vmc-foot-sep{color:#625573}
+#view-lobby .vortex-live-room{width:100%;max-width:650px;margin:0 auto;padding:clamp(12px,3vw,22px)!important;color:#f3edff;box-sizing:border-box}
+#view-lobby .vl-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+#view-lobby .vl-back{min-height:38px;padding:0 12px!important;border:1px solid rgba(184,151,240,.2)!important;border-radius:12px!important;background:rgba(38,30,58,.75)!important;color:#d9c7f4!important;font-size:9px!important;font-weight:900!important;letter-spacing:.07em}
+#view-lobby .vl-live{display:flex;align-items:center;gap:7px;color:#bba4df;font-size:9px;font-weight:900;letter-spacing:.16em}
+#view-lobby .vl-live i{width:6px;height:6px;border-radius:50%;background:#9ce0bd;box-shadow:0 0 10px #9ce0bd}
+#view-lobby .vl-heading{margin:0 0 16px;padding:2px 2px 5px}
+#view-lobby .vl-kicker{color:#aa91d1;font-size:9px;font-weight:900;letter-spacing:.18em}
+#view-lobby .vl-heading h2{margin:7px 0 5px;color:#f6f0ff;font-size:30px;line-height:1.05;font-weight:950}
+#view-lobby .vl-heading p{margin:0;color:#a99cbd;font-size:11px;line-height:1.5}
+#view-lobby .vl-status-card{padding:16px!important;border:1px solid rgba(185,151,241,.22)!important;border-radius:18px!important;background:radial-gradient(ellipse at 0 0,rgba(146,104,215,.18),transparent 60%),linear-gradient(145deg,rgba(44,34,67,.92),rgba(20,17,33,.97))!important;box-shadow:0 14px 30px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.05)!important}
+#view-lobby .vl-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#view-lobby .vl-status-row strong{color:#e8dcfa;font-size:10px;font-weight:950;letter-spacing:.12em}
+#view-lobby .vl-status-row span{color:#d5bafc;font-size:16px;font-weight:950;font-variant-numeric:tabular-nums}
+#view-lobby .vl-progress{height:7px;border-radius:20px;background:rgba(5,4,12,.55);overflow:hidden}
+#view-lobby .vl-progress i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#7951bd,#c5a1ff);box-shadow:0 0 14px rgba(183,143,246,.5);transition:width .45s ease}
+#view-lobby .vl-status-card>small{display:block;margin-top:9px;color:#9588a9;font-size:9px}
+#view-lobby .vl-team-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 2px 10px;color:#bda8df;font-size:9px;font-weight:900;letter-spacing:.15em}
+#view-lobby .vl-team-title small{color:#8f829f;font-size:8px}
+#view-lobby .vl-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#view-lobby .vl-team{min-width:0;padding:12px!important;border:1px solid rgba(181,149,236,.18)!important;border-radius:17px!important;background:linear-gradient(145deg,rgba(41,32,62,.86),rgba(22,19,35,.94))!important}
+#view-lobby .vl-team header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 10px;padding:0 0 9px;border-bottom:1px solid rgba(184,151,240,.12)}
+#view-lobby .vl-team header b{color:#d9c5f5;font-size:12px;font-weight:950;letter-spacing:.12em}
+#view-lobby .vl-team header span{color:#a99abb;font-size:9px;font-weight:800}
+#view-lobby .vl-player-list{display:grid;gap:6px}
+#view-lobby .vl-player{display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border:1px solid rgba(180,151,230,.1);border-radius:11px;background:rgba(255,255,255,.035)}
+#view-lobby .vl-avatar{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:9px;background:linear-gradient(145deg,rgba(156,119,218,.35),rgba(77,57,119,.4));color:#eadcff;font-size:11px;font-weight:900}
+#view-lobby .vl-player-name{display:flex;flex-direction:column;min-width:0;overflow:hidden;color:#e7def4;font-size:9px;font-weight:800;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+#view-lobby .vl-player-name small{margin-top:2px;color:#b79ae4;font-size:7px;letter-spacing:.1em}
+#view-lobby .vl-player-status{margin-left:auto;flex:none;color:#9d90ad;font-size:7px;font-weight:850;letter-spacing:.04em}
+#view-lobby .vl-player-status.is-ready{color:#8fe0b6}
+#view-lobby .vl-player-status.is-waiting{color:#e6c57d}
+#view-lobby .vl-empty-player{opacity:.48;border-style:dashed}
+#view-lobby .vl-ready-state{display:flex;align-items:center;gap:10px;margin-top:14px;padding:13px;border:1px solid rgba(181,149,236,.16)!important;border-radius:15px!important;background:rgba(40,32,60,.65)!important}
+#view-lobby .vl-ready-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#b79be9;box-shadow:0 0 12px rgba(183,155,233,.65)}
+#view-lobby .vl-ready-state>div{display:grid;gap:3px;min-width:0}
+#view-lobby .vl-ready-state strong{color:#e8dcfa;font-size:9px;font-weight:950;letter-spacing:.1em}
+#view-lobby .vl-ready-state small{color:#a99cbd;font-size:9px;line-height:1.4}
+#view-lobby .vl-ready-button,#view-lobby .vl-open-match{width:100%;min-height:51px;margin-top:11px;border:1px solid rgba(211,184,255,.45);border-radius:14px;background:linear-gradient(105deg,#956bd5,#67449f);color:white;font-size:11px;font-weight:950;letter-spacing:.13em;box-shadow:0 10px 25px rgba(99,65,155,.22),inset 0 1px rgba(255,255,255,.18);transition:transform .2s ease,filter .2s ease}
+#view-lobby .vl-ready-button:disabled{opacity:.43;filter:saturate(.55);box-shadow:none}
+#view-lobby .vl-ready-button.is-confirmed{background:linear-gradient(105deg,#367e68,#245a4e);border-color:rgba(134,222,183,.4)}
+#view-lobby .vl-room-card,#view-lobby .vl-report-card{display:grid;gap:8px;margin-top:13px;padding:15px;border:1px solid rgba(181,149,236,.22);border-radius:17px;background:linear-gradient(145deg,rgba(44,34,67,.9),rgba(20,17,33,.96))}
+#view-lobby .vl-room-card[hidden],#view-lobby .vl-report-card[hidden]{display:none!important}
+#view-lobby .vl-room-card>small,#view-lobby .vl-report-card>small{color:#aa91d1;font-size:8px;font-weight:900;letter-spacing:.16em}
+#view-lobby .vl-room-card>strong,#view-lobby .vl-report-card>strong{color:#eee5fc;font-size:12px;font-weight:950;letter-spacing:.08em}
+#view-lobby .vl-room-card>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#view-lobby .vl-room-card>div b{color:#e3ccff;font-size:25px;font-weight:950;letter-spacing:.18em;font-variant-numeric:tabular-nums}
+#view-lobby .vl-room-card button,#view-lobby .vl-report-card button{min-height:38px;padding:0 12px;border:1px solid rgba(190,159,244,.3);border-radius:11px;background:rgba(121,83,181,.2);color:#e4d4fa;font-size:8px;font-weight:900;letter-spacing:.08em}
+#view-lobby .vl-room-card p,#view-lobby .vl-report-card p{margin:0;color:#a99cbd;font-size:9px;line-height:1.5}
+#view-lobby .vl-report-card button{width:100%;min-height:46px}
+#view-lobby .vl-footnote{margin:12px 2px 0;color:#847994;font-size:8px;line-height:1.5;text-align:center}
+#view-lobby .vl-error{margin-top:12px;padding:11px;border:1px solid rgba(238,111,132,.3);border-radius:12px;background:rgba(110,34,55,.18);color:#ffb7c4;font-size:10px;line-height:1.45}
+@keyframes vx-card-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:390px){
+ #view-lobby .vortex-mode-main,#view-lobby .vortex-live-room{padding:10px!important}
+ #view-lobby .vortex-match-center-head{padding:16px 14px;border-radius:18px}
+ #view-lobby .vortex-match-mode-grid{gap:8px}
+ #view-lobby .vortex-match-mode-card{grid-template-columns:37px minmax(0,1fr) 12px!important;min-height:116px!important;padding:11px 9px!important;gap:4px 8px!important;border-radius:15px!important}
+ #view-lobby .vortex-match-mode-card:before{width:36px;height:36px;border-radius:11px}
+ #view-lobby .vortex-match-mode-card .vmc-content strong{font-size:11px!important}
+ #view-lobby .vortex-match-mode-card .vmc-content small{font-size:7px!important}
+ #view-lobby .vortex-match-mode-card .vmc-content em{font-size:7px!important}
+ #view-lobby .vl-teams{gap:7px}
+ #view-lobby .vl-team{padding:9px!important}
+ #view-lobby .vl-player{gap:5px;padding:6px 5px}
+ #view-lobby .vl-player-status{font-size:6px}
+}
+@media(max-width:340px){#view-lobby .vortex-match-mode-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#view-lobby .vortex-match-mode-card{animation:none!important;transition:none!important}}
