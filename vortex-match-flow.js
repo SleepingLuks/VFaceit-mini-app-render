@@ -70,16 +70,16 @@ function renderModeSelection(){
  '</div>'+
  '<div class="vortex-match-mode-grid">'+
   '<button class="vortex-match-mode-card vortex-mode-compact" type="button" data-vortex-mode="1v1" aria-label="Найти матч Компакт 1 на 1">'+
-   '<img src="./assets/modes/compact-1v1.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>ДУЭЛЬ</small><strong>КОМПАКТ</strong><b>1 × 1</b><em data-queue-count>0 / 2 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
+   '<span class="vmc-content"><small>ДУЭЛЬ</small><strong>КОМПАКТ</strong><b>1 × 1</b><em data-queue-count>0 / 2 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
   '</button>'+
   '<button class="vortex-match-mode-card vortex-mode-bomb" type="button" data-vortex-mode="4v4" aria-label="Найти матч Бомба 4 на 4">'+
-   '<img src="./assets/modes/bomb-4v4.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>КОМАНДНЫЙ РЕЖИМ</small><strong>БОМБА</strong><b>4 × 4</b><em data-queue-count>0 / 8 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
+   '<span class="vmc-content"><small>КОМАНДНЫЙ РЕЖИМ</small><strong>БОМБА</strong><b>4 × 4</b><em data-queue-count>0 / 8 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
   '</button>'+
   '<button class="vortex-match-mode-card vortex-mode-bomb" type="button" data-vortex-mode="5v5" aria-label="Найти матч Бомба 5 на 5">'+
-   '<img src="./assets/modes/bomb-5v5.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>КОМАНДНЫЙ РЕЖИМ</small><strong>БОМБА</strong><b>5 × 5</b><em data-queue-count>0 / 10 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
+   '<span class="vmc-content"><small>КОМАНДНЫЙ РЕЖИМ</small><strong>БОМБА</strong><b>5 × 5</b><em data-queue-count>0 / 10 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
   '</button>'+
   '<button class="vortex-match-mode-card vortex-mode-melee" type="button" data-vortex-mode="melee2v2" aria-label="Найти матч Резня 2 на 2">'+
-   '<img src="./assets/modes/melee-2v2.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>БЛИЖНИЙ БОЙ</small><strong>РЕЗНЯ</strong><b>2 × 2</b><em data-queue-count>0 / 4 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
+   '<span class="vmc-content"><small>БЛИЖНИЙ БОЙ</small><strong>РЕЗНЯ</strong><b>2 × 2</b><em data-queue-count>0 / 4 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
   '</button>'+
  '</div>'+
  '<div class="vortex-match-center-foot"><span class="vmc-pulse"></span><span>Очереди обновляются автоматически</span><span class="vmc-foot-sep">·</span><span>Рейтинг подбирается по ELO</span></div>';
