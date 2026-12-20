@@ -460,12 +460,12 @@ async function poll(){
  finally{pollBusy=false;}
 }
 function stop(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;}
-async function start(mode){
+async function start(mode,chatRoomId=null,lobbySlot=null){
  if(!MODES[mode]||busy)return;currentMode=mode;attemptSent=false;currentOffer=null;queueJoined=false;mapVetoMatchId=null;mapVetoLastAt=0;mapVetoState=null;mapVetoActionBusy=false;reportSubmittedMatchId=null;busy=true;
  selection.hidden=true;if(toast)toast.hidden=true;root.hidden=false;shell();
  setText($("#vl-status",root),"ПОДКЛЮЧЕНИЕ…");setText($("#vl-subtitle",root),"Создаём поисковую комнату.");
  try{
-  await api("/api/v1/matches/queue",{method:"POST",body:JSON.stringify({mode:mode,lobby_slot:MODES[mode].slot})});
+  await api("/api/v1/matches/queue",{method:"POST",body:JSON.stringify({mode:mode,lobby_slot:lobbySlot==null?MODES[mode].slot:lobbySlot,...(chatRoomId?{chat_room_id:chatRoomId}:{})})});
   queueJoined=true;
  }catch(e){
   error(e.message||"Не удалось начать поиск.");setText($("#vl-status",root),"НЕ УДАЛОСЬ НАЧАТЬ ПОИСК");
