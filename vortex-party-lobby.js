@@ -21,94 +21,23 @@ function mount(){
  selection=$(".vortex-mode-main",host);if(!selection)return;
  host.dataset.vortexHubMounted="1";
  originalModes=Array.from(selection.querySelectorAll("[data-vortex-mode]"));
- const hidden=document.createElement("div");hidden.id="vortex-original-mode-actions";hidden.hidden=true;
- originalModes.forEach(b=>hidden.appendChild(b));selection.appendChild(hidden);
  selection.classList.add("vortex-hub-root");
  render();
  refresh();loadFriends();
  setInterval(()=>{if(!document.hidden)refresh();},6000);
 }
 function render(){
- const modeCards=[
-  {mode:"4v4",name:"БОМБА",format:"4 НА 4",symbol:"✦",description:"Тактика и командная игра",theme:"bomb"},
-  {mode:"5v5",name:"БОМБА",format:"5 НА 5",symbol:"⌖",description:"Полноценный соревновательный формат",theme:"bomb"},
-  {mode:"1v1",name:"КОМПАКТ",format:"1 НА 1",symbol:"◆",description:"Дуэль один на один",theme:"compact"},
-  {mode:"melee2v2",name:"РЕЗНЯ",format:"2 НА 2",symbol:"⚔",description:"Быстрый ближний бой",theme:"melee"}
- ];
- selection.innerHTML=
-  '<div class="vmc-screen vmc-carousel-screen">'+
-   '<header class="vmc-picker-header"><div class="vmc-picker-kicker">VORTEX / MATCHMAKING</div><h2>Выбор режима</h2></header>'+
-   '<section class="vmc-carousel-stage" aria-label="Выбор игрового режима">'+
-    '<div class="vmc-ambient-orb vmc-orb-one"></div><div class="vmc-ambient-orb vmc-orb-two"></div>'+
-    '<div class="vmc-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
-    '<div class="vmc-carousel" id="vmc-carousel" aria-live="polite"></div>'+
-    '<div class="vmc-carousel-controls">'+
-     '<button class="vmc-carousel-arrow" type="button" data-vmc-prev aria-label="Предыдущий режим">‹</button>'+
-     '<button class="vmc-carousel-arrow" type="button" data-vmc-next aria-label="Следующий режим">›</button>'+
-    '</div>'+
-   '</section>'+
-   '<button class="vmc-search-button" type="button" id="vmc-search-button">ИСКАТЬ МАТЧ <span>→</span></button>'+
-  '</div><section class="vortex-party-panel" id="vortex-party-panel" aria-label="Лобби"><div class="vortex-party-loading">ЗАГРУЗКА ЛОББИ…</div></section><div class="vortex-lobby-toast" id="vortex-lobby-toast" role="status"></div>';
- const carousel=$("#vmc-carousel",selection);
- const searchButton=$("#vmc-search-button",selection);
- let selectedIndex=Math.max(0,modeCards.findIndex(x=>x.mode===selected));
- function draw(){
-  carousel.innerHTML="";
-  modeCards.forEach((item,index)=>{
-   const card=document.createElement("button");
-   const offset=(index-selectedIndex+modeCards.length)%modeCards.length;
-   const position=offset===0?"active":offset===1?"right":offset===modeCards.length-1?"left":"far";
-   card.type="button";
-   card.className="vmc-mode-card vmc-"+item.theme+" "+position;
-   card.dataset.vortexMode=item.mode;
-   card.setAttribute("aria-label",item.name+" "+item.format);
-   card.setAttribute("aria-pressed",index===selectedIndex?"true":"false");
-   card.innerHTML=
-    '<span class="vmc-mode-card-top">VORTEX / MODE</span>'+
-    '<span class="vmc-mode-symbol" aria-hidden="true">'+item.symbol+'</span>'+
-    '<span class="vmc-mode-card-copy"><strong>'+item.name+' '+item.format+'</strong><small>'+item.description+'</small></span>';
-   card.addEventListener("click",()=>{
-    if(index!==selectedIndex){selectedIndex=index;selected=item.mode;draw();}
-   });
-   carousel.appendChild(card);
-  });
-  selected=modeCards[selectedIndex].mode;
-  searchButton.dataset.mode=selected;
+ let panel=$("#vortex-party-panel",host);
+ if(!panel){
+  panel=document.createElement("section");panel.className="vortex-party-panel";panel.id="vortex-party-panel";panel.setAttribute("aria-label","Лобби");
+  selection.insertAdjacentElement("afterend",panel);
  }
- function shift(direction){
-  selectedIndex=(selectedIndex+direction+modeCards.length)%modeCards.length;
-  selected=modeCards[selectedIndex].mode;
-  draw();
- }
- $("[data-vmc-prev]",selection).addEventListener("click",()=>shift(-1));
- $("[data-vmc-next]",selection).addEventListener("click",()=>shift(1));
- searchButton.addEventListener("click",()=>{
-  if(searchButton.disabled)return;
-  searchButton.disabled=true;
-  startSearch(selected).finally(()=>{if(searchButton.isConnected)searchButton.disabled=false;});
+ panel.innerHTML='<div class="vortex-party-loading">ЗАГРУЗКА ЛОББИ…</div>';
+ panel.addEventListener("click",partyAction);
+ selection.addEventListener("click",event=>{
+  const card=event.target.closest("[data-vortex-mode]");if(card)selected=card.dataset.vortexMode;
+  const active=selection.querySelector(".vmc-mode-card.active");if(active)selected=active.dataset.vortexMode;
  });
- const partyPanel=$("#vortex-party-panel",selection);
- partyPanel.addEventListener("click",partyAction);
- let touchX=0,touchY=0,touchActive=false;
- carousel.addEventListener("touchstart",event=>{
-  if(event.touches.length!==1){touchActive=false;return;}
-  touchActive=true;touchX=event.touches[0].clientX;touchY=event.touches[0].clientY;
- },{passive:true});
- carousel.addEventListener("touchend",event=>{
-  if(!touchActive||event.changedTouches.length!==1)return;
-  touchActive=false;
-  const dx=event.changedTouches[0].clientX-touchX;
-  const dy=event.changedTouches[0].clientY-touchY;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<38)return;
-  if(Math.abs(dy)>Math.abs(dx))shift(dy<0?1:-1);
-  else shift(dx<0?1:-1);
- },{passive:true});
- carousel.addEventListener("touchcancel",()=>{touchActive=false;},{passive:true});
- const hidden=document.createElement("div");
- hidden.id="vortex-original-mode-actions";hidden.hidden=true;
- originalModes.forEach(button=>hidden.appendChild(button));
- selection.appendChild(hidden);
- draw();
 }
 
 async function startSearch(mode){
@@ -118,8 +47,8 @@ async function startSearch(mode){
   if(partyState.party.members?.length>1&&String(partyState.party.leader_id)!==String(self)){toast("Запустить поиск может лидер лобби.");return;}
   try{await api("/api/v1/social/party/mode",{method:"POST",body:JSON.stringify({mode})});}catch(e){toast(e.message);return;}
  }
- const button=originalModes.find(x=>x.dataset.vortexMode===mode);
- if(button)button.click();else toast("Не удалось открыть поиск для этого режима.");
+ if(typeof window.vortexStartMatchSearch==="function")window.vortexStartMatchSearch(mode);
+ else toast("Модуль поиска ещё загружается. Обнови страницу.");
 }
 async function refresh(){
  if(polling)return;polling=true;
@@ -128,7 +57,7 @@ async function refresh(){
   try{const open=await api("/api/v1/social/party/open");partyState.open_lobbies=Array.isArray(open.lobbies)?open.lobbies:[];}catch(_){partyState.open_lobbies=[];}
   renderParty();
  }
- catch(e){const panel=$("#vortex-party-panel",selection);if(panel)panel.innerHTML='<div class="vortex-party-error">'+esc(e.message||"Не удалось загрузить лобби.")+'</div>';}
+ catch(e){const panel=$("#vortex-party-panel",host);if(panel)panel.innerHTML='<div class="vortex-party-error">'+esc(e.message||"Не удалось загрузить лобби.")+'</div>';}
  finally{polling=false;}
 }
 async function loadFriends(){
@@ -136,7 +65,7 @@ async function loadFriends(){
  catch(_){friends=[];}
 }
 function renderParty(){
- const panel=$("#vortex-party-panel",selection);if(!panel)return;
+ const panel=$("#vortex-party-panel",host);if(!panel)return;
  const party=partyState?.party,incoming=partyState?.incoming||[],outgoing=partyState?.outgoing||[];
  if(!party){
   const openLobbies=Array.isArray(partyState?.open_lobbies)?partyState.open_lobbies:[];
@@ -163,11 +92,11 @@ function renderParty(){
  $("#vortex-party-leave",panel)?.addEventListener("click",leaveParty);
 }
 async function createParty(){
- if(busy)return;const mode=selected,meta=MODES[mode];if(!meta?.party){toast("Для дуэли лобби не требуется.");return;}
+ if(busy)return;const mode=selection.querySelector(".vmc-mode-card.active")?.dataset.vortexMode||selected,meta=MODES[mode];if(!meta?.party){toast("Для дуэли лобби не требуется.");return;}
  busy=true;
  try{
   if(partyState?.party){toast("Ты уже состоишь в лобби.");return;}
-  const visibility=$("#vortex-party-visibility",selection)?.value||"public";
+  const visibility=$("#vortex-party-visibility",host)?.value||"public";
   await api("/api/v1/social/party",{method:"POST",body:JSON.stringify({max_size:meta.party,visibility})});
   await api("/api/v1/social/party/mode",{method:"POST",body:JSON.stringify({mode})});
   await refresh();toast("Лобби создано.");
