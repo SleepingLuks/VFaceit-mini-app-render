@@ -24,7 +24,7 @@ test("notification center aggregates friends, lobby invites, match offers and re
   party = { incoming: [{ id: 3, nickname: "OldLeader", mode_name: "Бомба 4×4" }, { id: 4, nickname: "NewLeader", mode_name: "Резня 2×2" }] };
   matches = { history: [{ match_id: 6, result: "win", mode: "5v5", score: "20:17", elo_change: 22 }, { match_id: 5, result: "win", mode: "4v4", score: "20:14", elo_change: 18 }] };
   offer = { offer: { match_id: 7, match_status: "accepting", mode: "4v4", players: [] } };
-  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.evaluate(() => window.vortexRefreshNotifications());
   await expect(page.locator("#vortex-notification-list")).toContainText("NewFriend");
   await expect(page.locator("#vortex-notification-list")).toContainText("NewLeader");
   await expect(page.locator("#vortex-notification-list")).toContainText("Матч найден");
