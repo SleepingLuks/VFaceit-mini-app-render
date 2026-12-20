@@ -10,7 +10,8 @@
     "test:standalone-auth": "playwright test tests/standalone-auth-compat.spec.js",
     "test:retired-mode": "playwright test tests/profile-retired-mode.spec.js",
     "test:theme": "playwright test tests/theme-settings.spec.js",
-    "test:notifications": "playwright test tests/notification-center.spec.js"
+    "test:notifications": "playwright test tests/notification-center.spec.js",
+    "test:new-lobby": "playwright test tests/new-party-lobby.spec.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"
