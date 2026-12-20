@@ -57,8 +57,8 @@ async function get(path){
  return response.json();
 }
 function ids(list,key){return (Array.isArray(list)?list:[]).map(item=>String(item[key]));}
-async function poll(){
- if(busy||document.hidden)return;busy=true;
+async function poll(force=false){
+ if(busy||(document.hidden&&!force))return;busy=true;
  try{
   const results=await Promise.allSettled([get("/api/v1/social/friends"),get("/api/v1/social/party"),get("/api/v1/matches"),get("/api/v1/competitive/matches/offer")]);
   const friends=results[0].status==="fulfilled"?results[0].value:{incoming:[]};
@@ -95,8 +95,8 @@ async function poll(){
  finally{busy=false;}
 }
 function boot(){
- items=read(ITEMS_KEY,[]);snapshot=read(SNAP_KEY,{friends:[],parties:[],matches:[],offerId:null,offerStatus:null,initialized:false});
- build();poll();
+ items=read(ITEMS_KEY,[]);snapshot=read(SNAP_KEY,{friends:[],parties:[],matches:[],matchStates:[],offerId:null,offerStatus:null,initialized:false});
+ build();window.vortexRefreshNotifications=()=>poll(true);poll();
  interval=window.setInterval(poll,60000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll();});
 }
