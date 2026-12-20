@@ -26,7 +26,7 @@ function mountDiagnostics(){
  const style=document.createElement("style");style.id="vortex-party-debug-style";style.textContent="#vortex-party-debug-toggle{position:fixed;right:12px;bottom:82px;z-index:99999;border:1px solid #8c69d8;background:#211a38;color:#eee7ff;border-radius:10px;padding:9px 12px;font:700 11px system-ui;box-shadow:0 4px 20px #0008}#vortex-party-debug{position:fixed;z-index:100000;left:10px;right:10px;bottom:125px;max-height:55vh;background:#100e1b;border:1px solid #7954b8;border-radius:13px;padding:12px;color:#e8e1ff;box-shadow:0 8px 32px #000b}#vortex-party-debug[hidden]{display:none}#vortex-party-debug pre{white-space:pre-wrap;overflow:auto;max-height:40vh;font:11px/1.45 ui-monospace,monospace;color:#d6caff;margin:10px 0}#vortex-party-debug button{background:#30234b;color:#fff;border:1px solid #7954b8;border-radius:7px;padding:6px 9px}";
  document.head.appendChild(style);
  const toggle=document.createElement("button");toggle.id="vortex-party-debug-toggle";toggle.type="button";toggle.textContent="ТЕРМИНАЛ";
- const panel=document.createElement("section");panel.id="vortex-party-debug";panel.hidden=true;panel.innerHTML='<b>VORTEX / PARTY DIAGNOSTICS</b><button type="button" id="vortex-party-debug-clear" style="float:right">ОЧИСТИТЬ</button><pre id="vortex-party-debug-output">Ожидание действий…</pre>';
+ const panel=document.createElement("section");panel.id="vortex-party-debug";panel.hidden=true;panel.innerHTML='<b>VORTEX / ДИАГНОСТИКА ЛОББИ</b><button type="button" id="vortex-party-debug-clear" style="float:right">ОЧИСТИТЬ</button><pre id="vortex-party-debug-output">Ожидание действий…</pre>';
  toggle.addEventListener("click",()=>{panel.hidden=!panel.hidden;});
  panel.querySelector("#vortex-party-debug-clear").addEventListener("click",()=>{diagLines=[];panel.querySelector("pre").textContent="Лог очищен.";});
  document.body.append(toggle,panel);
@@ -108,9 +108,10 @@ async function loadFriends(){
 function renderParty(){
  const panel=$("#vortex-party-panel",host);if(!panel)return;
  const party=partyState?.party,incoming=partyState?.incoming||[],outgoing=partyState?.outgoing||[];
+ if(selection)selection.hidden=Boolean(party);
  if(!party){
   const openLobbies=Array.isArray(partyState?.open_lobbies)?partyState.open_lobbies:[];
-  panel.innerHTML='<div class="vortex-party-create-hero"><div class="vortex-party-create-eyebrow"><span></span> VORTEX / PARTY SYSTEM</div><div class="vortex-party-create-title">СОЗДАТЬ ЛОББИ</div><p>Выбери формат команды и собери игроков перед матчем.</p></div>'+
+  panel.innerHTML='<div class="vortex-party-create-hero"><div class="vortex-party-create-eyebrow"><span></span> VORTEX / ЛОББИ</div><div class="vortex-party-create-title">СОЗДАТЬ ЛОББИ</div><p>Выбери формат команды и собери игроков перед матчем.</p></div>'+
   '<div class="vortex-party-mode-block"><div class="vortex-party-mode-heading"><b>ВЫБЕРИ РЕЖИМ</b><small>ФОРМАТ КОМАНДЫ</small></div><div class="vortex-party-mode-grid">'+
   ['1v1','4v4','5v5','melee1v1','melee2v2'].map(mode=>{const m=MODES[mode];return '<button type="button" class="vortex-party-mode-option '+(partyCreateMode===mode?'selected':'')+'" data-party-mode="'+mode+'" aria-pressed="'+(partyCreateMode===mode?'true':'false')+'"><span class="vortex-party-mode-symbol">'+(mode==='1v1'?'⌖':mode==='4v4'?'✦':mode==='5v5'?'⌖':'⚔')+'</span><span class="vortex-party-mode-copy"><b>'+m.title.toUpperCase()+'</b><strong>'+m.format+'</strong><small>'+(mode==='1v1'?'Дуэль один на один':mode==='4v4'?'Тактика и быстрые раунды':mode==='5v5'?'Полный соревновательный состав':mode==='melee1v1'?'Ближний бой один на один':'Ближний бой 2 на 2')+'</small></span><i>✓</i></button>';}).join('')+
   '</div></div><div class="vortex-party-create-settings"><label for="vortex-party-visibility">ДОСТУП К ЛОББИ</label><select id="vortex-party-visibility"><option value="public">Открытое — любой может войти</option><option value="invite">Только по приглашению</option></select></div><button type="button" id="vortex-party-create-inline" class="vortex-party-create-submit"><span>СОЗДАТЬ ЛОББИ</span><b>→</b></button>'+
@@ -123,15 +124,14 @@ function renderParty(){
  const isLeader=Boolean(party.members?.some(m=>m.leader&&Number(m.user_id)===Number(party.leader_id)));
  const cap=Number(party.max_size)||5;
  const members=Array.isArray(party.members)?party.members:[];
- panel.innerHTML='<div class="vortex-party-head"><div><small>YOUR PARTY</small><b>ЛОББИ #'+String(party.id).padStart(4,"0")+'</b><em>'+esc(modeLabel(party.mode))+' · '+members.length+'/'+cap+'</em></div><span class="vortex-party-live"><i></i> ОЖИДАНИЕ</span></div>'+
+ panel.innerHTML='<div class="vortex-party-head"><div><small>МОЁ ЛОББИ</small><b>ЛОББИ #'+String(party.id).padStart(4,"0")+'</b><em>'+esc(modeLabel(party.mode))+' · '+members.length+'/'+cap+'</em></div><span class="vortex-party-live"><i></i> ОЖИДАНИЕ</span></div>'+
  '<div class="vortex-party-slots">'+Array.from({length:cap},(_,i)=>{const m=members[i];return m?'<div class="vortex-party-member"><span class="vortex-party-avatar">'+esc((m.nickname||"V").trim().slice(0,1).toUpperCase())+'</span><span><b>'+esc(m.nickname)+'</b><small>'+Number(m.elo||0)+' ELO'+(m.leader?' · ЛИДЕР':'')+'</small></span><i>'+ (m.leader?"★":"•") +'</i></div>':'<div class="vortex-party-slot"><span>＋</span><small>СВОБОДНЫЙ СЛОТ</small></div>';}).join("")+'</div>'+
- '<div class="vortex-party-controls">'+(isLeader?'<button type="button" class="vortex-party-invite-btn" id="vortex-party-invite-open">＋ ПРИГЛАСИТЬ ДРУЗЕЙ</button><button type="button" class="vortex-party-search-btn" id="vortex-party-search">НАЧАТЬ ПОИСК →</button>':'<div class="vortex-party-wait">ОЖИДАНИЕ ЛИДЕРА</div>')+'<button type="button" class="vortex-party-leave" id="vortex-party-leave">ПОКИНУТЬ</button></div>'+
+ '<div class="vortex-party-controls">'+(isLeader?'<button type="button" class="vortex-party-invite-btn" id="vortex-party-invite-open">＋ ПРИГЛАСИТЬ ДРУЗЕЙ</button>':'<div class="vortex-party-wait">ОЖИДАНИЕ ЛИДЕРА</div>')+'<button type="button" class="vortex-party-leave" id="vortex-party-leave">ПОКИНУТЬ</button></div>'+
  (outgoing.length?'<div class="vortex-party-outgoing">ОТПРАВЛЕНЫ ПРИГЛАШЕНИЯ: '+outgoing.map(x=>esc(x.nickname)).join(" · ")+'</div>':'')+
  (incoming.length?'<div class="vortex-party-invites"><b>ВХОДЯЩИЕ ПРИГЛАШЕНИЯ</b>'+incoming.map(i=>'<div class="vortex-party-invite"><span><strong>'+esc(i.nickname)+'</strong><small>'+esc(i.mode_name||"Лобби")+'</small></span><button type="button" data-party-accept="'+Number(i.id)+'">ПРИНЯТЬ</button></div>').join("")+'</div>':'')+
  '<div class="vortex-party-invite-picker" id="vortex-party-invite-picker" hidden><div class="vortex-party-picker-head"><b>ДРУЗЬЯ</b><button type="button" id="vortex-party-invite-close">×</button></div><div class="vortex-party-friend-list">'+(friends.length?friends.map(f=>'<div class="vortex-party-friend"><span><b>'+esc(f.nickname)+'</b><small>'+Number(f.elo||0)+' ELO · '+(f.online?"В СЕТИ":"НЕ В СЕТИ")+'</small></span><button type="button" data-party-invite="'+Number(f.user_id)+'" '+(members.some(m=>Number(m.user_id)===Number(f.user_id))?"disabled":"")+'>ПРИГЛАСИТЬ</button></div>').join(""):'<small>Добавь друзей в разделе «Сообщество».</small>')+'</div></div>';
  $("#vortex-party-invite-open",panel)?.addEventListener("click",()=>{$("#vortex-party-invite-picker",panel).hidden=false;});
  $("#vortex-party-invite-close",panel)?.addEventListener("click",()=>{$("#vortex-party-invite-picker",panel).hidden=true;});
- $("#vortex-party-search",panel)?.addEventListener("click",()=>startSearch(party.mode||"4v4"));
  $("#vortex-party-leave",panel)?.addEventListener("click",leaveParty);
 }
 async function createParty(){
