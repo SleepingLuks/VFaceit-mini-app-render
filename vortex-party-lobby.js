@@ -8,7 +8,7 @@ const MODES={
  "melee2v2":{title:"Резня",format:"2 × 2",kind:"БЛИЖНИЙ БОЙ",size:4,party:2}
 };
 const $=(s,r=document)=>r.querySelector(s);
-let host,selection,originalModes=[],selected="4v4",partyCreateMode="4v4",partyState=null,friends=[],busy=false,polling=false,toastTimer=null;
+let host,selection,originalModes=[],selected="4v4",partyCreateMode="4v4",partyState=null,friends=[],busy=false,refreshPromise=null,toastTimer=null;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function api(path,options={}){
  const base=API();if(!base)return Promise.reject(new Error("API не настроен"));
@@ -58,14 +58,22 @@ async function startSearch(mode){
  else toast("Модуль поиска ещё загружается. Обнови страницу.");
 }
 async function refresh(force=false){
- if(polling&&!force)return;polling=true;
- try{
-  partyState=await api("/api/v1/social/party");
-  try{const open=await api("/api/v1/social/party/open");partyState.open_lobbies=Array.isArray(open.lobbies)?open.lobbies:[];}catch(_){partyState.open_lobbies=[];}
-  renderParty();
- }
- catch(e){const panel=$("#vortex-party-panel",host);if(panel)panel.innerHTML='<div class="vortex-party-error">'+esc(e.message||"Не удалось загрузить лобби.")+'</div>';}
- finally{polling=false;}
+ if(refreshPromise){if(!force)return refreshPromise;try{await refreshPromise;}catch(_){}}
+ refreshPromise=(async()=>{
+  try{
+   const state=await api("/api/v1/social/party");
+   let openLobbies=[];
+   try{const open=await api("/api/v1/social/party/open");openLobbies=Array.isArray(open.lobbies)?open.lobbies:[];}catch(_){}
+   partyState={...state,open_lobbies:openLobbies};
+   renderParty();
+   return partyState;
+  }catch(e){
+   const panel=$("#vortex-party-panel",host);
+   if(panel)panel.innerHTML='<div class="vortex-party-error">'+esc(e.message||"Не удалось загрузить лобби.")+'</div>';
+   throw e;
+  }
+ })();
+ try{return await refreshPromise;}finally{refreshPromise=null;}
 }
 async function loadFriends(){
  try{const data=await api("/api/v1/social/friends");friends=Array.isArray(data.friends)?data.friends:[];renderParty();}
