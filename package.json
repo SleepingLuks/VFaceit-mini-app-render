@@ -8,7 +8,8 @@
     "test:navigation": "playwright test tests/navigation-layout.spec.js",
     "test:ui": "playwright test",
     "test:standalone-auth": "playwright test tests/standalone-auth-compat.spec.js",
-    "test:retired-mode": "playwright test tests/profile-retired-mode.spec.js"
+    "test:retired-mode": "playwright test tests/profile-retired-mode.spec.js",
+    "test:theme": "playwright test tests/theme-settings.spec.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"
