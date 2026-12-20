@@ -60,6 +60,9 @@ test("shows only the four approved competitive modes and submits the selected mo
 
   const modes = page.locator("#view-lobby [data-vortex-mode]");
   await expect(modes).toHaveCount(4);
+  await expect(page.locator("#view-lobby .vortex-match-mode-card img")).toHaveCount(0);
+  await expect(page.locator("#view-lobby .vortex-match-mode-card .vmc-art")).toHaveCount(4);
+  await expect(page.locator('#view-lobby [data-vortex-mode="4v4"] .vmc-art b')).toHaveText("04");
   await expect(page.locator('#view-lobby [data-vortex-mode="melee1v1"]')).toHaveCount(0);
 
   await page.locator('#view-lobby [data-vortex-mode="melee2v2"]').click();
