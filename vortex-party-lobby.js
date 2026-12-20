@@ -11,9 +11,31 @@ const MODES={
 const $=(s,r=document)=>r.querySelector(s);
 let host,selection,originalModes=[],selected="4v4",partyCreateMode="4v4",partyState=null,friends=[],busy=false,refreshPromise=null,toastTimer=null;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let diagCapture=false,diagLines=[];
+function diag(message,details={}){
+ const line=new Date().toLocaleTimeString()+" | "+message+(Object.keys(details).length?" | "+JSON.stringify(details):"");
+ diagLines.push(line);if(diagLines.length>40)diagLines.shift();
+ const output=document.getElementById("vortex-party-debug-output");if(output)output.textContent=diagLines.join("\\n");
+ console.info("[VORTEX PARTY]",line);
+ const base=API();if(base&&diagCapture){
+  fetch(base+"/api/v1/social/party/diagnostics",{method:"POST",credentials:"include",keepalive:true,headers:{"Content-Type":"application/json","X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""},body:JSON.stringify({message:line.slice(0,1000)})}).catch(()=>{});
+ }
+}
+function mountDiagnostics(){
+ if(document.getElementById("vortex-party-debug-toggle"))return;
+ const style=document.createElement("style");style.id="vortex-party-debug-style";style.textContent="#vortex-party-debug-toggle{position:fixed;right:12px;bottom:82px;z-index:99999;border:1px solid #8c69d8;background:#211a38;color:#eee7ff;border-radius:10px;padding:9px 12px;font:700 11px system-ui;box-shadow:0 4px 20px #0008}#vortex-party-debug{position:fixed;z-index:100000;left:10px;right:10px;bottom:125px;max-height:55vh;background:#100e1b;border:1px solid #7954b8;border-radius:13px;padding:12px;color:#e8e1ff;box-shadow:0 8px 32px #000b}#vortex-party-debug[hidden]{display:none}#vortex-party-debug pre{white-space:pre-wrap;overflow:auto;max-height:40vh;font:11px/1.45 ui-monospace,monospace;color:#d6caff;margin:10px 0}#vortex-party-debug button{background:#30234b;color:#fff;border:1px solid #7954b8;border-radius:7px;padding:6px 9px}";
+ document.head.appendChild(style);
+ const toggle=document.createElement("button");toggle.id="vortex-party-debug-toggle";toggle.type="button";toggle.textContent="ТЕРМИНАЛ";
+ const panel=document.createElement("section");panel.id="vortex-party-debug";panel.hidden=true;panel.innerHTML='<b>VORTEX / PARTY DIAGNOSTICS</b><button type="button" id="vortex-party-debug-clear" style="float:right">ОЧИСТИТЬ</button><pre id="vortex-party-debug-output">Ожидание действий…</pre>';
+ toggle.addEventListener("click",()=>{panel.hidden=!panel.hidden;});
+ panel.querySelector("#vortex-party-debug-clear").addEventListener("click",()=>{diagLines=[];panel.querySelector("pre").textContent="Лог очищен.";});
+ document.body.append(toggle,panel);
+ window.addEventListener("error",e=>diag("JS ERROR",{message:e.message,source:e.filename,line:e.lineno}));
+ window.addEventListener("unhandledrejection",e=>diag("PROMISE ERROR",{message:String(e.reason?.message||e.reason)}));
+}
 function api(path,options={}){
  const base=API();if(!base)return Promise.reject(new Error("API не настроен"));
- return fetch(base+path,{...options,credentials:"include",cache:"no-store",headers:{"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||"",...(options.body?{"Content-Type":"application/json"}:{})}}).then(async r=>{let d={};try{d=await r.json()}catch(_){}if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"Ошибка сервера ("+r.status+")");return d;});
+ return fetch(base+path,{...options,credentials:"include",cache:"no-store",headers:{"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||"",...(options.body?{"Content-Type":"application/json"}:{})}}).then(async r=>{let d={};try{d=await r.json()}catch(_){}if(diagCapture&&path.includes("/party"))diag("API "+(options.method||"GET")+" "+path,{status:r.status,response:d});if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"Ошибка сервера ("+r.status+")");return d;});
 }
 function toast(message){const n=$("#vortex-lobby-toast",host);if(!n)return;n.textContent=message;n.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove("show"),2400);}
 function modeLabel(mode){return MODES[mode]?.format||mode||"Режим не выбран";}
@@ -21,6 +43,7 @@ function mount(){
  host=$("#view-lobby");if(!host||host.dataset.vortexHubMounted)return;
  selection=$(".vortex-mode-main",host);if(!selection)return;
  host.dataset.vortexHubMounted="1";
+ mountDiagnostics();
  originalModes=Array.from(selection.querySelectorAll("[data-vortex-mode]"));
  selection.classList.add("vortex-hub-root");
  render();
@@ -112,16 +135,21 @@ function renderParty(){
  $("#vortex-party-leave",panel)?.addEventListener("click",leaveParty);
 }
 async function createParty(){
- if(busy)return;const button=$("#vortex-party-create-inline",host);const mode=partyCreateMode,meta=MODES[mode];if(!meta?.party){toast("Для дуэли лобби не требуется.");return;}
+ if(busy)return;diagCapture=true;diag("CREATE CLICK",{mode:partyCreateMode,visibility:$("#vortex-party-visibility",host)?.value||"public"});const button=$("#vortex-party-create-inline",host);const mode=partyCreateMode,meta=MODES[mode];if(!meta?.party){toast("Для дуэли лобби не требуется.");return;}
  busy=true;if(button){button.disabled=true;button.textContent="СОЗДАЁМ…";}
  try{
   if(partyState?.party){toast("Ты уже состоишь в лобби.");return;}
   const visibility=$("#vortex-party-visibility",host)?.value||"public";
-  await api("/api/v1/social/party",{method:"POST",body:JSON.stringify({max_size:meta.party,visibility})});
-  await api("/api/v1/social/party/mode",{method:"POST",body:JSON.stringify({mode})});
-  await refresh(true);if(!partyState?.party)throw new Error("Сервер создал запрос, но лобби не появилось в ответе. Обнови экран и попробуй ещё раз.");toast("Лобби создано.");
- }catch(e){toast(e.message||"Не удалось создать лобби.");}
- finally{busy=false;const currentButton=$("#vortex-party-create-inline",host);if(currentButton){currentButton.disabled=false;currentButton.textContent="СОЗДАТЬ ЛОББИ";}}
+  const created=await api("/api/v1/social/party",{method:"POST",body:JSON.stringify({max_size:meta.party,visibility})});
+  diag("PARTY CREATED RESPONSE",{ok:created.ok,id:created.id,max_size:meta.party,mode});
+  const modeResult=await api("/api/v1/social/party/mode",{method:"POST",body:JSON.stringify({mode})});
+  diag("MODE SET RESPONSE",modeResult);
+  await refresh(true);
+  diag("STATE AFTER REFRESH",{hasParty:!!partyState?.party,partyId:partyState?.party?.id||null,mode:partyState?.party?.mode||null,members:partyState?.party?.members?.length||0});
+  if(!partyState?.party)throw new Error("Сервер принял создание, но GET /party вернул party=null. Диагностика записана.");
+  toast("Лобби создано.");
+ }catch(e){diag("CREATE FAILED",{message:e.message,stack:e.stack});toast(e.message||"Не удалось создать лобби.");}
+ finally{diagCapture=false;busy=false;const currentButton=$("#vortex-party-create-inline",host);if(currentButton){currentButton.disabled=false;currentButton.textContent="СОЗДАТЬ ЛОББИ";}}
 }
 async function leaveParty(){
  if(!confirm("Покинуть лобби?"))return;
