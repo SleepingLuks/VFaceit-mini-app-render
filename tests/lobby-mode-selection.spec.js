@@ -58,14 +58,11 @@ test("shows only the four approved competitive modes and submits the selected mo
 
   await page.addScriptTag({ path: "vortex-match-flow.js" });
 
-  await page.locator("#vortex-open-mode-picker").click();
-  const modes = page.locator("#vortex-mode-screen [data-vortex-mode]");
+  const modes = page.locator("#view-lobby [data-vortex-mode]");
   await expect(modes).toHaveCount(4);
-  await expect(page.locator('#vortex-mode-screen [data-vortex-mode="melee1v1"]')).toHaveCount(0);
+  await expect(page.locator('#view-lobby [data-vortex-mode="melee1v1"]')).toHaveCount(0);
 
-  await page.locator('#vortex-mode-screen [data-vortex-mode="melee2v2"]').click();
-  await expect(page.locator("#vortex-start-search")).toBeEnabled();
-  await page.locator("#vortex-start-search").click();
+  await page.locator('#view-lobby [data-vortex-mode="melee2v2"]').click();
 
   await expect.poll(() => joinedMode).toBe("melee2v2");
   await expect(page.locator("#vl-status")).toHaveText("ПОИСК ИГРОКОВ");
@@ -143,9 +140,8 @@ test("does not poll match report status on every three-second lobby refresh", as
   });
 
   await page.addScriptTag({ path: "vortex-match-flow.js" });
-  await page.locator("#vortex-open-mode-picker").click();
-  await page.locator('#vortex-mode-screen [data-vortex-mode="4v4"]').click();
-  await page.locator("#vortex-start-search").click();
+
+  await page.locator('#view-lobby [data-vortex-mode="4v4"]').click();
 
   await expect.poll(() => reportStatusCalls).toBe(1);
   await expect(page.locator(".vl-ct header b")).toHaveText("КТ");
@@ -188,9 +184,9 @@ test("returns to mode selection when the matchmaking queue ends", async ({ page 
   }));
 
   await page.addScriptTag({ path: "vortex-match-flow.js" });
-  await page.locator("#vortex-open-mode-picker").click();
-  await page.locator('#vortex-mode-screen [data-vortex-mode="1v1"]').click();
-  await page.locator("#vortex-start-search").click();
+
+  await page.locator('#view-lobby [data-vortex-mode="1v1"]').click();
+
   await expect(page.locator("#vl-status")).toHaveText("ПОИСК ИГРОКОВ");
 
   queueActive = false;
@@ -198,8 +194,8 @@ test("returns to mode selection when the matchmaking queue ends", async ({ page 
   const back = page.locator("[data-vl-cancel]");
   await expect(back).toBeEnabled();
   await back.click();
-  await expect(page.locator("#vortex-open-mode-picker")).toBeVisible();
-  await expect(page.locator("#vortex-start-search")).toBeEnabled();
+  await expect(page.locator('#view-lobby [data-vortex-mode="1v1"]')).toBeVisible();
+
 });
 
 
@@ -278,9 +274,8 @@ test("only the active captain can ban a map in the FACEIT lobby", async ({ page 
   });
 
   await page.addScriptTag({ path: "vortex-match-flow.js" });
-  await page.locator("#vortex-open-mode-picker").click();
-  await page.locator('#vortex-mode-screen [data-vortex-mode="4v4"]').click();
-  await page.locator("#vortex-start-search").click();
+
+  await page.locator('#view-lobby [data-vortex-mode="4v4"]').click();
 
   await expect(page.locator("#vl-veto-card")).toBeVisible();
   await expect(page.locator("#vl-veto-status")).toHaveText("ВАШ ХОД");
@@ -348,9 +343,9 @@ test("submits both match screenshots and keeps the receipt visible", async ({ pa
   });
 
   await page.addScriptTag({ path: "vortex-match-flow.js" });
-  await page.locator("#vortex-open-mode-picker").click();
-  await page.locator('#vortex-mode-screen [data-vortex-mode="1v1"]').click();
-  await page.locator("#vortex-start-search").click();
+
+  await page.locator('#view-lobby [data-vortex-mode="1v1"]').click();
+
   await expect(page.locator("#vl-report-card")).toBeVisible();
 
   await page.locator("#vl-report-file").setInputFiles([
@@ -572,9 +567,9 @@ test("shows the selected map and room password after the final captain ban", asy
   });
 
   await page.addScriptTag({ path: "vortex-match-flow.js" });
-  await page.locator("#vortex-open-mode-picker").click();
-  await page.locator('#vortex-mode-screen [data-vortex-mode="4v4"]').click();
-  await page.locator("#vortex-start-search").click();
+
+  await page.locator('#view-lobby [data-vortex-mode="4v4"]').click();
+
   await expect(page.locator("#vl-veto-status")).toHaveText("ВАШ ХОД");
   await page.locator('[data-veto-map-index="1"]').click();
   await expect(page.locator("#vl-veto-status")).toHaveText("КАРТА ВЫБРАНА");
