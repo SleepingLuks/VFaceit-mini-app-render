@@ -148,3 +148,17 @@
 #view-lobby .vmc-search-button:disabled{opacity:.6}
 @media(max-width:390px){#view-lobby .vmc-carousel-stage{min-height:420px;border-radius:21px}#view-lobby .vmc-carousel{height:290px}#view-lobby .vmc-mode-card{width:78%;height:235px;padding:17px}#view-lobby .vmc-mode-symbol{font-size:65px}#view-lobby .vmc-mode-card-copy strong{font-size:20px}#view-lobby .vmc-mode-card-copy small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#view-lobby .vmc-carousel-stage:before,#view-lobby .vmc-ambient-orb,#view-lobby .vmc-particles i{animation:none!important}#view-lobby .vmc-mode-card,#view-lobby .vmc-carousel-arrow,#view-lobby .vmc-search-button{transition:none!important}}
+
+
+/* One-finger vertical/horizontal mode browsing and restored party lobby panel */
+#view-lobby .vmc-carousel{touch-action:none;-webkit-user-select:none;user-select:none}
+#view-lobby .vmc-mode-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#view-lobby .vortex-party-panel{margin-top:16px}
+#view-lobby .vortex-party-panel:empty{display:none}
+#view-lobby .vortex-party-panel .vortex-party-create-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 13px 13px}
+#view-lobby .vortex-party-panel .vortex-party-create-row label{width:100%;color:#a69bb9;font-size:8px;font-weight:900;letter-spacing:1px}
+#view-lobby .vortex-party-panel .vortex-party-create-row select{flex:1;min-width:0;min-height:38px;padding:0 10px;border:1px solid rgba(177,145,235,.22);border-radius:9px;background:#211a31;color:#eee8fb;font-size:10px}
+#view-lobby .vortex-party-panel .vortex-party-create-row button{min-height:38px;padding:0 12px;border:1px solid rgba(177,145,235,.4);border-radius:9px;background:linear-gradient(135deg,#7953b5,#4b3278);color:#fff;font-size:8px;font-weight:950;letter-spacing:.5px}
+#view-lobby .vortex-party-panel .vortex-party-open-card{gap:8px}
+#view-lobby .vortex-party-panel .vortex-party-open-card button{white-space:nowrap}
+@media(max-width:390px){#view-lobby .vortex-party-panel{margin-top:13px}#view-lobby .vortex-party-panel .vortex-party-create-row{gap:7px}#view-lobby .vortex-party-panel .vortex-party-create-row button{padding:0 9px}}
