@@ -384,14 +384,15 @@ main#wrap.wrap>.view{min-height:0!important;overflow:visible!important;touch-act
     scheduled=true;
     requestAnimationFrame(function(){scheduled=false;syncWaitingRoomActions();});
   }
-  document.addEventListener("DOMContentLoaded",function(){
+  function init(){
     syncWaitingRoomActions();
     var observer=new MutationObserver(schedule);
     observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class"]});
     setTimeout(syncWaitingRoomActions,250);
     setTimeout(syncWaitingRoomActions,1000);
-  },{once:true});
-  if(document.readyState!=="loading")schedule();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
+  else init();
 })();
 </script>
 
