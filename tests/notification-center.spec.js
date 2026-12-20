@@ -5,7 +5,7 @@ test("notification center aggregates friends, lobby invites, match offers and re
   const html = '<meta name="theme-color" content="#15131f"><header><button class="status">ONLINE</button></header><main></main>';
   await page.route("https://vortex.test/**", route => route.fulfill({ contentType: "text/html", body: html }));
   await page.goto("https://vortex.test");
-  await page.evaluate(() => { window.FACEIT_API_BASE = "https://api.test"; window.Telegram = { WebApp: { initData: "test" } }; });
+  await page.evaluate(() => { window.FACEIT_API_BASE = "https://api.test"; window.Telegram = { WebApp: { initData: "test" } }; Object.defineProperty(document, "hidden", { configurable: true, get: () => false }); });
   let friends = { incoming: [{ id: 1, nickname: "OldFriend" }] };
   let party = { incoming: [{ id: 3, nickname: "OldLeader", mode_name: "Бомба 4×4" }] };
   let matches = { history: [{ match_id: 5, result: "awaiting_review", mode: "4v4", score: "20:14", elo_change: null }] };
