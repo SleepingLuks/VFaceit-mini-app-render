@@ -143,7 +143,7 @@ function renderModeSelection(){
   if(!gesture||event.pointerId!==gesture.id)return;
   const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;gesture=null;
   if(Math.max(Math.abs(dx),Math.abs(dy))<34)return;
-  if(Math.abs(dy)>Math.abs(dx))shift(dy<0?1:-1);else shift(dx<0?1:-1);
+  if(Math.abs(dx)>Math.abs(dy))shift(dx<0?1:-1);
  },{passive:true});
  stage.addEventListener("pointercancel",()=>{gesture=null;},{passive:true});
  draw();
