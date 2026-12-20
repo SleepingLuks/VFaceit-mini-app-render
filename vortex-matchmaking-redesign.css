@@ -15,7 +15,7 @@
 #view-lobby .vortex-match-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 #view-lobby .vortex-match-mode-card{
  position:relative!important;display:grid!important;grid-template-columns:48px minmax(0,1fr) 16px!important;
- grid-template-rows:auto auto auto!important;grid-template-areas:"symbol meta arrow" "symbol name arrow" "symbol detail arrow"!important;
+ grid-template-rows:auto auto auto auto!important;grid-template-areas:"symbol meta arrow" "symbol name arrow" "symbol mode arrow" "symbol count arrow"!important;
  align-items:center!important;justify-items:start!important;gap:4px 11px!important;
  width:100%!important;min-width:0!important;min-height:118px!important;padding:15px 13px!important;
  border:1px solid rgba(181,149,236,.19)!important;border-radius:19px!important;
@@ -31,13 +31,14 @@
 #view-lobby .vortex-match-mode-card img,#view-lobby .vortex-match-mode-card .vmc-shade{display:none!important}
 #view-lobby .vortex-match-mode-card:before{content:"";grid-area:symbol;display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(192,160,247,.25);border-radius:14px;background:linear-gradient(145deg,rgba(160,121,224,.25),rgba(78,55,121,.18));color:#dfc9ff;font-size:12px;font-weight:950;letter-spacing:-.04em;box-shadow:inset 0 1px rgba(255,255,255,.09)}
 #view-lobby .vortex-mode-compact:before{content:"1v1"}
-#view-lobby .vortex-mode-bomb:before{content:"B"}
+#view-lobby .vortex-mode-bomb:before{content:"4v4"}
+#view-lobby .vortex-match-mode-card:nth-child(3):before{content:"5v5"}
 #view-lobby .vortex-mode-melee:before{content:"✦";font-size:22px}
 #view-lobby .vortex-match-mode-card .vmc-content{display:contents!important}
 #view-lobby .vortex-match-mode-card .vmc-content small{grid-area:meta!important;display:block!important;margin:0!important;color:#ad9bc8!important;font-size:8px!important;font-weight:850!important;letter-spacing:.14em!important;line-height:1.2!important}
 #view-lobby .vortex-match-mode-card .vmc-content strong{grid-area:name!important;display:block!important;margin:0!important;color:#f5efff!important;font-size:13px!important;font-weight:950!important;letter-spacing:.07em!important;line-height:1.15!important}
-#view-lobby .vortex-match-mode-card .vmc-content b{grid-area:detail!important;display:block!important;margin:0!important;color:#d2b9f8!important;font-size:10px!important;font-weight:850!important;letter-spacing:.08em!important}
-#view-lobby .vortex-match-mode-card .vmc-content em{grid-area:detail!important;display:block!important;margin-top:17px!important;color:#a99cbd!important;font-size:8px!important;font-style:normal!important;font-weight:650!important;letter-spacing:.02em!important;line-height:1.2!important}
+#view-lobby .vortex-match-mode-card .vmc-content b{grid-area:mode!important;display:block!important;margin:0!important;color:#d2b9f8!important;font-size:10px!important;font-weight:850!important;letter-spacing:.08em!important}
+#view-lobby .vortex-match-mode-card .vmc-content em{grid-area:count!important;display:block!important;margin-top:0!important;color:#a99cbd!important;font-size:8px!important;font-style:normal!important;font-weight:650!important;letter-spacing:.02em!important;line-height:1.2!important}
 #view-lobby .vortex-match-mode-card .vmc-arrow{grid-area:arrow!important;align-self:start!important;justify-self:end!important;color:#bba0e9!important;font-size:15px!important;opacity:.8}
 #view-lobby .vortex-match-mode-card:after{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:radial-gradient(circle at 0 0,rgba(175,136,239,.2),transparent 62%);transition:opacity .22s ease}
 #view-lobby .vortex-match-mode-card:active{transform:scale(.975)!important}
@@ -101,7 +102,7 @@
  #view-lobby .vortex-mode-main,#view-lobby .vortex-live-room{padding:10px!important}
  #view-lobby .vortex-match-center-head{padding:16px 14px;border-radius:18px}
  #view-lobby .vortex-match-mode-grid{gap:8px}
- #view-lobby .vortex-match-mode-card{grid-template-columns:37px minmax(0,1fr) 12px!important;min-height:108px!important;padding:11px 9px!important;gap:4px 8px!important;border-radius:15px!important}
+ #view-lobby .vortex-match-mode-card{grid-template-columns:37px minmax(0,1fr) 12px!important;min-height:116px!important;padding:11px 9px!important;gap:4px 8px!important;border-radius:15px!important}
  #view-lobby .vortex-match-mode-card:before{width:36px;height:36px;border-radius:11px}
  #view-lobby .vortex-match-mode-card .vmc-content strong{font-size:11px!important}
  #view-lobby .vortex-match-mode-card .vmc-content small{font-size:7px!important}
