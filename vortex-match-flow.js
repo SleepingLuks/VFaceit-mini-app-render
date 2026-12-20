@@ -12,7 +12,7 @@ function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
 function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
 async function api(path,options={}){
  if(!base())throw new Error("Не настроено подключение к серверу VORTEX.");
- const response=await fetch(base()+path,{...options,headers:{...headers(Boolean(options.body)),...(options.headers||{})},cache:"no-store"});
+ const response=await fetch(base()+path,{...options,credentials:"include",headers:{...headers(Boolean(options.body)),...(options.headers||{})},cache:"no-store"});
  let data={};try{data=await response.json();}catch(_){}
  if(!response.ok){const d=data.detail||data.message||("Ошибка сервера ("+response.status+")");throw new Error(typeof d==="string"?d:JSON.stringify(d));}
  return data;
@@ -31,7 +31,6 @@ function init(){
  resume();
 }
 async function resume(){
- if(!window.Telegram?.WebApp?.initData)return;
  try{
   const results=await Promise.all([api("/api/v1/matches"),api("/api/v1/competitive/matches/offer")]);
   const q=results[0]?.queue,o=results[1]?.offer;
@@ -94,7 +93,6 @@ function renderModeSelection(){
  });
 }
 function refreshModeCounts(){
- if(!window.Telegram?.WebApp?.initData)return;
  api("/api/v1/matches").then(data=>{
   const lobbies=Array.isArray(data?.lobbies)?data.lobbies:[];
   const getCount=item=>{const value=item?.players_count??item?.player_count??item?.players??item?.count??0;return Array.isArray(value)?value.length:(Number(value)||0);};
@@ -245,7 +243,6 @@ async function start(mode){
  selection.hidden=true;if(toast)toast.hidden=true;root.hidden=false;shell();
  setText($("#vl-status",root),"ПОДКЛЮЧЕНИЕ…");setText($("#vl-subtitle",root),"Создаём поисковую комнату.");
  try{
-  if(!window.Telegram?.WebApp?.initData)throw new Error("Открой VORTEX через Telegram, чтобы войти в настоящий поиск матчей.");
   await api("/api/v1/matches/queue",{method:"POST",body:JSON.stringify({mode:mode,lobby_slot:MODES[mode].slot})});
   queueJoined=true;
  }catch(e){
