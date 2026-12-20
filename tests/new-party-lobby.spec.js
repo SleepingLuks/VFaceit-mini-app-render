@@ -1,0 +1,50 @@
+const { test, expect } = require("@playwright/test");
+
+const html = '<meta name="theme-color" content="#15131f"><main id="view-lobby"><section class="vortex-mode-main"><button data-vortex-mode="1v1">duel</button><button data-vortex-mode="4v4">bomb4</button><button data-vortex-mode="5v5">bomb5</button><button data-vortex-mode="melee2v2">melee</button></section></main>';
+
+async function openHub(page) {
+  await page.route("https://vortex.test/**", route => route.fulfill({ contentType: "text/html", body: html }));
+  await page.goto("https://vortex.test");
+  await page.evaluate(() => { window.FACEIT_API_BASE = "https://api.test"; window.Telegram = { WebApp: { initData: "test", initDataUnsafe: { user: { id: 10 } } } }; });
+  await page.route("https://api.test/api/v1/social/party", route => route.fulfill({ json: { party: null, incoming: [], outgoing: [] } }));
+  await page.route("https://api.test/api/v1/social/friends", route => route.fulfill({ json: { friends: [{ user_id: 20, nickname: "FriendOne", elo: 1200, online: true }] } }));
+  await page.addStyleTag({ path: "vortex-party-lobby.css" });
+  await page.addScriptTag({ path: "vortex-party-lobby.js" });
+  await expect(page.locator(".vortex-hub")).toBeVisible();
+}
+
+test("new lobby creates a real party and shows its members", async ({ page }) => {
+  await openHub(page);
+  await page.locator("#vortex-hub-create").click();
+  await expect.poll(() => page.evaluate(() => window.__partyCalls || [])).toContainEqual({ path: "/api/v1/social/party", body: { max_size: 4 } });
+  await expect(page.locator("#vortex-party-panel")).toContainText("LOBBY #0042");
+  await expect(page.locator("#vortex-party-panel")).toContainText("Overdosee");
+  await expect(page.locator("#vortex-party-panel")).toContainText("1200 ELO");
+});
+
+test("party invite picker uses the existing friends and invite APIs", async ({ page }) => {
+  await openHub(page);
+  let party = null;
+  await page.unroute("https://api.test/api/v1/social/party");
+  await page.route("https://api.test/api/v1/social/party", route => route.fulfill({ json: { party: party, incoming: [], outgoing: [] } }));
+  await page.route("https://api.test/api/v1/social/party", route => route.fulfill({ json: { party: { id: 42, leader_id: 10, mode: "4v4", max_size: 4, members: [{ user_id: 10, nickname: "Overdosee", elo: 1248, leader: true }] }, incoming: [], outgoing: [] } }));
+  await page.locator("#vortex-party-panel").getByRole("button", { name: /СОЗДАТЬ/ }).click();
+  await page.locator("#vortex-party-invite-open").click();
+  await expect(page.locator(".vortex-party-friend-list")).toContainText("FriendOne");
+  await page.locator("[data-party-invite=\"20\"]").click();
+  await expect(page.locator("#vortex-lobby-toast")).toContainText("Приглашение отправлено");
+});
+
+test("incoming lobby invitations can be accepted", async ({ page }) => {
+  await page.route("https://vortex.test/**", route => route.fulfill({ contentType: "text/html", body: html }));
+  await page.goto("https://vortex.test");
+  await page.evaluate(() => { window.FACEIT_API_BASE = "https://api.test"; window.Telegram = { WebApp: { initData: "test", initDataUnsafe: { user: { id: 10 } } } }; });
+  await page.route("https://api.test/api/v1/social/party", route => route.fulfill({ json: { party: null, incoming: [{ id: 9, nickname: "Captain", mode_name: "4×4 BOMB", members: 2, max_size: 4 }], outgoing: [] } }));
+  await page.route("https://api.test/api/v1/social/friends", route => route.fulfill({ json: { friends: [] } }));
+  await page.route("https://api.test/api/v1/social/party/invites/9/accept", route => route.fulfill({ json: { ok: true } }));
+  await page.addStyleTag({ path: "vortex-party-lobby.css" });
+  await page.addScriptTag({ path: "vortex-party-lobby.js" });
+  await expect(page.locator("#vortex-party-panel")).toContainText("Captain");
+  await page.locator("[data-party-accept=\"9\"]").click();
+  await expect(page.locator("#vortex-lobby-toast")).toContainText("Ты присоединился");
+});
