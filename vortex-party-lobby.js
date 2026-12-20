@@ -15,7 +15,7 @@ let diagCapture=false,diagLines=[];
 function diag(message,details={}){
  const line=new Date().toLocaleTimeString()+" | "+message+(Object.keys(details).length?" | "+JSON.stringify(details):"");
  diagLines.push(line);if(diagLines.length>40)diagLines.shift();
- const output=document.getElementById("vortex-party-debug-output");if(output)output.textContent=diagLines.join("\\n");
+ const output=document.getElementById("vortex-party-debug-output");if(output)output.textContent=diagLines.join("\n");
  console.info("[VORTEX PARTY]",line);
  const base=API();if(base&&diagCapture){
   fetch(base+"/api/v1/social/party/diagnostics",{method:"POST",credentials:"include",keepalive:true,headers:{"Content-Type":"application/json","X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""},body:JSON.stringify({message:line.slice(0,1000)})}).catch(()=>{});
