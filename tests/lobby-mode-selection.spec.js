@@ -577,3 +577,33 @@ test("shows the selected map and room password after the final captain ban", asy
   await expect(page.locator("#vl-room-card")).toBeVisible();
   await expect(page.locator("#vl-room-password")).toHaveText("VX45");
 });
+
+
+test("starts the selected queue for a standalone browser session without Telegram", async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 820 });
+  await page.setContent('<main id="view-lobby"></main>');
+  await page.evaluate(() => {
+    window.FACEIT_API_BASE = "https://api.test";
+  });
+
+  let joinedMode = null;
+  await page.route("https://api.test/api/v1/matches", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ lobbies: [] })
+  }));
+  await page.route("https://api.test/api/v1/matches/queue", async route => {
+    joinedMode = route.request().postDataJSON().mode;
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+  await page.route("https://api.test/api/v1/competitive/matches/offer", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ offer: null })
+  }));
+
+  await page.addScriptTag({ path: "vortex-match-flow.js" });
+  await page.locator('#view-lobby [data-vortex-mode="1v1"]').click();
+  await expect.poll(() => joinedMode).toBe("1v1");
+  await expect(page.locator("#vl-status")).toHaveText("ПОИСК ИГРОКОВ");
+});
