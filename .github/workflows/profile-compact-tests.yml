@@ -22,3 +22,4 @@ jobs:
       - run: npm run test:standalone-auth
       - run: npm run test:theme
       - run: npm run test:notifications
+      - run: npm run test:new-lobby
