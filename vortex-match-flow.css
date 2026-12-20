@@ -328,3 +328,33 @@
 .vl-teams.is-searching{grid-template-columns:1fr}
 .vl-teams.is-searching .vl-team{min-width:0}
 .vl-teams.is-searching .vl-player-list{grid-template-columns:1fr}
+
+
+/* VORTEX MATCH CENTER — one-tap mode selection */
+#view-lobby .vortex-match-center-head{max-width:720px;margin:4px auto 20px}
+#view-lobby .vortex-match-center-kicker{display:flex;align-items:center;gap:8px;color:#b69be9;font-size:9px;font-weight:900;letter-spacing:.2em}
+#view-lobby .vortex-match-center-kicker span,.vmc-pulse{width:7px;height:7px;flex:none;border-radius:50%;background:#9b78e8;box-shadow:0 0 11px rgba(155,120,232,.8)}
+#view-lobby .vortex-match-center-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px}
+#view-lobby .vortex-match-center-title-row h2{margin:0;color:#f5f0ff;font-size:clamp(27px,7vw,36px);font-weight:950;letter-spacing:-.04em}
+#view-lobby .vortex-match-center-title-row p{margin:5px 0 0;color:#a69bb8;font-size:12px}
+#view-lobby .vortex-match-center-mark{display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(177,145,235,.3);border-radius:14px;background:linear-gradient(145deg,rgba(120,83,174,.25),rgba(44,34,69,.45));color:#d8c4ff;font-size:14px;font-weight:950;letter-spacing:-.05em;box-shadow:inset 0 1px rgba(255,255,255,.08)}
+#view-lobby .vortex-match-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;max-width:720px;margin:0 auto}
+#view-lobby .vortex-match-mode-card{position:relative;display:block;isolation:isolate;overflow:hidden;width:100%;min-width:0;aspect-ratio:1.14/1;padding:0;border:1px solid rgba(179,153,224,.24);border-radius:16px;background:linear-gradient(145deg,#30264a,#1d192d);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(8,5,20,.2);transition:transform .16s,border-color .16s,box-shadow .16s}
+#view-lobby .vortex-match-mode-card img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;display:block;object-fit:cover;transition:transform .25s}
+#view-lobby .vortex-match-mode-card .vmc-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(13,9,25,.04) 0%,rgba(17,12,31,.2) 35%,rgba(19,14,34,.94) 100%)}
+#view-lobby .vmc-content{position:absolute;left:13px;right:10px;bottom:13px;display:grid;gap:3px;min-width:0}
+#view-lobby .vmc-content small{color:#c7afeF;font-size:8px;font-weight:900;letter-spacing:.15em}
+#view-lobby .vmc-content strong{overflow:hidden;color:#fff;font-size:clamp(16px,4.4vw,22px);font-weight:950;letter-spacing:.01em;text-overflow:ellipsis;white-space:nowrap}
+#view-lobby .vmc-content b{color:#e7def7;font-size:17px;font-weight:900;line-height:1.05}
+#view-lobby .vmc-content em{margin-top:4px;color:#c7b7df;font-size:8px;font-style:normal;font-weight:800;letter-spacing:.04em}
+#view-lobby .vmc-arrow{position:absolute;top:10px;right:11px;display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(255,255,255,.19);border-radius:8px;background:rgba(19,14,32,.35);color:#eee5ff;font-size:15px}
+#view-lobby .vortex-match-mode-card:active{transform:scale(.975)}
+#view-lobby .vortex-match-mode-card:focus-visible{outline:2px solid #c5a2ff;outline-offset:3px}
+#view-lobby .vortex-match-mode-card.is-launching{border-color:#d0b6ff;box-shadow:0 0 0 2px rgba(172,130,245,.25),0 10px 28px rgba(104,67,159,.28)}
+#view-lobby .vortex-match-center-foot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:14px auto 0;color:#8f86a1;font-size:9px;text-align:center}
+#view-lobby .vmc-pulse{width:6px;height:6px}
+#view-lobby .vmc-foot-sep{color:#675d79}
+#view-lobby .vl-teams.is-searching{grid-template-columns:1fr}
+#view-lobby .vl-teams.is-searching .vl-team{grid-column:1 / -1}
+@media(max-width:370px){#view-lobby .vortex-match-mode-grid{gap:8px}#view-lobby .vortex-match-mode-card{border-radius:13px}#view-lobby .vmc-content{left:9px;bottom:10px}#view-lobby .vmc-content small{font-size:7px}#view-lobby .vmc-content em{font-size:7px}}
+@media(min-width:700px){#view-lobby .vortex-match-mode-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#view-lobby .vortex-match-mode-card{aspect-ratio:.9/1}}
