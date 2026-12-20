@@ -165,3 +165,67 @@
 
 /* Keep party tools out of an active matchmaking room. */
 #view-lobby .vortex-party-panel[hidden]{display:none!important}
+
+
+/* VORTEX PARTY CREATOR — clear mode choice and premium room surface */
+#view-lobby .vortex-party-panel{
+  overflow:hidden;border:1px solid rgba(170,143,231,.22);border-radius:22px;
+  background:radial-gradient(ellipse at 90% 0%,rgba(126,86,190,.18),transparent 42%),
+    linear-gradient(150deg,rgba(35,29,54,.97),rgba(19,17,31,.98));
+  box-shadow:0 18px 42px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035)
+}
+#view-lobby .vortex-party-create-hero{position:relative;padding:20px 18px 13px;overflow:hidden}
+#view-lobby .vortex-party-create-hero:after{content:"VX";position:absolute;right:9px;top:-23px;font-size:104px;line-height:1;font-weight:1000;letter-spacing:-10px;color:#fff;opacity:.035;pointer-events:none}
+#view-lobby .vortex-party-create-eyebrow{display:flex;align-items:center;gap:8px;color:#bba2ec;font-size:8px;font-weight:900;letter-spacing:2px}
+#view-lobby .vortex-party-create-eyebrow span{width:6px;height:6px;border-radius:50%;background:#a985f2;box-shadow:0 0 12px #a985f2}
+#view-lobby .vortex-party-create-title{margin-top:10px;color:#f7f2ff;font-size:23px;font-weight:950;letter-spacing:-.7px}
+#view-lobby .vortex-party-create-hero p{margin:5px 0 0;color:#a99fb9;font-size:10px;line-height:1.5}
+#view-lobby .vortex-party-mode-block{padding:10px 14px 14px}
+#view-lobby .vortex-party-mode-heading{display:flex;justify-content:space-between;align-items:center;margin:0 2px 9px}
+#view-lobby .vortex-party-mode-heading b{color:#eee7fb;font-size:9px;font-weight:950;letter-spacing:1.25px}
+#view-lobby .vortex-party-mode-heading small{color:#817891;font-size:7px;font-weight:800;letter-spacing:1px}
+#view-lobby .vortex-party-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#view-lobby .vortex-party-mode-option{position:relative;display:flex;min-width:0;min-height:126px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;padding:11px 9px 10px;border:1px solid rgba(180,157,222,.14);border-radius:14px;background:linear-gradient(150deg,rgba(57,47,79,.72),rgba(29,25,43,.92));color:#f5efff;text-align:left;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+#view-lobby .vortex-party-mode-option:active{transform:scale(.975)}
+#view-lobby .vortex-party-mode-option.selected{border-color:rgba(194,160,255,.78);background:radial-gradient(circle at 85% 12%,rgba(176,132,245,.25),transparent 48%),linear-gradient(145deg,rgba(91,65,133,.88),rgba(42,32,64,.98));box-shadow:0 0 0 1px rgba(177,139,242,.12),0 9px 22px rgba(88,55,143,.2)}
+#view-lobby .vortex-party-mode-symbol{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:rgba(192,160,255,.12);color:#d5bdff;font-size:18px}
+#view-lobby .vortex-party-mode-copy{display:grid;gap:2px;min-width:0}
+#view-lobby .vortex-party-mode-copy b{color:#b9a9d0;font-size:7px;font-weight:900;letter-spacing:1px}
+#view-lobby .vortex-party-mode-copy strong{font-size:18px;font-weight:950;letter-spacing:-.5px;white-space:nowrap}
+#view-lobby .vortex-party-mode-copy small{color:#a69ab8;font-size:7px;line-height:1.3}
+#view-lobby .vortex-party-mode-option i{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#b995f4;color:#21172f;font-size:10px;font-style:normal;font-weight:1000;opacity:0;transform:scale(.7);transition:.18s}
+#view-lobby .vortex-party-mode-option.selected i{opacity:1;transform:scale(1)}
+#view-lobby .vortex-party-create-settings{display:grid;gap:6px;padding:0 14px 12px}
+#view-lobby .vortex-party-create-settings label{color:#9d91b1;font-size:8px;font-weight:900;letter-spacing:1px}
+#view-lobby .vortex-party-create-settings select{width:100%;height:40px;padding:0 12px;border:1px solid rgba(174,147,220,.2);border-radius:11px;outline:none;background:rgba(13,11,23,.55);color:#eee7fb;font-size:10px}
+#view-lobby .vortex-party-create-submit{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 28px);min-height:48px;margin:0 14px 15px;padding:0 15px;border:1px solid rgba(211,184,255,.3);border-radius:12px;background:linear-gradient(105deg,#7950bd,#9b70df);box-shadow:0 8px 22px rgba(112,71,175,.25);color:white;font-size:9px;font-weight:950;letter-spacing:1.1px}
+#view-lobby .vortex-party-create-submit b{font-size:20px;font-weight:500}
+#view-lobby .vortex-party-create-submit:disabled{opacity:.62}
+#view-lobby .vortex-party-head{padding:17px 16px;border-bottom:1px solid rgba(185,157,231,.13);background:linear-gradient(100deg,rgba(111,78,164,.18),transparent)}
+#view-lobby .vortex-party-head small{font-size:8px;letter-spacing:1.8px;color:#b99be8}
+#view-lobby .vortex-party-head b{font-size:17px;letter-spacing:.4px}
+#view-lobby .vortex-party-head em{font-size:10px;color:#b8adc9}
+#view-lobby .vortex-party-live{display:flex;align-items:center;padding:7px 9px;border:1px solid rgba(111,219,171,.18);border-radius:99px;background:rgba(67,173,128,.08);color:#9be0bd;font-size:8px}
+#view-lobby .vortex-party-slots{gap:8px;padding:13px}
+#view-lobby .vortex-party-member,#view-lobby .vortex-party-slot{min-height:54px;padding:9px;border-color:rgba(180,157,222,.12);border-radius:12px;background:rgba(255,255,255,.035)}
+#view-lobby .vortex-party-avatar{width:34px;height:34px;border-radius:11px;font-size:13px}
+#view-lobby .vortex-party-member b{font-size:10px}
+#view-lobby .vortex-party-member small{font-size:8px}
+#view-lobby .vortex-party-slot{border-style:dashed;background:rgba(130,105,169,.045)}
+#view-lobby .vortex-party-slot small{font-size:7px;letter-spacing:.55px}
+#view-lobby .vortex-party-controls{gap:8px;padding:0 13px 14px}
+#view-lobby .vortex-party-invite-btn,#view-lobby .vortex-party-search-btn,#view-lobby .vortex-party-leave{min-height:42px;border-radius:10px;font-size:8px}
+#view-lobby .vortex-party-search-btn{background:linear-gradient(105deg,#7950bd,#9b70df);box-shadow:0 7px 18px rgba(112,71,175,.2)}
+#view-lobby .vortex-party-open{border-top-color:rgba(185,157,231,.12)}
+#view-lobby .vortex-party-open-head b{font-size:9px;letter-spacing:1px}
+#view-lobby .vortex-party-open-card{padding:11px 0}
+#view-lobby .vortex-party-open-card>div b{font-size:10px}
+#view-lobby .vortex-party-open-card>div small{font-size:8px}
+#view-lobby .vortex-party-open-card button{padding:8px 10px;border-radius:9px;font-size:8px}
+@media(max-width:370px){
+ #view-lobby .vortex-party-mode-grid{gap:5px}
+ #view-lobby .vortex-party-mode-option{min-height:118px;padding:9px 7px}
+ #view-lobby .vortex-party-mode-copy strong{font-size:16px}
+ #view-lobby .vortex-party-mode-copy small{font-size:6px}
+ #view-lobby .vortex-party-create-title{font-size:21px}
+}
