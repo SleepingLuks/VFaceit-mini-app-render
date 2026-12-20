@@ -1,9 +1,9 @@
 name: Profile compact UI tests
 on:
   pull_request:
-    branches: [main]
+    branches: [main, control-center-first-app]
   push:
-    branches: [feat/compact-profile-dashboard, 'redesign/**']
+    branches: [feat/compact-profile-dashboard, 'redesign/**', control-center-first-app]
 jobs:
   profile-ui:
     runs-on: ubuntu-latest
