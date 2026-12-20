@@ -48,7 +48,7 @@ function render(){
     '</div>'+
    '</section>'+
    '<button class="vmc-search-button" type="button" id="vmc-search-button">ИСКАТЬ МАТЧ <span>→</span></button>'+
-  '</div><div class="vortex-lobby-toast" id="vortex-lobby-toast" role="status"></div>';
+  '</div><section class="vortex-party-panel" id="vortex-party-panel" aria-label="Лобби"><div class="vortex-party-loading">ЗАГРУЗКА ЛОББИ…</div></section><div class="vortex-lobby-toast" id="vortex-lobby-toast" role="status"></div>';
  const carousel=$("#vmc-carousel",selection);
  const searchButton=$("#vmc-search-button",selection);
  let selectedIndex=Math.max(0,modeCards.findIndex(x=>x.mode===selected));
@@ -87,15 +87,23 @@ function render(){
   searchButton.disabled=true;
   startSearch(selected).finally(()=>{if(searchButton.isConnected)searchButton.disabled=false;});
  });
- let touchX=0,touchY=0;
+ const partyPanel=$("#vortex-party-panel",selection);
+ partyPanel.addEventListener("click",partyAction);
+ let touchX=0,touchY=0,touchActive=false;
  carousel.addEventListener("touchstart",event=>{
-  touchX=event.touches[0].clientX;touchY=event.touches[0].clientY;
+  if(event.touches.length!==1){touchActive=false;return;}
+  touchActive=true;touchX=event.touches[0].clientX;touchY=event.touches[0].clientY;
  },{passive:true});
  carousel.addEventListener("touchend",event=>{
+  if(!touchActive||event.changedTouches.length!==1)return;
+  touchActive=false;
   const dx=event.changedTouches[0].clientX-touchX;
   const dy=event.changedTouches[0].clientY-touchY;
-  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy))shift(dx<0?1:-1);
+  if(Math.max(Math.abs(dx),Math.abs(dy))<38)return;
+  if(Math.abs(dy)>Math.abs(dx))shift(dy<0?1:-1);
+  else shift(dx<0?1:-1);
  },{passive:true});
+ carousel.addEventListener("touchcancel",()=>{touchActive=false;},{passive:true});
  const hidden=document.createElement("div");
  hidden.id="vortex-original-mode-actions";hidden.hidden=true;
  originalModes.forEach(button=>hidden.appendChild(button));
