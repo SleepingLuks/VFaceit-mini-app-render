@@ -4,16 +4,15 @@ const MODES={
  "1v1":{title:"1 × 1",name:"COMPACT",total:2,team:1,slot:0},
  "4v4":{title:"4 × 4",name:"BOMB",total:8,team:4,slot:1},
  "5v5":{title:"5 × 5",name:"BOMB",total:10,team:5,slot:1},
- "melee1v1":{title:"1 × 1",name:"MELEE",total:2,team:1,slot:0},
  "melee2v2":{title:"2 × 2",name:"MELEE",total:4,team:2,slot:0}
 };
 const $=(s,r=document)=>r.querySelector(s);
-let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null;
+let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusAt=0;
 function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
 function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
 async function api(path,options={}){
  if(!base())throw new Error("Не настроено подключение к серверу VORTEX.");
- const response=await fetch(base()+path,{...options,headers:{...headers(Boolean(options.body)),...(options.headers||{})},cache:"no-store"});
+ const response=await fetch(base()+path,{...options,credentials:"include",headers:{...headers(Boolean(options.body)),...(options.headers||{})},cache:"no-store"});
  let data={};try{data=await response.json();}catch(_){}
  if(!response.ok){const d=data.detail||data.message||("Ошибка сервера ("+response.status+")");throw new Error(typeof d==="string"?d:JSON.stringify(d));}
  return data;
@@ -32,7 +31,6 @@ function init(){
  resume();
 }
 async function resume(){
- if(!window.Telegram?.WebApp?.initData)return;
  try{
   const results=await Promise.all([api("/api/v1/matches"),api("/api/v1/competitive/matches/offer")]);
   const q=results[0]?.queue,o=results[1]?.offer;
@@ -66,37 +64,35 @@ function shell(){
 }
 function renderModeSelection(){
  selection.innerHTML=
- '<div class="vortex-mode-heading"><div class="vortex-mode-kicker">VORTEX COMPETITIVE</div><h2>ПОИСК МАТЧА</h2><p>Выбери режим и найди соперников.</p></div>'+
- '<div class="vortex-mode-home">'+
- '<button class="vortex-mode-home-button" id="vortex-open-mode-picker" type="button">ВЫБРАТЬ РЕЖИМ <span class="vortex-chevron-down" aria-hidden="true"></span></button>'+
- '<button class="vortex-mode-search-button" id="vortex-start-search" type="button" disabled>НАЧАТЬ ПОИСК</button>'+
+ '<div class="vortex-match-center-head">'+
+  '<div class="vortex-match-center-kicker"><span></span> VORTEX COMPETITIVE</div>'+
+  '<div class="vortex-match-center-title-row"><div><h2>ИГРАТЬ</h2><p>Выбери режим — поиск начнётся сразу.</p></div><div class="vortex-match-center-mark">VX</div></div>'+
  '</div>'+
- '<section class="vortex-mode-picker" id="vortex-mode-picker" hidden>'+
- '<div class="vortex-mode-picker-head"><div><span>VORTEX / COMPETITIVE</span><h3>ВЫБОР РЕЖИМА</h3></div><button type="button" id="vortex-close-mode-picker" aria-label="Назад"><span class="vortex-chevron-left" aria-hidden="true"></span><span>НАЗАД</span></button></div>'+
- '<div class="vortex-mode-cards">'+
- '<button class="vortex-mode-image-card" type="button" data-vortex-mode="1v1"><img src="./assets/modes/compact-1v1.jpg" alt="COMPACT 1 на 1"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>COMPACT</b><strong>1 × 1</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
- '<button class="vortex-mode-image-card" type="button" data-vortex-mode="4v4"><img src="./assets/modes/bomb-4v4.jpg" alt="BOMB 4 на 4"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>BOMB</b><strong>4 × 4</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
- '<button class="vortex-mode-image-card" type="button" data-vortex-mode="5v5"><img src="./assets/modes/bomb-5v5.jpg" alt="BOMB 5 на 5"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>BOMB</b><strong>5 × 5</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
- '<button class="vortex-mode-image-card" type="button" data-vortex-mode="melee1v1"><img src="./assets/modes/melee-1v1.jpg" alt="MELEE 1 на 1"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>MELEE</b><strong>1 × 1</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
- '<button class="vortex-mode-image-card" type="button" data-vortex-mode="melee2v2"><img src="./assets/modes/melee-2v2.jpg" alt="MELEE 2 на 2"><span class="vortex-mode-card-shade"></span><span class="vortex-mode-card-copy"><b>MELEE</b><strong>2 × 2</strong><small data-queue-count>ЗАГРУЗКА…</small></span></button>'+
- '</div></section>'+
- '<p class="vortex-mode-footnote">Количество игроков в очереди обновляется автоматически.</p>';
- const picker=$("#vortex-mode-picker",selection),homeButton=$("#vortex-open-mode-picker",selection),searchButton=$("#vortex-start-search",selection);
- pickerScreen=document.createElement("section");pickerScreen.className="vortex-mode-screen";pickerScreen.id="vortex-mode-screen";pickerScreen.hidden=true;document.body.appendChild(pickerScreen);pickerScreen.appendChild(picker);picker.hidden=false;
-  homeButton.addEventListener("click",()=>{selection.hidden=true;pickerScreen.hidden=false;pickerScreen.scrollTop=0;document.body.classList.add("vortex-mode-picker-open");});
- $("#vortex-close-mode-picker",pickerScreen).addEventListener("click",()=>{pickerScreen.hidden=true;document.body.classList.remove("vortex-mode-picker-open");selection.hidden=false;selection.scrollIntoView({block:"start",behavior:"smooth"});});
- pickerScreen.querySelectorAll("[data-vortex-mode]").forEach(button=>button.addEventListener("click",()=>{
-  const mode=button.dataset.vortexMode,cfg=MODES[mode];if(!cfg)return;
-  selection.dataset.selectedMode=mode;
-  homeButton.innerHTML=esc(cfg.name)+' · '+esc(cfg.title)+' <span class="vortex-chevron-down" aria-hidden="true"></span>';
-  searchButton.disabled=false;
-  pickerScreen.hidden=true;document.body.classList.remove("vortex-mode-picker-open");selection.hidden=false;
-  selection.querySelectorAll(".vortex-mode-image-card").forEach(card=>card.classList.toggle("is-selected",card===button));
- }));
- searchButton.addEventListener("click",()=>{const mode=selection.dataset.selectedMode;if(mode)start(mode);});
+ '<div class="vortex-match-mode-grid">'+
+  '<button class="vortex-match-mode-card vortex-mode-compact" type="button" data-vortex-mode="1v1" aria-label="Найти матч Компакт 1 на 1">'+
+   '<img src="./assets/modes/compact-1v1.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>ДУЭЛЬ</small><strong>КОМПАКТ</strong><b>1 × 1</b><em data-queue-count>0 / 2 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
+  '</button>'+
+  '<button class="vortex-match-mode-card vortex-mode-bomb" type="button" data-vortex-mode="4v4" aria-label="Найти матч Бомба 4 на 4">'+
+   '<img src="./assets/modes/bomb-4v4.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>КОМАНДНЫЙ РЕЖИМ</small><strong>БОМБА</strong><b>4 × 4</b><em data-queue-count>0 / 8 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
+  '</button>'+
+  '<button class="vortex-match-mode-card vortex-mode-bomb" type="button" data-vortex-mode="5v5" aria-label="Найти матч Бомба 5 на 5">'+
+   '<img src="./assets/modes/bomb-5v5.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>КОМАНДНЫЙ РЕЖИМ</small><strong>БОМБА</strong><b>5 × 5</b><em data-queue-count>0 / 10 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
+  '</button>'+
+  '<button class="vortex-match-mode-card vortex-mode-melee" type="button" data-vortex-mode="melee2v2" aria-label="Найти матч Резня 2 на 2">'+
+   '<img src="./assets/modes/melee-2v2.jpg" alt="" loading="lazy"><span class="vmc-shade"></span><span class="vmc-content"><small>БЛИЖНИЙ БОЙ</small><strong>РЕЗНЯ</strong><b>2 × 2</b><em data-queue-count>0 / 4 В ОЧЕРЕДИ</em></span><span class="vmc-arrow">↗</span>'+
+  '</button>'+
+ '</div>'+
+ '<div class="vortex-match-center-foot"><span class="vmc-pulse"></span><span>Очереди обновляются автоматически</span><span class="vmc-foot-sep">·</span><span>Рейтинг подбирается по ELO</span></div>';
+ selection.querySelectorAll("[data-vortex-mode]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const mode=button.dataset.vortexMode;
+   if(!MODES[mode]||busy)return;
+   button.classList.add("is-launching");
+   start(mode);
+  });
+ });
 }
 function refreshModeCounts(){
- if(!window.Telegram?.WebApp?.initData)return;
  api("/api/v1/matches").then(data=>{
   const lobbies=Array.isArray(data?.lobbies)?data.lobbies:[];
   const getCount=item=>{const value=item?.players_count??item?.player_count??item?.players??item?.count??0;return Array.isArray(value)?value.length:(Number(value)||0);};
@@ -122,12 +118,13 @@ function blanks(n){let s="";for(let i=0;i<Math.max(0,n);i++)s+='<div class="vl-p
 function renderQueue(q){
  $("[data-vl-cancel]",root).disabled=false;
  setText($("[data-vl-cancel]",root),"← ОТМЕНИТЬ ПОИСК");
- setText($("#vl-team-heading",root),"ПРЕДВАРИТЕЛЬНОЕ РАСПРЕДЕЛЕНИЕ");
+ setText($("#vl-team-heading",root),"ИГРОКИ В ОЧЕРЕДИ");
  const cfg=MODES[currentMode],players=Array.isArray(q?.found_players)?q.found_players:[];
- const a=players.filter((_,i)=>i%2===0).slice(0,cfg.team),b=players.filter((_,i)=>i%2===1).slice(0,cfg.team);
- $("#vl-ct-players",root).innerHTML=a.map(p=>card(p,"В ПОИСКЕ","")).join("")+blanks(cfg.team-a.length);
- $("#vl-t-players",root).innerHTML=b.map(p=>card(p,"В ПОИСКЕ","")).join("")+blanks(cfg.team-b.length);
- setText($("#vl-ct-count",root),a.length+" / "+cfg.team);setText($("#vl-t-count",root),b.length+" / "+cfg.team);
+ const ct=root.querySelector(".vl-team.vl-ct"),terror=root.querySelector(".vl-team.vl-t");
+ if(ct){ct.style.gridColumn="1 / -1";const heading=ct.querySelector("header b");if(heading)setText(heading,"ОЧЕРЕДЬ");}
+ if(terror)terror.hidden=true;
+ $("#vl-ct-players",root).innerHTML=players.map(p=>card(p,"В ОЧЕРЕДИ","")).join("")+blanks(Math.max(0,Math.min(cfg.total,Number(q?.required||cfg.total))-players.length));
+ setText($("#vl-ct-count",root),Number(q?.players||players.length)+" / "+cfg.total);setText($("#vl-t-count",root),"");
  const count=Number(q?.players||players.length||0),required=Number(q?.required||cfg.total);
  setText($("#vl-count",root),count+" / "+required);
  $("#vl-progress-bar",root).style.width=Math.min(100,count/required*100)+"%";
@@ -139,6 +136,9 @@ function renderQueue(q){
  $("#vl-ready-button",root).disabled=true;setText($("#vl-ready-button",root),"ГОТОВ");
 }
 function renderOffer(o){
+ const ct=root.querySelector(".vl-team.vl-ct"),terror=root.querySelector(".vl-team.vl-t");
+ if(ct){ct.style.gridColumn="auto";const heading=ct.querySelector("header b");if(heading)setText(heading,"КТ");}
+ if(terror)terror.hidden=false;
  const roomCard=$("#vl-room-card",root),roomPassword=$("#vl-room-password",root),roomNote=$("#vl-room-note",root);
  if(roomCard){roomCard.hidden=!Boolean(o.room?.password);if(o.room?.password){setText(roomPassword,String(o.room.password));setText(roomNote,o.room.map?("Карта: "+o.room.map):"Пароль комнаты создан сервером VORTEX.");}}
  const reportCard=$("#vl-report-card",root);
@@ -148,7 +148,7 @@ function renderOffer(o){
  setText($("[data-vl-cancel]",root),"МАТЧ НАЙДЕН");
  currentOffer=o;const cfg=MODES[currentMode]||MODES[o.mode]||MODES["1v1"],players=Array.isArray(o.players)?o.players:[];
  const a=players.filter(p=>Number(p.team)===1),b=players.filter(p=>Number(p.team)===2);
- const status=p=>p.status==="accepted"?"ГОТОВ":(Number(p.user_id)===Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id)?"ВАШ ОТВЕТ":"ОЖИДАНИЕ");
+ const status=p=>p.status==="accepted"?"ГОТОВ":(p.is_self?"ВАШ ОТВЕТ":"ОЖИДАНИЕ");
  $("#vl-ct-players",root).innerHTML=a.map(p=>card(p,status(p),p.status==="accepted"?"is-ready":"is-waiting")).join("")+blanks(cfg.team-a.length);
  $("#vl-t-players",root).innerHTML=b.map(p=>card(p,status(p),p.status==="accepted"?"is-ready":"is-waiting")).join("")+blanks(cfg.team-b.length);
  setText($("#vl-ct-count",root),a.length+" / "+cfg.team);setText($("#vl-t-count",root),b.length+" / "+cfg.team);
@@ -160,11 +160,12 @@ function renderOffer(o){
  setText($("#vl-status-note",root),o.room?.map?"Карта: "+o.room.map:"Подтвердите участие в матче");
  setText($("#vl-ready-title",root),accepted===players.length?"ВСЕ ИГРОКИ ГОТОВЫ":"ПОДТВЕРЖДЕНИЕ МАТЧА");
  setText($("#vl-ready-copy",root),accepted===players.length?"Все участники подтвердили матч.":"Подтвердите готовность, чтобы начать матч.");
- const mine=players.find(p=>Number(p.user_id)===Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id));
+ const mine=players.find(p=>p.is_self)||null;
+ const myStatus=o.my_status||mine?.status||"waiting";
  const button=$("#vl-ready-button",root);
- button.disabled=!(o.can_accept||(mine&&mine.status==="waiting"));
- setText(button,mine?.status==="accepted"?"ВЫ ГОТОВЫ":"ГОТОВ");
- button.classList.toggle("is-confirmed",mine?.status==="accepted");
+ button.disabled=!(o.can_accept||(o.match_status==="accepting"&&myStatus==="waiting"));
+ setText(button,myStatus==="accepted"?"ВЫ ГОТОВЫ":"ГОТОВ");
+ button.classList.toggle("is-confirmed",myStatus==="accepted");
  if(accepted===players.length||o.match_status==="pending"){
   button.disabled=true;setText(button,"МАТЧ ПОДТВЕРЖДЁН");
   setText($("#vl-ready-copy",root),"Все участники приняли матч. Можно перейти в матч-центр.");
@@ -175,7 +176,8 @@ function renderOffer(o){
   }
  }
 }
-async function refreshReportStatus(matchId){
+async function refreshReportStatus(matchId,force=false){
+ const now=Date.now();if(!force&&reportStatusMatchId===matchId&&now-reportStatusAt<10000)return;reportStatusMatchId=matchId;reportStatusAt=now;
  const card=$("#vl-report-card",root),button=$("#vl-report-button",root),title=$("#vl-report-title",root),copy=$("#vl-report-copy",root);
  if(!card||!matchId||!title||!copy||!button)return;
  try{
@@ -197,7 +199,7 @@ async function submitMatchReport(){
  try{
   const form=new FormData();form.append("screenshot_count",String(files.length));
   files.forEach((file,index)=>form.append("image",file,file.name||("match-report-"+(index+1)+".png")));
-  const response=await fetch(base()+"/api/v1/matches/"+encodeURIComponent(currentOffer.match_id)+"/reports/ai",{method:"POST",headers:headers(false),body:form,cache:"no-store"});
+  const response=await fetch(base()+"/api/v1/matches/"+encodeURIComponent(currentOffer.match_id)+"/reports/ai",{method:"POST",credentials:"include",headers:headers(false),body:form,cache:"no-store"});
   let data={};try{data=await response.json();}catch(_){}
   if(!response.ok){const detail=data.detail||data.message||("Ошибка сервера ("+response.status+")");throw new Error(typeof detail==="string"?detail:JSON.stringify(detail));}
   const received=Number(data.screenshots_received??0),analyzed=Number(data.screenshots_analyzed??data.ai_result?.screenshots_analyzed??0);
@@ -247,7 +249,6 @@ async function start(mode){
  selection.hidden=true;if(toast)toast.hidden=true;root.hidden=false;shell();
  setText($("#vl-status",root),"ПОДКЛЮЧЕНИЕ…");setText($("#vl-subtitle",root),"Создаём поисковую комнату.");
  try{
-  if(!window.Telegram?.WebApp?.initData)throw new Error("Открой VORTEX через Telegram, чтобы войти в настоящий поиск матчей.");
   await api("/api/v1/matches/queue",{method:"POST",body:JSON.stringify({mode:mode,lobby_slot:MODES[mode].slot})});
   queueJoined=true;
  }catch(e){
