@@ -41,6 +41,8 @@ function render(){
   selection.insertAdjacentElement("afterend",panel);
  }
  panel.innerHTML='<div class="vortex-party-loading">ЗАГРУЗКА ЛОББИ…</div>';
+ let toastNode=$("#vortex-lobby-toast",host);
+ if(!toastNode){toastNode=document.createElement("div");toastNode.id="vortex-lobby-toast";toastNode.className="vortex-mode-toast";toastNode.setAttribute("role","status");toastNode.setAttribute("aria-live","polite");host.appendChild(toastNode);}
  panel.addEventListener("click",partyAction);
  selection.addEventListener("click",event=>{
   const card=event.target.closest("[data-vortex-mode]");if(card)selected=card.dataset.vortexMode;
