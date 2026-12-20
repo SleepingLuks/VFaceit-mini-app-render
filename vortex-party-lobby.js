@@ -59,7 +59,11 @@ async function startSearch(mode){
 }
 async function refresh(){
  if(polling)return;polling=true;
- try{partyState=await api("/api/v1/social/party");renderParty();}
+ try{
+  partyState=await api("/api/v1/social/party");
+  try{const open=await api("/api/v1/social/party/open");partyState.open_lobbies=Array.isArray(open.lobbies)?open.lobbies:[];}catch(_){partyState.open_lobbies=[];}
+  renderParty();
+ }
  catch(e){const panel=$("#vortex-party-panel",selection);if(panel)panel.innerHTML='<div class="vortex-party-error">'+esc(e.message||"Не удалось загрузить лобби.")+'</div>';}
  finally{polling=false;}
 }
@@ -71,8 +75,12 @@ function renderParty(){
  const panel=$("#vortex-party-panel",selection);if(!panel)return;
  const party=partyState?.party,incoming=partyState?.incoming||[],outgoing=partyState?.outgoing||[];
  if(!party){
-  panel.innerHTML='<div class="vortex-party-empty"><div class="vortex-party-empty-icon">⌂</div><div><b>ТВОЁ ЛОББИ</b><small>Собери друзей в одну команду и запускай поиск вместе.</small></div><button type="button" id="vortex-party-create-inline">СОЗДАТЬ</button></div>'+
-  (incoming.length?'<div class="vortex-party-invites"><b>ПРИГЛАШЕНИЯ</b>'+incoming.map(i=>'<div class="vortex-party-invite"><span><strong>'+esc(i.nickname)+'</strong><small>'+esc(i.mode_name||"Лобби")+' · '+i.members+'/'+i.max_size+'</small></span><button type="button" data-party-accept="'+Number(i.id)+'">ПРИНЯТЬ</button></div>').join("")+'</div>':'');
+  const openLobbies=Array.isArray(partyState?.open_lobbies)?partyState.open_lobbies:[];
+  panel.innerHTML='<div class="vortex-party-empty"><div class="vortex-party-empty-icon">⌂</div><div><b>ТВОЁ ЛОББИ</b><small>Собери друзей в одну команду и запускай поиск вместе.</small></div></div>'+
+  '<div class="vortex-party-create-row"><label for="vortex-party-visibility">ДОСТУП</label><select id="vortex-party-visibility"><option value="public">Открытое — любой может войти</option><option value="invite">По приглашению</option></select><button type="button" id="vortex-party-create-inline">СОЗДАТЬ ЛОББИ</button></div>'+
+  (incoming.length?'<div class="vortex-party-invites"><b>ПРИГЛАШЕНИЯ</b>'+incoming.map(i=>'<div class="vortex-party-invite"><span><strong>'+esc(i.nickname)+'</strong><small>'+esc(i.mode_name||"Лобби")+' · '+i.members+'/'+i.max_size+'</small></span><button type="button" data-party-accept="'+Number(i.id)+'">ПРИНЯТЬ</button></div>').join("")+'</div>':'')+
+  '<div class="vortex-party-open"><div class="vortex-party-open-head"><b>ОТКРЫТЫЕ ЛОББИ</b><small>'+openLobbies.length+' ДОСТУПНО</small></div>'+
+  (openLobbies.length?openLobbies.map(item=>'<article class="vortex-party-open-card"><div><b>'+esc(item.leader_name)+'</b><small>'+esc(item.mode_name)+' · '+Number(item.average_elo||1000)+' ELO</small></div><span>'+Number(item.members)+'/'+Number(item.max_size)+'</span><button type="button" data-party-join="'+Number(item.party_id)+'">ВОЙТИ</button></article>').join(""):'<div class="vortex-party-open-empty">Пока нет открытых комнат. Создай свою.</div>')+'</div>';
   $("#vortex-party-create-inline",panel)?.addEventListener("click",createParty);
   return;
  }
@@ -95,7 +103,8 @@ async function createParty(){
  busy=true;
  try{
   if(partyState?.party){toast("Ты уже состоишь в лобби.");return;}
-  await api("/api/v1/social/party",{method:"POST",body:JSON.stringify({max_size:meta.party})});
+  const visibility=$("#vortex-party-visibility",selection)?.value||"public";
+  await api("/api/v1/social/party",{method:"POST",body:JSON.stringify({max_size:meta.party,visibility})});
   await api("/api/v1/social/party/mode",{method:"POST",body:JSON.stringify({mode})});
   await refresh();toast("Лобби создано.");
  }catch(e){toast(e.message||"Не удалось создать лобби.");}
@@ -107,6 +116,8 @@ async function leaveParty(){
  catch(e){toast(e.message||"Не удалось покинуть лобби.");}
 }
 async function partyAction(event){
+ const join=event.target.closest("[data-party-join]");
+ if(join){join.disabled=true;try{await api("/api/v1/social/party/join",{method:"POST",body:JSON.stringify({party_id:Number(join.dataset.partyJoin)})});await refresh();toast("Ты присоединился к открытому лобби.");}catch(e){join.disabled=false;toast(e.message||"Не удалось войти в лобби.");}return;}
  const accept=event.target.closest("[data-party-accept]");if(accept){accept.disabled=true;try{await api("/api/v1/social/party/invites/"+Number(accept.dataset.partyAccept)+"/accept",{method:"POST",body:"{}"});await refresh();toast("Ты присоединился к лобби.");}catch(e){toast(e.message);}return;}
  const invite=event.target.closest("[data-party-invite]");if(invite){invite.disabled=true;try{await api("/api/v1/social/party/invites",{method:"POST",body:JSON.stringify({target_user_id:Number(invite.dataset.partyInvite),mode:partyState?.party?.mode||selected})});await refresh();toast("Приглашение отправлено.");}catch(e){invite.disabled=false;toast(e.message||"Не удалось отправить приглашение.");}}
 }
