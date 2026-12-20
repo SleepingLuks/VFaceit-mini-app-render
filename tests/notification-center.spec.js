@@ -14,8 +14,15 @@ test("notification center aggregates friends, lobby invites, match offers and re
   await page.route("https://api.test/api/v1/social/party", route => route.fulfill({ json: party }));
   await page.route("https://api.test/api/v1/matches", route => route.fulfill({ json: matches }));
   await page.route("https://api.test/api/v1/competitive/matches/offer", route => route.fulfill({ json: offer }));
+  const initialPoll = Promise.all([
+    page.waitForResponse(response => response.url().endsWith("/api/v1/social/friends")),
+    page.waitForResponse(response => response.url().endsWith("/api/v1/social/party")),
+    page.waitForResponse(response => response.url().endsWith("/api/v1/matches")),
+    page.waitForResponse(response => response.url().endsWith("/api/v1/competitive/matches/offer"))
+  ]);
   await page.addStyleTag({ path: "vortex-notifications.css" });
   await page.addScriptTag({ path: "vortex-notifications.js" });
+  await initialPoll;
   await expect(page.locator("#vortex-notification-panel")).toBeAttached();
   await expect(page.locator("#vortex-notification-list")).toContainText("OldFriend");
   await expect(page.locator("#vortex-notification-count")).toBeHidden();
