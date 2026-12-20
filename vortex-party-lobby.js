@@ -57,8 +57,8 @@ async function startSearch(mode){
  if(typeof window.vortexStartMatchSearch==="function")window.vortexStartMatchSearch(mode);
  else toast("Модуль поиска ещё загружается. Обнови страницу.");
 }
-async function refresh(){
- if(polling)return;polling=true;
+async function refresh(force=false){
+ if(polling&&!force)return;polling=true;
  try{
   partyState=await api("/api/v1/social/party");
   try{const open=await api("/api/v1/social/party/open");partyState.open_lobbies=Array.isArray(open.lobbies)?open.lobbies:[];}catch(_){partyState.open_lobbies=[];}
@@ -105,7 +105,7 @@ async function createParty(){
   const visibility=$("#vortex-party-visibility",host)?.value||"public";
   await api("/api/v1/social/party",{method:"POST",body:JSON.stringify({max_size:meta.party,visibility})});
   await api("/api/v1/social/party/mode",{method:"POST",body:JSON.stringify({mode})});
-  await refresh();toast("Лобби создано.");
+  await refresh(true);if(!partyState?.party)throw new Error("Сервер создал запрос, но лобби не появилось в ответе. Обнови экран и попробуй ещё раз.");toast("Лобби создано.");
  }catch(e){toast(e.message||"Не удалось создать лобби.");}
  finally{busy=false;const currentButton=$("#vortex-party-create-inline",host);if(currentButton){currentButton.disabled=false;currentButton.textContent="СОЗДАТЬ ЛОББИ";}}
 }
