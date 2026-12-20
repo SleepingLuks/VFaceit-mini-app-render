@@ -342,3 +342,56 @@ main#wrap.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+
+
+<!-- VORTEX WAITING ROOM + GLOBAL MOBILE SCROLL FIX -->
+<style id="vortex-global-scroll-fix">
+html,body{width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;touch-action:pan-y!important}
+body{position:fixed!important;inset:0!important;margin:0!important;overflow:hidden!important}
+main#wrap.wrap{position:fixed!important;inset:0!important;width:min(100%,1000px)!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0 auto!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+main#wrap.wrap>.view{min-height:0!important;overflow:visible!important;touch-action:pan-y!important}
+#view-lobby{overflow:visible!important;overscroll-behavior:initial!important;touch-action:pan-y!important;-webkit-overflow-scrolling:auto!important}
+#view-lobby *{touch-action:pan-y}
+#vortex-mode-screen{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important}
+</style>
+<script id="vortex-waiting-room-actions-fix">
+(function(){
+  "use strict";
+  function syncWaitingRoomActions(){
+    var view=document.getElementById("view-lobby");
+    if(!view)return;
+    var content=(view.innerText||view.textContent||"").toLocaleLowerCase("ru");
+    var waiting=/(ожидаем игроков|поиск игроков|игроки в очереди|ожидание игроков|в очереди)/i.test(content);
+    var hasQueueCount=/\b\d+\s*\/\s*\d+\b/.test(content);
+    var active=waiting&&hasQueueCount;
+    view.querySelectorAll("button,a,[role='button']").forEach(function(el){
+      var label=(el.innerText||el.textContent||"").replace(/\s+/g," ").trim();
+      if(!/создать\s+лобби/i.test(label))return;
+      if(active){
+        if(!el.hasAttribute("data-vortex-queue-hidden")){
+          el.setAttribute("data-vortex-queue-hidden","1");
+          el.hidden=true;
+        }
+      }else if(el.hasAttribute("data-vortex-queue-hidden")){
+        el.hidden=false;
+        el.removeAttribute("data-vortex-queue-hidden");
+      }
+    });
+  }
+  var scheduled=false;
+  function schedule(){
+    if(scheduled)return;
+    scheduled=true;
+    requestAnimationFrame(function(){scheduled=false;syncWaitingRoomActions();});
+  }
+  document.addEventListener("DOMContentLoaded",function(){
+    syncWaitingRoomActions();
+    var observer=new MutationObserver(schedule);
+    observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class"]});
+    setTimeout(syncWaitingRoomActions,250);
+    setTimeout(syncWaitingRoomActions,1000);
+  },{once:true});
+  if(document.readyState!=="loading")schedule();
+})();
+</script>
+
