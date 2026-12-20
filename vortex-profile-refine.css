@@ -226,11 +226,14 @@
   #view-profile .vortex-compact-panel:not([hidden]){animation:none}
 }
 
-/* Match history uses the same plus/minus disclosure affordance as ELO details. */
+/* Match history plus/minus matches the ELO detail control exactly. */
 #view-profile .vortex-profile-matches-chevron{
-  font-size:20px;font-weight:500;line-height:1;
-  transition:background .2s,color .2s,transform .2s;
+  display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;
+  border:1px solid rgba(191,159,245,.2);border-radius:8px;
+  background:rgba(137,94,205,.13);color:#cdb4f2;
+  font-size:14px;font-weight:800;line-height:1;
+  transition:background .2s,color .2s;
 }
 #view-profile .vortex-profile-matches.is-open .vortex-profile-matches-chevron{
-  transform:none;background:rgba(137,94,205,.18);color:#eadcff;
+  transform:none;background:rgba(137,94,205,.24);color:#eadcff;
 }
