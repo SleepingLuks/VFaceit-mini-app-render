@@ -427,7 +427,7 @@ async function leaveQueue(){
  if(busy)return;busy=true;clearError();
  try{if(queueJoined)await api("/api/v1/matches/queue",{method:"DELETE"});}
  catch(e){error(e.message||"Не удалось отменить поиск.");busy=false;return;}
- stop();queueJoined=false;currentOffer=null;mapVetoMatchId=null;mapVetoState=null;mapVetoLastAt=0;reportSubmittedMatchId=null;root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;busy=false;
+ stop();queueJoined=false;currentOffer=null;mapVetoMatchId=null;mapVetoState=null;mapVetoLastAt=0;reportSubmittedMatchId=null;root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;const searchButton=$("#vmc-search-button",selection);if(searchButton){searchButton.disabled=false;searchButton.classList.remove("is-launching");}busy=false;
 }
 async function poll(){
  if(!currentMode||busy||pollBusy)return;
@@ -470,7 +470,7 @@ async function start(mode){
  }catch(e){
   error(e.message||"Не удалось начать поиск.");setText($("#vl-status",root),"НЕ УДАЛОСЬ НАЧАТЬ ПОИСК");
   setText($("#vl-subtitle",root),"Проверь подключение и попробуй ещё раз.");
-  const b=$("#vl-ready-button",root);if(b){b.disabled=false;setText(b,"НАЗАД К РЕЖИМАМ");b.onclick=()=>{stop();root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;};}
+  const b=$("#vl-ready-button",root);if(b){b.disabled=false;setText(b,"НАЗАД К РЕЖИМАМ");b.onclick=()=>{stop();root.hidden=true;selection.hidden=false;if(toast)toast.hidden=false;const searchButton=$("#vmc-search-button",selection);if(searchButton){searchButton.disabled=false;searchButton.classList.remove("is-launching");}};}
  }finally{busy=false;}
  if(queueJoined){await poll();stop();pollTimer=setInterval(poll,3000);}
 }
