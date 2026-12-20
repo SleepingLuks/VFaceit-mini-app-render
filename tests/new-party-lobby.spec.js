@@ -1,10 +1,11 @@
 const { test, expect } = require("@playwright/test");
 const html = '<meta name="theme-color" content="#15131f"><main id="view-lobby"><section class="vortex-mode-main"><button data-vortex-mode="1v1">duel</button><button data-vortex-mode="4v4">bomb4</button><button data-vortex-mode="5v5">bomb5</button><button data-vortex-mode="melee2v2">melee</button></section></main>';
-async function openHub(page, partyResponse = { party: null, incoming: [], outgoing: [] }) {
+async function openHub(page, partyResponse = { party: null, incoming: [], outgoing: [] }, openLobbies = []) {
   await page.route("https://vortex.test/**", route => route.fulfill({ contentType: "text/html", body: html }));
   await page.goto("https://vortex.test");
   await page.evaluate(() => { window.FACEIT_API_BASE = "https://api.test"; window.Telegram = { WebApp: { initData: "test", initDataUnsafe: { user: { id: 10 } } } }; });
   await page.route("https://api.test/api/v1/social/party", route => route.fulfill({ json: partyResponse }));
+  await page.route("https://api.test/api/v1/social/party/open", route => route.fulfill({ json: { lobbies: openLobbies } }));
   await page.route("https://api.test/api/v1/social/friends", route => route.fulfill({ json: { friends: [{ user_id: 20, nickname: "FriendOne", elo: 1200, online: true }] } }));
   await page.addStyleTag({ path: "vortex-party-lobby.css" });
   await page.addScriptTag({ path: "vortex-party-lobby.js" });
@@ -25,7 +26,7 @@ test("new lobby creates a real party and renders its members", async ({ page }) 
   await page.addStyleTag({ path: "vortex-party-lobby.css" });
   await page.addScriptTag({ path: "vortex-party-lobby.js" });
   await page.locator("#vortex-hub-create").click();
-  await expect.poll(() => calls).toContainEqual({ path: "/api/v1/social/party", body: { max_size: 4 } });
+  await expect.poll(() => calls).toContainEqual({ path: "/api/v1/social/party", body: { max_size: 4, visibility: "public" } });
   await expect(page.locator("#vortex-party-panel")).toContainText("Overdosee");
   await expect(page.locator("#vortex-party-panel")).toContainText("1248 ELO");
   expect(calls).toContainEqual({ path: "/api/v1/social/party/mode", body: { mode: "4v4" } });
@@ -45,4 +46,20 @@ test("incoming lobby invitations can be accepted", async ({ page }) => {
   await expect(page.locator("#vortex-party-panel")).toContainText("Captain");
   await page.locator("[data-party-accept=\"9\"]").click();
   await expect(page.locator("#vortex-lobby-toast")).toContainText("Ты присоединился");
+});
+
+test("public lobby cards show real rooms and join through the server", async ({ page }) => {
+  const calls = [];
+  await openHub(page, { party: null, incoming: [], outgoing: [] }, [
+    { party_id: 77, leader_name: "CaptainVX", mode_name: "БОМБА 4×4", members: 2, max_size: 4, average_elo: 1320 }
+  ]);
+  await page.route("https://api.test/api/v1/social/party/join", async route => {
+    calls.push(route.request().postDataJSON());
+    return route.fulfill({ json: { ok: true, party_id: 77 } });
+  });
+  await expect(page.locator("#vortex-party-panel")).toContainText("CaptainVX");
+  await expect(page.locator("#vortex-party-panel")).toContainText("1320 ELO");
+  await page.locator("[data-party-join=\"77\"]").click();
+  await expect.poll(() => calls).toContainEqual({ party_id: 77 });
+  await expect(page.locator("#vortex-lobby-toast")).toContainText("Ты присоединился к открытому лобби");
 });
