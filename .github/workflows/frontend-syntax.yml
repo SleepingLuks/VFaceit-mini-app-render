@@ -57,3 +57,6 @@ jobs:
 
       - name: Check background ES module syntax
         run: node --input-type=module --check < backgrounds/index.js
+
+      - name: Check matchmaking flow syntax
+        run: node --check vortex-match-flow.js
