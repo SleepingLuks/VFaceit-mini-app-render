@@ -75,3 +75,21 @@
 #view-lobby .vl-ready-button{background:linear-gradient(105deg,var(--vortex-accent,#8051c6),color-mix(in srgb,var(--vortex-accent,#8051c6),#33204e 28%))}
 #view-lobby .vl-open-match{border-color:var(--vortex-accent-border,rgba(139,92,246,.4));background:var(--vortex-accent-soft,rgba(139,92,246,.14));color:#e5d8ff}
 @media(max-width:390px){#view-lobby .vl-teams{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:5px}#view-lobby .vl-team{padding:8px 6px}}
+
+
+.vortex-party-create-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 13px 13px}
+.vortex-party-create-row label{color:#958ba6;font-size:8px;font-weight:900;letter-spacing:.8px}
+.vortex-party-create-row select{min-width:0;height:34px;padding:0 8px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:#151221;color:#e6def4;font-size:9px}
+.vortex-party-create-row button{min-height:34px;padding:0 10px;border:1px solid var(--vortex-accent-border,rgba(139,92,246,.4));border-radius:8px;background:var(--vortex-accent-soft,rgba(139,92,246,.14));color:#eee6ff;font-size:8px;font-weight:950;letter-spacing:.4px}
+.vortex-party-open{padding:12px 13px;border-top:1px solid rgba(255,255,255,.06)}
+.vortex-party-open-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.vortex-party-open-head b{font-size:8px;letter-spacing:1px}
+.vortex-party-open-head small{color:#9187a3;font-size:7px;font-weight:900;letter-spacing:.8px}
+.vortex-party-open-card{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(255,255,255,.05)}
+.vortex-party-open-card>div{min-width:0;flex:1}
+.vortex-party-open-card>div b{display:block;overflow:hidden;color:#eee8f8;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.vortex-party-open-card>div small{display:block;margin-top:3px;color:#968da7;font-size:8px}
+.vortex-party-open-card>span{color:#b9a7da;font-size:8px;font-weight:900;white-space:nowrap}
+.vortex-party-open-card button{padding:7px 9px;border:1px solid var(--vortex-accent-border,rgba(139,92,246,.38));border-radius:7px;background:var(--vortex-accent-soft,rgba(139,92,246,.12));color:#e7dcfb;font-size:7px;font-weight:950;letter-spacing:.5px}
+.vortex-party-open-empty{padding:10px 0 2px;color:#837b92;font-size:8px}
+@media(max-width:360px){.vortex-party-create-row{grid-template-columns:1fr 1fr}.vortex-party-create-row label{grid-column:1/-1}.vortex-party-create-row select{width:100%}.vortex-party-create-row button{width:100%}}
