@@ -527,5 +527,5 @@
 @media(prefers-reduced-motion:reduce){#view-lobby .vmc-carousel-stage:before,#view-lobby .vmc-ambient-orb,#view-lobby .vmc-particles i{animation:none!important}#view-lobby .vmc-mode-card,#view-lobby .vmc-carousel-arrow,#view-lobby .vmc-search-button{transition:none!important}}
 
 /* One-finger vertical and horizontal swipe on the real mode picker */
-#view-lobby .vmc-carousel-stage{touch-action:none;-webkit-user-select:none;user-select:none}
+#view-lobby .vmc-carousel-stage{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #view-lobby .vmc-mode-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
