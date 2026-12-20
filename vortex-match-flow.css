@@ -165,7 +165,7 @@
 #view-lobby .vortex-mode-screen .vortex-mode-picker{display:block!important;position:relative!important;inset:auto!important;transform:none!important;width:100%!important;max-width:760px!important;max-height:none!important;height:auto!important;overflow:visible!important;margin:0 auto!important;padding:clamp(12px,3vw,20px)!important;box-sizing:border-box!important;box-shadow:none!important;border:1px solid rgba(177,145,235,.28)!important;border-radius:16px!important;background:linear-gradient(145deg,rgba(29,25,44,.99),rgba(17,16,28,.99))!important}
 #view-lobby .vortex-mode-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 #view-lobby .vortex-mode-card-copy small{display:block;line-height:1.4;white-space:normal;font-size:8px;letter-spacing:0}
-#view-lobby{overflow-y:auto!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+#view-lobby{overflow:visible!important;overscroll-behavior:initial!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
 @media(min-width:650px){#view-lobby .vortex-mode-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:390px){#view-lobby .vortex-mode-screen{padding:8px 0}#view-lobby .vortex-mode-screen .vortex-mode-picker{padding:10px!important}#view-lobby .vortex-mode-cards{gap:8px}#view-lobby .vortex-mode-card-copy{left:9px;bottom:9px}#view-lobby .vortex-mode-card-copy strong{font-size:19px}#view-lobby .vortex-mode-card-copy small{font-size:7px}}
 
