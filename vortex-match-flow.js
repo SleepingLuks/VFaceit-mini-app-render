@@ -118,12 +118,13 @@ function blanks(n){let s="";for(let i=0;i<Math.max(0,n);i++)s+='<div class="vl-p
 function renderQueue(q){
  $("[data-vl-cancel]",root).disabled=false;
  setText($("[data-vl-cancel]",root),"← ОТМЕНИТЬ ПОИСК");
- setText($("#vl-team-heading",root),"ПРЕДВАРИТЕЛЬНОЕ РАСПРЕДЕЛЕНИЕ");
+ setText($("#vl-team-heading",root),"ИГРОКИ В ОЧЕРЕДИ");
  const cfg=MODES[currentMode],players=Array.isArray(q?.found_players)?q.found_players:[];
- const a=players.filter((_,i)=>i%2===0).slice(0,cfg.team),b=players.filter((_,i)=>i%2===1).slice(0,cfg.team);
- $("#vl-ct-players",root).innerHTML=a.map(p=>card(p,"В ПОИСКЕ","")).join("")+blanks(cfg.team-a.length);
- $("#vl-t-players",root).innerHTML=b.map(p=>card(p,"В ПОИСКЕ","")).join("")+blanks(cfg.team-b.length);
- setText($("#vl-ct-count",root),a.length+" / "+cfg.team);setText($("#vl-t-count",root),b.length+" / "+cfg.team);
+ const ct=root.querySelector(".vl-team.vl-ct"),terror=root.querySelector(".vl-team.vl-t");
+ if(ct){ct.style.gridColumn="1 / -1";const heading=ct.querySelector("header b");if(heading)setText(heading,"ОЧЕРЕДЬ");}
+ if(terror)terror.hidden=true;
+ $("#vl-ct-players",root).innerHTML=players.map(p=>card(p,"В ОЧЕРЕДИ","")).join("")+blanks(Math.max(0,Math.min(cfg.total,Number(q?.required||cfg.total))-players.length));
+ setText($("#vl-ct-count",root),Number(q?.players||players.length)+" / "+cfg.total);setText($("#vl-t-count",root),"");
  const count=Number(q?.players||players.length||0),required=Number(q?.required||cfg.total);
  setText($("#vl-count",root),count+" / "+required);
  $("#vl-progress-bar",root).style.width=Math.min(100,count/required*100)+"%";
@@ -135,6 +136,9 @@ function renderQueue(q){
  $("#vl-ready-button",root).disabled=true;setText($("#vl-ready-button",root),"ГОТОВ");
 }
 function renderOffer(o){
+ const ct=root.querySelector(".vl-team.vl-ct"),terror=root.querySelector(".vl-team.vl-t");
+ if(ct){ct.style.gridColumn="auto";const heading=ct.querySelector("header b");if(heading)setText(heading,"КТ");}
+ if(terror)terror.hidden=false;
  const roomCard=$("#vl-room-card",root),roomPassword=$("#vl-room-password",root),roomNote=$("#vl-room-note",root);
  if(roomCard){roomCard.hidden=!Boolean(o.room?.password);if(o.room?.password){setText(roomPassword,String(o.room.password));setText(roomNote,o.room.map?("Карта: "+o.room.map):"Пароль комнаты создан сервером VORTEX.");}}
  const reportCard=$("#vl-report-card",root);
@@ -156,11 +160,12 @@ function renderOffer(o){
  setText($("#vl-status-note",root),o.room?.map?"Карта: "+o.room.map:"Подтвердите участие в матче");
  setText($("#vl-ready-title",root),accepted===players.length?"ВСЕ ИГРОКИ ГОТОВЫ":"ПОДТВЕРЖДЕНИЕ МАТЧА");
  setText($("#vl-ready-copy",root),accepted===players.length?"Все участники подтвердили матч.":"Подтвердите готовность, чтобы начать матч.");
- const mine=players.find(p=>Number(p.user_id)===Number(window.Telegram?.WebApp?.initDataUnsafe?.user?.id));
+ const mine=players.find(p=>p.is_self)||null;
+ const myStatus=o.my_status||mine?.status||"waiting";
  const button=$("#vl-ready-button",root);
- button.disabled=!(o.can_accept||(mine&&mine.status==="waiting"));
- setText(button,mine?.status==="accepted"?"ВЫ ГОТОВЫ":"ГОТОВ");
- button.classList.toggle("is-confirmed",mine?.status==="accepted");
+ button.disabled=!(o.can_accept||(o.match_status==="accepting"&&myStatus==="waiting"));
+ setText(button,myStatus==="accepted"?"ВЫ ГОТОВЫ":"ГОТОВ");
+ button.classList.toggle("is-confirmed",myStatus==="accepted");
  if(accepted===players.length||o.match_status==="pending"){
   button.disabled=true;setText(button,"МАТЧ ПОДТВЕРЖДЁН");
   setText($("#vl-ready-copy",root),"Все участники приняли матч. Можно перейти в матч-центр.");
