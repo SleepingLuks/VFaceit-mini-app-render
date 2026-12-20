@@ -225,3 +225,12 @@
   #view-profile .vortex-dashboard-hidden-honors:not([hidden]),
   #view-profile .vortex-compact-panel:not([hidden]){animation:none}
 }
+
+/* Match history uses the same plus/minus disclosure affordance as ELO details. */
+#view-profile .vortex-profile-matches-chevron{
+  font-size:20px;font-weight:500;line-height:1;
+  transition:background .2s,color .2s,transform .2s;
+}
+#view-profile .vortex-profile-matches.is-open .vortex-profile-matches-chevron{
+  transform:none;background:rgba(137,94,205,.18);color:#eadcff;
+}
