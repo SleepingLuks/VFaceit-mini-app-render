@@ -23,6 +23,13 @@ function mount(){
  originalModes=Array.from(selection.querySelectorAll("[data-vortex-mode]"));
  selection.classList.add("vortex-hub-root");
  render();
+ const syncPanelVisibility=()=>{
+  const panel=$("#vortex-party-panel",host),room=$("#vortex-live-room",host);
+  if(panel){const hide=Boolean(room&&!room.hidden);if(panel.hidden!==hide)panel.hidden=hide;}
+ };
+ syncPanelVisibility();
+ const roomObserver=new MutationObserver(syncPanelVisibility);
+ roomObserver.observe(host,{subtree:true,attributes:true,attributeFilter:["hidden"]});
  refresh();loadFriends();
  setInterval(()=>{if(!document.hidden)refresh();},6000);
 }
