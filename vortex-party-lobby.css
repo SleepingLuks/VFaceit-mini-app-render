@@ -151,7 +151,7 @@
 
 
 /* One-finger vertical/horizontal mode browsing and restored party lobby panel */
-#view-lobby .vmc-carousel{touch-action:none;-webkit-user-select:none;user-select:none}
+#view-lobby .vmc-carousel{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #view-lobby .vmc-mode-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #view-lobby .vortex-party-panel{margin-top:16px}
 #view-lobby .vortex-party-panel:empty{display:none}
@@ -162,3 +162,6 @@
 #view-lobby .vortex-party-panel .vortex-party-open-card{gap:8px}
 #view-lobby .vortex-party-panel .vortex-party-open-card button{white-space:nowrap}
 @media(max-width:390px){#view-lobby .vortex-party-panel{margin-top:13px}#view-lobby .vortex-party-panel .vortex-party-create-row{gap:7px}#view-lobby .vortex-party-panel .vortex-party-create-row button{padding:0 9px}}
+
+/* Keep party tools out of an active matchmaking room. */
+#view-lobby .vortex-party-panel[hidden]{display:none!important}
