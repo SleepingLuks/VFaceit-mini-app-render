@@ -58,7 +58,7 @@
     headingCopy.append(make("strong", "", "Матчи"), make("small", "", "История выступлений"));
     const count = make("span", "vortex-profile-matches-count", "…");
     count.setAttribute("aria-label", "Количество матчей");
-    const chevron = make("span", "vortex-profile-matches-chevron", "⌄");
+    const chevron = make("span", "vortex-profile-matches-chevron", "＋");
     chevron.setAttribute("aria-hidden", "true");
     heading.append(emblem, headingCopy, count, chevron);
     const list = make("div", "vortex-profile-match-list");
@@ -71,6 +71,7 @@
       heading.setAttribute("aria-expanded", String(expanded));
       list.setAttribute("aria-hidden", String(!expanded));
       section.classList.toggle("is-open", expanded);
+      chevron.textContent = expanded ? "−" : "＋";
     });
     section.append(heading, list);
     const ratings = $("#profile-ratings-list");
