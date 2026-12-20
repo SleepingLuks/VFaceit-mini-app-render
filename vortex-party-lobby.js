@@ -49,7 +49,9 @@ function render(){
 }
 async function startSearch(mode){
  const meta=MODES[mode];if(!meta)return;
- if(partyState?.party&&meta.party&&Number(partyState.party.max_size)!==meta.party){
+ if(partyState?.party&&meta.party){
+  const self=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+  if(partyState.party.members?.length>1&&String(partyState.party.leader_id)!==String(self)){toast("Запустить поиск может лидер лобби.");return;}
   try{await api("/api/v1/social/party/mode",{method:"POST",body:JSON.stringify({mode})});}catch(e){toast(e.message);return;}
  }
  const button=originalModes.find(x=>x.dataset.vortexMode===mode);
