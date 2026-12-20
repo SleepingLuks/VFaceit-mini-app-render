@@ -579,11 +579,12 @@ test("shows the selected map and room password after the final captain ban", asy
 });
 
 
-test("starts the selected queue for a standalone browser session without Telegram", async ({ page }) => {
+test("starts the selected queue with the standalone web-session shim", async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 820 });
   await page.setContent('<main id="view-lobby"></main>');
   await page.evaluate(() => {
     window.FACEIT_API_BASE = "https://api.test";
+    window.Telegram = { WebApp: { initData: "vortex_standalone", initDataUnsafe: { user: { id: 17 } } } };
   });
 
   let joinedMode = null;
