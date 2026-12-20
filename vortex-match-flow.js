@@ -133,16 +133,19 @@ function renderModeSelection(){
   searchButton.disabled=true;
   start(mode);
  });
- let touchX=0,touchY=0;
- carousel.addEventListener("touchstart",event=>{
-  touchX=event.touches[0].clientX;
-  touchY=event.touches[0].clientY;
+ const stage=$(".vmc-carousel-stage",selection);
+ let gesture=null;
+ stage.addEventListener("pointerdown",event=>{
+  if(!event.isPrimary||event.pointerType==="mouse")return;
+  gesture={id:event.pointerId,x:event.clientX,y:event.clientY};
  },{passive:true});
- carousel.addEventListener("touchend",event=>{
-  const dx=event.changedTouches[0].clientX-touchX;
-  const dy=event.changedTouches[0].clientY-touchY;
-  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy))shift(dx<0?1:-1);
+ stage.addEventListener("pointerup",event=>{
+  if(!gesture||event.pointerId!==gesture.id)return;
+  const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;gesture=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<34)return;
+  if(Math.abs(dy)>Math.abs(dx))shift(dy<0?1:-1);else shift(dx<0?1:-1);
  },{passive:true});
+ stage.addEventListener("pointercancel",()=>{gesture=null;},{passive:true});
  draw();
 }
 
@@ -471,5 +474,6 @@ async function start(mode){
  }finally{busy=false;}
  if(queueJoined){await poll();stop();pollTimer=setInterval(poll,3000);}
 }
+window.vortexStartMatchSearch=start;
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
