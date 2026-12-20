@@ -344,54 +344,54 @@ main#wrap.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important
 </script>
 
 
-<!-- VORTEX WAITING ROOM + GLOBAL MOBILE SCROLL FIX -->
-<style id="vortex-global-scroll-fix">
-html,body{width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;touch-action:pan-y!important}
-body{position:fixed!important;inset:0!important;margin:0!important;overflow:hidden!important}
-main#wrap.wrap{position:fixed!important;inset:0!important;width:min(100%,1000px)!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0 auto!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
-main#wrap.wrap>.view{min-height:0!important;overflow:visible!important;touch-action:pan-y!important}
-#view-lobby{overflow:visible!important;overscroll-behavior:initial!important;touch-action:pan-y!important;-webkit-overflow-scrolling:auto!important}
-#vortex-mode-screen{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important}
+
+<!-- VORTEX: one reliable vertical scroll surface + hide legacy party panel during matchmaking -->
+<style id="vortex-scroll-and-queue-fix">
+html,body{width:100%;height:100%;overflow:hidden}
+body{position:fixed;inset:0;min-height:0;touch-action:auto}
+main#wrap.wrap{position:relative!important;inset:auto!important;width:min(100%,1000px)!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0 auto!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important}
+main#wrap.wrap>.view{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;overscroll-behavior:initial!important;touch-action:pan-y!important}
+#view-lobby{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;touch-action:pan-y!important}
+#vortex-mode-screen{max-height:100dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important}
 </style>
-<script id="vortex-waiting-room-actions-fix">
+<script id="vortex-legacy-party-panel-queue-fix">
 (function(){
-  "use strict";
-  function syncWaitingRoomActions(){
-    var view=document.getElementById("view-lobby");
-    if(!view)return;
-    var content=(view.innerText||view.textContent||"").toLocaleLowerCase("ru");
-    var waiting=/(ожидаем игроков|поиск игроков|игроки в очереди|ожидание игроков|в очереди)/i.test(content);
-    var hasQueueCount=/\b\d+\s*\/\s*\d+\b/.test(content);
-    var active=waiting&&hasQueueCount;
-    view.querySelectorAll("button,a,[role='button']").forEach(function(el){
-      var label=(el.innerText||el.textContent||"").replace(/\s+/g," ").trim();
-      if(!/создать\s+лобби/i.test(label))return;
-      if(active){
-        if(!el.hasAttribute("data-vortex-queue-hidden")){
-          el.setAttribute("data-vortex-queue-hidden","1");
-          el.hidden=true;
-        }
-      }else if(el.hasAttribute("data-vortex-queue-hidden")){
-        el.hidden=false;
-        el.removeAttribute("data-vortex-queue-hidden");
-      }
-    });
-  }
-  var scheduled=false;
-  function schedule(){
-    if(scheduled)return;
-    scheduled=true;
-    requestAnimationFrame(function(){scheduled=false;syncWaitingRoomActions();});
-  }
-  function init(){
-    syncWaitingRoomActions();
-    var observer=new MutationObserver(schedule);
-    observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class"]});
-    setTimeout(syncWaitingRoomActions,250);
-    setTimeout(syncWaitingRoomActions,1000);
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
-  else init();
+ "use strict";
+ var view,observer;
+ function isQueueActive(){
+  var room=document.getElementById("vortex-live-room");
+  return !!(room&&!room.hidden&&document.getElementById("vl-status"));
+ }
+ function sync(){
+  view=document.getElementById("view-lobby");
+  if(!view)return;
+  var active=isQueueActive();
+  view.querySelectorAll("*").forEach(function(el){
+   if(el.children.length>0)return;
+   var t=(el.textContent||"").replace(/\s+/g," ").trim().toLocaleLowerCase("ru");
+   if(t!=="твоё лобби"&&t!=="твое лобби"&&t!=="собери друзей в одну команду и запускай поиск вместе.")return;
+   var panel=el;
+   while(panel.parentElement&&panel.parentElement!==view)panel=panel.parentElement;
+   if(panel===view)return;
+   if(active){
+    if(!panel.hasAttribute("data-vortex-legacy-panel-hidden")){
+     panel.setAttribute("data-vortex-legacy-panel-hidden","1");
+     panel.hidden=true;
+    }
+   }else if(panel.hasAttribute("data-vortex-legacy-panel-hidden")){
+    panel.hidden=false;
+    panel.removeAttribute("data-vortex-legacy-panel-hidden");
+   }
+  });
+ }
+ function init(){
+  view=document.getElementById("view-lobby");
+  if(!view)return;
+  sync();
+  observer=new MutationObserver(function(){requestAnimationFrame(sync);});
+  observer.observe(view,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class"]});
+  setInterval(sync,1200);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
 </script>
-
