@@ -118,7 +118,7 @@ function renderParty(){
   (incoming.length?'<div class="vortex-party-invites"><b>ПРИГЛАШЕНИЯ</b>'+incoming.map(i=>'<div class="vortex-party-invite"><span><strong>'+esc(i.nickname)+'</strong><small>'+esc(i.mode_name||"Лобби")+' · '+i.members+'/'+i.max_size+'</small></span><button type="button" data-party-accept="'+Number(i.id)+'">ПРИНЯТЬ</button></div>').join("")+'</div>':'')+
   (incoming.length?'<div class="vortex-party-invites"><b>ПРИГЛАШЕНИЯ</b>'+incoming.map(i=>'<div class="vortex-party-invite"><span><strong>'+esc(i.nickname)+'</strong><small>'+esc(i.mode_name||"Лобби")+' · '+i.members+'/'+i.max_size+'</small></span><button type="button" data-party-accept="'+Number(i.id)+'">ПРИНЯТЬ</button></div>').join("")+'</div>':'')+
   '<div class="vortex-party-open"><div class="vortex-party-open-head"><b>ОТКРЫТЫЕ ЛОББИ</b><small>'+openLobbies.length+' ДОСТУПНО</small></div>'+
-  (openLobbies.length?openLobbies.map(item=>'<article class="vortex-party-open-card"><div><b>'+esc(item.leader_name)+'</b><small>'+esc(item.mode_name)+' · '+Number(item.average_elo||1000)+' ELO</small></div><span>'+Number(item.members)+'/'+Number(item.max_size)+'</span><button type="button" data-party-join="'+Number(item.party_id)+'">ВОЙТИ</button></article>').join(""):'<div class="vortex-party-open-empty">Пока нет открытых комнат. Создай свою.</div>')+'</div>';
+  (openLobbies.length?openLobbies.map(item=>'<article class="vortex-party-open-card"><div><b>'+esc(item.leader_name)+'</b><small>'+esc(item.mode_name)+(item.kind==="search"?' · ПОИСК МАТЧА':' · '+Number(item.average_elo||1000)+' ELO')+'</small></div><span>'+Number(item.members)+'/'+Number(item.max_size)+'</span>'+(item.kind==="search"?'<button type="button" data-search-join="'+esc(item.chat_room_id)+'" data-search-mode="'+esc(item.mode)+'" data-search-slot="'+Number(item.lobby_slot||0)+'">ПРИСОЕДИНИТЬСЯ</button>':'<button type="button" data-party-join="'+Number(item.party_id)+'">ВОЙТИ</button>')+'</article>').join(""):'<div class="vortex-party-open-empty">Пока нет открытых комнат. Создай свою.</div>')+'</div>';
   return;
  }
  const isLeader=Boolean(party.members?.some(m=>m.leader&&Number(m.user_id)===Number(party.leader_id)));
@@ -157,6 +157,14 @@ async function leaveParty(){
  catch(e){toast(e.message||"Не удалось покинуть лобби.");}
 }
 async function partyAction(event){
+ const searchJoin=event.target.closest("[data-search-join]");
+ if(searchJoin){
+  const mode=searchJoin.dataset.searchMode,chatRoomId=searchJoin.dataset.searchJoin,slot=Number(searchJoin.dataset.searchSlot||0);
+  if(typeof window.vortexStartMatchSearch!=="function"){toast("Модуль поиска ещё загружается.");return;}
+  searchJoin.disabled=true;
+  window.vortexStartMatchSearch(mode,chatRoomId,slot);
+  return;
+ }
  const join=event.target.closest("[data-party-join]");
  if(join){join.disabled=true;try{await api("/api/v1/social/party/join",{method:"POST",body:JSON.stringify({party_id:Number(join.dataset.partyJoin)})});await refresh();toast("Ты присоединился к открытому лобби.");}catch(e){join.disabled=false;toast(e.message||"Не удалось войти в лобби.");}return;}
  const accept=event.target.closest("[data-party-accept]");if(accept){accept.disabled=true;try{await api("/api/v1/social/party/invites/"+Number(accept.dataset.partyAccept)+"/accept",{method:"POST",body:"{}"});await refresh();toast("Ты присоединился к лобби.");}catch(e){toast(e.message);}return;}
