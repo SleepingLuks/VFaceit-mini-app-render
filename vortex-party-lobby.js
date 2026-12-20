@@ -29,24 +29,80 @@ function mount(){
  setInterval(()=>{if(!document.hidden)refresh();},6000);
 }
 function render(){
- selection.innerHTML=`
- <div class="vortex-hub">
-  <div class="vortex-hub-top"><div><div class="vortex-hub-brand"><span>VX</span><div><b>VORTEX</b><small>COMPETITIVE</small></div></div></div><div class="vortex-hub-live"><i></i> LIVE</div></div>
-  <section class="vortex-hub-hero"><div class="vortex-hub-overline">RANKED MATCHMAKING <span>•</span> SEASON 01</div><h2>Матчмейкинг</h2><p>Выбери режим или собери команду.</p><div class="vortex-hub-actions"><button type="button" class="vortex-hub-primary" id="vortex-hub-solo">БЫСТРЫЙ ПОИСК <span>→</span></button><button type="button" class="vortex-hub-secondary" id="vortex-hub-create">＋ СОЗДАТЬ ЛОББИ</button></div></section>
-  <div class="vortex-hub-section-head"><b>РЕЖИМЫ</b><span>ПОДБОР ПО ELO</span></div>
-  <div class="vortex-hub-modes">
-   ${Object.entries(MODES).map(([id,m],i)=>'<button type="button" class="vortex-hub-mode '+(id===selected?"selected":"")+'" data-hub-mode="'+id+'"><small>0'+(i+1)+' · '+m.kind+'</small><b>'+m.title+'</b><span>'+m.format+'</span><em>RANKED</em></button>').join("")}
-  </div>
-  <section class="vortex-party-panel" id="vortex-party-panel"><div class="vortex-party-loading">ЗАГРУЖАЕМ ЛОББИ…</div></section>
-  <div class="vortex-hub-foot"><i></i> Рейтинг ELO <span>•</span> Подбор обновляется автоматически</div>
- </div><div class="vortex-lobby-toast" id="vortex-lobby-toast" role="status"></div>`;
- // Keep original mode buttons with their existing, server-backed matchmaking handlers.
- const hidden=document.createElement("div");hidden.id="vortex-original-mode-actions";hidden.hidden=true;originalModes.forEach(b=>hidden.appendChild(b));selection.appendChild(hidden);
- selection.querySelectorAll("[data-hub-mode]").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.hubMode;selection.querySelectorAll("[data-hub-mode]").forEach(x=>x.classList.toggle("selected",x===b));}));
- $("#vortex-hub-solo",selection).addEventListener("click",()=>startSearch(selected));
- $("#vortex-hub-create",selection).addEventListener("click",createParty);
- $("#vortex-party-panel",selection).addEventListener("click",partyAction);
+ const modeCards=[
+  {mode:"4v4",name:"БОМБА",format:"4 НА 4",symbol:"✦",description:"Тактика и командная игра",theme:"bomb"},
+  {mode:"5v5",name:"БОМБА",format:"5 НА 5",symbol:"⌖",description:"Полноценный соревновательный формат",theme:"bomb"},
+  {mode:"1v1",name:"КОМПАКТ",format:"1 НА 1",symbol:"◆",description:"Дуэль один на один",theme:"compact"},
+  {mode:"melee2v2",name:"РЕЗНЯ",format:"2 НА 2",symbol:"⚔",description:"Быстрый ближний бой",theme:"melee"}
+ ];
+ selection.innerHTML=
+  '<div class="vmc-screen vmc-carousel-screen">'+
+   '<header class="vmc-picker-header"><div class="vmc-picker-kicker">VORTEX / MATCHMAKING</div><h2>Выбор режима</h2></header>'+
+   '<section class="vmc-carousel-stage" aria-label="Выбор игрового режима">'+
+    '<div class="vmc-ambient-orb vmc-orb-one"></div><div class="vmc-ambient-orb vmc-orb-two"></div>'+
+    '<div class="vmc-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
+    '<div class="vmc-carousel" id="vmc-carousel" aria-live="polite"></div>'+
+    '<div class="vmc-carousel-controls">'+
+     '<button class="vmc-carousel-arrow" type="button" data-vmc-prev aria-label="Предыдущий режим">‹</button>'+
+     '<button class="vmc-carousel-arrow" type="button" data-vmc-next aria-label="Следующий режим">›</button>'+
+    '</div>'+
+   '</section>'+
+   '<button class="vmc-search-button" type="button" id="vmc-search-button">ИСКАТЬ МАТЧ <span>→</span></button>'+
+  '</div><div class="vortex-lobby-toast" id="vortex-lobby-toast" role="status"></div>';
+ const carousel=$("#vmc-carousel",selection);
+ const searchButton=$("#vmc-search-button",selection);
+ let selectedIndex=Math.max(0,modeCards.findIndex(x=>x.mode===selected));
+ function draw(){
+  carousel.innerHTML="";
+  modeCards.forEach((item,index)=>{
+   const card=document.createElement("button");
+   const offset=(index-selectedIndex+modeCards.length)%modeCards.length;
+   const position=offset===0?"active":offset===1?"right":offset===modeCards.length-1?"left":"far";
+   card.type="button";
+   card.className="vmc-mode-card vmc-"+item.theme+" "+position;
+   card.dataset.vortexMode=item.mode;
+   card.setAttribute("aria-label",item.name+" "+item.format);
+   card.setAttribute("aria-pressed",index===selectedIndex?"true":"false");
+   card.innerHTML=
+    '<span class="vmc-mode-card-top">VORTEX / MODE</span>'+
+    '<span class="vmc-mode-symbol" aria-hidden="true">'+item.symbol+'</span>'+
+    '<span class="vmc-mode-card-copy"><strong>'+item.name+' '+item.format+'</strong><small>'+item.description+'</small></span>';
+   card.addEventListener("click",()=>{
+    if(index!==selectedIndex){selectedIndex=index;selected=item.mode;draw();}
+   });
+   carousel.appendChild(card);
+  });
+  selected=modeCards[selectedIndex].mode;
+  searchButton.dataset.mode=selected;
+ }
+ function shift(direction){
+  selectedIndex=(selectedIndex+direction+modeCards.length)%modeCards.length;
+  selected=modeCards[selectedIndex].mode;
+  draw();
+ }
+ $("[data-vmc-prev]",selection).addEventListener("click",()=>shift(-1));
+ $("[data-vmc-next]",selection).addEventListener("click",()=>shift(1));
+ searchButton.addEventListener("click",()=>{
+  if(searchButton.disabled)return;
+  searchButton.disabled=true;
+  startSearch(selected).finally(()=>{if(searchButton.isConnected)searchButton.disabled=false;});
+ });
+ let touchX=0,touchY=0;
+ carousel.addEventListener("touchstart",event=>{
+  touchX=event.touches[0].clientX;touchY=event.touches[0].clientY;
+ },{passive:true});
+ carousel.addEventListener("touchend",event=>{
+  const dx=event.changedTouches[0].clientX-touchX;
+  const dy=event.changedTouches[0].clientY-touchY;
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy))shift(dx<0?1:-1);
+ },{passive:true});
+ const hidden=document.createElement("div");
+ hidden.id="vortex-original-mode-actions";hidden.hidden=true;
+ originalModes.forEach(button=>hidden.appendChild(button));
+ selection.appendChild(hidden);
+ draw();
 }
+
 async function startSearch(mode){
  const meta=MODES[mode];if(!meta)return;
  if(partyState?.party&&meta.party){
