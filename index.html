@@ -146,7 +146,7 @@ function log(type,detail={}){
  if(analysis)analysis.textContent=diagnose();
  originalError("[VORTEX DIAGNOSTICS]",item.time+" | "+type+" | "+item.detail);
  const base=api();
- if(base&&type!=="DIAGNOSTICS READY"){try{originalFetch(base+"/api/v1/party/diagnostics",{method:"POST",credentials:"include",keepalive:true,headers:{"Content-Type":"application/json","X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""},body:JSON.stringify({message:"SITE "+item.time+" | "+type+" | "+item.detail})}).catch(()=>{});}catch(_){}}
+ if(base&&type!=="DIAGNOSTICS READY"){try{originalFetch(base+"/api/v1/social/party/diagnostics",{method:"POST",credentials:"include",keepalive:true,headers:{"Content-Type":"application/json","X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""},body:JSON.stringify({message:"SITE "+item.time+" | "+type+" | "+item.detail})}).catch(()=>{});}catch(_){}}
 }
 const originalFetch=window.fetch.bind(window);
 const originalError=console.error.bind(console);
