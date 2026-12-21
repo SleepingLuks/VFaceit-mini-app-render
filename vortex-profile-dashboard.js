@@ -5,6 +5,41 @@
   root.dataset.vortexDashboardCompact = "1";
 
   const setText = (node, value) => { if (node) node.textContent = value; };
+  let publicPlayerId = null;
+  let publicPlayerIdLoading = false;
+  const loadPublicPlayerId = async () => {
+    if (publicPlayerId !== null || publicPlayerIdLoading) return;
+    const apiBase = String(window.FACEIT_API_BASE || "").replace(/\\/+$/, "");
+    if (!apiBase) return;
+    publicPlayerIdLoading = true;
+    try {
+      const response = await fetch(apiBase + "/api/v1/me", { credentials: "include" });
+      if (!response.ok) return;
+      const data = await response.json();
+      const value = data?.player?.player_id;
+      if (value == null) return;
+      publicPlayerId = String(value).padStart(2, "0");
+      renderPublicPlayerId();
+    } catch (_) {
+      // Profile remains usable if the public ID request is temporarily unavailable.
+    } finally {
+      publicPlayerIdLoading = false;
+    }
+  };
+  const renderPublicPlayerId = () => {
+    if (publicPlayerId === null || root.querySelector(".vortex-public-player-id")) return;
+    const nodes = [...root.querySelectorAll("*")].filter(node =>
+      node.children.length === 0 && /BS\\s*ID\\s*:/i.test(node.textContent || "")
+    );
+    const anchor = nodes[0];
+    if (!anchor) return;
+    const badge = document.createElement("div");
+    badge.className = "vortex-public-player-id";
+    badge.textContent = "ID ИГРОКА · " + publicPlayerId;
+    badge.style.cssText = "margin-top:7px;color:#c9b3ff;font-size:11px;font-weight:800;letter-spacing:1.2px";
+    anchor.parentElement?.append(badge);
+  };
+
   const makeToggle = (host, panel, label, count) => {
     if (!host || !panel || host.querySelector(":scope > .vortex-dashboard-toggle")) return;
     const button = document.createElement("button");
@@ -94,7 +129,8 @@
     compactElo();
     compactTasks();
   };
-  const observer = new MutationObserver(compact);
+  const observer = new MutationObserver(() => { compact(); renderPublicPlayerId(); });
   observer.observe(root, { childList: true, subtree: true });
   compact();
+  loadPublicPlayerId();
 })();
