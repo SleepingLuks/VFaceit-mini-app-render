@@ -125,7 +125,7 @@ function safe(v){return String(v??"").replace(/(token|authorization|password|ini
 function log(type,detail={}){
  const line=new Date().toLocaleTimeString()+" | "+type+" | "+safe(JSON.stringify(detail));
  lines.push(line);if(lines.length>100)lines.shift();if(out)out.textContent=lines.join("\\n");
- console.error("[VORTEX DIAGNOSTICS]",line);
+ originalError("[VORTEX DIAGNOSTICS]",line);
  const base=api();if(base){try{originalFetch(base+"/api/v1/social/party/diagnostics",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json","X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""},body:JSON.stringify({message:"SITE "+line})}).catch(()=>{});}catch(_){}}
 }
 const originalFetch=window.fetch.bind(window);
