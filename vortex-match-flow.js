@@ -258,6 +258,10 @@ function openPlayerProfile(playerId,trigger){
  });
 }
 function blanks(n){let s="";for(let i=0;i<Math.max(0,n);i++)s+='<div class="vl-player vl-empty-player"><span class="vl-avatar">＋</span><span class="vl-player-name">ОЖИДАНИЕ ИГРОКА</span><span class="vl-player-status">—</span></div>';return s;}
+function testBotCard(index){
+ const number=String(index+1).padStart(2,"0");
+ return '<div class="vl-player vl-test-bot"><span class="vl-avatar">B</span><span class="vl-player-name">VX BOT '+number+'<small>ТЕСТОВЫЙ СЛОТ</small></span><span class="vl-player-status is-test-bot">BOT</span></div>';
+}
 function renderQueue(q){
  currentMode=q?.mode||currentMode||"1v1";
  $("[data-vl-cancel]",root).disabled=false;
@@ -268,7 +272,7 @@ function renderQueue(q){
  if(teamGrid)teamGrid.classList.add("is-searching");
  setText(teamOne,"ИГРОКИ");if(teamTwo)teamTwo.hidden=true;
  const roster=players.slice(0,cfg.total);
- $("#vl-ct-players",root).innerHTML=roster.map(p=>card(p,"В ПОИСКЕ","")).join("");
+ $("#vl-ct-players",root).innerHTML=roster.map(p=>card(p,"В ПОИСКЕ","")).join("")+Array.from({length:Math.max(0,cfg.total-roster.length)},(_,i)=>testBotCard(i)).join("");
  $("#vl-t-players",root).innerHTML="";
  setText($("#vl-ct-count",root),roster.length+" / "+cfg.total);setText($("#vl-t-count",root),"");
  const count=Number(q?.players||players.length||0),required=Number(q?.required||cfg.total);
