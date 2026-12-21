@@ -43,7 +43,7 @@ function mount(){
  host=$("#view-lobby");if(!host||host.dataset.vortexHubMounted)return;
  selection=$(".vortex-mode-main",host);if(!selection)return;
  host.dataset.vortexHubMounted="1";
- mountDiagnostics();
+ // Site-wide diagnostics are provided by index.html; avoid a lobby-only terminal.
  originalModes=Array.from(selection.querySelectorAll("[data-vortex-mode]"));
  selection.classList.add("vortex-hub-root");
  render();
