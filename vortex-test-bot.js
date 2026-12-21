@@ -5,7 +5,7 @@
   window.__VORTEX_TEST_BOT__ = true;
 
   const $ = (s, r) => (r || document).querySelector(s);
-  const base = () => String(window.FACEIT_API_BASE || "").replace(/\\/+$/, "");
+  const base = () => String(window.FACEIT_API_BASE || "").replace(/\/+$/, "");
   const headers = (json) => {
     const h = { "X-Telegram-Init-Data": window.Telegram?.WebApp?.initData || "" };
     if (json) h["Content-Type"] = "application/json";
