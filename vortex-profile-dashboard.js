@@ -15,7 +15,7 @@
     try {
       const webApp = window.Telegram && window.Telegram.WebApp;
       const initData = webApp && typeof webApp.initData === "string" ? webApp.initData : "";
-      const response = await fetch(apiBase + "/api/v1/me", {
+      const response = await fetch(apiBase + "/api/v1/registration/status", {
         method: "GET",
         credentials: "include",
         cache: "no-store",
@@ -23,7 +23,7 @@
       });
       if (!response.ok) return;
       const data = await response.json();
-      const value = data?.player?.player_id;
+      const value = data?.player_id;
       if (value == null) return;
       publicPlayerId = String(value).padStart(2, "0");
       renderPublicPlayerId();
