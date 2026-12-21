@@ -1,0 +1,212 @@
+/* Isolated VORTEX test match with an auto-ready bot. Never touches ranked matchmaking. */
+(function () {
+  "use strict";
+  if (window.__VORTEX_TEST_BOT__) return;
+  window.__VORTEX_TEST_BOT__ = true;
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const base = () => String(window.FACEIT_API_BASE || "").replace(/\\/+$/, "");
+  const headers = (json) => {
+    const h = { "X-Telegram-Init-Data": window.Telegram?.WebApp?.initData || "" };
+    if (json) h["Content-Type"] = "application/json";
+    return h;
+  };
+  let panel = null, selection = null, timer = null, busy = false, pollBusy = false, roomValue = "";
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #vortex-test-bot-launch{display:block;width:100%;min-height:43px;margin:10px 0 0;padding:11px;border:1px solid rgba(174,143,232,.35);border-radius:12px;background:rgba(119,82,174,.12);color:#d9c7ff;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.08em}
+    #vortex-test-bot-panel[hidden]{display:none!important}
+    #vortex-test-bot-panel{margin:12px 0 20px;padding:15px;border:1px solid rgba(174,143,232,.3);border-radius:17px;background:linear-gradient(145deg,rgba(38,31,57,.97),rgba(21,19,34,.98));color:#f1eff9;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+    .vxt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+    .vxt-head small,.vxt-kicker{display:block;color:#a995cc;font-size:9px;font-weight:900;letter-spacing:.14em}
+    .vxt-head strong{display:block;margin-top:4px;font-size:17px}
+    .vxt-status{padding:7px 9px;border:1px solid rgba(177,145,235,.25);border-radius:9px;color:#d8c6ff;font-size:9px;font-weight:900;white-space:nowrap}
+    .vxt-copy{margin:0 0 12px;color:#b7aec9;font-size:11px;line-height:1.5}
+    .vxt-roster{display:grid;gap:7px;margin:12px 0}
+    .vxt-player{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(255,255,255,.035)}
+    .vxt-avatar{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:rgba(147,111,207,.2);color:#e2d4ff;font-weight:900}
+    .vxt-player b{font-size:11px}.vxt-player small{display:block;margin-top:2px;color:#a99fbb;font-size:9px}
+    .vxt-ready{margin-left:auto;color:#b8a0ed;font-size:9px;font-weight:900}
+    .vxt-actions{display:grid;gap:8px;margin-top:13px}
+    .vxt-action{width:100%;min-height:42px;padding:10px;border:1px solid rgba(176,143,235,.3);border-radius:10px;background:linear-gradient(110deg,#7751b4,#65459b);color:white;font:900 10px Inter,system-ui,sans-serif;letter-spacing:.08em}
+    .vxt-action.secondary{background:rgba(255,255,255,.045);color:#d7c9ed}
+    .vxt-action:disabled{opacity:.48}
+    .vxt-maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .vxt-map{min-height:40px;border:1px solid rgba(177,145,235,.25);border-radius:9px;background:rgba(132,96,190,.12);color:#e5d8fa;font-size:10px;font-weight:850}
+    .vxt-room{display:flex;gap:8px;margin-top:10px}
+    .vxt-room input{min-width:0;flex:1;padding:10px;border:1px solid rgba(177,145,235,.28);border-radius:9px;background:rgba(0,0,0,.2);color:#fff;font-size:14px}
+    .vxt-error{margin-top:10px;color:#ff9fa8;font-size:10px}
+    .vxt-foot{margin-top:12px;color:#817894;font-size:9px;line-height:1.45}
+  `;
+  document.head.appendChild(style);
+
+  async function api(path, method, body) {
+    const response = await fetch(base() + path, {
+      method: method || "GET",
+      credentials: "include",
+      headers: headers(body !== undefined),
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: "no-store"
+    });
+    let data = {};
+    try { data = await response.json(); } catch (_) {}
+    if (!response.ok) throw new Error(data.detail || data.message || ("HTTP " + response.status));
+    return data;
+  }
+
+  function mount() {
+    const view = $("#view-lobby");
+    if (!view) return;
+    selection = $(".vortex-mode-main", view);
+    const search = $("#vmc-search-button", view);
+    if (!selection || !search) return;
+    if (!$("#vortex-test-bot-launch", selection)) {
+      const launch = document.createElement("button");
+      launch.id = "vortex-test-bot-launch";
+      launch.type = "button";
+      launch.textContent = "ПРОВЕРИТЬ ПОИСК С БОТОМ";
+      launch.addEventListener("click", startTest);
+      search.insertAdjacentElement("afterend", launch);
+    }
+    panel = $("#vortex-test-bot-panel", view);
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "vortex-test-bot-panel";
+      panel.hidden = true;
+      view.appendChild(panel);
+      panel.addEventListener("click", onAction);
+      panel.addEventListener("input", event => {
+        if (event.target.matches("[data-vxt-room]")) roomValue = event.target.value;
+      });
+    }
+  }
+
+  function showPanel() {
+    if (!panel || !selection) mount();
+    if (!panel) return;
+    selection.hidden = true;
+    panel.hidden = false;
+    if (timer) clearInterval(timer);
+    timer = setInterval(poll, 1300);
+  }
+
+  async function startTest() {
+    if (busy) return;
+    busy = true;
+    try {
+      mount();
+      showPanel();
+      panel.innerHTML = '<div class="vxt-head"><div><small>VORTEX / TEST ENVIRONMENT</small><strong>ЗАПУСК ТЕСТОВОГО МАТЧА</strong></div></div><p class="vxt-copy">Создаём изолированный матч. Бот подключится и подтвердит готовность автоматически.</p>';
+      await api("/api/v1/match-lobby/test", "POST", {});
+      await poll();
+    } catch (error) {
+      renderError(error.message || "Не удалось запустить тест.");
+    } finally { busy = false; }
+  }
+
+  function renderError(message) {
+    if (!panel) return;
+    const error = document.createElement("div");
+    error.className = "vxt-error";
+    error.textContent = message;
+    panel.appendChild(error);
+  }
+
+  function render(state) {
+    if (!panel || panel.hidden) return;
+    if (!state || state.status === "IDLE") {
+      panel.innerHTML = '<div class="vxt-head"><div><small>VORTEX / TEST ENVIRONMENT</small><strong>ТЕСТОВОГО МАТЧА НЕТ</strong></div></div><div class="vxt-actions"><button class="vxt-action" data-vxt="new">СОЗДАТЬ ТЕСТ С БОТОМ</button><button class="vxt-action secondary" data-vxt="back">НАЗАД К РЕЖИМАМ</button></div>';
+      return;
+    }
+    const labels = {
+      SEARCHING:"ПОИСК", MATCH_FOUND:"МАТЧ НАЙДЕН", WAITING_PLAYERS:"ПОДТВЕРЖДЕНИЕ",
+      MAP_BAN:"ВЫБОР КАРТЫ", MAP_DECIDED:"КАРТА ВЫБРАНА", IN_GAME:"МАТЧ ИДЁТ",
+      CANCELLED:"ОТМЕНЁН", TIMEOUT:"ВРЕМЯ ИСТЕКЛО"
+    };
+    const descriptions = {
+      SEARCHING:"Сервер ищет тестового соперника.",
+      MATCH_FOUND:"Соперник найден. Подготавливаем подтверждение.",
+      WAITING_PLAYERS:"Нажми «ГОТОВ». VX BOT подтвердит участие автоматически примерно через 3 секунды.",
+      MAP_BAN:"Капитаны по очереди исключают карты. Бот выполнит свой ход автоматически.",
+      MAP_DECIDED:"Карта определена. Можно запустить тестовую игру.",
+      IN_GAME:"Тестовый матч запущен. Можно проверить создание пароля комнаты.",
+      CANCELLED:"Тест отменён.", TIMEOUT:"Время подтверждения истекло."
+    };
+    const players = (state.players || []).map(p =>
+      '<div class="vxt-player"><span class="vxt-avatar">'+(p.is_bot?"B":"V")+'</span><span><b>'+escapeHtml(p.nickname)+'</b><small>'+(p.is_bot?"ТЕСТОВЫЙ БОТ · НЕ ВЛИЯЕТ НА ELO":"ТВОЙ ТЕСТОВЫЙ ПРОФИЛЬ")+'</small></span><span class="vxt-ready">'+escapeHtml(p.status || (p.accepted?"Готов":"Ожидание"))+'</span></div>'
+    ).join("");
+    const actions = [];
+    if (state.can_accept) actions.push('<button class="vxt-action" data-vxt="accept">ГОТОВ</button>');
+    if (state.status === "MAP_BAN" && state.can_ban) {
+      const remaining = (state.maps || []).filter(m => !(state.banned_maps || []).includes(m));
+      actions.push('<div class="vxt-kicker">ВЫБЕРИ КАРТУ ДЛЯ ИСКЛЮЧЕНИЯ</div><div class="vxt-maps">'+remaining.map(m=>'<button class="vxt-map" data-vxt="ban" data-map="'+escapeHtml(m)+'">'+escapeHtml(m)+'</button>').join("")+'</div>');
+    }
+    if (state.status === "MAP_DECIDED") actions.push('<button class="vxt-action" data-vxt="start">ЗАПУСТИТЬ ТЕСТОВУЮ ИГРУ</button>');
+    let room = "";
+    if (state.status === "IN_GAME") {
+      room = state.room?.password
+        ? '<p class="vxt-copy">Пароль комнаты: <b>'+escapeHtml(state.room.password)+'</b></p>'
+        : '<div class="vxt-room"><input data-vxt-room inputmode="numeric" maxlength="4" placeholder="4 цифры" value="'+escapeHtml(roomValue)+'"><button class="vxt-action" data-vxt="room">СОХРАНИТЬ</button></div>';
+    }
+    if (["CANCELLED","TIMEOUT","IN_GAME","MAP_DECIDED"].includes(state.status)) actions.push('<button class="vxt-action secondary" data-vxt="reset">ЗАВЕРШИТЬ ТЕСТ</button>');
+    actions.push('<button class="vxt-action secondary" data-vxt="back">НАЗАД К РЕЖИМАМ</button>');
+    panel.innerHTML =
+      '<div class="vxt-head"><div><small>VORTEX / TEST ENVIRONMENT · '+escapeHtml(state.mode || "1v1")+'</small><strong>ТЕСТ С БОТОМ</strong></div><span class="vxt-status">'+escapeHtml(labels[state.status] || state.status)+'</span></div>'+
+      '<p class="vxt-copy">'+escapeHtml(descriptions[state.status] || "Тестовый сценарий.")+'</p>'+
+      '<div class="vxt-roster">'+players+'</div>'+room+
+      '<div class="vxt-actions">'+actions.join("")+'</div>'+
+      '<div class="vxt-foot">Изолированный тест: бот не входит в обычную очередь, историю матчей, отчёты, рейтинг и награды.</div>';
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  async function poll() {
+    if (pollBusy || !panel || panel.hidden) return;
+    pollBusy = true;
+    try { render(await api("/api/v1/match-lobby/current")); }
+    catch (error) { renderError(error.message || "Ошибка связи с тестовым матчем."); }
+    finally { pollBusy = false; }
+  }
+
+  async function onAction(event) {
+    const button = event.target.closest("[data-vxt]");
+    if (!button || busy) return;
+    const action = button.dataset.vxt;
+    busy = true;
+    button.disabled = true;
+    try {
+      if (action === "accept") await api("/api/v1/match-lobby/accept", "POST", {});
+      else if (action === "ban") await api("/api/v1/match-lobby/ban", "POST", {map_id:button.dataset.map});
+      else if (action === "start") await api("/api/v1/match-lobby/start", "POST", {});
+      else if (action === "room") await api("/api/v1/match-lobby/room", "POST", {password:roomValue});
+      else if (action === "reset" || action === "back" ) await api("/api/v1/match-lobby/reset", "POST", {});
+      if (action === "back") {
+        if (timer) clearInterval(timer);
+        timer = null;
+        panel.hidden = true;
+        selection.hidden = false;
+        roomValue = "";
+      } else {
+        await poll();
+      }
+    } catch (error) {
+      renderError(error.message || "Действие не выполнено.");
+      await poll();
+    } finally { busy = false; }
+  }
+
+  function boot() {
+    mount();
+    const view = $("#view-lobby");
+    if (view && !view.dataset.vortexTestBotObserver) {
+      view.dataset.vortexTestBotObserver = "1";
+      new MutationObserver(() => { if (!panel || !panel.hidden) return; mount(); })
+        .observe(view, {childList:true,subtree:true});
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, {once:true});
+  else boot();
+})();
