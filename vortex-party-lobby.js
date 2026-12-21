@@ -40,6 +40,11 @@ function api(path,options={}){
 function toast(message){const n=$("#vortex-lobby-toast",host);if(!n)return;n.textContent=message;n.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove("show"),2400);}
 function modeLabel(mode){return MODES[mode]?.format||mode||"Режим не выбран";}
 function mount(){
+ if(!document.getElementById("vortex-test-bot-style")){
+  const s=document.createElement("style");s.id="vortex-test-bot-style";
+  s.textContent=".vortex-party-test-bot{border-color:rgba(151,112,214,.38)!important;background:linear-gradient(100deg,rgba(112,77,163,.16),rgba(30,25,43,.7))!important}.vortex-party-test-bot .vortex-party-avatar{background:#493568!important;color:#e8d9ff!important}.vortex-party-test-bot>i{font-size:9px;color:#b99af2!important;font-style:normal;font-weight:900}";
+  document.head.appendChild(s);
+ }
  host=$("#view-lobby");if(!host||host.dataset.vortexHubMounted)return;
  selection=$(".vortex-mode-main",host);if(!selection)return;
  host.dataset.vortexHubMounted="1";
@@ -124,8 +129,12 @@ function renderParty(){
  const isLeader=Boolean(party.members?.some(m=>m.leader&&Number(m.user_id)===Number(party.leader_id)));
  const cap=Number(party.max_size)||5;
  const members=Array.isArray(party.members)?party.members:[];
+ // Presentation-only fillers; they never enter queue, matches, reports, ELO or stats.
+ const botNames=["VX BOT 01","VX BOT 02","VX BOT 03","VX BOT 04","VX BOT 05"];
+ const renderMembers=members.slice();
+ for(let i=0;i<Math.max(0,cap-renderMembers.length);i++)renderMembers.push({user_id:"bot-"+i,nickname:botNames[i%botNames.length],elo:1000,leader:false,is_bot:true});
  panel.innerHTML='<div class="vortex-party-head"><div><small>МОЁ ЛОББИ</small><b>ЛОББИ #'+String(party.id).padStart(4,"0")+'</b><em>'+esc(modeLabel(party.mode))+' · '+members.length+'/'+cap+'</em></div><span class="vortex-party-live"><i></i> ОЖИДАНИЕ</span></div>'+
- '<div class="vortex-party-slots">'+Array.from({length:cap},(_,i)=>{const m=members[i];return m?'<div class="vortex-party-member"><span class="vortex-party-avatar">'+esc((m.nickname||"V").trim().slice(0,1).toUpperCase())+'</span><span><b>'+esc(m.nickname)+'</b><small>'+Number(m.elo||0)+' ELO'+(m.leader?' · ЛИДЕР':'')+'</small></span><i>'+ (m.leader?"★":"•") +'</i></div>':'<div class="vortex-party-slot"><span>＋</span><small>СВОБОДНЫЙ СЛОТ</small></div>';}).join("")+'</div>'+
+ '<div class="vortex-party-slots">'+Array.from({length:cap},(_,i)=>{const m=renderMembers[i];return m?'<div class="vortex-party-member '+(m.is_bot?'vortex-party-test-bot':'')+'"><span class="vortex-party-avatar">'+esc((m.nickname||"V").trim().slice(0,1).toUpperCase())+'</span><span><b>'+esc(m.nickname)+'</b><small>'+Number(m.elo||0)+' ELO'+(m.leader?' · ЛИДЕР':m.is_bot?' · BOT':'')+'</small></span><i>'+ (m.leader?"★":m.is_bot?"BOT":"•") +'</i></div>':'<div class="vortex-party-slot"><span>＋</span><small>СВОБОДНЫЙ СЛОТ</small></div>';}).join("")+'</div>'+
  '<div class="vortex-party-controls">'+(isLeader?'<button type="button" class="vortex-party-invite-btn" id="vortex-party-invite-open">＋ ПРИГЛАСИТЬ ДРУЗЕЙ</button>':'<div class="vortex-party-wait">ОЖИДАНИЕ ЛИДЕРА</div>')+'<button type="button" class="vortex-party-leave" id="vortex-party-leave">ПОКИНУТЬ</button></div>'+
  (outgoing.length?'<div class="vortex-party-outgoing">ОТПРАВЛЕНЫ ПРИГЛАШЕНИЯ: '+outgoing.map(x=>esc(x.nickname)).join(" · ")+'</div>':'')+
  (incoming.length?'<div class="vortex-party-invites"><b>ВХОДЯЩИЕ ПРИГЛАШЕНИЯ</b>'+incoming.map(i=>'<div class="vortex-party-invite"><span><strong>'+esc(i.nickname)+'</strong><small>'+esc(i.mode_name||"Лобби")+'</small></span><button type="button" data-party-accept="'+Number(i.id)+'">ПРИНЯТЬ</button></div>').join("")+'</div>':'')+
