@@ -565,3 +565,10 @@
   #view-lobby .vmc-carousel{height:clamp(350px,52vh,440px)!important}
   #view-lobby .vmc-mode-card{width:90%!important;height:clamp(285px,43vh,360px)!important;padding:22px!important}
 }
+
+
+/* Clearly marked visual test-bot slots; never counted as real queue members. */
+.vl-player.vl-test-bot{border-color:rgba(151,112,214,.34);background:linear-gradient(100deg,rgba(112,77,163,.16),rgba(30,25,43,.68));opacity:.92}
+.vl-player.vl-test-bot .vl-avatar{background:#493568;color:#e8d9ff}
+.vl-player.vl-test-bot .vl-player-name small{display:block;margin-top:2px;color:#b99af2;font-size:9px;letter-spacing:.08em}
+.vl-player.vl-test-bot .vl-player-status{color:#b99af2;font-size:9px;font-weight:900}
