@@ -9,7 +9,7 @@
   let publicPlayerIdLoading = false;
   const loadPublicPlayerId = async () => {
     if (publicPlayerId !== null || publicPlayerIdLoading) return;
-    const apiBase = String(window.FACEIT_API_BASE || "").replace(/\\/+$/, "");
+    const apiBase = String(window.FACEIT_API_BASE || "").replace(/\/+$/, "");
     if (!apiBase) return;
     publicPlayerIdLoading = true;
     try {
@@ -29,7 +29,7 @@
   const renderPublicPlayerId = () => {
     if (publicPlayerId === null || root.querySelector(".vortex-public-player-id")) return;
     const nodes = [...root.querySelectorAll("*")].filter(node =>
-      node.children.length === 0 && /BS\\s*ID\\s*:/i.test(node.textContent || "")
+      node.children.length === 0 && (node.textContent || "").toUpperCase().includes("BS ID:")
     );
     const anchor = nodes[0];
     if (!anchor) return;
