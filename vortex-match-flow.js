@@ -190,7 +190,7 @@ async function refreshRoom(matchId){
   const code=String(room.room_code||"").trim();
   setText($("#vl-room-code",root),code?"КОМНАТА №"+code:"НОМЕР ЕЩЁ НЕ УКАЗАН");
   $("#vl-room-code-editor",root).hidden=!room.can_set_room_code;
-  $("#vl-room-code-input",root).value="";
+
   setText($("#vl-room-password",root),room.password||"—");
   setText($("#vl-room-note",root),room.map?("Карта матча: "+room.map):"Номер комнаты выдаёт Block Strike. Пароль указан отдельно.");
   $("#vl-copy-room-code",root).disabled=!code;
