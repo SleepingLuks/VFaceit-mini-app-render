@@ -89,6 +89,9 @@
       });
     }
 
+    // Wait for the shared Render wake check before the first uncached API request.
+    // If wake-up fails, the normal request retry loop still gets a chance to recover.
+    if (API_BASE && url.indexOf(API_BASE + "/") === 0) await ping();
     return requestWithRetry(input, init, canCache ? key : "", url);
   }
 
@@ -156,13 +159,45 @@
     return fetchWithRetry(input, init);
   };
 
-  // Wake Render as soon as the Mini App opens; keep it warm only while visible.
+  // Wake Render as soon as the Mini App opens. API requests wait for this
+  // shared readiness check, preventing the first request from racing startup.
+  var WAKE_PROMISE = null;
   async function ping() {
-    if (!API_BASE || document.visibilityState === "hidden") return;
+    if (!API_BASE || document.visibilityState === "hidden") return false;
+    if (WAKE_PROMISE) return WAKE_PROMISE;
+
+    WAKE_PROMISE = (async function () {
+      for (var attempt = 0; attempt < 4; attempt++) {
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 20000);
+        try {
+          var response = await nativeFetch(API_BASE + "/health", {
+            method: "GET",
+            cache: "no-store",
+            signal: controller.signal
+          });
+          if (response.ok) return true;
+        } catch (_) {
+          // Render may still be starting; retry below.
+        } finally {
+          clearTimeout(timer);
+        }
+        if (attempt < 3) {
+          await new Promise(function (resolve) {
+            setTimeout(resolve, 1200 * (attempt + 1));
+          });
+        }
+      }
+      return false;
+    })();
+
     try {
-      await nativeFetch(API_BASE + "/health", { method: "GET", cache: "no-store" });
-    } catch (_) {}
+      return await WAKE_PROMISE;
+    } finally {
+      WAKE_PROMISE = null;
+    }
   }
+
   ping();
   setInterval(ping, 4 * 60 * 1000);
   document.addEventListener("visibilitychange", function () {
