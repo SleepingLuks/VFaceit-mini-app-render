@@ -113,11 +113,20 @@
         // Ignore the app's 15s GET abort signal: Render cold starts may take longer.
         // Writes keep their original signal and are never automatically replayed.
         var options = Object.assign({}, init || {});
+        var attemptController = null;
+        var attemptTimer = null;
         if (method === "GET") {
-          options.signal = undefined;
+          attemptController = new AbortController();
+          attemptTimer = setTimeout(function () { attemptController.abort(); }, 25000);
+          options.signal = attemptController.signal;
           options.cache = "no-store";
         }
-        var response = await nativeFetch(input, options);
+        var response;
+        try {
+          response = await nativeFetch(input, options);
+        } finally {
+          if (attemptTimer) clearTimeout(attemptTimer);
+        }
         if (response.ok && key) {
           var body = await response.clone().text();
           await writeCache({
