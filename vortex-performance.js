@@ -67,7 +67,9 @@
   function isCacheable(url, method, uid) {
     if (!uid || method !== "GET" || !API_BASE || url.indexOf(API_BASE + "/") !== 0) return false;
     var path = url.slice(API_BASE.length).split("?")[0];
-    return path === "/api/v1/me" || path === "/api/v1/leaderboard";
+    // /api/v1/me is read-only and returns the player profile plus all mode ratings.
+    // Do not cache /api/v1/competitive/me: that endpoint also expires matchmaking offers.
+    return path === "/api/v1/me";
   }
 
   async function fetchWithRetry(input, init) {
