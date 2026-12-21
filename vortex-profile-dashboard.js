@@ -13,7 +13,14 @@
     if (!apiBase) return;
     publicPlayerIdLoading = true;
     try {
-      const response = await fetch(apiBase + "/api/v1/me", { credentials: "include" });
+      const webApp = window.Telegram && window.Telegram.WebApp;
+      const initData = webApp && typeof webApp.initData === "string" ? webApp.initData : "";
+      const response = await fetch(apiBase + "/api/v1/me", {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: { "X-Telegram-Init-Data": initData }
+      });
       if (!response.ok) return;
       const data = await response.json();
       const value = data?.player?.player_id;
