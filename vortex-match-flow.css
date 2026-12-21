@@ -330,3 +330,16 @@
 #view-lobby .vmc-foot-sep{color:#675d79}
 @media(max-width:370px){#view-lobby .vortex-match-mode-grid{gap:8px}#view-lobby .vortex-match-mode-card{border-radius:13px}#view-lobby .vmc-content{left:9px;bottom:10px}#view-lobby .vmc-content small{font-size:7px}#view-lobby .vmc-content em{font-size:7px}}
 @media(min-width:700px){#view-lobby .vortex-match-mode-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#view-lobby .vortex-match-mode-card{aspect-ratio:.9/1}}
+
+/* Block Strike room handoff */
+.vl-room-code-view{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:13px;border:1px solid rgba(164,125,238,.35);border-radius:13px;background:rgba(122,79,192,.13)}
+.vl-room-code-view strong{font-size:20px;letter-spacing:.06em;color:#f1eff9}
+.vl-room-code-editor{display:grid;gap:8px;margin:12px 0}
+.vl-room-code-editor label,.vl-room-password-row span{font-size:10px;font-weight:800;letter-spacing:.08em;color:rgba(241,239,249,.68)}
+.vl-room-code-editor input{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid rgba(164,125,238,.35);border-radius:11px;background:rgba(20,17,35,.78);color:#f1eff9;font:700 16px Inter,sans-serif;outline:none}
+.vl-room-code-editor button,.vl-room-code-view button,.vl-room-password-row button,.vl-launch-blockstrike{border:1px solid rgba(164,125,238,.35);border-radius:10px;padding:10px 12px;background:rgba(122,79,192,.2);color:#f1eff9;font:800 11px Inter,sans-serif}
+.vl-room-password-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;margin:10px 0}
+.vl-room-password-row b{font-size:18px;letter-spacing:.12em;color:#fff}
+.vl-launch-blockstrike{width:100%;margin-top:8px;padding:14px;background:linear-gradient(110deg,rgba(122,79,192,.42),rgba(99,75,160,.24));font-size:12px}
+.vl-room-code-view button:disabled{opacity:.35}
+@media(max-width:390px){.vl-room-code-view{align-items:flex-start;flex-direction:column}.vl-room-password-row{grid-template-columns:1fr auto}.vl-room-password-row span{grid-column:1/-1}}
