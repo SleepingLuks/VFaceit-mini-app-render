@@ -200,7 +200,7 @@ async function refreshRoom(matchId){
 async function saveRoomCode(){
  const input=$("#vl-room-code-input",root),button=$("#vl-save-room-code",root);
  const code=String(input?.value||"").trim();
- if(!/^\\d{1,10}$/.test(code)){error("Введи числовой номер комнаты из Block Strike.");return;}
+ if(!/^\d{1,10}$/.test(code)){error("Введи числовой номер комнаты из Block Strike.");return;}
  if(!currentOffer?.match_id)return;
  button.disabled=true;setText(button,"СОХРАНЯЕМ…");
  try{
