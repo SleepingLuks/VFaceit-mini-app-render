@@ -272,7 +272,7 @@ function renderQueue(q){
  if(teamGrid)teamGrid.classList.add("is-searching");
  setText(teamOne,"ИГРОКИ");if(teamTwo)teamTwo.hidden=true;
  const roster=players.slice(0,cfg.total);
- $("#vl-ct-players",root).innerHTML=roster.map(p=>card(p,"В ПОИСКЕ","")).join("")+Array.from({length:Math.max(0,cfg.total-roster.length)},(_,i)=>testBotCard(i)).join("");
+ $("#vl-ct-players",root).innerHTML=roster.map(p=>card(p,"В ПОИСКЕ","")).join("")+blanks(cfg.total-roster.length);
  $("#vl-t-players",root).innerHTML="";
  setText($("#vl-ct-count",root),roster.length+" / "+cfg.total);setText($("#vl-t-count",root),"");
  const count=Number(q?.players||players.length||0),required=Number(q?.required||cfg.total);
