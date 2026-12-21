@@ -53,12 +53,15 @@ function shell(){
  '<section class="vl-team vl-t"><header><b>Т</b><span id="vl-t-count">0 / '+cfg.team+'</span></header><div id="vl-t-players" class="vl-player-list"></div></section></div>'+
  '<div class="vl-ready-state"><span class="vl-ready-dot"></span><div><strong id="vl-ready-title">ОЖИДАНИЕ ИГРОКОВ</strong><small id="vl-ready-copy">Кнопка готовности появится, когда сервер найдёт матч.</small></div></div>'+
  '<button class="vl-ready-button" id="vl-ready-button" type="button" disabled>ГОТОВ</button>'+
- '<section id="vl-room-card" class="vl-room-card" hidden><small>КОМНАТА BLOCK STRIKE</small><strong>ПАРОЛЬ КОМНАТЫ</strong><div><b id="vl-room-password">----</b><button id="vl-copy-room-password" type="button">КОПИРОВАТЬ</button></div><p id="vl-room-note">Пароль создан сервером VORTEX.</p></section>'+
+ '<section id="vl-room-card" class="vl-room-card" hidden><small>КОМНАТА BLOCK STRIKE</small><div class="vl-room-code-view"><strong id="vl-room-code">ОЖИДАЕМ НОМЕР</strong><button id="vl-copy-room-code" type="button">КОПИРОВАТЬ НОМЕР</button></div><div id="vl-room-code-editor" class="vl-room-code-editor" hidden><label for="vl-room-code-input">ВВЕДИ НОМЕР ИЗ BLOCK STRIKE</label><input id="vl-room-code-input" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="Например, 61283"><button id="vl-save-room-code" type="button">СОХРАНИТЬ НОМЕР</button></div><div class="vl-room-password-row"><span>ПАРОЛЬ КОМНАТЫ</span><b id="vl-room-password">----</b><button id="vl-copy-room-password" type="button">КОПИРОВАТЬ</button></div><button id="vl-launch-blockstrike" class="vl-launch-blockstrike" type="button">ЗАПУСТИТЬ BLOCK STRIKE</button><p id="vl-room-note">Создатель комнаты вводит её номер из игры.</p></section>'+
  '<section id="vl-report-card" class="vl-report-card" hidden><small>ПОСЛЕ ЗАВЕРШЕНИЯ ИГРЫ</small><strong id="vl-report-title">ОТЧЁТ МАТЧА</strong><p id="vl-report-copy">Прикрепи один или два скриншота итоговой таблицы.</p><input id="vl-report-file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden><button id="vl-report-button" type="button">ВЫБРАТЬ 1–2 СКРИНШОТА</button></section>'+
  '<p class="vl-footnote">Игроки и готовность синхронизируются с сервером VORTEX.</p><div class="vl-error" id="vl-error" role="alert" hidden></div>';
  $("[data-vl-cancel]",root).addEventListener("click",leaveQueue);
  $("#vl-ready-button",root).addEventListener("click",acceptOffer);
- $("#vl-copy-room-password",root).addEventListener("click",async()=>{const value=$("#vl-room-password",root)?.textContent||"";try{await navigator.clipboard.writeText(value);setText($("#vl-copy-room-password",root),"СКОПИРОВАНО");}catch(_){error("Не удалось скопировать пароль. Выдели его вручную.");}});
+ $("#vl-copy-room-password",root).addEventListener("click",()=>copyRoomValue("#vl-room-password","#vl-copy-room-password","ПАРОЛЬ СКОПИРОВАН"));
+ $("#vl-copy-room-code",root).addEventListener("click",()=>copyRoomValue("#vl-room-code","#vl-copy-room-code","НОМЕР СКОПИРОВАН"));
+ $("#vl-save-room-code",root).addEventListener("click",saveRoomCode);
+ $("#vl-launch-blockstrike",root).addEventListener("click",launchBlockStrike);
  $("#vl-report-button",root).addEventListener("click",()=>$("#vl-report-file",root).click());
  $("#vl-report-file",root).addEventListener("change",submitMatchReport);
 }
@@ -141,8 +144,7 @@ function renderOffer(o){
  const ct=root.querySelector(".vl-team.vl-ct"),terror=root.querySelector(".vl-team.vl-t");
  if(ct){ct.style.gridColumn="auto";const heading=ct.querySelector("header b");if(heading)setText(heading,"КТ");}
  if(terror)terror.hidden=false;
- const roomCard=$("#vl-room-card",root),roomPassword=$("#vl-room-password",root),roomNote=$("#vl-room-note",root);
- if(roomCard){roomCard.hidden=!Boolean(o.room?.password);if(o.room?.password){setText(roomPassword,String(o.room.password));setText(roomNote,o.room.map?("Карта: "+o.room.map):"Пароль комнаты создан сервером VORTEX.");}}
+ refreshRoom(o.match_id);
  const reportCard=$("#vl-report-card",root);
  if(reportCard){reportCard.hidden=false;refreshReportStatus(o.match_id);}
  setText($("#vl-team-heading",root),"КОМАНДЫ МАТЧА");
@@ -176,6 +178,55 @@ function renderOffer(o){
    open.addEventListener("click",()=>{const lobbyView=$("#view-lobby");if(!lobbyView)return;document.querySelectorAll("main#wrap .view").forEach(view=>{view.hidden=view!==lobbyView;view.classList.toggle("active",view===lobbyView);});root.hidden=false;selection.hidden=true;if(toast)toast.hidden=true;window.dispatchEvent(new Event("vortex:navigation-change"));window.scrollTo({top:0,behavior:"auto"});});
    button.insertAdjacentElement("afterend",open);
   }
+ }
+}
+async function refreshRoom(matchId){
+ const card=$("#vl-room-card",root);
+ if(!card||!matchId)return;
+ try{
+  const room=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/room");
+  if(!room.room_ready){card.hidden=true;return;}
+  card.hidden=false;
+  const code=String(room.room_code||"").trim();
+  setText($("#vl-room-code",root),code?"КОМНАТА №"+code:"НОМЕР ЕЩЁ НЕ УКАЗАН");
+  $("#vl-room-code-editor",root).hidden=!room.can_set_room_code;
+  $("#vl-room-code-input",root).value="";
+  setText($("#vl-room-password",root),room.password||"—");
+  setText($("#vl-room-note",root),room.map?("Карта матча: "+room.map):"Номер комнаты выдаёт Block Strike. Пароль указан отдельно.");
+  $("#vl-copy-room-code",root).disabled=!code;
+  if(!room.can_set_room_code&&!code)setText($("#vl-room-note",root),"Ожидаем, пока создатель комнаты введёт номер Block Strike.");
+ }catch(e){card.hidden=true;}
+}
+async function saveRoomCode(){
+ const input=$("#vl-room-code-input",root),button=$("#vl-save-room-code",root);
+ const code=String(input?.value||"").trim();
+ if(!/^\\d{1,10}$/.test(code)){error("Введи числовой номер комнаты из Block Strike.");return;}
+ if(!currentOffer?.match_id)return;
+ button.disabled=true;setText(button,"СОХРАНЯЕМ…");
+ try{
+  await api("/api/v1/matches/"+encodeURIComponent(currentOffer.match_id)+"/room",{method:"POST",body:JSON.stringify({room_code:code})});
+  clearError();await refreshRoom(currentOffer.match_id);
+ }catch(e){error(e.message||"Не удалось сохранить номер комнаты.");}
+ finally{button.disabled=false;setText(button,"СОХРАНИТЬ НОМЕР");}
+}
+async function copyRoomValue(selector,buttonSelector,successText){
+ const value=String($(selector,root)?.textContent||"").replace(/^КОМНАТА №/,"").trim();
+ if(!value||value==="—"||value==="НОМЕР ЕЩЁ НЕ УКАЗАН")return;
+ try{await navigator.clipboard.writeText(value);setText($(buttonSelector,root),successText);}
+ catch(_){error("Не удалось скопировать. Выдели значение вручную.");}
+}
+function launchBlockStrike(){
+ const android=/Android/i.test(navigator.userAgent||"");
+ const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||"");
+ const play="https://play.google.com/store/apps/details?id=com.shootergamesonline.blockstrike";
+ const appStore="https://apps.apple.com/us/app/block-strike-online-shooter/id1481910817";
+ if(android){
+  const intent="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.shootergamesonline.blockstrike;S.browser_fallback_url="+encodeURIComponent(play)+";end";
+  window.location.href=intent;
+ }else{
+  const url=ios?appStore:play;
+  if(window.Telegram?.WebApp?.openLink)window.Telegram.WebApp.openLink(url);
+  else window.open(url,"_blank","noopener");
  }
 }
 async function refreshReportStatus(matchId,force=false){
