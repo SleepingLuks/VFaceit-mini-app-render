@@ -19,25 +19,19 @@ android {
     }
 }
 
-def frontendRoot = rootProject.projectDir.parentFile.parentFile
+// Android project is nested in /android-player; the frontend lives one level above it.
+def frontendRoot = rootProject.projectDir.parentFile
 
 tasks.register("copyVortexWebAssets", Copy) {
     from(frontendRoot) {
-        exclude "android-player/**"
-        exclude ".git/**"
-        exclude ".github/**"
-        exclude "node_modules/**"
-        exclude "tests/**"
-        exclude "playwright-report/**"
-        exclude "test-results/**"
-        exclude "coverage/**"
-        exclude ".gradle/**"
-        exclude "package.json"
-        exclude "package-lock.json"
+        include "*.html"
+        include "*.js"
+        include "*.css"
+        include "*.webmanifest"
+        include "assets/**"
+        include "backgrounds/**"
+        exclude "vortex-lobby-preview.html"
         exclude "playwright.config.js"
-        exclude ".gitignore"
-        exclude "**/build/**"
-        exclude "**/.DS_Store"
     }
     into(layout.buildDirectory.dir("generated/vortexWebAssets"))
 }
