@@ -60,6 +60,7 @@
     button.className = "navitem bp-navitem";
     button.dataset.tab = "battlepass";
     button.setAttribute("aria-label", "Battle Pass");
+    button.setAttribute("data-nav-tip", "Battle Pass");
     button.title = "Battle Pass";
     button.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4M12 13v4m-4 3h8m-6-3h4l1 3H9l1-3Z"/></svg></i><span class="nav-label">Пасс</span>';
     const lobby = nav.querySelector('[data-tab="lobby"]');
@@ -67,7 +68,7 @@
     else nav.appendChild(button);
     const style = document.createElement("style");
     style.textContent = `
-      nav{grid-template-columns:repeat(9,minmax(0,1fr))!important}
+      nav{grid-template-columns:repeat(10,minmax(0,1fr))!important}
       nav .bp-navitem{min-width:0!important;padding-left:2px!important;padding-right:2px!important}
       nav .bp-navitem .nav-label{font-size:8px!important;letter-spacing:0!important}
       #view-battlepass{padding-bottom:18px}
