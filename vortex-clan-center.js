@@ -98,7 +98,7 @@
     const incoming = state?.incoming || [];
     const requests = state?.join_requests || [];
     const mine = state?.my_join_requests || [];
-    const inviteHtml = incoming.length ? incoming.map(i => '<article class="vcc-request"><div><strong>[' + esc(i.tag) + '] ' + esc(i.name) + '</strong><small>Приглашение от ' + esc(i.from) + '</small></div><button type="button" data-action="accept-invite" data-id="' + Number(i.id) + '">ПРИНЯТЬ</button></article>').join("") : '<p class="vcc-muted">Новых приглашений нет.</p>';
+    const inviteHtml = incoming.length ? incoming.map(i => '<article class="vcc-request"><div><strong>[' + esc(i.tag) + '] ' + esc(i.name) + '</strong><small>Приглашение от ' + esc(i.from) + '</small></div><div class="vcc-request-actions"><button type="button" data-action="accept-invite" data-id="' + Number(i.id) + '">ПРИНЯТЬ</button><button class="is-danger" type="button" data-action="reject-invite" data-id="' + Number(i.id) + '">ОТКЛОНИТЬ</button></div></article>').join("") : '<p class="vcc-muted">Новых приглашений нет.</p>';
     const joinHtml = requests.length ? requests.map(r => '<article class="vcc-request"><div><strong>' + esc(r.nickname) + '</strong><small>Заявка в [' + esc(r.tag) + '] ' + esc(r.name) + '</small></div><div class="vcc-request-actions"><button type="button" data-action="accept-request" data-id="' + Number(r.id) + '">ПРИНЯТЬ</button><button class="is-danger" type="button" data-action="reject-request" data-id="' + Number(r.id) + '">ОТКЛОНИТЬ</button></div></article>').join("") : '<p class="vcc-muted">Заявок на вступление в твой клан нет.</p>';
     const myHtml = mine.length ? mine.map(r => '<article class="vcc-request"><div><strong>[' + esc(r.tag) + '] ' + esc(r.name) + '</strong><small>Твоя заявка ожидает решения</small></div><button class="is-danger" type="button" data-action="cancel-request" data-id="' + Number(r.id) + '">ОТМЕНИТЬ</button></article>').join("") : '<p class="vcc-muted">Ты не отправлял заявок.</p>';
     return '<section class="vcc-panel"><div class="vcc-panel-head"><div><h4>ПРИГЛАШЕНИЯ</h4><small>Вступление в другие кланы</small></div><span>' + incoming.length + '</span></div>' + inviteHtml + '</section>' +
@@ -177,6 +177,7 @@
       playerResults = []; playerQuery = ""; return load();
     }
     if (action === "accept-invite") await api("/api/v1/social/clans/invites/" + id + "/accept", {method:"POST"});
+    else if (action === "reject-invite") await api("/api/v1/social/clans/invites/" + id + "/reject", {method:"POST"});
     else if (action === "accept-request") await api("/api/v1/social/clans/join-requests/" + id + "/accept", {method:"POST"});
     else if (action === "reject-request") await api("/api/v1/social/clans/join-requests/" + id + "/reject", {method:"POST"});
     else if (action === "cancel-request") await api("/api/v1/social/clans/join-requests/" + id + "/cancel", {method:"POST"});
