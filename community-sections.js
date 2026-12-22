@@ -172,7 +172,8 @@
       if (!pageTitle.toLocaleUpperCase("ru").includes("КЛАН")) return;
       const group = findClanAccordionGroup(placeholder);
       if (!group) return;
-      group.matches.forEach((item, index) => {
+      group.matches.slice().reverse().forEach(item => {
+        const index = group.matches.indexOf(item);
         const nextIndex = group.matches[index + 1]?.index ?? group.childCount;
         makeClanAccordion(group, item, nextIndex, index);
       });
