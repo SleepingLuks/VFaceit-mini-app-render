@@ -1,0 +1,69 @@
+/* Compact clan invitations and applications: keep empty states readable without tall cards. */
+#players-placeholder .invitation-block,
+#players-placeholder .application-block,
+#players-placeholder .clan-section{
+  box-sizing:border-box;
+  padding:9px 11px!important;
+  margin:0 0 7px!important;
+  border:1px solid rgba(157,129,205,.2)!important;
+  border-radius:12px!important;
+  background:linear-gradient(135deg,rgba(42,34,64,.62),rgba(20,18,34,.72))!important;
+  min-height:0!important;
+}
+#players-placeholder .invitation-block,
+#players-placeholder .application-block{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 10px;
+}
+#players-placeholder .invitation-block h4,
+#players-placeholder .application-block h4,
+#players-placeholder .clan-section h3{
+  margin:0!important;
+  color:#d9c8f5!important;
+  font-size:9px!important;
+  line-height:1.3!important;
+  font-weight:900!important;
+  letter-spacing:.045em;
+}
+#players-placeholder .invitation-block p,
+#players-placeholder .application-block p,
+#players-placeholder .invitation-block .empty,
+#players-placeholder .application-block .empty,
+#players-placeholder .invitation-block .social-status,
+#players-placeholder .application-block .social-status{
+  flex:1 1 125px;
+  min-width:0;
+  margin:0!important;
+  color:#a9a0bc!important;
+  font-size:9px!important;
+  line-height:1.35!important;
+  text-align:right;
+}
+#players-placeholder .clan-section ul{
+  margin:6px 0 0!important;
+  padding:0!important;
+}
+#players-placeholder .clan-section li{
+  margin:0!important;
+  padding:5px 0!important;
+  border-top:1px solid rgba(157,129,205,.1);
+  font-size:10px;
+}
+#players-placeholder .invitation-block button,
+#players-placeholder .application-block button{
+  min-height:30px!important;
+  padding:6px 9px!important;
+  border-radius:8px!important;
+  font-size:8px!important;
+}
+@media(max-width:380px){
+  #players-placeholder .invitation-block,
+  #players-placeholder .application-block,
+  #players-placeholder .clan-section{padding:8px 9px!important}
+  #players-placeholder .invitation-block p,
+  #players-placeholder .application-block p,
+  #players-placeholder .invitation-block .empty,
+  #players-placeholder .application-block .empty{flex-basis:100%;text-align:left}
+}
