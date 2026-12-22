@@ -141,7 +141,7 @@
     busy = true;
     if (main) main.innerHTML = '<div class="vcc-loading"><span></span><b>ЗАГРУЖАЕМ КЛАНОВЫЕ ДАННЫЕ</b></div>';
     try {
-      state = await api("/api/v1/social/clans");
+      state = await api("/api/v1/social/clans?q=" + encodeURIComponent(query));
       if (state.mine && !["mine","directory","requests"].includes(tab)) tab = "mine";
       render();
     } catch (error) {
@@ -279,7 +279,7 @@
         query = event.target.value;
         const start = event.target.selectionStart;
         clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => { render(); const next=$("#vcc-clan-query",root); next?.focus(); next?.setSelectionRange(start,start); }, 180);
+        searchTimer = setTimeout(() => load(), 260);
       }
       if (event.target.id === "vcc-player-query") {
         playerQuery = event.target.value;
@@ -291,6 +291,7 @@
         event.preventDefault(); searchPlayers();
       }
     });
+    new MutationObserver(() => { if (page?.hidden) document.body.classList.remove("vcc-clan-active"); }).observe(page, {attributes:true,attributeFilter:["hidden"]});
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && page && !page.hidden && document.body.classList.contains("vcc-clan-active")) load();
     });
