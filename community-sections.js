@@ -124,7 +124,7 @@
     // Compact, independently collapsible panels for the existing clan page.
     // Original nodes are moved, not rebuilt, so existing API handlers remain attached.
     const clanHeadingPattern = /(МОЙ КЛАН|КЛАНОВЫЕ МАТЧИ|CLAN SYSTEM|CLAN NETWORK|НАЙТИ СОПЕРНИКА|КЛАНОВЫЙ РЕЙТИНГ|КОНТАКТ ТВОЕГО КЛАНА|КОНТАКТЫ КЛАНА|ИСТОРИЯ И ВЫЗОВЫ|КЛАНЫ VORTEX|ПРИГЛАШЕНИЯ|МОИ ЗАЯВКИ|ЗАЯВКИ НА ВСТУПЛЕНИЕ|ПОИСК КЛАНОВ|УПРАВЛЕНИЕ КЛАНОМ)/i;
-    const cleanClanText = node => (node?.textContent || "").replace(/\\s+/g, " ").trim();
+    const cleanClanText = node => (node?.textContent || "").replace(/\s+/g, " ").trim();
     const getClanHeading = element => {
       if (!element || element.matches?.("details.vortex-clan-accordion")) return null;
       const candidates = [];
