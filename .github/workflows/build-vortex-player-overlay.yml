@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - control-center-first-app
+      - android-local-frontend
     paths:
       - 'android-player/**'
       - '.github/workflows/build-vortex-player-overlay.yml'
