@@ -153,38 +153,50 @@
       }
       return null;
     };
-    const makeClanAccordion = (group, item, nextIndex, index) => {
-      const title = (item.heading.textContent || "").replace(/\s+/g, " ").trim();
-      const details = document.createElement("details");
-      details.className = "vortex-clan-accordion";
-      details.dataset.clanAccordion = "1";
-      details.open = index === 0 && !placeholder.querySelector("details.vortex-clan-accordion[open]");
-      const summary = document.createElement("summary");
-      summary.className = "vortex-clan-accordion-title";
-      summary.textContent = title.length > 64 ? title.slice(0, 61) + "…" : title;
-      const body = document.createElement("div");
-      body.className = "vortex-clan-accordion-body";
-      item.heading.classList.add("vortex-clan-accordion-source-heading");
-      const nodes = Array.from(group.root.children).slice(item.index, nextIndex)
-        .filter(node => !node.matches("details.vortex-clan-accordion"));
-      if (!nodes.length) return;
-      group.root.insertBefore(details, nodes[0]);
-      nodes.forEach(node => body.appendChild(node));
-      details.append(summary, body);
-    };
     const applyClanAccordions = () => {
       if (socialPage.hidden) return;
       const pageTitle = (document.getElementById("players-page-title")?.textContent || "").trim();
       if (!pageTitle.toLocaleUpperCase("ru").includes("КЛАН")) return;
-      const group = findClanAccordionGroup(placeholder);
-      if (!group) return;
-      group.matches.slice().reverse().forEach(item => {
-        const index = group.matches.indexOf(item);
-        const nextIndex = group.matches[index + 1]?.index ?? group.childCount;
-        makeClanAccordion(group, item, nextIndex, index);
-      });
-    };
 
+      // Clan data arrives asynchronously. Never wrap the same group twice.
+      if (placeholder.querySelector(":scope > details.vortex-clan-accordion")) return;
+
+      const group = findClanAccordionGroup(placeholder);
+      if (!group || group.matches.length < 2) return;
+
+      // Preserve the original ranges before moving nodes. The previous reverse
+      // insertion changed child indexes and could merge or lose section content.
+      const originalChildren = Array.from(group.root.children);
+      const fragment = document.createDocumentFragment();
+      const firstHeadingIndex = group.matches[0].index;
+      originalChildren.slice(0, firstHeadingIndex).forEach(node => fragment.appendChild(node));
+
+      group.matches.forEach((item, index) => {
+        const endIndex = group.matches[index + 1]?.index ?? originalChildren.length;
+        const sectionNodes = originalChildren.slice(item.index, endIndex);
+        if (!sectionNodes.length) return;
+
+        const title = (item.heading.textContent || "").replace(/\\s+/g, " ").trim();
+        const details = document.createElement("details");
+        details.className = "vortex-clan-accordion";
+        details.dataset.clanAccordion = "1";
+        details.open = false;
+
+        const summary = document.createElement("summary");
+        summary.className = "vortex-clan-accordion-title";
+        summary.setAttribute("aria-label", (title || "Раздел клана") + " — открыть или свернуть");
+        summary.textContent = title.length > 64 ? title.slice(0, 61) + "…" : title || "РАЗДЕЛ КЛАНА";
+
+        const body = document.createElement("div");
+        body.className = "vortex-clan-accordion-body";
+        item.heading.classList.add("vortex-clan-accordion-source-heading");
+        sectionNodes.forEach(node => body.appendChild(node));
+        details.append(summary, body);
+        fragment.appendChild(details);
+      });
+
+      group.root.replaceChildren(fragment);
+    };
     const syncSocialSections = () => {
       const title = (document.getElementById("players-page-title")?.textContent || "").trim().toLocaleUpperCase("ru");
       const isFriends = title.includes("ДРУЗ");
