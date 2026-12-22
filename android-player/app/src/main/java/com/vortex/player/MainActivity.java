@@ -39,6 +39,11 @@ public class MainActivity extends Activity {
 
     public final class VortexBridge {
         @JavascriptInterface
+        public void flushSessionCookies() {
+            CookieManager.getInstance().flush();
+        }
+
+        @JavascriptInterface
         public void openBlockStrike(String matchId, String telegramInitData) {
             runOnUiThread(() -> requestOverlayAndLaunch(
                 String.valueOf(matchId == null ? "" : matchId),
