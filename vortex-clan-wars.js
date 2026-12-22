@@ -165,7 +165,8 @@
       finally { button.disabled = false; }
     });
     const sync = () => {
-      const isClans = (titleNode?.textContent || "").toLocaleUpperCase("ru").includes("КЛАН");
+      const currentTitle = (titleNode?.textContent || "").toLocaleUpperCase("ru");
+      const isClans = currentTitle.includes("КЛАН") || currentTitle.includes("CLAN");
       panel.hidden = !isClans;
       if (isClans && !socialPage.hidden) load();
     };
