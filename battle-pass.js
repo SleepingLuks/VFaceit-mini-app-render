@@ -7,7 +7,7 @@
   const rewardLabel = reward => {
     if (!reward || !reward.type) return "Награда не задана";
     if (reward.type === "coins") return Number(reward.amount || 0) + " VORTEX COINS";
-    return "Косметический предмет · " + (reward.name || reward.item_id || "награда");
+    return (reward.icon ? reward.icon + " " : "") + (reward.name || reward.item_id || "косметический предмет");
   };
   const request = async (path, options) => {
     const response = await fetch(API + path, {
