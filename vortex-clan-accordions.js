@@ -44,7 +44,7 @@
   function wrapPlaceholderChildren(placeholder) {
     if (!placeholder) return;
     Array.from(placeholder.children).forEach((element, index) => {
-      if (element.matches("script,style,.vca-accordion") || element.dataset.vcaWrapped === "1") return;
+      if (element.matches("script,style,.vca-accordion,.vcc-clan-root") || element.dataset.vcaWrapped === "1") return;
       const className = typeof element.className === "string" ? element.className : "";
       const fallback = /invitation/i.test(className) ? "ПРИГЛАШЕНИЯ"
         : /application/i.test(className) ? "ЗАЯВКИ"
