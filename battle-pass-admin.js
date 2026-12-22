@@ -58,6 +58,19 @@
       <button class="primary" id="bp-a-save-task" style="margin-top:10px">Сохранить задание</button>
       <div id="bp-a-tasks" class="muted" style="margin-top:10px"></div>
       <div class="divider"></div>
+      <h2 style="margin-top:18px">Эксклюзивная косметика Battle Pass</h2>
+      <p class="muted">Созданные предметы будут скрыты в обычном магазине и выдаются только через уровни пропуска.</p>
+      <div class="bp-admin-grid">
+        <label>ID предмета<input id="bp-a-cosmetic-id" placeholder="bp_s01_frame_01"></label>
+        <label>Название<input id="bp-a-cosmetic-name" placeholder="Астральная рамка"></label>
+        <label>Категория<select id="bp-a-cosmetic-category"><option value="frame">Рамка</option><option value="background">Фон профиля</option><option value="title">Титул</option><option value="badge">Значок</option><option value="victory_effect">Эффект победы</option></select></label>
+        <label>Редкость<select id="bp-a-cosmetic-rarity"><option value="rare">Редкая</option><option value="epic" selected>Эпическая</option><option value="legendary">Легендарная</option></select></label>
+        <label>Иконка<input id="bp-a-cosmetic-icon" value="✦" maxlength="12"></label>
+        <label>Описание<input id="bp-a-cosmetic-desc" placeholder="Сезонный предмет"></label>
+      </div>
+      <button class="primary" id="bp-a-create-cosmetic">Создать косметику</button>
+      <div class="status" id="bp-a-cosmetic-status"></div>
+      <div class="divider"></div>
       <h2 style="margin-top:18px">Выдать / снять Premium игроку</h2>
       <div class="row"><input id="bp-a-user" type="number" min="1" placeholder="ID аккаунта сайта"><select id="bp-a-prem-enabled"><option value="true">Выдать Premium</option><option value="false">Снять Premium</option></select><button class="primary" id="bp-a-grant">Применить</button></div>
       <div class="status" id="bp-a-grant-status"></div>
@@ -125,6 +138,13 @@
         await api("/api/v1/battle-pass/admin/tasks",{method:"PUT",body:JSON.stringify(body)});
         $("bp-a-status").textContent="Задание сохранено.";await load();
       }catch(e){$("bp-a-status").textContent=e.message;}
+    };
+    $("bp-a-create-cosmetic").onclick=async()=>{
+      try{
+        const body={item_id:$("bp-a-cosmetic-id").value.trim(),name:$("bp-a-cosmetic-name").value.trim(),category:$("bp-a-cosmetic-category").value,rarity:$("bp-a-cosmetic-rarity").value,icon:$("bp-a-cosmetic-icon").value,description:$("bp-a-cosmetic-desc").value};
+        await api("/api/v1/battle-pass/admin/cosmetics",{method:"POST",body:JSON.stringify(body)});
+        $("bp-a-cosmetic-status").textContent="Косметический предмет создан. Укажи его ID в награде нужного уровня.";
+      }catch(e){$("bp-a-cosmetic-status").textContent=e.message;}
     };
     $("bp-a-grant").onclick=async()=>{
       try{
