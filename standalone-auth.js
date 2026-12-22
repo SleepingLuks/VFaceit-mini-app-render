@@ -7,6 +7,12 @@
   var releaseRequests;
   var authReady = new Promise(function (resolve) { releaseRequests = resolve; });
   var storageKey = "vortex-standalone-user";
+  var sessionTokenKey = "vortex-standalone-session-token";
+
+  function readSessionToken() {
+    try { return localStorage.getItem(sessionTokenKey) || ""; }
+    catch (_) { return ""; }
+  }
 
   function readCachedUser() {
     try { return JSON.parse(localStorage.getItem(storageKey) || "null"); }
@@ -64,7 +70,14 @@
 
   async function finishAuthentication(result) {
     if (!result || !result.user) throw new Error("Сервер не подтвердил аккаунт. Проверь данные и попробуй ещё раз.");
+    if (!result.session_token) {
+      throw new Error("Сервер не выдал ключ сессии. Обнови приложение и повтори вход.");
+    }
+
+    // The API deliberately returns a session token for WebView clients.
+    // Do not depend on a third-party Set-Cookie being persisted by Android.
     localStorage.setItem(storageKey, JSON.stringify(result.user));
+    localStorage.setItem(sessionTokenKey, result.session_token);
 
     try {
       if (window.VortexOverlayBridge &&
@@ -73,18 +86,20 @@
       }
     } catch (_) {}
 
-    await new Promise(function (resolve) { setTimeout(resolve, 250); });
     var sessionResponse = await nativeFetch(API + "/api/v1/auth/session", {
       credentials: "include",
-      cache: "no-store"
+      cache: "no-store",
+      headers: { "Authorization": "Bearer " + result.session_token }
     });
     if (!sessionResponse.ok) {
       localStorage.removeItem(storageKey);
-      throw new Error("Данные приняты, но сессия не сохранилась. Проверь интернет и повтори вход.");
+      localStorage.removeItem(sessionTokenKey);
+      throw new Error("Сервер выдал сессию, но не подтвердил её. Повтори вход.");
     }
     var session = await sessionResponse.json().catch(function () { return {}; });
     if (!session.user) {
       localStorage.removeItem(storageKey);
+      localStorage.removeItem(sessionTokenKey);
       throw new Error("Сервер не подтвердил активную сессию. Попробуй войти ещё раз.");
     }
     localStorage.setItem(storageKey, JSON.stringify(session.user));
@@ -191,7 +206,18 @@
     catch (_) { return nativeFetch(input, init); }
     if (requestUrl.origin !== API_ORIGIN) return nativeFetch(input, init);
     return authReady.then(function () {
-      var options = Object.assign({}, init || {}, { credentials: "include" });
+      var sourceHeaders = init && init.headers
+        ? init.headers
+        : (typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined);
+      var headers = new Headers(sourceHeaders || undefined);
+      var token = readSessionToken();
+      if (token && !headers.has("Authorization")) {
+        headers.set("Authorization", "Bearer " + token);
+      }
+      var options = Object.assign({}, init || {}, {
+        credentials: "include",
+        headers: headers
+      });
       return nativeFetch(input, options);
     });
   };
@@ -199,18 +225,27 @@
   installTelegramCompatibility(readCachedUser());
   window.VORTEX_STANDALONE_LOGOUT = async function () {
     try {
-      await nativeFetch(API + "/api/v1/auth/logout", { method: "POST", credentials: "include" });
+      var token = readSessionToken();
+      var headers = token ? { "Authorization": "Bearer " + token } : {};
+      await nativeFetch(API + "/api/v1/auth/logout", {
+        method: "POST",
+        credentials: "include",
+        headers: headers
+      });
     } finally {
       localStorage.removeItem(storageKey);
+      localStorage.removeItem(sessionTokenKey);
       window.location.reload();
     }
   };
 
   (async function verifySession() {
     try {
+      var token = readSessionToken();
       var response = await nativeFetch(API + "/api/v1/auth/session", {
         credentials: "include",
-        cache: "no-store"
+        cache: "no-store",
+        headers: token ? { "Authorization": "Bearer " + token } : {}
       });
       if (!response.ok) throw new Error("SESSION_REQUIRED");
       var result = await response.json();
@@ -219,6 +254,7 @@
       releaseRequests();
     } catch (_) {
       localStorage.removeItem(storageKey);
+      localStorage.removeItem(sessionTokenKey);
       installTelegramCompatibility(null);
       showLogin();
     }
