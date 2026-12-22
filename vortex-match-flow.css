@@ -624,3 +624,11 @@
 #view-lobby #vl-room-creator-tools>small{color:#8e84a2;font-size:9px;line-height:1.4}
 #view-lobby .vl-open-blockstrike{min-height:44px;border:1px solid rgba(194,165,255,.5);border-radius:11px;background:linear-gradient(110deg,#7650b6,#986bd4);color:#fff;font-size:10px;font-weight:950;letter-spacing:.1em}
 @media(max-width:360px){#view-lobby .vl-veto-maps{gap:7px}#view-lobby .vl-veto-map-photo{min-height:112px;border-radius:11px}#view-lobby .vl-veto-map-top{top:7px;left:8px}}
+
+
+/* VORTEX VETO — full-resolution individual map images */
+#view-lobby .vl-veto-map-photo{background-image:none;background-repeat:no-repeat;background-position:center!important;background-size:cover!important}
+#view-lobby .vl-veto-map-photo.is-banned{filter:saturate(.78) brightness(.72)}
+#view-lobby .vl-veto-map-photo.is-banned .vl-veto-photo-shade{background:linear-gradient(135deg,rgba(103,35,83,.48),rgba(65,21,43,.42)),linear-gradient(180deg,rgba(8,6,16,.30),rgba(20,8,22,.72))}
+#view-lobby .vl-veto-map-photo.is-banned .vl-veto-map-status{opacity:1;padding:8px 4px;border-top:1px solid rgba(255,205,224,.38);border-bottom:1px solid rgba(255,205,224,.38);background:rgba(65,18,43,.54);color:#ffe1eb;letter-spacing:.12em}
+#view-lobby .vl-veto-map-photo.is-selectable{border-color:rgba(207,178,255,.95);box-shadow:0 0 0 1px rgba(196,165,255,.32),0 0 24px rgba(153,105,226,.34)}
