@@ -110,6 +110,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (pendingMatchId != null && (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this))) {
+            launchOverlayAndGame();
+        }
+    }
+
+    @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == OVERLAY_PERMISSION_REQUEST) {
