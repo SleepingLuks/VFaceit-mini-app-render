@@ -25,7 +25,6 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private String pendingMatchId;
     private String pendingTelegramInitData = "";
-        pendingSessionCookie = "";
     private String pendingSessionCookie = "";
 
     public final class VortexBridge {
@@ -121,6 +120,7 @@ public class MainActivity extends Activity {
         }
         pendingMatchId = null;
         pendingTelegramInitData = "";
+        pendingSessionCookie = "";
     }
 
     @Override
