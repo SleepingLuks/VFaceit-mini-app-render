@@ -27,7 +27,7 @@
         <label>Окончание<input id="bp-a-end" type="datetime-local"></label>
         <label>XP за матч<input id="bp-a-match" type="number" min="0" max="1000" value="50"></label>
         <label>Дополнительно за победу<input id="bp-a-win" type="number" min="0" max="2000" value="100"></label>
-        <label>Цена Premium · Coins<input id="bp-a-price" type="number" min="0" max="1000000" value="0"></label>
+        <label>Цена Premium · Coins<input id="bp-a-price" type="number" min="0" max="1000000" value="2500"></label>
       </div>
       <div class="row" style="margin-top:10px"><button class="primary" id="bp-a-create">Создать и запустить сезон</button><button id="bp-a-reload">Обновить данные</button></div>
       <div class="status" id="bp-a-status"></div>
@@ -89,6 +89,15 @@
       @media(max-width:600px){.bp-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     `;
     document.head.appendChild(style);
+    const now = new Date();
+    const end = new Date(now.getTime() + 30 * 86400000);
+    const localInput = date => {
+      const offset = date.getTimezoneOffset();
+      return new Date(date.getTime() - offset * 60000).toISOString().slice(0,16);
+    };
+    $("bp-a-name").value = "VORTEX · SEASON 01";
+    $("bp-a-start").value = localInput(now);
+    $("bp-a-end").value = localInput(end);
     function show() {
       document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b===tab));
       ["overview","players","matches","reports","access","audit","bp-admin"].forEach(id=>{const el=$(id);if(el)el.classList.toggle("hidden",id!=="bp-admin");});
