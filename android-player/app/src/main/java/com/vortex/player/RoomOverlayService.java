@@ -163,6 +163,7 @@ public class RoomOverlayService extends Service {
             PixelFormat.TRANSLUCENT);
         small.gravity = Gravity.TOP | Gravity.END;
         small.x = dp(14); small.y = dp(110);
+        params = small;
         windowManager.addView(collapsed, small);
         collapsed.setOnClickListener(v -> { removeViews(); minimized = false; showPanel(); });
         collapsed.setOnTouchListener(new DragTouchListener());
