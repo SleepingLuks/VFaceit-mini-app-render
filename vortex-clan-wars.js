@@ -119,9 +119,11 @@
       options.body = JSON.stringify({opponent_clan_id: opponent, mode});
     } else if (action === "result") {
       const form = panel.querySelector('[data-war-result="' + id + '"]');
-      const scoreFor = Number($("[data-score-for]", form)?.value);
-      const scoreAgainst = Number($("[data-score-against]", form)?.value);
-      if (!Number.isInteger(scoreFor) || !Number.isInteger(scoreAgainst) || scoreFor < 0 || scoreFor > 20 || scoreAgainst < 0 || scoreAgainst > 20 || scoreFor === scoreAgainst) {
+      const rawFor = $("[data-score-for]", form)?.value ?? "";
+      const rawAgainst = $("[data-score-against]", form)?.value ?? "";
+      const scoreFor = Number(rawFor);
+      const scoreAgainst = Number(rawAgainst);
+      if (rawFor === "" || rawAgainst === "" || !Number.isInteger(scoreFor) || !Number.isInteger(scoreAgainst) || scoreFor < 0 || scoreFor > 20 || scoreAgainst < 0 || scoreAgainst > 20 || scoreFor === scoreAgainst) {
         throw new Error("Введи корректный счёт от 0 до 20 без ничьей.");
       }
       options.body = JSON.stringify({score_for: scoreFor, score_against: scoreAgainst});
