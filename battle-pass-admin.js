@@ -28,8 +28,9 @@
         <label>XP за матч<input id="bp-a-match" type="number" min="0" max="1000" value="50"></label>
         <label>Дополнительно за победу<input id="bp-a-win" type="number" min="0" max="2000" value="100"></label>
         <label>Цена Premium · Coins<input id="bp-a-price" type="number" min="0" max="1000000" value="2500"></label>
+        <label>Статус сезона<select id="bp-a-season-status"><option value="active">Активен</option><option value="draft">Черновик</option><option value="archived">Архив</option></select></label>
       </div>
-      <div class="row" style="margin-top:10px"><button class="primary" id="bp-a-create">Создать и запустить сезон</button><button id="bp-a-reload">Обновить данные</button></div>
+      <div class="row" style="margin-top:10px"><button class="primary" id="bp-a-create">Создать и запустить сезон</button><button id="bp-a-update" hidden>Сохранить активный сезон</button><button id="bp-a-reload">Обновить данные</button></div>
       <div class="status" id="bp-a-status"></div>
       <div id="bp-a-current" class="muted" style="margin:12px 0"></div>
       <div class="divider"></div>
@@ -98,6 +99,7 @@
     $("bp-a-name").value = "VORTEX · SEASON 01";
     $("bp-a-start").value = localInput(now);
     $("bp-a-end").value = localInput(end);
+    let activeSeasonId = null;
     function show() {
       document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b===tab));
       ["overview","players","matches","reports","access","audit","bp-admin"].forEach(id=>{const el=$(id);if(el)el.classList.toggle("hidden",id!=="bp-admin");});
@@ -113,6 +115,17 @@
       try{
         const data=await api("/api/v1/battle-pass/admin");
         const active=data.active_season;
+        activeSeasonId = active ? Number(active.id) : null;
+        $("bp-a-update").hidden = !active;
+        if(active){
+          $("bp-a-name").value=active.name;
+          $("bp-a-start").value=localInput(new Date(active.starts_at));
+          $("bp-a-end").value=localInput(new Date(active.ends_at));
+          $("bp-a-match").value=active.xp_match;
+          $("bp-a-win").value=active.xp_win;
+          $("bp-a-price").value=active.premium_price_coins;
+          $("bp-a-season-status").value=active.status;
+        }
         $("bp-a-current").textContent=active?"Активный сезон: "+active.name+" · #"+active.id+" · "+active.status+" · Premium "+Number(active.premium_price_coins||0)+" Coins":"Активного сезона нет";
         $("bp-a-tiers").innerHTML=data.tiers.length?'<table class="bp-admin-table"><thead><tr><th>Уровень</th><th>XP</th><th>FREE</th><th>PREMIUM</th></tr></thead><tbody>'+data.tiers.map(t=>'<tr><td>'+esc(t.level)+'</td><td>'+esc(t.xp_required)+'</td><td>'+esc(JSON.parse(t.free_reward_json||"{}").type||"—")+'</td><td>'+esc(JSON.parse(t.premium_reward_json||"{}").type||"—")+'</td></tr>').join("")+'</tbody></table>':'Уровни ещё не добавлены.';
         $("bp-a-tasks").innerHTML=data.tasks.length?'<table class="bp-admin-table"><thead><tr><th>Задание</th><th>Тип</th><th>Цель</th><th>XP</th><th>Период</th></tr></thead><tbody>'+data.tasks.map(t=>'<tr><td>'+esc(t.title)+'</td><td>'+esc(t.task_type)+'</td><td>'+esc(t.goal)+'</td><td>'+esc(t.xp_reward)+'</td><td>'+esc(t.period)+'</td></tr>').join("")+'</tbody></table>':'Задания ещё не добавлены.';
@@ -131,6 +144,16 @@
     const makeReward=(type,value)=>{
       if(type==="coins"){const amount=Number(value);if(!Number.isInteger(amount)||amount<1)throw Error("Укажи количество Coins для награды.");return {type:"coins",amount};}
       const item_id=String(value||"").trim();if(item_id.length<3)throw Error("Укажи корректный ID предмета из магазина.");return {type:"item",item_id};
+    };
+    $("bp-a-update").onclick=async()=>{
+      try{
+        if(!activeSeasonId)throw Error("Активный сезон не найден.");
+        const start=$("bp-a-start").value,end=$("bp-a-end").value;
+        if(!start||!end)throw Error("Заполни даты сезона.");
+        const body={name:$("bp-a-name").value.trim(),starts_at:new Date(start).toISOString(),ends_at:new Date(end).toISOString(),xp_match:Number($("bp-a-match").value),xp_win:Number($("bp-a-win").value),premium_price_coins:Number($("bp-a-price").value),status:$("bp-a-season-status").value};
+        await api("/api/v1/battle-pass/admin/season/"+activeSeasonId,{method:"PUT",body:JSON.stringify(body)});
+        $("bp-a-status").textContent="Параметры сезона обновлены.";await load();
+      }catch(e){$("bp-a-status").textContent=e.message;}
     };
     $("bp-a-save-tier").onclick=async()=>{
       try{
