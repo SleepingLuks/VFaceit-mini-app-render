@@ -57,7 +57,7 @@
 
   function renderMine(mine) {
     if (!mine) return '<section class="vcc-empty-card"><div class="vcc-empty-mark">⬡</div><h3>ТЫ ПОКА БЕЗ КЛАНА</h3><p>Создай свой клан или найди сообщество, к которому хочешь присоединиться.</p><button type="button" class="vcc-primary" data-tab="create">СОЗДАТЬ КЛАН</button><button type="button" class="vcc-secondary" data-tab="directory">НАЙТИ КЛАН</button></section>';
-    const members = (mine.members || []).map(m => memberCard({...m,_self:Number(m.user_id)===Number(window.VORTEX_USER_ID)}, mine)).join("");
+    const members = (mine.members || []).map(m => memberCard(m, mine)).join("");
     const canInvite = mine.role === "leader" || mine.role === "officer";
     return '<section class="vcc-clan-hero"><div class="vcc-clan-hero-top"><div><span class="vcc-kicker">ТВОЁ СООБЩЕСТВО</span><h3>' + esc(mine.name) + '</h3><p>[' + esc(mine.tag) + '] · ' + esc(mine.description || "Клан VORTEX") + '</p></div><span class="vcc-clan-emblem">⬡</span></div><div class="vcc-stats"><div><b>' + Number(mine.wins || 0) + '</b><small>ПОБЕДЫ</small></div><div><b>' + Number(mine.losses || 0) + '</b><small>ПОРАЖЕНИЯ</small></div><div><b>' + Number(mine.games || 0) + '</b><small>МАТЧИ</small></div><div><b>' + (mine.members || []).length + '/' + Number(mine.max_members || 20) + '</b><small>СОСТАВ</small></div></div></section>' +
       '<section class="vcc-panel"><div class="vcc-panel-head"><div><h4>СОСТАВ КЛАНА</h4><small>Участники и их роли</small></div><span>' + (mine.members || []).length + ' ИГРОКОВ</span></div><div class="vcc-members">' + (members || '<p class="vcc-muted">Состав пока пуст.</p>') + '</div></section>' +
