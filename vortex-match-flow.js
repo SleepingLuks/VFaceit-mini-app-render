@@ -8,6 +8,7 @@ const MODES={
 };
 const $=(s,r=document)=>r.querySelector(s);
 let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false,pollBusy=false,mapVetoMatchId=null,mapVetoLastAt=0,mapVetoBusy=false,mapVetoActionBusy=false,mapVetoState=null,pendingBanIndex=null,roomSyncAt=0,roomSyncBusy=false,reportSubmittedMatchId=null;
+function isBombMode(){return currentMode==="4v4"||currentMode==="5v5";}
 function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
 function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
 async function api(path,options={}){
@@ -416,7 +417,7 @@ async function refreshReportStatus(matchId,force=false){
 }
 function renderMapVeto(state){
  const card=$("#vl-veto-card",root),title=$("#vl-veto-status",root),copy=$("#vl-veto-copy",root),timer=$("#vl-veto-timer",root),maps=$("#vl-veto-maps",root),history=$("#vl-veto-history",root);
- if(!card||!state||currentMode==="1v1"||state.status==="cancelled"){if(card)card.hidden=true;return;}
+ if(!card||!state||!isBombMode()||state.status==="cancelled"){if(card)card.hidden=true;return;}
  card.hidden=false;
  const bans=Array.isArray(state.bans)?state.bans:[];
  setText(history,bans.map((ban,i)=>(i+1)+". "+ban.map_name+" · "+(Number(ban.team)===1?"КТ":"Т")).join("  /  "));
@@ -434,11 +435,11 @@ function renderMapVeto(state){
   const cls=["vl-veto-map","vl-veto-map-photo","map-shot-"+(Number(item.index)%8),banned?"is-banned":"",selected?"is-selected":"",pending?"is-pending":"",(!disabled&&!banned)?"is-selectable":""].filter(Boolean).join(" ");
   const label=pending?"БАН…":(banned?"ЗАБАНЕНА":(selected?"ВЫБРАНА":"ВЫБРАТЬ"));
   const foot=banned?("ЗАБАНИЛА · "+team):(selected?"ФИНАЛЬНАЯ КАРТА":("КАРТА "+String(Number(item.index)+1).padStart(2,"0")));
-  return '<button type="button" class="'+cls+'" data-veto-map-index="'+Number(item.index)+'" '+(disabled?"disabled":"")+'><span class="vl-veto-photo-shade"></span><span class="vl-veto-map-top"><small>VORTEX MAP / '+String(Number(item.index)+1).padStart(2,"0")+'</small><b>'+esc(item.name)+'</b></span><span class="vl-veto-map-status">'+label+'</span><span class="vl-veto-map-bottom">'+foot+'</span></button>';
+  return '<button type="button" class="'+cls+'" data-veto-map-index="'+Number(item.index)+'" aria-label="'+esc(item.name)+(banned?", забанена командой "+team:", карта для бана")+'" style="background-image:url(\'./assets/maps/map-'+String(Number(item.index)+1).padStart(2,"0")+'.webp\')" '+(disabled?"disabled":"")+'><span class="vl-veto-photo-shade"></span><span class="vl-veto-map-top"><small>VORTEX MAP / '+String(Number(item.index)+1).padStart(2,"0")+'</small><b>'+esc(item.name)+'</b></span><span class="vl-veto-map-status">'+label+'</span><span class="vl-veto-map-bottom">'+foot+'</span></button>';
  }).join("");
 }
 async function refreshMapVetoStatus(matchId,force=false){
- if(!root||root.hidden||!matchId||currentMode==="1v1"||mapVetoBusy)return;
+ if(!root||root.hidden||!matchId||!isBombMode()||mapVetoBusy)return;
  const key=String(matchId),now=Date.now();
  if(!force&&key===mapVetoMatchId&&now-mapVetoLastAt<2500)return;
  if(!force&&key===mapVetoMatchId&&mapVetoState?.status==="finished")return;
