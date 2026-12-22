@@ -353,7 +353,7 @@ async function saveBlockStrikeRoomName(){
 }
 function openBlockStrikeWithOverlay(){
  const matchId=currentOffer?.match_id;
- if(window.VortexOverlayBridge?.openBlockStrike){window.VortexOverlayBridge.openBlockStrike(String(matchId||""));return;}
+ if(window.VortexOverlayBridge?.openBlockStrike){window.VortexOverlayBridge.openBlockStrike(String(matchId||""),String(window.Telegram?.WebApp?.initData||""));return;}
  error("Для плавающей панели установи Android-приложение VORTEX с поддержкой оверлея. Пока можно отправить название через поле выше.");
 }
 function renderOffer(o){
