@@ -131,6 +131,8 @@
       }catch(e){$("bp-a-status").textContent=e.message;}
     }
     $("bp-a-create").onclick=async()=>{
+      const createButton=$("bp-a-create");
+      createButton.disabled=true;
       try{
         const start=$("bp-a-start").value,end=$("bp-a-end").value;
         if(!$("bp-a-name").value.trim()||!start||!end)throw Error("Заполни название, дату начала и окончания.");
@@ -138,6 +140,7 @@
         await api("/api/v1/battle-pass/admin/season",{method:"POST",body:JSON.stringify(body)});
         $("bp-a-status").textContent="Сезон создан и активирован.";await load();
       }catch(e){$("bp-a-status").textContent=e.message;}
+      finally{createButton.disabled=false;}
     };
     const makeReward=(type,value)=>{
       if(type==="coins"){const amount=Number(value);if(!Number.isInteger(amount)||amount<1)throw Error("Укажи количество Coins для награды.");return {type:"coins",amount};}
