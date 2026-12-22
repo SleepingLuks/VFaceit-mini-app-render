@@ -165,7 +165,6 @@ public class RoomOverlayService extends Service {
         small.x = dp(14); small.y = dp(110);
         params = small;
         windowManager.addView(collapsed, small);
-        collapsed.setOnClickListener(v -> { removeViews(); minimized = false; showPanel(); });
         collapsed.setOnTouchListener(new DragTouchListener());
     }
 
@@ -241,18 +240,25 @@ public class RoomOverlayService extends Service {
     private class DragTouchListener implements View.OnTouchListener {
         private int startX, startY;
         private float touchX, touchY;
+        private boolean dragged;
         @Override public boolean onTouch(View view, MotionEvent event) {
             if (params == null) return false;
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                startX = params.x; startY = params.y; touchX = event.getRawX(); touchY = event.getRawY(); return true;
+                startX = params.x; startY = params.y; touchX = event.getRawX(); touchY = event.getRawY(); dragged = false; return true;
             }
             if (event.getAction() == MotionEvent.ACTION_MOVE) {
-                params.x = startX + (int) (event.getRawX() - touchX);
-                params.y = startY + (int) (event.getRawY() - touchY);
+                int dx = (int) (event.getRawX() - touchX), dy = (int) (event.getRawY() - touchY);
+                if (Math.abs(dx) + Math.abs(dy) > dp(5)) dragged = true;
+                params.x = startX + dx;
+                params.y = startY + dy;
                 try { windowManager.updateViewLayout(panel != null ? panel : collapsed, params); } catch (Exception ignored) {}
                 return true;
             }
-            return event.getAction() == MotionEvent.ACTION_UP;
+            if (event.getAction() == MotionEvent.ACTION_UP) {
+                if (view == collapsed && !dragged) { removeViews(); minimized = false; showPanel(); }
+                return true;
+            }
+            return true;
         }
     }
 
