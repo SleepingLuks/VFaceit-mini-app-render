@@ -24,11 +24,15 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingMatchId;
+    private String pendingTelegramInitData = "";
 
     public final class VortexBridge {
         @JavascriptInterface
-        public void openBlockStrike(String matchId) {
-            runOnUiThread(() -> requestOverlayAndLaunch(String.valueOf(matchId == null ? "" : matchId)));
+        public void openBlockStrike(String matchId, String telegramInitData) {
+            runOnUiThread(() -> requestOverlayAndLaunch(
+                String.valueOf(matchId == null ? "" : matchId),
+                String.valueOf(telegramInitData == null ? "" : telegramInitData)
+            ));
         }
     }
 
@@ -70,12 +74,13 @@ public class MainActivity extends Activity {
         webView.loadUrl(APP_URL);
     }
 
-    private void requestOverlayAndLaunch(String matchId) {
+    private void requestOverlayAndLaunch(String matchId, String telegramInitData) {
         if (matchId.isEmpty() || "undefined".equals(matchId) || "null".equals(matchId)) {
             Toast.makeText(this, "Не удалось определить матч.", Toast.LENGTH_SHORT).show();
             return;
         }
         pendingMatchId = matchId;
+        pendingTelegramInitData = telegramInitData;
         if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
             Intent settings = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.parse("package:" + getPackageName()));
@@ -91,6 +96,7 @@ public class MainActivity extends Activity {
         Intent service = new Intent(this, RoomOverlayService.class);
         service.setAction(RoomOverlayService.ACTION_SHOW);
         service.putExtra(RoomOverlayService.EXTRA_MATCH_ID, pendingMatchId);
+        service.putExtra(RoomOverlayService.EXTRA_TELEGRAM_INIT_DATA, pendingTelegramInitData);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(service);
         else startService(service);
 
@@ -107,6 +113,7 @@ public class MainActivity extends Activity {
             startActivity(game);
         }
         pendingMatchId = null;
+        pendingTelegramInitData = "";
     }
 
     @Override
