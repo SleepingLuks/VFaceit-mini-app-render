@@ -7,6 +7,11 @@ on:
       - android-local-frontend
     paths:
       - 'android-player/**'
+      - 'index.html'
+      - '*.js'
+      - '*.css'
+      - 'assets/**'
+      - 'backgrounds/**'
       - '.github/workflows/build-vortex-player-overlay.yml'
   workflow_dispatch:
 
