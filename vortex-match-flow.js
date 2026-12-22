@@ -328,6 +328,7 @@ async function refreshBlockStrikeRoom(matchId,force=false){
   setText($("#vl-room-password",root),room.password||"----");
   setText($("#vl-room-note",root),room.map?("Карта: "+room.map+" · Данные синхронизированы для всех игроков."):"Данные комнаты синхронизированы для всех игроков.");
   const tools=$("#vl-room-creator-tools",root);if(tools)tools.hidden=!room.can_set_room_code;
+  const openButton=$("#vl-open-blockstrike",root);if(openButton)openButton.hidden=!room.is_creator;
   const codeInput=$("#vl-room-code-input",root),nameInput=$("#vl-room-name-input",root);
   if(codeInput&&room.room_code&&codeInput!==document.activeElement)codeInput.value=room.room_code;
   if(nameInput&&room.room_name&&nameInput!==document.activeElement)nameInput.value=room.room_name;
