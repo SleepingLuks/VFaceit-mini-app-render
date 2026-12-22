@@ -120,6 +120,55 @@
     });
     document.getElementById("players-more-back")?.remove();
 
+
+    // Compact, independently collapsible panels for the existing clan page.
+    // All original nodes stay intact, so API handlers and form controls keep working.
+    const clanHeadingPattern = /(МОЙ КЛАН|КЛАНОВЫЕ МАТЧИ|CLAN NETWORK|НАЙТИ СОПЕРНИКА|КЛАНОВЫЙ РЕЙТИНГ|КОНТАКТ ТВОЕГО КЛАНА|КЛАНЫ VORTEX|ПРИГЛАШЕНИЯ|МОИ ЗАЯВКИ|ЗАЯВКИ НА ВСТУПЛЕНИЕ|ПОИСК КЛАНОВ|УПРАВЛЕНИЕ КЛАНОМ)/i;
+    const clanHeadingSelectors = "h1,h2,h3,h4,.section-title,.competitive-head,.players-preview-head,strong";
+    const getClanHeading = (element) => {
+      if (!element || element.matches?.("details.vortex-clan-accordion")) return null;
+      const candidates = [];
+      if (element.matches?.(clanHeadingSelectors)) candidates.push(element);
+      candidates.push(...element.querySelectorAll(clanHeadingSelectors));
+      return candidates.find(node => clanHeadingPattern.test((node.textContent || "").replace(/\\s+/g, " ").trim())) || null;
+    };
+    const findClanAccordionGroup = (root, depth = 0) => {
+      if (!root || depth > 5) return null;
+      const children = Array.from(root.children).filter(node => !node.matches("details.vortex-clan-accordion"));
+      const matches = children.map(element => ({ element, heading: getClanHeading(element) })).filter(item => item.heading);
+      const hasAccordion = Array.from(root.children).some(node => node.matches("details.vortex-clan-accordion"));
+      if (matches.length >= 2 || (hasAccordion && matches.length >= 1)) return { root, matches };
+      for (const child of children) {
+        const nested = findClanAccordionGroup(child, depth + 1);
+        if (nested) return nested;
+      }
+      return null;
+    };
+    const makeClanAccordion = (element, heading, index) => {
+      const title = (heading.textContent || "").replace(/\\s+/g, " ").trim();
+      const details = document.createElement("details");
+      details.className = "vortex-clan-accordion";
+      details.dataset.clanAccordion = "1";
+      details.open = index === 0 && !placeholder.querySelector("details.vortex-clan-accordion[open]");
+      const summary = document.createElement("summary");
+      summary.className = "vortex-clan-accordion-title";
+      summary.textContent = title.length > 64 ? title.slice(0, 61) + "…" : title;
+      const body = document.createElement("div");
+      body.className = "vortex-clan-accordion-body";
+      heading.classList.add("vortex-clan-accordion-source-heading");
+      element.parentNode.insertBefore(details, element);
+      body.appendChild(element);
+      details.append(summary, body);
+    };
+    const applyClanAccordions = () => {
+      if (socialPage.hidden) return;
+      const pageTitle = (document.getElementById("players-page-title")?.textContent || "").trim();
+      if (!pageTitle.toLocaleUpperCase("ru").includes("КЛАН")) return;
+      const group = findClanAccordionGroup(placeholder);
+      if (!group) return;
+      group.matches.forEach((item, index) => makeClanAccordion(item.element, item.heading, index));
+    };
+
     const syncSocialSections = () => {
       const title = (document.getElementById("players-page-title")?.textContent || "").trim().toLocaleUpperCase("ru");
       const isFriends = title.includes("ДРУЗ");
@@ -128,9 +177,12 @@
       search.hidden = !isFriends;
       clansCard.hidden = !isClans;
       if (clanRating) clanRating.hidden = !isClans;
+      if (isClans) applyClanAccordions();
     };
     const titleNode = document.getElementById("players-page-title");
     if (titleNode) new MutationObserver(syncSocialSections).observe(titleNode, { childList: true, characterData: true, subtree: true });
+    const clanAccordionObserver = new MutationObserver(() => applyClanAccordions());
+    clanAccordionObserver.observe(placeholder, { childList: true, subtree: true });
     const socialObserver = new MutationObserver(() => {
       if (!socialPage.hidden) syncSocialSections();
     });
