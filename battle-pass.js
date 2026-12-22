@@ -123,11 +123,10 @@
     `;
     document.head.appendChild(style);
 
-    let loaded = false;
     async function openView() {
       document.querySelectorAll(".view").forEach(node => { node.hidden = node !== view; });
       nav.querySelectorAll(".navitem").forEach(node => node.classList.toggle("active", node === button));
-      if (!loaded) await load();
+      await load();
     }
     document.addEventListener("click", event => {
       const target = event.target.closest && event.target.closest('[data-tab="battlepass"]');
@@ -141,7 +140,6 @@
       const status = document.getElementById("bp-status");
       try {
         const data = await request("/api/v1/battle-pass/current");
-        loaded = true;
         if (!data.active) {
           document.getElementById("bp-season-name").textContent = "Сезон ещё не запущен";
           document.getElementById("bp-level").textContent = "ОЖИДАНИЕ СЕЗОНА";
