@@ -147,6 +147,7 @@
           document.getElementById("bp-xp").textContent = "0 XP";
           document.getElementById("bp-tier-list").innerHTML = '<div class="bp-loading">Новый Battle Pass появится здесь после запуска сезона администрацией.</div>';
           document.getElementById("bp-task-list").innerHTML = '<div class="bp-loading">Задания пока не опубликованы.</div>';
+          document.getElementById("bp-leaderboard").innerHTML = '<div class="bp-loading">Рейтинг появится после запуска сезона.</div>';
           document.getElementById("bp-premium-card").hidden = true;
           return;
         }
