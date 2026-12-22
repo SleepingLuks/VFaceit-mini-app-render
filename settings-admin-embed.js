@@ -14,12 +14,7 @@
     settingsButton.style.setProperty("visibility", "visible", "important");
     settingsButton.setAttribute("aria-label", "Настройки");
 
-    // The navigation has ten destinations; give every item one visible slot.
-    nav.style.setProperty("grid-template-columns", "repeat(10,minmax(0,1fr))", "important");
-    nav.style.setProperty("grid-auto-flow", "column", "important");
-    nav.style.setProperty("overflow-x", "auto", "important");
-    nav.style.setProperty("overflow-y", "hidden", "important");
-
+    // Navigation layout is controlled by index.html; never shrink or scroll it here.
     const panel = document.getElementById("vortex-admin-center")
       || document.getElementById("vortex-admin-settings-panel")
       || (document.getElementById("vortex-admin-frame") &&
@@ -46,18 +41,18 @@
     if (!heading) {
       heading = document.createElement("div");
       heading.className = "vortex-admin-settings-head";
-      heading.innerHTML = '<div><small>VORTEX CONTROL</small><h3>АДМИНИСТРАТИВНЫЕ ИНСТРУМЕНТЫ</h3><p>Игроки · ELO · наказания · матчи · экономика · Battle Pass · аудит</p></div><button type="button" id="vortex-admin-reload">ОБНОВИТЬ</button>';
+      heading.innerHTML = '<div><small>РАЗДЕЛ ДЛЯ АДМИНИСТРАТОРОВ</small><h3>УПРАВЛЕНИЕ ПРОЕКТОМ VORTEX</h3><p>Игроки и рейтинг · матчи и проверка результатов · доступ · экономика · Battle Pass · журнал действий</p></div><button type="button" id="vortex-admin-reload">ОБНОВИТЬ ДАННЫЕ</button>';
       panel.insertBefore(heading, panel.firstChild);
     }
 
     const frame = panel.querySelector("#vortex-admin-frame");
     if (frame) {
       frame.title = "Административные инструменты VORTEX";
-      frame.src = "./admin.html?embed=1&v=20261223-3";
+      frame.src = "./admin.html?embed=1&v=20261223-4";
       frame.style.setProperty("display", "block", "important");
       frame.style.setProperty("width", "100%", "important");
-      frame.style.setProperty("height", "min(1500px, 78vh)", "important");
-      frame.style.setProperty("min-height", "1050px", "important");
+      frame.style.setProperty("height", "min(1900px, 84vh)", "important");
+      frame.style.setProperty("min-height", "1900px", "important");
       frame.style.setProperty("border", "0", "important");
       frame.style.setProperty("border-radius", "12px", "important");
       frame.style.setProperty("background", "#100e19", "important");
