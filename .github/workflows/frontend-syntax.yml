@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - 'redesign/**'
+      - 'control-center-first-app'
   pull_request:
     branches:
       - main
