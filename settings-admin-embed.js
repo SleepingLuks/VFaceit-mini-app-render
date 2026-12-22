@@ -54,7 +54,12 @@
 
     panel.id = "vortex-admin-settings-panel";
     panel.style.cssText = "display:block!important;visibility:visible!important;opacity:1!important;margin:18px 0 28px;padding:14px;border:1px solid rgba(174,139,235,.28);border-radius:18px;background:linear-gradient(145deg,rgba(39,32,57,.72),rgba(24,21,36,.82));";
-    if (panel.parentElement !== settingsView) settingsView.appendChild(panel);
+    const settingsHeading = settingsView.querySelector(".section-title");
+    if (settingsHeading) {
+      if (settingsHeading.nextElementSibling !== panel) settingsHeading.insertAdjacentElement("afterend", panel);
+    } else if (panel.parentElement !== settingsView) {
+      settingsView.insertBefore(panel, settingsView.firstChild);
+    }
 
     const styleId = "vortex-admin-settings-style";
     if (!document.getElementById(styleId)) {
