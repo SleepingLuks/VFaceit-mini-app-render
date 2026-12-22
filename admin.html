@@ -95,4 +95,4 @@ async function loadAudit(){try{const d=await api("/api/v1/admin/audit?limit=50")
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["overview","players","matches","reports","access","audit"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab))});
 $("search").onclick=search;$("apply-elo").onclick=applyElo;$("site-access-toggle").onclick=toggleSiteAccess;$("admin-add-button").onclick=addAdmin;$("admin-new-user-id").addEventListener("keydown",e=>{if(e.key==="Enter")addAdmin()});$("reload").onclick=()=>{loadOverview();loadAccess();loadMatches();loadReports();loadAudit();status.textContent="Данные обновлены"};$("query").addEventListener("keydown",e=>{if(e.key==="Enter")search()});boot();
 })();
-</script></body></html>
+</script><script src="./battle-pass-admin.js?v=20261223-1"></script></body></html>
