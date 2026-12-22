@@ -1,102 +1,82 @@
 (() => {
   "use strict";
 
-  function mountSettingsAdmin() {
-    const main = document.querySelector("main#wrap") || document.querySelector("main");
+  function installSettings() {
     const settingsView = document.getElementById("view-settings");
-    const settingsNav = document.querySelector('body > nav [data-tab="settings"]');
-    if (!main || !settingsView || !settingsNav) return false;
+    const nav = document.querySelector("body > nav");
+    const settingsButton = nav && nav.querySelector('[data-tab="settings"]');
+    if (!settingsView || !settingsButton) return false;
 
-    settingsNav.hidden = false;
-    settingsNav.style.display = "flex";
-    settingsNav.style.visibility = "visible";
-    settingsNav.setAttribute("aria-label", "Настройки и административная панель");
+    // Keep the existing site's native navigation handler. Only make the
+    // Settings destination visible and ensure the admin tools live INSIDE it.
+    settingsButton.hidden = false;
+    settingsButton.style.setProperty("display", "flex", "important");
+    settingsButton.style.setProperty("visibility", "visible", "important");
+    settingsButton.setAttribute("aria-label", "Настройки");
 
-    if (!settingsNav.dataset.vortexSettingsHandler) {
-      settingsNav.dataset.vortexSettingsHandler = "1";
-      settingsNav.addEventListener("click", function (event) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        Array.from(main.children).filter(node => node.classList && node.classList.contains("view"))
-          .forEach(node => {
-            const active = node === settingsView;
-            node.hidden = !active;
-            node.classList.toggle("active", active);
-          });
-        settingsNav.closest("nav").querySelectorAll("[data-tab]").forEach(button => {
-          button.classList.toggle("active", button === settingsNav);
-        });
-        settingsView.hidden = false;
-        settingsView.classList.add("active");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }, true);
+    // The navigation has ten destinations; give every item one visible slot.
+    nav.style.setProperty("grid-template-columns", "repeat(10,minmax(0,1fr))", "important");
+    nav.style.setProperty("grid-auto-flow", "column", "important");
+    nav.style.setProperty("overflow-x", "auto", "important");
+    nav.style.setProperty("overflow-y", "hidden", "important");
+
+    const panel = document.getElementById("vortex-admin-center")
+      || document.getElementById("vortex-admin-settings-panel")
+      || (document.getElementById("vortex-admin-frame") &&
+          (document.getElementById("vortex-admin-frame").closest(".vortex-accordion-card")
+           || document.getElementById("vortex-admin-frame").parentElement));
+    if (!panel) return true;
+
+    panel.id = "vortex-admin-center";
+    panel.hidden = false;
+    panel.style.setProperty("display", "block", "important");
+    panel.style.setProperty("width", "100%", "important");
+    panel.style.setProperty("margin", "22px 0 28px", "important");
+    panel.style.setProperty("padding", "14px", "important");
+    panel.style.setProperty("border", "1px solid rgba(174,139,235,.28)", "important");
+    panel.style.setProperty("border-radius", "18px", "important");
+    panel.style.setProperty("background", "linear-gradient(145deg,rgba(39,32,57,.72),rgba(24,21,36,.82))", "important");
+
+    // Keep admin controls at the END of the Settings screen, after personal settings.
+    if (panel.parentElement !== settingsView || settingsView.lastElementChild !== panel) {
+      settingsView.appendChild(panel);
     }
 
-    let panel = document.getElementById("vortex-admin-settings-panel");
-    if (!panel) {
-      const existingFrame = document.getElementById("vortex-admin-frame");
-      panel = existingFrame
-        ? (existingFrame.closest(".vortex-accordion-card") || existingFrame.parentElement)
-        : null;
+    let heading = panel.querySelector(".vortex-admin-settings-head");
+    if (!heading) {
+      heading = document.createElement("div");
+      heading.className = "vortex-admin-settings-head";
+      heading.innerHTML = '<div><small>VORTEX CONTROL</small><h3>АДМИНИСТРАТИВНЫЕ ИНСТРУМЕНТЫ</h3><p>Игроки · ELO · наказания · матчи · экономика · Battle Pass · аудит</p></div><button type="button" id="vortex-admin-reload">ОБНОВИТЬ</button>';
+      panel.insertBefore(heading, panel.firstChild);
     }
 
-    if (!panel) {
-      panel = document.createElement("section");
-      panel.innerHTML = [
-        '<div class="vortex-admin-settings-head">',
-        '<div><small>VORTEX CONTROL</small><h3>АДМИНИСТРАТИВНАЯ ПАНЕЛЬ</h3>',
-        '<p>Игроки · ELO · матчи · отчёты · доступ · аудит · Battle Pass</p></div>',
-        '<button type="button" id="vortex-admin-reload">ОБНОВИТЬ</button></div>',
-        '<iframe id="vortex-admin-frame" title="Административная панель VORTEX" ',
-        'src="./admin.html?embed=1&v=20261223-2" loading="lazy"></iframe>'
-      ].join("");
+    const frame = panel.querySelector("#vortex-admin-frame");
+    if (frame) {
+      frame.title = "Административные инструменты VORTEX";
+      frame.src = "./admin.html?embed=1&v=20261223-3";
+      frame.style.setProperty("display", "block", "important");
+      frame.style.setProperty("width", "100%", "important");
+      frame.style.setProperty("height", "min(1500px, 78vh)", "important");
+      frame.style.setProperty("min-height", "1050px", "important");
+      frame.style.setProperty("border", "0", "important");
+      frame.style.setProperty("border-radius", "12px", "important");
+      frame.style.setProperty("background", "#100e19", "important");
     }
 
-    panel.id = "vortex-admin-settings-panel";
-    panel.style.cssText = "display:block!important;visibility:visible!important;opacity:1!important;margin:18px 0 28px;padding:14px;border:1px solid rgba(174,139,235,.28);border-radius:18px;background:linear-gradient(145deg,rgba(39,32,57,.72),rgba(24,21,36,.82));";
-    const settingsHeading = settingsView.querySelector(".section-title");
-    if (settingsHeading) {
-      if (settingsHeading.nextElementSibling !== panel) settingsHeading.insertAdjacentElement("afterend", panel);
-    } else if (panel.parentElement !== settingsView) {
-      settingsView.insertBefore(panel, settingsView.firstChild);
-    }
-
-    const styleId = "vortex-admin-settings-style";
-    if (!document.getElementById(styleId)) {
-      const style = document.createElement("style");
-      style.id = styleId;
-      style.textContent = [
-        "#vortex-admin-settings-panel .vortex-admin-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}",
-        "#vortex-admin-settings-panel small{color:#b99af2;font-size:10px;letter-spacing:.16em;font-weight:900}",
-        "#vortex-admin-settings-panel h3{margin:5px 0;font-size:15px;color:#f4edff}",
-        "#vortex-admin-settings-panel p{margin:5px 0;color:#a99fbb;font-size:10px;line-height:1.5}",
-        "#vortex-admin-settings-panel button{padding:9px 12px;border:1px solid #604b80;border-radius:10px;background:#302544;color:#f4edff;font-size:10px;font-weight:800}",
-        "#vortex-admin-frame{display:block;width:100%;height:1050px;border:0;border-radius:12px;background:#100e19}",
-        "@media(max-width:520px){#vortex-admin-frame{height:1200px}#vortex-admin-settings-panel{padding:9px!important}}"
-      ].join("");
-      document.head.appendChild(style);
-    }
-
-    const reload = document.getElementById("vortex-admin-reload");
-    const frame = document.getElementById("vortex-admin-frame");
+    const reload = panel.querySelector("#vortex-admin-reload");
     if (reload && frame && !reload.dataset.vortexBound) {
       reload.dataset.vortexBound = "1";
       reload.addEventListener("click", () => frame.contentWindow.location.reload());
-    }
-    if (frame && !frame.dataset.vortexSource) {
-      frame.src = "./admin.html?embed=1&v=20261223-2";
-      frame.dataset.vortexSource = "1";
     }
     return true;
   }
 
   function start() {
-    if (mountSettingsAdmin()) return;
-    let attempts = 0;
+    if (installSettings()) return;
+    let tries = 0;
     const retry = () => {
-      attempts += 1;
-      if (mountSettingsAdmin() || attempts >= 12) return;
-      window.setTimeout(retry, 250);
+      if (installSettings() || ++tries >= 20) return;
+      window.setTimeout(retry, 200);
     };
     retry();
   }
