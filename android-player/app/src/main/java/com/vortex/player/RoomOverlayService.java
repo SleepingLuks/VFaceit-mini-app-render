@@ -31,6 +31,7 @@ import java.net.URL;
 public class RoomOverlayService extends Service {
     public static final String ACTION_SHOW = "com.vortex.player.SHOW_ROOM_OVERLAY";
     public static final String EXTRA_MATCH_ID = "match_id";
+    public static final String EXTRA_TELEGRAM_INIT_DATA = "telegram_init_data";
     private static final String CHANNEL_ID = "vortex_room_overlay";
     private static final String API = "https://vortex-api-kyu4.onrender.com";
     private WindowManager windowManager;
@@ -39,6 +40,7 @@ public class RoomOverlayService extends Service {
     private EditText roomName;
     private TextView status;
     private String matchId = "";
+    private String telegramInitData = "";
     private boolean minimized = false;
     private WindowManager.LayoutParams params;
 
@@ -54,6 +56,7 @@ public class RoomOverlayService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_SHOW.equals(intent.getAction())) {
             matchId = intent.getStringExtra(EXTRA_MATCH_ID) == null ? "" : intent.getStringExtra(EXTRA_MATCH_ID);
+            telegramInitData = intent.getStringExtra(EXTRA_TELEGRAM_INIT_DATA) == null ? "" : intent.getStringExtra(EXTRA_TELEGRAM_INIT_DATA);
             showPanel();
         }
         return START_NOT_STICKY;
@@ -186,14 +189,27 @@ public class RoomOverlayService extends Service {
                 connection.setReadTimeout(10000);
                 connection.setDoOutput(true);
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                connection.setRequestProperty("X-Telegram-Init-Data", "vortex_standalone");
+                if (!telegramInitData.isEmpty()) connection.setRequestProperty("X-Telegram-Init-Data", telegramInitData);
                 String cookies = CookieManager.getInstance().getCookie(API);
                 if (cookies != null && !cookies.isEmpty()) connection.setRequestProperty("Cookie", cookies);
                 JSONObject body = new JSONObject(); body.put("room_name", value);
                 byte[] bytes = body.toString().getBytes("UTF-8");
                 try (OutputStream output = connection.getOutputStream()) { output.write(bytes); }
                 int code = connection.getResponseCode();
-                if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+                if (code < 200 || code >= 300) {
+                    String detail = "HTTP " + code;
+                    try {
+                        java.io.InputStream errorStream = connection.getErrorStream();
+                        if (errorStream != null) {
+                            java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+                            byte[] chunk = new byte[1024]; int count;
+                            while ((count = errorStream.read(chunk)) != -1) buffer.write(chunk, 0, count);
+                            String response = buffer.toString("UTF-8");
+                            if (!response.isEmpty()) detail += ": " + response.substring(0, Math.min(180, response.length()));
+                        }
+                    } catch (Exception ignored) {}
+                    throw new Exception(detail);
+                }
                 runOnUiThread(() -> {
                     Toast.makeText(this, "Название комнаты отправлено всем игрокам.", Toast.LENGTH_SHORT).show();
                     stopSelf();
