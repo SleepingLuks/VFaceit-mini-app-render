@@ -46,7 +46,7 @@
     const roleControl = canManage
       ? '<div class="vcc-member-controls"><select data-role-select="' + Number(member.user_id) + '" aria-label="Роль участника"><option value="member"' + (member.role === "member" ? " selected" : "") + '>Участник</option><option value="officer"' + (member.role === "officer" ? " selected" : "") + '>Офицер</option></select><button type="button" data-action="save-role" data-id="' + Number(member.user_id) + '">СОХРАНИТЬ</button></div>'
       : "";
-    const actions = mine.role !== "member" && member.role !== "leader" && member.user_id !== mine._self
+    const actions = mine.role !== "member" && member.role !== "leader" && Number(member.user_id) !== Number(mine.my_user_id)
       ? '<button class="vcc-text-action is-danger" type="button" data-action="kick" data-id="' + Number(member.user_id) + '">Исключить</button>'
       : "";
     const transfer = mine.role === "leader" && member.role !== "leader"
@@ -100,7 +100,7 @@
     const mine = state?.my_join_requests || [];
     const inviteHtml = incoming.length ? incoming.map(i => '<article class="vcc-request"><div><strong>[' + esc(i.tag) + '] ' + esc(i.name) + '</strong><small>Приглашение от ' + esc(i.from) + '</small></div><button type="button" data-action="accept-invite" data-id="' + Number(i.id) + '">ПРИНЯТЬ</button></article>').join("") : '<p class="vcc-muted">Новых приглашений нет.</p>';
     const joinHtml = requests.length ? requests.map(r => '<article class="vcc-request"><div><strong>' + esc(r.nickname) + '</strong><small>Заявка в [' + esc(r.tag) + '] ' + esc(r.name) + '</small></div><div class="vcc-request-actions"><button type="button" data-action="accept-request" data-id="' + Number(r.id) + '">ПРИНЯТЬ</button><button class="is-danger" type="button" data-action="reject-request" data-id="' + Number(r.id) + '">ОТКЛОНИТЬ</button></div></article>').join("") : '<p class="vcc-muted">Заявок на вступление в твой клан нет.</p>';
-    const myHtml = mine.length ? mine.map(r => '<article class="vcc-request"><div><strong>[' + esc(r.tag) + '] ' + esc(r.name) + '</strong><small>Твоя заявка ожидает решения</small></div><button class="is-danger" type="button" data-action="cancel-request" data-id="' + Number(r.id) + '>ОТМЕНИТЬ</button></article>').join("") : '<p class="vcc-muted">Ты не отправлял заявок.</p>';
+    const myHtml = mine.length ? mine.map(r => '<article class="vcc-request"><div><strong>[' + esc(r.tag) + '] ' + esc(r.name) + '</strong><small>Твоя заявка ожидает решения</small></div><button class="is-danger" type="button" data-action="cancel-request" data-id="' + Number(r.id) + '">ОТМЕНИТЬ</button></article>').join("") : '<p class="vcc-muted">Ты не отправлял заявок.</p>';
     return '<section class="vcc-panel"><div class="vcc-panel-head"><div><h4>ПРИГЛАШЕНИЯ</h4><small>Вступление в другие кланы</small></div><span>' + incoming.length + '</span></div>' + inviteHtml + '</section>' +
       '<section class="vcc-panel"><div class="vcc-panel-head"><div><h4>ЗАЯВКИ В ТВОЙ КЛАН</h4><small>Решения главы и офицеров</small></div><span>' + requests.length + '</span></div>' + joinHtml + '</section>' +
       '<section class="vcc-panel"><div class="vcc-panel-head"><div><h4>МОИ ЗАЯВКИ</h4><small>Ожидают ответа клана</small></div><span>' + mine.length + '</span></div>' + myHtml + '</section>';
