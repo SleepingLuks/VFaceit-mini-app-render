@@ -7,7 +7,7 @@ const MODES={
  "melee2v2":{title:"2 × 2",name:"MELEE",total:4,team:2,slot:0}
 };
 const $=(s,r=document)=>r.querySelector(s);
-let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false,pollBusy=false,mapVetoMatchId=null,mapVetoLastAt=0,mapVetoBusy=false,mapVetoActionBusy=false,mapVetoState=null,reportSubmittedMatchId=null;
+let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false,pollBusy=false,mapVetoMatchId=null,mapVetoLastAt=0,mapVetoBusy=false,mapVetoActionBusy=false,mapVetoState=null,pendingBanIndex=null,roomSyncAt=0,roomSyncBusy=false,reportSubmittedMatchId=null;
 function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
 function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
 async function api(path,options={}){
@@ -86,13 +86,18 @@ function shell(){
  '<section class="vl-team vl-t"><header><b>Т</b><span id="vl-t-count">0 / '+cfg.team+'</span></header><div id="vl-t-players" class="vl-player-list"></div></section></div>'+
  '<div class="vl-ready-state"><span class="vl-ready-dot"></span><div><strong id="vl-ready-title">ОЖИДАНИЕ ИГРОКОВ</strong><small id="vl-ready-copy">Кнопка готовности появится, когда сервер найдёт матч.</small></div></div>'+
  '<button class="vl-ready-button" id="vl-ready-button" type="button" disabled>ГОТОВ</button>'+
- '<section id="vl-room-card" class="vl-room-card" hidden><small>КОМНАТА BLOCK STRIKE</small><strong>ПАРОЛЬ КОМНАТЫ</strong><div><b id="vl-room-password">----</b><button id="vl-copy-room-password" type="button">КОПИРОВАТЬ</button></div><p id="vl-room-note">Пароль создан сервером VORTEX.</p></section>'+
+ '<section id="vl-room-card" class="vl-room-card" hidden><div class="vl-room-head"><small>BLOCK STRIKE · ROOM</small><span id="vl-room-state">КОМНАТА СОЗДАНА</span></div><div class="vl-room-field"><label>НАЗВАНИЕ КОМНАТЫ</label><b id="vl-room-name">ОЖИДАЕМ НАЗВАНИЕ</b></div><div class="vl-room-field"><label>НОМЕР КОМНАТЫ</label><div><b id="vl-room-code">— — — — —</b><button id="vl-copy-room-code" type="button">КОПИРОВАТЬ</button></div></div><div class="vl-room-field"><label>ПАРОЛЬ VORTEX</label><div><b id="vl-room-password">----</b><button id="vl-copy-room-password" type="button">КОПИРОВАТЬ</button></div></div><div id="vl-room-creator-tools" hidden><label for="vl-room-code-input">НОМЕР ИЗ BLOCK STRIKE</label><div class="vl-room-input-row"><input id="vl-room-code-input" inputmode="numeric" maxlength="10" placeholder="Например, 61283"><button id="vl-save-room-code" type="button">СОХРАНИТЬ</button></div><label for="vl-room-name-input">НАЗВАНИЕ СОЗДАННОЙ КОМНАТЫ</label><div class="vl-room-input-row"><input id="vl-room-name-input" maxlength="40" placeholder="Например, VORTEX CW 24"><button id="vl-save-room-name" type="button">ОТПРАВИТЬ</button></div><small>Если плавающий оверлей недоступен, название можно отправить здесь.</small></div><p id="vl-room-note">Все участники матча видят общие данные комнаты.</p><button id="vl-open-blockstrike" class="vl-open-blockstrike" type="button">ВОЙТИ В BLOCK STRIKE</button></section>'+
  '<section id="vl-veto-card" class="vl-veto-card" hidden><div class="vl-veto-head"><small>ВЫБОР КАРТЫ</small><strong id="vl-veto-status">ОЖИДАНИЕ</strong><span id="vl-veto-timer"></span></div><p id="vl-veto-copy">Ожидаем капитанов.</p><div id="vl-veto-maps" class="vl-veto-maps"></div><small id="vl-veto-history" class="vl-veto-history"></small></section>'+
  '<section id="vl-report-card" class="vl-report-card" hidden><small>ПОСЛЕ ЗАВЕРШЕНИЯ ИГРЫ</small><strong id="vl-report-title">ОТЧЁТ МАТЧА</strong><p id="vl-report-copy">Прикрепи один или два скриншота итоговой таблицы.</p><input id="vl-report-file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden><button id="vl-report-button" type="button">ВЫБРАТЬ 1–2 СКРИНШОТА</button></section>'+
  '<div class="vl-error" id="vl-error" role="alert" hidden></div>';
  $("[data-vl-cancel]",root).addEventListener("click",leaveQueue);
  $("#vl-ready-button",root).addEventListener("click",acceptOffer);
- $("#vl-copy-room-password",root).addEventListener("click",async()=>{const value=$("#vl-room-password",root)?.textContent||"";try{await navigator.clipboard.writeText(value);setText($("#vl-copy-room-password",root),"СКОПИРОВАНО");}catch(_){error("Не удалось скопировать пароль. Выдели его вручную.");}});
+ const copyRoomValue=async(selector,buttonSelector)=>{const value=$(selector,root)?.textContent?.trim()||"";if(!value||value==="— — — — —"||value==="ОЖИДАЕМ НАЗВАНИЕ")return;try{await navigator.clipboard.writeText(value);setText($(buttonSelector,root),"СКОПИРОВАНО");}catch(_){error("Не удалось скопировать. Выдели значение вручную.");}};
+ $("#vl-copy-room-password",root).addEventListener("click",()=>copyRoomValue("#vl-room-password","#vl-copy-room-password"));
+ $("#vl-copy-room-code",root).addEventListener("click",()=>copyRoomValue("#vl-room-code","#vl-copy-room-code"));
+ $("#vl-save-room-code",root).addEventListener("click",saveBlockStrikeRoomCode);
+ $("#vl-save-room-name",root).addEventListener("click",saveBlockStrikeRoomName);
+ $("#vl-open-blockstrike",root).addEventListener("click",openBlockStrikeWithOverlay);
  $("#vl-report-button",root).addEventListener("click",()=>$("#vl-report-file",root).click());
  $("#vl-report-file",root).addEventListener("change",submitMatchReport);
 }
@@ -308,10 +313,53 @@ function renderQueue(q){
  setText($("#vl-ready-copy",root),count>=required?"Ожидаем предложение матча и подтверждение участников.":"Ждём полный состав.");
  $("#vl-ready-button",root).disabled=true;setText($("#vl-ready-button",root),"ГОТОВ");
 }
+async function refreshBlockStrikeRoom(matchId,force=false){
+ if(!matchId||roomSyncBusy||!root||root.hidden)return;
+ if(!force&&Date.now()-roomSyncAt<2500)return;
+ roomSyncBusy=true;roomSyncAt=Date.now();
+ try{
+  const room=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/room");
+  const card=$("#vl-room-card",root);if(!card)return;
+  const ready=Boolean(room.room_ready);
+  card.hidden=!ready;
+  if(!ready)return;
+  setText($("#vl-room-name",root),room.room_name||"ОЖИДАЕМ НАЗВАНИЕ");
+  setText($("#vl-room-code",root),room.room_code||"— — — — —");
+  setText($("#vl-room-password",root),room.password||"----");
+  setText($("#vl-room-note",root),room.map?("Карта: "+room.map+" · Данные синхронизированы для всех игроков."):"Данные комнаты синхронизированы для всех игроков.");
+  const tools=$("#vl-room-creator-tools",root);if(tools)tools.hidden=!room.can_set_room_code;
+  const codeInput=$("#vl-room-code-input",root),nameInput=$("#vl-room-name-input",root);
+  if(codeInput&&room.room_code&&codeInput!==document.activeElement)codeInput.value=room.room_code;
+  if(nameInput&&room.room_name&&nameInput!==document.activeElement)nameInput.value=room.room_name;
+ }catch(_){/* Room data is retried on the next lobby poll. */}
+ finally{roomSyncBusy=false;}
+}
+async function saveBlockStrikeRoomCode(){
+ const input=$("#vl-room-code-input",root),value=String(input?.value||"").trim();
+ if(!/^\\d{1,10}$/.test(value)){error("Введи номер комнаты из 1–10 цифр.");return;}
+ const button=$("#vl-save-room-code",root);button.disabled=true;setText(button,"СОХРАНЯЕМ…");
+ try{await api("/api/v1/matches/"+encodeURIComponent(currentOffer.match_id)+"/room",{method:"POST",body:JSON.stringify({room_code:value})});await refreshBlockStrikeRoom(currentOffer.match_id,true);}
+ catch(e){error(e.message||"Не удалось сохранить номер комнаты.");}
+ finally{button.disabled=false;setText(button,"СОХРАНИТЬ");}
+}
+async function saveBlockStrikeRoomName(){
+ const input=$("#vl-room-name-input",root),value=String(input?.value||"").trim();
+ if(!value||value.length>40){error("Название комнаты должно содержать от 1 до 40 символов.");return;}
+ const button=$("#vl-save-room-name",root);button.disabled=true;setText(button,"ОТПРАВЛЯЕМ…");
+ try{await api("/api/v1/matches/"+encodeURIComponent(currentOffer.match_id)+"/room/name",{method:"POST",body:JSON.stringify({room_name:value})});await refreshBlockStrikeRoom(currentOffer.match_id,true);}
+ catch(e){error(e.message||"Не удалось отправить название комнаты.");}
+ finally{button.disabled=false;setText(button,"ОТПРАВИТЬ");}
+}
+function openBlockStrikeWithOverlay(){
+ const matchId=currentOffer?.match_id;
+ if(window.VortexOverlayBridge?.openBlockStrike){window.VortexOverlayBridge.openBlockStrike(String(matchId||""));return;}
+ error("Для плавающей панели установи Android-приложение VORTEX с поддержкой оверлея. Пока можно отправить название через поле выше.");
+}
 function renderOffer(o){
  currentMode=o?.mode||currentMode||"1v1";
- const roomCard=$("#vl-room-card",root),roomPassword=$("#vl-room-password",root),roomNote=$("#vl-room-note",root);
- if(roomCard){roomCard.hidden=!Boolean(o.room?.password);if(o.room?.password){setText(roomPassword,String(o.room.password));setText(roomNote,o.room.map?("Карта: "+o.room.map):"Пароль комнаты создан сервером VORTEX.");}}
+ const roomCard=$("#vl-room-card",root);
+ if(roomCard)roomCard.hidden=!Boolean(o.room?.password);
+ refreshBlockStrikeRoom(o.match_id);
  const reportCard=$("#vl-report-card",root);
  if(reportCard){reportCard.hidden=false;refreshReportStatus(o.match_id);}
  setText($("#vl-team-heading",root),"КОМАНДЫ МАТЧА");
@@ -374,20 +422,18 @@ function renderMapVeto(state){
  if(state.status==="waiting"){
   setText(title,"СОСТАВЫ");setText(copy,"Ожидаем готовность команд.");setText(timer,"");maps.innerHTML="";return;
  }
- if(state.status==="finished"){
-  setText(title,"КАРТА ВЫБРАНА");setText(copy,state.selected_map||"Карта определена.");setText(timer,"ГОТОВО");
-  maps.innerHTML=(state.maps||[]).map(item=>'<div class="vl-veto-map is-banned"><b>'+esc(item.name)+'</b><small>'+(item.banned?(Number(item.banned_by_team)===1?"КТ":"Т"):"ОСТАЛАСЬ")+'</small></div>').join("");
-  return;
- }
- const myTurn=Boolean(state.is_my_turn);
- setText(title,myTurn?"ВАШ ХОД":(Number(state.current_team)===1?"ХОД КТ":"ХОД Т"));
- setText(copy,myTurn?"Выбери карту для бана.":"Ожидаем выбор капитана.");
- setText(timer,state.seconds_left==null?"—":String(state.seconds_left)+" с");
- maps.innerHTML=(state.maps||[]).map(item=>{
-  const disabled=!myTurn||Boolean(item.banned)||mapVetoActionBusy;
-  const klass=item.banned?"is-banned":(myTurn?"is-selectable":"");
-  const label=item.banned?(Number(item.banned_by_team)===1?"ЗАБАНЕНА · КТ":"ЗАБАНЕНА · Т"):"ВЫБРАТЬ";
-  return '<button type="button" class="vl-veto-map '+klass+'" data-veto-map-index="'+Number(item.index)+'" '+(disabled?"disabled":"")+'><b>'+esc(item.name)+'</b><small>'+label+'</small></button>';
+ const finished=state.status==="finished";
+ setText(title,finished?"КАРТА ВЫБРАНА":(state.is_my_turn?"ВАШ ХОД":(Number(state.current_team)===1?"ХОД КТ":"ХОД Т")));
+ setText(copy,finished?("Выбрана карта: "+(state.selected_map||"—")):(state.is_my_turn?"Выбери карту для бана.":"Ожидаем выбор капитана."));
+ setText(timer,finished?"ГОТОВО":(state.seconds_left==null?"—":String(state.seconds_left)+" с"));
+ maps.innerHTML=(state.maps||[]).map((item,index)=>{
+  const banned=Boolean(item.banned),selected=finished&&String(item.name)===String(state.selected_map),pending=Number(item.index)===Number(pendingBanIndex);
+  const team=Number(item.banned_by_team)===1?"КТ":"Т";
+  const disabled=finished||!state.is_my_turn||banned||mapVetoActionBusy;
+  const cls=["vl-veto-map","vl-veto-map-photo","map-shot-"+(Number(item.index)%8),banned?"is-banned":"",selected?"is-selected":"",pending?"is-pending":"",(!disabled&&!banned)?"is-selectable":""].filter(Boolean).join(" ");
+  const label=pending?"БАН…":(banned?"ЗАБАНЕНА":(selected?"ВЫБРАНА":"ВЫБРАТЬ"));
+  const foot=banned?("ЗАБАНИЛА · "+team):(selected?"ФИНАЛЬНАЯ КАРТА":("КАРТА "+String(Number(item.index)+1).padStart(2,"0")));
+  return '<button type="button" class="'+cls+'" data-veto-map-index="'+Number(item.index)+'" '+(disabled?"disabled":"")+'><span class="vl-veto-photo-shade"></span><span class="vl-veto-map-top"><small>VORTEX MAP / '+String(Number(item.index)+1).padStart(2,"0")+'</small><b>'+esc(item.name)+'</b></span><span class="vl-veto-map-status">'+label+'</span><span class="vl-veto-map-bottom">'+foot+'</span></button>';
  }).join("");
 }
 async function refreshMapVetoStatus(matchId,force=false){
@@ -412,12 +458,14 @@ async function submitMapBan(mapIndex){
  const matchId=currentOffer.match_id,expected=(mapVetoState.bans||[]).length+1;
  const map=(mapVetoState.maps||[]).find(item=>Number(item.index)===Number(mapIndex));
  if(!map||map.banned)return;
- mapVetoActionBusy=true;renderMapVeto(mapVetoState);clearError();
+ mapVetoActionBusy=true;pendingBanIndex=Number(mapIndex);renderMapVeto(mapVetoState);clearError();
  try{
-  await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/veto/ban",{method:"POST",body:JSON.stringify({map_index:Number(mapIndex),expected_ban_order:expected})});
-  await refreshMapVetoStatus(matchId,true);
- }catch(e){error(e.message||"Не удалось заблокировать карту.");await refreshMapVetoStatus(matchId,true);}
- finally{mapVetoActionBusy=false;if(mapVetoState)renderMapVeto(mapVetoState);}
+  const result=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/veto/ban",{method:"POST",body:JSON.stringify({map_index:Number(mapIndex),expected_ban_order:expected})});
+  const next={...mapVetoState,maps:mapVetoState.maps.map(item=>Number(item.index)===Number(mapIndex)?{...item,banned:true,banned_by_team:Number(mapVetoState.current_team)}:item),bans:[...(mapVetoState.bans||[]),{map_name:result.banned||map.name,team:Number(mapVetoState.current_team)}],is_my_turn:false,current_team:Number(mapVetoState.current_team)===1?2:1,status:result.status||"banning"};
+  mapVetoState=next;pendingBanIndex=null;renderMapVeto(next);
+  refreshMapVetoStatus(matchId,true).catch(()=>{});
+ }catch(e){pendingBanIndex=null;error(e.message||"Не удалось заблокировать карту.");await refreshMapVetoStatus(matchId,true);}
+ finally{mapVetoActionBusy=false;pendingBanIndex=null;if(mapVetoState)renderMapVeto(mapVetoState);}
 }
 async function submitMatchReport(){
  const input=$("#vl-report-file",root),files=Array.from(input?.files||[]),button=$("#vl-report-button",root);
