@@ -44,7 +44,30 @@ async function resume(){
  try{
   const results=await Promise.all([api("/api/v1/matches"),api("/api/v1/competitive/matches/offer")]);
   const q=results[0]?.queue,o=results[1]?.offer;
-  if(!q&&!o)return;
+  if(!q&&!o){
+   // Restore the report panel after reload: the server closes the active queue
+   // once a captain submits evidence, so the match offer may no longer exist.
+   try{
+    const report=await api("/api/v1/matches/reports/auto/status");
+    if(report?.match_id&&(report.already_sent||report.can_submit)){
+     currentMode=MODES[report.mode]?report.mode:"1v1";
+     currentOffer={match_id:report.match_id,mode:currentMode};
+     reportSubmittedMatchId=report.already_sent?String(report.match_id):null;
+     selection.hidden=true;if(toast)toast.hidden=true;root.hidden=false;shell();
+     const card=$("#vl-report-card",root),button=$("#vl-report-button",root);
+     if(card)card.hidden=false;
+     if(report.already_sent){
+      setText($("#vl-report-title",root),"ОТЧЁТ ПОЛУЧЕН");
+      setText($("#vl-report-copy",root),"Скриншотный отчёт сохранён и ожидает проверки результата.");
+      if(button){button.disabled=true;setText(button,"ОТЧЁТ ОТПРАВЛЕН");}
+     }else{
+      setText($("#vl-subtitle",root),"МАТЧ №"+report.match_id+" · ОТЧЁТ МАТЧА");
+      await refreshReportStatus(report.match_id,true);
+     }
+    }
+   }catch(_){}
+   return;
+  }
   currentMode=o?.mode||q?.mode;
   if(!MODES[currentMode])return;
   selection.hidden=true;if(toast)toast.hidden=true;root.hidden=false;shell();
