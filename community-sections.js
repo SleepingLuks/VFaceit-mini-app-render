@@ -123,14 +123,20 @@
 
     // Compact, independently collapsible panels for the existing clan page.
     // Original nodes are moved, not rebuilt, so existing API handlers remain attached.
-    const clanHeadingPattern = /(МОЙ КЛАН|КЛАНОВЫЕ МАТЧИ|CLAN NETWORK|НАЙТИ СОПЕРНИКА|КЛАНОВЫЙ РЕЙТИНГ|КОНТАКТ ТВОЕГО КЛАНА|КЛАНЫ VORTEX|ПРИГЛАШЕНИЯ|МОИ ЗАЯВКИ|ЗАЯВКИ НА ВСТУПЛЕНИЕ|ПОИСК КЛАНОВ|УПРАВЛЕНИЕ КЛАНОМ)/i;
-    const clanHeadingSelectors = "h1,h2,h3,h4,.section-title,.competitive-head,.players-preview-head,strong";
+    const clanHeadingPattern = /(МОЙ КЛАН|КЛАНОВЫЕ МАТЧИ|CLAN NETWORK|НАЙТИ СОПЕРНИКА|КЛАНОВЫЙ РЕЙТИНГ|КОНТАКТ ТВОЕГО КЛАНА|КОНТАКТЫ КЛАНА|ИСТОРИЯ И ВЫЗОВЫ|КЛАНЫ VORTEX|ПРИГЛАШЕНИЯ|МОИ ЗАЯВКИ|ЗАЯВКИ НА ВСТУПЛЕНИЕ|ПОИСК КЛАНОВ|УПРАВЛЕНИЕ КЛАНОМ)/i;
+    const clanHeadingSelectors = "h1,h2,h3,h4,strong";
+    const clanHeadingFallbackSelectors = ".eyebrow,.section-title,.competitive-head,.players-preview-head";
     const getClanHeading = (element) => {
       if (!element || element.matches?.("details.vortex-clan-accordion")) return null;
       const candidates = [];
       if (element.matches?.(clanHeadingSelectors)) candidates.push(element);
       candidates.push(...element.querySelectorAll(clanHeadingSelectors));
-      return candidates.find(node => clanHeadingPattern.test((node.textContent || "").replace(/\s+/g, " ").trim())) || null;
+      const semanticHeading = candidates.find(node => clanHeadingPattern.test((node.textContent || "").replace(/\s+/g, " ").trim()));
+      if (semanticHeading) return semanticHeading;
+      const fallbacks = [];
+      if (element.matches?.(clanHeadingFallbackSelectors)) fallbacks.push(element);
+      fallbacks.push(...element.querySelectorAll(clanHeadingFallbackSelectors));
+      return fallbacks.find(node => clanHeadingPattern.test((node.textContent || "").replace(/\s+/g, " ").trim())) || null;
     };
     const findClanAccordionGroup = (root, depth = 0) => {
       if (!root || depth > 5) return null;
