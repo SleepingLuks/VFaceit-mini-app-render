@@ -34,7 +34,7 @@
           <div class="bp-kicker">VORTEX · SEASON PASS</div>
           <div class="bp-hero-title">BATTLE <span>PASS</span></div>
           <p class="bp-sub">Играй подтверждённые матчи, выполняй задания и открывай сезонные награды.</p>
-          <div class="bp-season-name" id="bp-season-name">Загрузка сезона…</div>
+          <div class="bp-season-name" id="bp-season-name">Загрузка сезона…</div><div class="bp-season-time" id="bp-season-time"></div>
           <div class="bp-progress-head"><span id="bp-level">УРОВЕНЬ —</span><b id="bp-xp">0 XP</b></div>
           <div class="bp-progress-track"><i id="bp-progress-fill"></i></div>
           <div class="bp-progress-foot"><span id="bp-current-xp">0 XP</span><span id="bp-next-xp">До следующего уровня —</span></div>
@@ -75,7 +75,7 @@
       .bp-hero-title{margin-top:9px;font-size:34px;font-weight:1000;letter-spacing:.04em;line-height:1}
       .bp-hero-title span{color:#b68bff}
       .bp-sub{max-width:420px;margin:9px 0 18px;color:#bcb3ce;font-size:12px;line-height:1.5}
-      .bp-season-name{font-size:16px;font-weight:900;margin-bottom:16px}
+      .bp-season-name{font-size:16px;font-weight:900;margin-bottom:4px}.bp-season-time{font-size:10px;color:#a89bbd;margin-bottom:14px}
       .bp-progress-head,.bp-progress-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;color:#cfc4e1}
       .bp-progress-head b{font-size:13px;color:#e4d7ff}
       .bp-progress-track{height:11px;margin:8px 0;border-radius:99px;background:#15121f;border:1px solid #594476;overflow:hidden}
@@ -154,6 +154,9 @@
         const currentFloor = next ? (tiers.filter(t => Number(t.level) < Number(next.level)).slice(-1)[0]?.xp_required || 0) : (tiers[tiers.length-1]?.xp_required || 0);
         const ratio = next ? Math.max(0, Math.min(100, (xp - Number(currentFloor)) / Math.max(1, Number(next.xp_required) - Number(currentFloor)) * 100)) : 100;
         document.getElementById("bp-season-name").textContent = data.season.name;
+        const endDate = new Date(data.season.ends_at);
+        const daysLeft = Math.max(0, Math.ceil((endDate.getTime() - Date.now()) / 86400000));
+        document.getElementById("bp-season-time").textContent = "До конца сезона · " + daysLeft + " дн.";
         document.getElementById("bp-level").textContent = "УРОВЕНЬ " + (currentTier || 0);
         document.getElementById("bp-xp").textContent = xp.toLocaleString("ru-RU") + " XP";
         document.getElementById("bp-progress-fill").style.width = ratio + "%";
@@ -169,7 +172,6 @@
           premiumButton.hidden = true;
         } else {
           premiumCaption.textContent = "Дополнительные сезонные косметические награды";
-          const coins = await request("/api/v1/coins/me").catch(() => ({balance:0}));
           const price = Number(data.season.premium_price_coins || 0);
           premiumButton.hidden = price <= 0;
           premiumButton.textContent = "ОТКРЫТЬ · " + price + " COINS";
