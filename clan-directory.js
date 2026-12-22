@@ -59,8 +59,12 @@
     lastData = data;
     const clans = data.clans || [];
     const count = clans.length;
+    const contactSettings = data.mine?.can_manage
+      ? '<form class="vcfd-contact-settings" id="vcfd-contact-form"><div><b>КОНТАКТ ТВОЕГО КЛАНА</b><small>Публичный Telegram для связи с другими кланами по КВ.</small></div><div class="vcfd-contact-input"><span>@</span><input id="vcfd-contact-handle" maxlength="33" value="' + esc(data.mine.my_contact || "") + '" placeholder="telegram_username" autocomplete="off"><button type="submit">СОХРАНИТЬ</button></div>' + (data.mine.my_contact ? '<button class="vcfd-contact-remove" type="button" data-clear-contact>УБРАТЬ КОНТАКТ</button>' : '') + '</form>'
+      : '';
     panel.innerHTML =
       '<div class="vcfd-heading"><div><small>VORTEX CLAN NETWORK</small><h3>НАЙТИ СОПЕРНИКА</h3><p>Каталог кланов и прямые контакты представителей для КВ.</p></div><span class="vcfd-count">' + count + '<small>КЛАНОВ</small></span></div>' +
+      contactSettings +
       '<div class="vcfd-tools"><label class="vcfd-search"><span>⌕</span><input id="vcfd-search" type="search" maxlength="32" placeholder="Название клана или тег" value="' + esc(currentQuery) + '"></label><select id="vcfd-sort" aria-label="Сортировка"><option value="matches"' + (currentSort==="matches"?" selected":"") + '>ПО МАТЧАМ</option><option value="wins"' + (currentSort==="wins"?" selected":"") + '>ПО ПОБЕДАМ</option><option value="members"' + (currentSort==="members"?" selected":"") + '>ПО СОСТАВУ</option></select><select id="vcfd-mode" aria-label="Режим кланового матча">' + modes.map(m => '<option value="' + m[0] + '">' + m[1] + '</option>').join("") + '</select></div>' +
       '<div class="vcfd-subtitle"><strong>КЛАНЫ VORTEX</strong><span>СВЯЖИСЬ И ДОГОВОРИСЬ О МАТЧЕ</span></div>' +
       (clans.length ? '<div class="vcfd-list">' + clans.map(c => clanCard(c,data.mine)).join("") + '</div>' : '<div class="vcfd-empty"><b>КЛАНЫ НЕ НАЙДЕНЫ</b><span>Попробуй изменить запрос или очистить поиск.</span></div>');
@@ -122,8 +126,36 @@
     panel.innerHTML = '<div class="vcfd-heading"><div><small>VORTEX CLAN NETWORK</small><h3>НАЙТИ СОПЕРНИКА</h3></div></div>';
     const wars = $("#vortex-clan-wars");
     (wars || clansCard).insertAdjacentElement("afterend", panel);
-    panel.addEventListener("change", event => {
-      if (event.target.id === "vcfd-mode") return;
+    panel.addEventListener("submit", async event => {
+      if (event.target.id !== "vcfd-contact-form") return;
+      event.preventDefault();
+      const input = $("#vcfd-contact-handle", panel);
+      const handle = String(input?.value || "").trim().replace(/^@+/, "");
+      if (!/^[A-Za-z0-9_]{5,32}$/.test(handle)) {
+        toast("Укажи корректный Telegram username длиной 5–32 символа.");
+        return;
+      }
+      const button = event.target.querySelector('button[type="submit"]');
+      if (button) button.disabled = true;
+      try {
+        await api("/api/v1/social/clans/directory/contact", {
+          method:"PUT", body:JSON.stringify({telegram_handle:handle})
+        });
+        toast("Контакт опубликован в каталоге кланов.");
+        await load();
+      } catch (error) { toast(error.message || "Не удалось сохранить контакт."); }
+      finally { if (button) button.disabled = false; }
+    });
+    panel.addEventListener("click", async event => {
+      const clear = event.target.closest("[data-clear-contact]");
+      if (!clear) return;
+      clear.disabled = true;
+      try {
+        await api("/api/v1/social/clans/directory/contact", {method:"DELETE"});
+        toast("Контакт убран из каталога.");
+        await load();
+      } catch (error) { toast(error.message || "Не удалось убрать контакт."); }
+      finally { clear.disabled = false; }
     });
     const sync = () => {
       const title = (titleNode?.textContent || "").toLocaleUpperCase("ru");
