@@ -122,7 +122,7 @@
 
 
     // Compact, independently collapsible panels for the existing clan page.
-    // All original nodes stay intact, so API handlers and form controls keep working.
+    // Original nodes are moved, not rebuilt, so existing API handlers remain attached.
     const clanHeadingPattern = /(МОЙ КЛАН|КЛАНОВЫЕ МАТЧИ|CLAN NETWORK|НАЙТИ СОПЕРНИКА|КЛАНОВЫЙ РЕЙТИНГ|КОНТАКТ ТВОЕГО КЛАНА|КЛАНЫ VORTEX|ПРИГЛАШЕНИЯ|МОИ ЗАЯВКИ|ЗАЯВКИ НА ВСТУПЛЕНИЕ|ПОИСК КЛАНОВ|УПРАВЛЕНИЕ КЛАНОМ)/i;
     const clanHeadingSelectors = "h1,h2,h3,h4,.section-title,.competitive-head,.players-preview-head,strong";
     const getClanHeading = (element) => {
@@ -130,22 +130,25 @@
       const candidates = [];
       if (element.matches?.(clanHeadingSelectors)) candidates.push(element);
       candidates.push(...element.querySelectorAll(clanHeadingSelectors));
-      return candidates.find(node => clanHeadingPattern.test((node.textContent || "").replace(/\\s+/g, " ").trim())) || null;
+      return candidates.find(node => clanHeadingPattern.test((node.textContent || "").replace(/\s+/g, " ").trim())) || null;
     };
     const findClanAccordionGroup = (root, depth = 0) => {
       if (!root || depth > 5) return null;
-      const children = Array.from(root.children).filter(node => !node.matches("details.vortex-clan-accordion"));
-      const matches = children.map(element => ({ element, heading: getClanHeading(element) })).filter(item => item.heading);
-      const hasAccordion = Array.from(root.children).some(node => node.matches("details.vortex-clan-accordion"));
-      if (matches.length >= 2 || (hasAccordion && matches.length >= 1)) return { root, matches };
+      const children = Array.from(root.children);
+      const matches = children
+        .map((element, index) => ({ element, heading: getClanHeading(element), index }))
+        .filter(item => item.heading);
+      const hasAccordion = children.some(node => node.matches("details.vortex-clan-accordion"));
+      if (matches.length >= 2 || (hasAccordion && matches.length >= 1)) return { root, matches, childCount: children.length };
       for (const child of children) {
+        if (child.matches("details.vortex-clan-accordion")) continue;
         const nested = findClanAccordionGroup(child, depth + 1);
         if (nested) return nested;
       }
       return null;
     };
-    const makeClanAccordion = (element, heading, index) => {
-      const title = (heading.textContent || "").replace(/\\s+/g, " ").trim();
+    const makeClanAccordion = (group, item, nextIndex, index) => {
+      const title = (item.heading.textContent || "").replace(/\s+/g, " ").trim();
       const details = document.createElement("details");
       details.className = "vortex-clan-accordion";
       details.dataset.clanAccordion = "1";
@@ -155,9 +158,12 @@
       summary.textContent = title.length > 64 ? title.slice(0, 61) + "…" : title;
       const body = document.createElement("div");
       body.className = "vortex-clan-accordion-body";
-      heading.classList.add("vortex-clan-accordion-source-heading");
-      element.parentNode.insertBefore(details, element);
-      body.appendChild(element);
+      item.heading.classList.add("vortex-clan-accordion-source-heading");
+      const nodes = Array.from(group.root.children).slice(item.index, nextIndex)
+        .filter(node => !node.matches("details.vortex-clan-accordion"));
+      if (!nodes.length) return;
+      group.root.insertBefore(details, nodes[0]);
+      nodes.forEach(node => body.appendChild(node));
       details.append(summary, body);
     };
     const applyClanAccordions = () => {
@@ -166,7 +172,10 @@
       if (!pageTitle.toLocaleUpperCase("ru").includes("КЛАН")) return;
       const group = findClanAccordionGroup(placeholder);
       if (!group) return;
-      group.matches.forEach((item, index) => makeClanAccordion(item.element, item.heading, index));
+      group.matches.forEach((item, index) => {
+        const nextIndex = group.matches[index + 1]?.index ?? group.childCount;
+        makeClanAccordion(group, item, nextIndex, index);
+      });
     };
 
     const syncSocialSections = () => {
