@@ -8,29 +8,40 @@ android {
         applicationId 'com.vortex.player'
         minSdk 23
         targetSdk 35
-        versionCode 2
-        versionName '1.1.0'
+        versionCode 3
+        versionName '1.2.0'
     }
 
-    // Bundle the existing Control Center frontend into the APK.
-    // The original Render origin is retained in WebView, so existing API CORS,
-    // authentication cookies and upload flows continue to work.
     sourceSets {
         main {
-            assets {
-                srcDirs = ["../../"]
-                exclude "android-player/**"
-                exclude ".git/**"
-                exclude ".github/**"
-                exclude "node_modules/**"
-                exclude "tests/**"
-                exclude "playwright-report/**"
-                exclude "test-results/**"
-                exclude "package.json"
-                exclude "package-lock.json"
-                exclude "playwright.config.js"
-                exclude ".gitignore"
-            }
+            assets.srcDir(layout.buildDirectory.dir("generated/vortexWebAssets"))
         }
     }
+}
+
+def frontendRoot = rootProject.projectDir.parentFile.parentFile
+
+tasks.register("copyVortexWebAssets", Copy) {
+    from(frontendRoot) {
+        exclude "android-player/**"
+        exclude ".git/**"
+        exclude ".github/**"
+        exclude "node_modules/**"
+        exclude "tests/**"
+        exclude "playwright-report/**"
+        exclude "test-results/**"
+        exclude "coverage/**"
+        exclude ".gradle/**"
+        exclude "package.json"
+        exclude "package-lock.json"
+        exclude "playwright.config.js"
+        exclude ".gitignore"
+        exclude "**/build/**"
+        exclude "**/.DS_Store"
+    }
+    into(layout.buildDirectory.dir("generated/vortexWebAssets"))
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyVortexWebAssets")
 }
