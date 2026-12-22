@@ -123,31 +123,28 @@
 
     // Compact, independently collapsible panels for the existing clan page.
     // Original nodes are moved, not rebuilt, so existing API handlers remain attached.
-    const clanHeadingPattern = /(МОЙ КЛАН|КЛАНОВЫЕ МАТЧИ|CLAN NETWORK|НАЙТИ СОПЕРНИКА|КЛАНОВЫЙ РЕЙТИНГ|КОНТАКТ ТВОЕГО КЛАНА|КОНТАКТЫ КЛАНА|ИСТОРИЯ И ВЫЗОВЫ|КЛАНЫ VORTEX|ПРИГЛАШЕНИЯ|МОИ ЗАЯВКИ|ЗАЯВКИ НА ВСТУПЛЕНИЕ|ПОИСК КЛАНОВ|УПРАВЛЕНИЕ КЛАНОМ)/i;
-    const clanHeadingSelectors = "h1,h2,h3,h4,strong";
-    const clanHeadingFallbackSelectors = ".eyebrow,.section-title,.competitive-head,.players-preview-head";
-    const getClanHeading = (element) => {
+    const clanHeadingPattern = /(МОЙ КЛАН|КЛАНОВЫЕ МАТЧИ|CLAN SYSTEM|CLAN NETWORK|НАЙТИ СОПЕРНИКА|КЛАНОВЫЙ РЕЙТИНГ|КОНТАКТ ТВОЕГО КЛАНА|КОНТАКТЫ КЛАНА|ИСТОРИЯ И ВЫЗОВЫ|КЛАНЫ VORTEX|ПРИГЛАШЕНИЯ|МОИ ЗАЯВКИ|ЗАЯВКИ НА ВСТУПЛЕНИЕ|ПОИСК КЛАНОВ|УПРАВЛЕНИЕ КЛАНОМ)/i;
+    const cleanClanText = node => (node?.textContent || "").replace(/\\s+/g, " ").trim();
+    const getClanHeading = element => {
       if (!element || element.matches?.("details.vortex-clan-accordion")) return null;
       const candidates = [];
-      if (element.matches?.(clanHeadingSelectors)) candidates.push(element);
-      candidates.push(...element.querySelectorAll(clanHeadingSelectors));
-      const semanticHeading = candidates.find(node => clanHeadingPattern.test((node.textContent || "").replace(/\s+/g, " ").trim()));
-      if (semanticHeading) return semanticHeading;
-      const fallbacks = [];
-      if (element.matches?.(clanHeadingFallbackSelectors)) fallbacks.push(element);
-      fallbacks.push(...element.querySelectorAll(clanHeadingFallbackSelectors));
-      return fallbacks.find(node => clanHeadingPattern.test((node.textContent || "").replace(/\s+/g, " ").trim())) || null;
+      if (element.matches?.("h1,h2,h3,h4,strong,.eyebrow,.section-title,.competitive-head,.players-preview-head")) candidates.push(element);
+      candidates.push(...element.querySelectorAll("h1,h2,h3,h4,strong,.eyebrow,.section-title,.competitive-head,.players-preview-head"));
+      // The live clan renderer also uses plain DIV/SPAN labels, not only semantic headings.
+      candidates.push(...element.querySelectorAll("div,span,p"));
+      return candidates.find(node => {
+        const value = cleanClanText(node);
+        return value.length > 2 && value.length <= 110 && clanHeadingPattern.test(value);
+      }) || null;
     };
     const findClanAccordionGroup = (root, depth = 0) => {
-      if (!root || depth > 5) return null;
-      const children = Array.from(root.children);
+      if (!root || depth > 16) return null;
+      const children = Array.from(root.children).filter(node => !node.matches("details.vortex-clan-accordion"));
       const matches = children
         .map((element, index) => ({ element, heading: getClanHeading(element), index }))
         .filter(item => item.heading);
-      const hasAccordion = children.some(node => node.matches("details.vortex-clan-accordion"));
-      if (matches.length >= 2 || (hasAccordion && matches.length >= 1)) return { root, matches, childCount: children.length };
+      if (matches.length >= 2) return { root, matches, childCount: children.length };
       for (const child of children) {
-        if (child.matches("details.vortex-clan-accordion")) continue;
         const nested = findClanAccordionGroup(child, depth + 1);
         if (nested) return nested;
       }
@@ -155,28 +152,27 @@
     };
     const applyClanAccordions = () => {
       if (socialPage.hidden) return;
-      const pageTitle = (document.getElementById("players-page-title")?.textContent || "").trim();
-      if (!pageTitle.toLocaleUpperCase("ru").includes("КЛАН")) return;
-
-      // Clan data arrives asynchronously. Never wrap the same group twice.
-      if (placeholder.querySelector(":scope > details.vortex-clan-accordion")) return;
+      const pageTitle = cleanClanText(document.getElementById("players-page-title")).toLocaleUpperCase("ru");
+      const contentText = cleanClanText(placeholder).toLocaleUpperCase("ru");
+      const isClanPage = pageTitle.includes("КЛАН") || pageTitle.includes("CLAN") ||
+        /VORTEX CLAN SYSTEM|КЛАНОВЫЕ МАТЧИ|НАЙТИ СОПЕРНИКА/.test(contentText);
+      if (!isClanPage) return;
+      if (placeholder.querySelector("details.vortex-clan-accordion")) return;
 
       const group = findClanAccordionGroup(placeholder);
       if (!group || group.matches.length < 2) return;
 
-      // Preserve the original ranges before moving nodes. The previous reverse
-      // insertion changed child indexes and could merge or lose section content.
+      // Use a stable snapshot: all original ranges are calculated before any node moves.
       const originalChildren = Array.from(group.root.children);
       const fragment = document.createDocumentFragment();
-      const firstHeadingIndex = group.matches[0].index;
-      originalChildren.slice(0, firstHeadingIndex).forEach(node => fragment.appendChild(node));
+      originalChildren.slice(0, group.matches[0].index).forEach(node => fragment.appendChild(node));
 
       group.matches.forEach((item, index) => {
         const endIndex = group.matches[index + 1]?.index ?? originalChildren.length;
-        const sectionNodes = originalChildren.slice(item.index, endIndex);
-        if (!sectionNodes.length) return;
+        const nodes = originalChildren.slice(item.index, endIndex);
+        if (!nodes.length) return;
 
-        const title = (item.heading.textContent || "").replace(/\\s+/g, " ").trim();
+        const title = cleanClanText(item.heading);
         const details = document.createElement("details");
         details.className = "vortex-clan-accordion";
         details.dataset.clanAccordion = "1";
@@ -190,17 +186,16 @@
         const body = document.createElement("div");
         body.className = "vortex-clan-accordion-body";
         item.heading.classList.add("vortex-clan-accordion-source-heading");
-        sectionNodes.forEach(node => body.appendChild(node));
+        nodes.forEach(node => body.appendChild(node));
         details.append(summary, body);
         fragment.appendChild(details);
       });
-
       group.root.replaceChildren(fragment);
     };
     const syncSocialSections = () => {
       const title = (document.getElementById("players-page-title")?.textContent || "").trim().toLocaleUpperCase("ru");
       const isFriends = title.includes("ДРУЗ");
-      const isClans = title.includes("КЛАН");
+      const isClans = title.includes("КЛАН") || title.includes("CLAN");
       friendsCard.hidden = !isFriends;
       search.hidden = !isFriends;
       clansCard.hidden = !isClans;
@@ -210,7 +205,9 @@
     const titleNode = document.getElementById("players-page-title");
     if (titleNode) new MutationObserver(syncSocialSections).observe(titleNode, { childList: true, characterData: true, subtree: true });
     const clanAccordionObserver = new MutationObserver(() => applyClanAccordions());
-    clanAccordionObserver.observe(placeholder, { childList: true, subtree: true });
+    clanAccordionObserver.observe(placeholder, { childList: true, subtree: true, characterData: true });
+    // Recheck after the async clan page renderer has completed its first paint.
+    [0, 120, 360, 900].forEach(delay => setTimeout(applyClanAccordions, delay));
     const socialObserver = new MutationObserver(() => {
       if (!socialPage.hidden) syncSocialSections();
     });
