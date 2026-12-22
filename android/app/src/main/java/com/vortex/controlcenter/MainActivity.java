@@ -16,7 +16,7 @@ import android.view.Window;
 import android.view.WindowManager;
 
 public class MainActivity extends Activity {
-    private static final String APP_URL = "https://vortex-control-center.onrender.com/";
+    private static final String APP_URL = "https://vortex-control-center.onrender.com/control-center/";
     private static final String API_HOST = "vortex-api-kyu4.onrender.com";
     private static final int FILE_CHOOSER_REQUEST_CODE = 4201;
 
@@ -26,6 +26,16 @@ public class MainActivity extends Activity {
     private boolean isInternalHost(String host) {
         return "vortex-control-center.onrender.com".equals(host)
             || API_HOST.equals(host);
+    }
+
+    private void openBlockStrikeStore() {
+        Uri marketUri = Uri.parse("market://details?id=com.shootergamesonline.blockstrike");
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, marketUri));
+        } catch (ActivityNotFoundException error) {
+            Uri webUri = Uri.parse("https://play.google.com/store/apps/details?id=com.shootergamesonline.blockstrike");
+            startActivity(new Intent(Intent.ACTION_VIEW, webUri));
+        }
     }
 
     @Override
@@ -58,11 +68,30 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
+                String scheme = uri.getScheme();
                 String host = uri.getHost();
-                if ("https".equalsIgnoreCase(uri.getScheme()) && isInternalHost(host)) {
+                if ("https".equalsIgnoreCase(scheme) && isInternalHost(host)) {
                     return false;
                 }
-                if ("https".equalsIgnoreCase(uri.getScheme())) {
+                if ("intent".equalsIgnoreCase(scheme)) {
+                    try {
+                        Intent launchIntent = Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME);
+                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(launchIntent);
+                    } catch (Exception error) {
+                        openBlockStrikeStore();
+                    }
+                    return true;
+                }
+                if ("market".equalsIgnoreCase(scheme)) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (ActivityNotFoundException error) {
+                        openBlockStrikeStore();
+                    }
+                    return true;
+                }
+                if ("https".equalsIgnoreCase(scheme)) {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 }
                 return true;
