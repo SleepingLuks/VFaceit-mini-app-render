@@ -1,0 +1,42 @@
+name: Validate VORTEX web UI
+on:
+  push:
+    branches: [control-center-first-app]
+    paths:
+      - 'admin.html'
+      - 'control-center/index.html'
+      - '.github/workflows/validate-web-ui.yml'
+  pull_request:
+    branches: [control-center-first-app]
+    paths:
+      - 'admin.html'
+      - 'control-center/index.html'
+      - '.github/workflows/validate-web-ui.yml'
+jobs:
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Extract inline JavaScript
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          for source, target in [
+              ("admin.html", "/tmp/admin-inline.js"),
+              ("control-center/index.html", "/tmp/control-center-inline.js"),
+          ]:
+              html = Path(source).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, re.I)
+              inline = [script for script in scripts if script.strip()]
+              if not inline:
+                  raise SystemExit(f"No inline script found in {source}")
+              Path(target).write_text("\\n".join(inline), encoding="utf-8")
+          PY
+      - name: Check JavaScript syntax
+        run: |
+          node --check /tmp/admin-inline.js
+          node --check /tmp/control-center-inline.js
