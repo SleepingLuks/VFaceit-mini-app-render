@@ -127,7 +127,7 @@
     });
     const sync = () => {
       const title = (titleNode?.textContent || "").toLocaleUpperCase("ru");
-      const visible = title.includes("КЛАН") && !page.hidden;
+      const visible = (title.includes("КЛАН") || title.includes("CLAN")) && !page.hidden;
       panel.hidden = !visible;
       if (visible) load();
     };
