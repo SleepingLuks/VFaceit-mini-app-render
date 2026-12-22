@@ -279,3 +279,30 @@ main#wrap.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+
+<style id="vortex-settings-nav-restore">
+/* Restore access to all nine navigation sections, including Settings. */
+@media (min-width: 601px) {
+  body > nav { grid-template-columns: repeat(9, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+  body > nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, 34px) !important;
+    grid-auto-flow: row !important;
+    height: 82px !important; min-height: 82px !important; max-height: 82px !important;
+    padding: 4px 5px !important; gap: 2px !important; overflow: visible !important;
+  }
+  body > nav .navitem, body > nav button.navitem {
+    height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+    flex-direction: row !important; gap: 4px !important; justify-content: center !important;
+    font-size: 8px !important; white-space: nowrap !important; overflow: visible !important;
+  }
+  body > nav .navitem i, body > nav .navitem i svg {
+    flex: 0 0 18px !important; width: 18px !important; min-width: 18px !important;
+    height: 18px !important; min-height: 18px !important;
+  }
+  body > nav .nav-label { display: inline !important; }
+}
+</style>
