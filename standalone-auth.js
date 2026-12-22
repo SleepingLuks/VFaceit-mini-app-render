@@ -62,6 +62,36 @@
     window.Telegram.WebApp = webApp;
   }
 
+  async function finishAuthentication(result) {
+    if (!result || !result.user) throw new Error("Сервер не подтвердил аккаунт. Проверь данные и попробуй ещё раз.");
+    localStorage.setItem(storageKey, JSON.stringify(result.user));
+
+    try {
+      if (window.VortexOverlayBridge &&
+          typeof window.VortexOverlayBridge.flushSessionCookies === "function") {
+        window.VortexOverlayBridge.flushSessionCookies();
+      }
+    } catch (_) {}
+
+    await new Promise(function (resolve) { setTimeout(resolve, 250); });
+    var sessionResponse = await nativeFetch(API + "/api/v1/auth/session", {
+      credentials: "include",
+      cache: "no-store"
+    });
+    if (!sessionResponse.ok) {
+      localStorage.removeItem(storageKey);
+      throw new Error("Данные приняты, но сессия не сохранилась. Проверь интернет и повтори вход.");
+    }
+    var session = await sessionResponse.json().catch(function () { return {}; });
+    if (!session.user) {
+      localStorage.removeItem(storageKey);
+      throw new Error("Сервер не подтвердил активную сессию. Попробуй войти ещё раз.");
+    }
+    localStorage.setItem(storageKey, JSON.stringify(session.user));
+    installTelegramCompatibility(session.user);
+    window.location.reload();
+  }
+
   function showLogin(errorText) {
     if (document.getElementById("vortex-standalone-auth")) return;
     var root = document.createElement("section");
@@ -110,8 +140,7 @@
           if (response.status === 429) throw new Error("Слишком много попыток. Попробуй позже.");
           throw new Error("Неверный логин или пароль.");
         }
-        localStorage.setItem(storageKey, JSON.stringify(result.user));
-        window.location.reload();
+        await finishAuthentication(result);
       } catch (err) {
         error.textContent = err && err.message ? err.message : "Не удалось войти. Проверь соединение.";
         button.disabled = false;
@@ -147,8 +176,7 @@
           };
           throw new Error(messages[result.detail] || "Не удалось создать аккаунт. Проверь данные.");
         }
-        localStorage.setItem(storageKey, JSON.stringify(result.user));
-        window.location.reload();
+        await finishAuthentication(result);
       } catch (err) {
         error.textContent = err && err.message ? err.message : "Не удалось зарегистрироваться.";
         button.disabled = false;
