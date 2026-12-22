@@ -48,6 +48,8 @@
         <div class="bp-tier-list" id="bp-tier-list"><div class="bp-loading">Загружаем награды…</div></div>
         <div class="bp-section-head"><div><span>MISSIONS</span><h2>Сезонные задания</h2></div></div>
         <div class="bp-task-list" id="bp-task-list"><div class="bp-loading">Загружаем задания…</div></div>
+        <div class="bp-section-head"><div><span>SEASON RANKING</span><h2>Лидеры сезона</h2></div></div>
+        <div class="bp-leaderboard" id="bp-leaderboard"><div class="bp-loading">Загружаем рейтинг…</div></div>
         <div class="bp-note">XP начисляется только после подтверждения результата матча. Повторное подтверждение не выдаёт XP второй раз. Награды — только косметика и VORTEX Coins, без влияния на ELO.</div>
         <div class="bp-status" id="bp-status" role="status"></div>
       </div>`;
@@ -112,6 +114,7 @@
       .bp-task-track{height:6px;border-radius:9px;background:#15121f;overflow:hidden}
       .bp-task-track i{display:block;height:100%;background:linear-gradient(90deg,#7048ae,#b58bf0)}
       .bp-task-foot{display:flex;justify-content:space-between;margin-top:6px;color:#9388a5;font-size:9px}
+      .bp-leaderboard{display:grid;gap:7px}.bp-leader{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px 12px;border:1px solid #3b3150;border-radius:12px;background:rgba(31,27,43,.82)}.bp-leader-rank{font-size:12px;font-weight:1000;color:#c6a7f4}.bp-leader-name{min-width:0;font-size:11px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bp-leader-xp{font-size:10px;color:#b99af2;font-weight:900}
       .bp-note{padding:11px 12px;border-left:2px solid #8f69c8;background:#ffffff05;color:#968da5;font-size:10px;line-height:1.5}
       .bp-status{min-height:16px;color:#c9b1f1;font-size:11px}
       .bp-loading{padding:16px;color:#a69bb9;font-size:11px}
@@ -203,6 +206,10 @@
           const period = t.period === "daily" ? "ЕЖЕДНЕВНОЕ" : t.period === "weekly" ? "ЕЖЕНЕДЕЛЬНОЕ" : "СЕЗОННОЕ";
           return '<article class="bp-task"><div class="bp-task-top"><b>'+esc(t.title)+'</b><small>+'+esc(t.xp_reward)+' XP</small></div><p>'+esc(t.description||period)+'</p><div class="bp-task-track"><i style="width:'+pct+'%"></i></div><div class="bp-task-foot"><span>'+esc(period)+'</span><span>'+esc(t.progress)+' / '+esc(t.goal)+(t.completed?' · ВЫПОЛНЕНО':'')+'</span></div></article>';
         }).join("") : '<div class="bp-loading">Задания появятся после настройки сезона.</div>';
+        const board = await request("/api/v1/battle-pass/leaderboard").catch(() => ({players:[]}));
+        document.getElementById("bp-leaderboard").innerHTML = (board.players || []).length
+          ? board.players.map(p => '<div class="bp-leader"><span class="bp-leader-rank">#'+esc(p.rank)+'</span><span class="bp-leader-name">'+esc(p.nickname)+'</span><span class="bp-leader-xp">'+Number(p.xp).toLocaleString("ru-RU")+' XP</span></div>').join("")
+          : '<div class="bp-loading">Рейтинг появится после первых подтверждённых матчей сезона.</div>';
       } catch (error) {
         status.textContent = error.message || "Не удалось загрузить Battle Pass.";
         document.getElementById("bp-tier-list").innerHTML = '<div class="bp-loading">Не удалось загрузить сезон. Обнови страницу.</div>';
