@@ -31,7 +31,7 @@
   }
   function contactMarkup(contact) {
     const role = contact.role === "ГЛАВА" ? "ГЛАВА" : "ОФИЦЕР";
-    const raw = String(contact.telegram_username || "").replace(/^@+/, "");
+    const raw = String(contact.telegram_handle || "").replace(/^@+/, "");
     const username = /^[A-Za-z0-9_]{5,32}$/.test(raw) ? raw : "";
     const link = username
       ? '<a class="vcfd-contact-link" href="https://t.me/' + encodeURIComponent(username) + '" target="_blank" rel="noopener noreferrer">@' + esc(username) + '<span>НАПИСАТЬ</span></a>'
