@@ -63,11 +63,14 @@ async function openReport(reportId,matchId){
   $("close-report").onclick=()=>box.classList.add("hidden");
   $("confirm-match-result").onclick=async()=>{
    try{
-    const score_team1=Number($("review-score-1").value),score_team2=Number($("review-score-2").value);
+    const score1Raw=$("review-score-1").value.trim(),score2Raw=$("review-score-2").value.trim();
+    if(!score1Raw||!score2Raw)throw Error("Заполни итоговый счёт обеих команд.");
+    const score_team1=Number(score1Raw),score_team2=Number(score2Raw);
     const stats=Array.from(box.querySelectorAll("[data-stat-user]")).reduce((acc,input)=>{
      const uid=Number(input.dataset.statUser);let item=acc.find(x=>x.user_id===uid);
      if(!item){item={user_id:uid,kills:null,deaths:null};acc.push(item);}
-     item[input.dataset.statField]=Number(input.value);return acc;
+     const raw=String(input.value||"").trim();
+     item[input.dataset.statField]=raw===""?null:Number(raw);return acc;
     },[]);
     if(!Number.isInteger(score_team1)||!Number.isInteger(score_team2)||score_team1<0||score_team2<0||score_team1>20||score_team2>20||score_team1===score_team2)throw Error("Укажи корректный итоговый счёт без ничьей.");
     if(stats.some(x=>!Number.isInteger(x.kills)||!Number.isInteger(x.deaths)||x.kills<0||x.deaths<0||x.kills>5000||x.deaths>5000))throw Error("Заполни убийства и смерти для каждого игрока.");
