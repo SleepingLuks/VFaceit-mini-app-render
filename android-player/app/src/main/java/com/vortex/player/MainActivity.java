@@ -25,6 +25,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private String pendingMatchId;
     private String pendingTelegramInitData = "";
+        pendingSessionCookie = "";
+    private String pendingSessionCookie = "";
 
     public final class VortexBridge {
         @JavascriptInterface
@@ -81,6 +83,10 @@ public class MainActivity extends Activity {
         }
         pendingMatchId = matchId;
         pendingTelegramInitData = telegramInitData;
+        CookieManager cookieManager = CookieManager.getInstance();
+        cookieManager.flush();
+        String apiCookie = cookieManager.getCookie("https://vortex-api-kyu4.onrender.com");
+        pendingSessionCookie = apiCookie == null ? "" : apiCookie;
         if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
             Intent settings = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.parse("package:" + getPackageName()));
@@ -97,6 +103,7 @@ public class MainActivity extends Activity {
         service.setAction(RoomOverlayService.ACTION_SHOW);
         service.putExtra(RoomOverlayService.EXTRA_MATCH_ID, pendingMatchId);
         service.putExtra(RoomOverlayService.EXTRA_TELEGRAM_INIT_DATA, pendingTelegramInitData);
+        service.putExtra(RoomOverlayService.EXTRA_SESSION_COOKIE, pendingSessionCookie);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(service);
         else startService(service);
 
