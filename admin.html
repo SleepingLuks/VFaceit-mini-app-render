@@ -8,9 +8,10 @@
 :root{color-scheme:dark;font-family:Inter,system-ui,Arial;background:#100e19;color:#f1eff9}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#39285b 0,transparent 55%),#100e19;min-height:100vh;padding:22px 14px 50px}.wrap{max-width:980px;margin:auto}.head,.panel{border:1px solid #403456;background:linear-gradient(145deg,rgba(39,32,57,.96),rgba(24,21,36,.96));border-radius:18px;padding:18px;margin-bottom:14px}.brand{font-size:11px;letter-spacing:.2em;color:#b99af2;font-weight:900}.head h1{font-size:24px;margin:9px 0 5px}.muted{color:#a69bb9;font-size:12px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}.tabs button,button{border:1px solid #604b80;background:#302544;color:#f4edff;border-radius:10px;padding:10px 13px;font-weight:800;cursor:pointer}.tabs button.active,button.primary{background:linear-gradient(110deg,#8054c8,#a16be3);border-color:#a77ce5}.panel h2{font-size:15px;margin:0 0 14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input,select{background:#171423;color:#fff;border:1px solid #514365;border-radius:10px;padding:11px;min-width:0}input{flex:1}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #393149;vertical-align:top}th{color:#bda8df}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c9bedb;font-size:11px}.hidden{display:none}.status{margin-top:8px;color:#cbb5f5;font-size:12px}.danger{color:#ff9cae}.pill{display:inline-block;padding:4px 7px;border-radius:7px;background:#493667;color:#e6d8ff;font-size:10px}@media(max-width:560px){body{padding:12px 9px}.head,.panel{padding:14px}table{font-size:11px}th,td{padding:8px 4px}}
 </style></head>
 <body><main class="wrap">
-<header class="head"><div class="brand">VORTEX FACEIT / CONTROL</div><h1>Админ-панель</h1><div class="muted">Управление игроками, рейтингом и историей действий.</div><div class="tabs"><button data-tab="players" class="active">Игроки</button><button data-tab="matches">Матчи</button><button data-tab="audit">Аудит</button><button id="reload">Обновить</button></div><div id="status" class="status">Проверка доступа…</div></header>
+<header class="head"><div class="brand">VORTEX FACEIT / CONTROL</div><h1>Админ-панель</h1><div class="muted">Управление игроками, рейтингом и историей действий.</div><div class="tabs"><button data-tab="players" class="active">Игроки</button><button data-tab="matches">Матчи</button><button data-tab="reports">Отчёты</button><button data-tab="audit">Аудит</button><button id="reload">Обновить</button></div><div id="status" class="status">Проверка доступа…</div></header>
 <section id="players" class="panel"><h2>Поиск игрока</h2><div class="row"><input id="query" placeholder="Ник, BS ID или ID аккаунта"><button class="primary" id="search">Найти</button></div><div id="players-result"></div><div id="elo-box" class="hidden"><h2 style="margin-top:18px">Изменить ELO</h2><div class="row"><input id="target" placeholder="ID игрока" readonly><select id="mode"><option value="1v1">Компакт 1×1</option><option value="4v4">Бомба 4×4</option><option value="5v5">Бомба 5×5</option><option value="melee2v2">Резня 2×2</option></select><input id="amount" type="number" placeholder="+/- ELO" value="10"><input id="reason" placeholder="Причина (от 3 символов)"><button class="primary" id="apply-elo">Применить</button></div></div></section>
 <section id="matches" class="panel hidden"><h2>Последние матчи</h2><div id="matches-result" class="muted">Загрузка…</div></section>
+<section id="reports" class="panel hidden"><h2>Отчёты матчей</h2><p class="muted">Спорные результаты не меняют ELO. Сначала проверь скриншоты, счёт и статистику игроков.</p><div id="reports-result" class="muted">Загрузка…</div><div id="report-detail" class="hidden" style="margin-top:16px;padding-top:16px;border-top:1px solid #403456"></div></section>
 <section id="audit" class="panel hidden"><h2>История действий администраторов</h2><div id="audit-result" class="muted">Загрузка…</div></section>
 </main>
 <script>
@@ -18,15 +19,68 @@
 const API=String(window.FACEIT_API_BASE||"").replace(/\/$/,"");
 const $=id=>document.getElementById(id);
 const status=$("status");
+let adminMatches=[];
 async function api(path,options){const r=await fetch(API+path,{credentials:"include",cache:"no-store",...(options||{}),headers:{"Content-Type":"application/json",...((options&&options.headers)||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||("HTTP "+r.status));return d}
 function err(e){status.textContent=e.message||String(e);status.className="status danger"}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function boot(){try{const s=await api("/api/v1/admin/status");if(!s.is_admin){status.textContent="Доступ запрещён: аккаунт не является администратором.";return}status.textContent="Доступ администратора подтверждён";await Promise.all([loadMatches(),loadAudit()])}catch(e){err(e)}}
+async function boot(){try{const s=await api("/api/v1/admin/status");if(!s.is_admin){status.textContent="Доступ запрещён: аккаунт не является администратором.";return}status.textContent="Доступ администратора подтверждён";await Promise.all([loadMatches(),loadReports(),loadAudit()])}catch(e){err(e)}}
 async function search(){try{const q=$("query").value.trim();if(q.length<2)throw Error("Введите минимум 2 символа.");const d=await api("/api/v1/admin/players?q="+encodeURIComponent(q));$("players-result").innerHTML=d.players.length?'<table><thead><tr><th>Игрок</th><th>BS ID</th><th>Аккаунт</th><th>ELO</th><th></th></tr></thead><tbody>'+d.players.map(p=>'<tr><td>'+esc(p.nickname)+(p.is_banned?' <span class="pill">БАН</span>':'')+'</td><td>'+esc(p.bs_id||"—")+'</td><td>'+esc(p.user_id)+'</td><td>'+esc(p.elo_1v1)+'</td><td><button data-player="'+esc(p.user_id)+'">Выбрать</button></td></tr>').join("")+'</tbody></table>':'Игроки не найдены';document.querySelectorAll("[data-player]").forEach(b=>b.onclick=()=>{$("target").value=b.dataset.player;$("elo-box").classList.remove("hidden")})}catch(e){err(e)}}
 async function applyElo(){try{const amount=Number($("amount").value),reason=$("reason").value.trim();if(!reason||reason.length<3)throw Error("Укажи причину изменения.");const d=await api("/api/v1/admin/elo",{method:"POST",body:JSON.stringify({user_id:Number($("target").value),mode:$("mode").value,amount,reason})});status.textContent="ELO обновлён: "+d.old_elo+" → "+d.new_elo;search()}catch(e){err(e)}}
-async function loadMatches(){try{const d=await api("/api/v1/admin/matches?limit=30");$("matches-result").innerHTML=d.matches.length?'<table><thead><tr><th>Матч</th><th>Режим</th><th>Статус</th><th>Игроки</th><th>Отчёты</th></tr></thead><tbody>'+d.matches.map(m=>'<tr><td>#'+esc(m.match_id)+'<br><span class="muted">'+esc(m.created_at||"")+'</span></td><td>'+esc(m.mode)+'</td><td>'+esc(m.status)+'</td><td>'+m.players.map(p=>esc(p.nickname)).join(", ")+'</td><td>'+esc(m.reports_count)+'</td></tr>').join("")+'</tbody></table>':'Матчей пока нет'}catch(e){$("matches-result").textContent=e.message}}
+async function loadMatches(){try{const d=await api("/api/v1/admin/matches?limit=100");adminMatches=d.matches||[];$("matches-result").innerHTML=d.matches.length?'<table><thead><tr><th>Матч</th><th>Режим</th><th>Статус</th><th>Игроки</th><th>Отчёты</th></tr></thead><tbody>'+d.matches.map(m=>'<tr><td>#'+esc(m.match_id)+'<br><span class="muted">'+esc(m.created_at||"")+'</span></td><td>'+esc(m.mode)+'</td><td>'+esc(m.status)+'</td><td>'+m.players.map(p=>esc(p.nickname)).join(", ")+'</td><td>'+esc(m.reports_count)+'</td></tr>').join("")+'</tbody></table>':'Матчей пока нет'}catch(e){$("matches-result").textContent=e.message}}
+async function loadReports(){
+ try{
+  const d=await api("/api/v1/admin/reports?status=all");
+  const items=(d.items||[]).filter(x=>!["resolved","approved","rejected"].includes(String(x.status||"").toLowerCase()));
+  $("reports-result").innerHTML=items.length?'<table><thead><tr><th>Матч</th><th>Отправитель</th><th>Статус</th><th>Дата</th><th></th></tr></thead><tbody>'+items.map(x=>'<tr><td>#'+esc(x.match_id)+'</td><td>'+esc(x.reporter_nickname||x.reporter_id)+'</td><td>'+(x.manual_review_required?'<span class="pill danger">СПОРНЫЙ</span>': '<span class="pill">'+esc(x.status)+'</span>')+'</td><td>'+esc(x.created_at||"")+'</td><td><button data-open-report="'+esc(x.id)+'" data-match-id="'+esc(x.match_id)+'">Проверить</button></td></tr>').join("")+'</tbody></table>':'Нет отчётов, ожидающих проверки.';
+  document.querySelectorAll("[data-open-report]").forEach(b=>b.onclick=()=>openReport(Number(b.dataset.openReport),Number(b.dataset.matchId)));
+ }catch(e){$("reports-result").textContent=e.message}
+}
+async function openReport(reportId,matchId){
+ const box=$("report-detail");box.classList.remove("hidden");box.textContent="Загружаем скриншоты и состав матча…";
+ try{
+  if(!adminMatches.length)await loadMatches();
+  const match=adminMatches.find(x=>Number(x.match_id)===Number(matchId));
+  if(!match)throw Error("Матч не найден в списке.");
+  const data=await api("/api/v1/admin/matches/"+matchId+"/reports");
+  const report=(data.reports||[]).find(x=>Number(x.report_id)===Number(reportId))||(data.reports||[])[0];
+  if(!report)throw Error("Скриншотный отчёт не найден.");
+  const ai=report.ai_result||{},aiPlayers=Array.isArray(ai.players)?ai.players:[];
+  const findStat=p=>aiPlayers.find(x=>String(x.nickname||"").trim().toLowerCase()===String(p.nickname||"").trim().toLowerCase());
+  const score=ai.score||{};
+  const score1=report.score_team1??score.team_a??"";
+  const score2=report.score_team2??score.team_b??"";
+  const images='<div class="row" style="margin:10px 0">'+(report.image_url?'<a class="pill" target="_blank" rel="noopener" href="'+esc(API+report.image_url)+'">Открыть скриншот 1</a>':'')+(report.image_url_2?'<a class="pill" target="_blank" rel="noopener" href="'+esc(API+report.image_url_2)+'">Открыть скриншот 2</a>':'')+'</div>';
+  const playerRows=(match.players||[]).map(p=>{
+   const aiPlayer=findStat(p)||{};
+   return '<tr><td>'+esc(p.nickname)+'<br><span class="muted">Команда '+esc(p.team)+' · ID '+esc(p.user_id)+'</span></td><td><input type="number" min="0" max="5000" data-stat-user="'+esc(p.user_id)+'" data-stat-field="kills" value="'+(aiPlayer.kills??"")+'" placeholder="Убийства"></td><td><input type="number" min="0" max="5000" data-stat-user="'+esc(p.user_id)+'" data-stat-field="deaths" value="'+(aiPlayer.deaths??"")+'" placeholder="Смерти"></td></tr>';
+  }).join("");
+  box.innerHTML='<div class="row" style="justify-content:space-between"><h2>Матч #'+esc(matchId)+' · '+esc(match.mode)+'</h2><button id="close-report">Закрыть</button></div>'+
+   (report.manual_review_required?'<p class="danger"><b>СПОРНЫЙ РЕЗУЛЬТАТ.</b> ELO не менялся. Проверь оба скриншота, ники, K/D и счёт вручную.</p>':'<p class="muted">Распознавание завершено. Результат всё равно требует подтверждения администратора.</p>')+
+   images+'<pre>'+esc(JSON.stringify(ai,null,2))+'</pre>'+
+   '<h3>Подтверждение результата</h3><div class="row"><label>Счёт команды 1 <input id="review-score-1" type="number" min="0" max="20" value="'+esc(score1)+'"></label><label>Счёт команды 2 <input id="review-score-2" type="number" min="0" max="20" value="'+esc(score2)+'"></label></div>'+
+   '<table style="margin-top:12px"><thead><tr><th>Игрок</th><th>Убийства</th><th>Смерти</th></tr></thead><tbody>'+playerRows+'</tbody></table>'+
+   '<button class="primary" id="confirm-match-result" style="margin-top:14px">ПОДТВЕРДИТЬ РЕЗУЛЬТАТ И НАЧИСЛИТЬ ELO</button><div class="status" id="review-status">Проверь данные перед подтверждением.</div>';
+  $("close-report").onclick=()=>box.classList.add("hidden");
+  $("confirm-match-result").onclick=async()=>{
+   try{
+    const score_team1=Number($("review-score-1").value),score_team2=Number($("review-score-2").value);
+    const stats=Array.from(box.querySelectorAll("[data-stat-user]")).reduce((acc,input)=>{
+     const uid=Number(input.dataset.statUser);let item=acc.find(x=>x.user_id===uid);
+     if(!item){item={user_id:uid,kills:null,deaths:null};acc.push(item);}
+     item[input.dataset.statField]=Number(input.value);return acc;
+    },[]);
+    if(!Number.isInteger(score_team1)||!Number.isInteger(score_team2)||score_team1<0||score_team2<0||score_team1>20||score_team2>20||score_team1===score_team2)throw Error("Укажи корректный итоговый счёт без ничьей.");
+    if(stats.some(x=>!Number.isInteger(x.kills)||!Number.isInteger(x.deaths)||x.kills<0||x.deaths<0||x.kills>5000||x.deaths>5000))throw Error("Заполни убийства и смерти для каждого игрока.");
+    $("confirm-match-result").disabled=true;
+    const result=await api("/api/v1/admin/matches/"+matchId+"/result",{method:"POST",body:JSON.stringify({score_team1,score_team2,stats})});
+    $("review-status").textContent="Результат подтверждён. ELO обновлён для "+(result.players||[]).length+" игроков.";
+    await Promise.all([loadReports(),loadMatches(),loadAudit()]);
+   }catch(e){$("review-status").textContent=e.message;$("confirm-match-result").disabled=false;}
+  };
+ }catch(e){box.textContent=e.message}
+}
 async function loadAudit(){try{const d=await api("/api/v1/admin/audit?limit=50");$("audit-result").innerHTML=d.items.length?'<table><thead><tr><th>Время</th><th>Действие</th><th>Админ</th><th>Игрок</th><th>Детали</th></tr></thead><tbody>'+d.items.map(x=>'<tr><td>'+esc(x.created_at)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.actor_id)+'</td><td>'+esc(x.target_user_id||"—")+'</td><td>'+esc(x.details||"")+'</td></tr>').join("")+'</tbody></table>':'Записей пока нет'}catch(e){$("audit-result").textContent=e.message}}
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["players","matches","audit"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab))});
-$("search").onclick=search;$("apply-elo").onclick=applyElo;$("reload").onclick=()=>{loadMatches();loadAudit();status.textContent="Данные обновлены"};$("query").addEventListener("keydown",e=>{if(e.key==="Enter")search()});boot();
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["players","matches","reports","audit"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab))});
+$("search").onclick=search;$("apply-elo").onclick=applyElo;$("reload").onclick=()=>{loadMatches();loadReports();loadAudit();status.textContent="Данные обновлены"};$("query").addEventListener("keydown",e=>{if(e.key==="Enter")search()});boot();
 })();
 </script></body></html>
