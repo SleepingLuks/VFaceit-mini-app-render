@@ -32,6 +32,7 @@ public class RoomOverlayService extends Service {
     public static final String ACTION_SHOW = "com.vortex.player.SHOW_ROOM_OVERLAY";
     public static final String EXTRA_MATCH_ID = "match_id";
     public static final String EXTRA_TELEGRAM_INIT_DATA = "telegram_init_data";
+    public static final String EXTRA_SESSION_COOKIE = "session_cookie";
     private static final String CHANNEL_ID = "vortex_room_overlay";
     private static final String API = "https://vortex-api-kyu4.onrender.com";
     private WindowManager windowManager;
@@ -41,6 +42,7 @@ public class RoomOverlayService extends Service {
     private TextView status;
     private String matchId = "";
     private String telegramInitData = "";
+    private String sessionCookie = "";
     private boolean minimized = false;
     private WindowManager.LayoutParams params;
 
@@ -57,6 +59,7 @@ public class RoomOverlayService extends Service {
         if (intent != null && ACTION_SHOW.equals(intent.getAction())) {
             matchId = intent.getStringExtra(EXTRA_MATCH_ID) == null ? "" : intent.getStringExtra(EXTRA_MATCH_ID);
             telegramInitData = intent.getStringExtra(EXTRA_TELEGRAM_INIT_DATA) == null ? "" : intent.getStringExtra(EXTRA_TELEGRAM_INIT_DATA);
+            sessionCookie = intent.getStringExtra(EXTRA_SESSION_COOKIE) == null ? "" : intent.getStringExtra(EXTRA_SESSION_COOKIE);
             showPanel();
         }
         return START_NOT_STICKY;
@@ -190,7 +193,8 @@ public class RoomOverlayService extends Service {
                 connection.setDoOutput(true);
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
                 if (!telegramInitData.isEmpty()) connection.setRequestProperty("X-Telegram-Init-Data", telegramInitData);
-                String cookies = CookieManager.getInstance().getCookie(API);
+                String cookies = sessionCookie;
+                if (cookies.isEmpty()) cookies = CookieManager.getInstance().getCookie(API);
                 if (cookies != null && !cookies.isEmpty()) connection.setRequestProperty("Cookie", cookies);
                 JSONObject body = new JSONObject(); body.put("room_name", value);
                 byte[] bytes = body.toString().getBytes("UTF-8");
