@@ -1,0 +1,115 @@
+/* VORTEX Clan Center — compact violet glass UI. */
+#view-rating #players-subpage.vcc-clan-active,
+#view-rating #players-subpage{min-width:0}
+body.vcc-clan-active #players-clans-card,
+body.vcc-clan-active #vortex-community-search,
+body.vcc-clan-active #clan-rating-panel{display:none!important}
+#vortex-clan-center{display:grid;gap:11px;min-width:0;padding-bottom:10px}
+#vortex-clan-center *{box-sizing:border-box}
+.vcc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:3px 1px 2px}
+.vcc-head>div{min-width:0}
+.vcc-kicker{display:block;color:#b99ae9;font-size:8px;font-weight:900;letter-spacing:.16em}
+.vcc-head h2{margin:5px 0 4px;color:#f2edfb;font-size:22px;line-height:1.05;font-weight:950;letter-spacing:.035em}
+.vcc-head p{margin:0;color:#a79db8;font-size:10px;line-height:1.45}
+.vcc-refresh{flex:none;width:35px;height:35px;border:1px solid rgba(174,143,229,.25);border-radius:11px;background:rgba(115,84,165,.15);color:#d8c5f8;font-size:21px}
+.vcc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid rgba(157,129,205,.18);border-radius:12px;background:rgba(12,10,22,.36)}
+.vcc-tabs button{min-width:0;min-height:34px;padding:7px 4px;border:0;border-radius:8px;background:transparent;color:#9e95b2;font-size:8px;font-weight:900;letter-spacing:.035em}
+.vcc-tabs button.active{background:linear-gradient(135deg,rgba(130,94,190,.42),rgba(82,60,126,.38));color:#f0e7ff;box-shadow:inset 0 0 0 1px rgba(181,150,237,.22)}
+.vcc-tabs i{display:inline-grid;place-items:center;min-width:15px;height:15px;margin-left:2px;padding:0 4px;border-radius:8px;background:rgba(202,175,255,.16);font-size:7px;font-style:normal}
+.vcc-tab-content{display:grid;gap:10px;min-width:0}
+.vcc-clan-hero,.vcc-panel,.vcc-empty-card,.vcc-actions-panel{min-width:0;padding:12px;border:1px solid rgba(157,129,205,.2);border-radius:15px;background:linear-gradient(145deg,rgba(49,39,73,.72),rgba(20,18,34,.88));box-shadow:0 8px 22px rgba(0,0,0,.1)}
+.vcc-clan-hero{background:radial-gradient(ellipse at 100% 0,rgba(151,112,215,.19),transparent 48%),linear-gradient(145deg,rgba(54,42,81,.82),rgba(20,18,34,.92))}
+.vcc-clan-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vcc-clan-hero-top>div{min-width:0}
+.vcc-clan-hero h3{margin:5px 0 3px;color:#f1ebfb;font-size:17px;line-height:1.2;font-weight:950;overflow-wrap:anywhere}
+.vcc-clan-hero p{margin:0;color:#aaa0bc;font-size:9px;line-height:1.4;overflow-wrap:anywhere}
+.vcc-clan-emblem{display:grid;place-items:center;flex:none;width:43px;height:43px;border:1px solid rgba(185,152,239,.3);border-radius:13px;background:rgba(131,94,193,.2);color:#d6b8ff;font-size:24px}
+.vcc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.vcc-stats>div{min-width:0;padding:8px 4px;border:1px solid rgba(177,147,224,.12);border-radius:10px;background:rgba(8,7,17,.22);text-align:center}
+.vcc-stats b{display:block;color:#f0e8fb;font-size:16px;font-weight:950;font-variant-numeric:tabular-nums}
+.vcc-stats small{display:block;margin-top:3px;color:#9d93b0;font-size:7px;font-weight:850;letter-spacing:.07em}
+.vcc-panel{padding:11px}
+.vcc-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.vcc-panel-head>div{min-width:0}
+.vcc-panel-head h4{margin:0;color:#e9e0f8;font-size:10px;font-weight:950;letter-spacing:.08em}
+.vcc-panel-head small{display:block;margin-top:3px;color:#9f96b1;font-size:8px;line-height:1.35}
+.vcc-panel-head>span{flex:none;color:#c7b0ed;font-size:8px;font-weight:900}
+.vcc-members{display:grid;gap:6px}
+.vcc-member{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid rgba(164,137,207,.13);border-radius:11px;background:rgba(9,8,18,.24)}
+.vcc-member-avatar{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid rgba(178,145,229,.22);border-radius:10px;background:rgba(119,85,174,.2);color:#d9c2fb;font-size:12px;font-weight:900}
+.vcc-member-copy{display:grid;gap:3px;min-width:0;flex:1}
+.vcc-member-copy strong{overflow:hidden;color:#eee8f8;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.vcc-member-copy small{color:#9d94ad;font-size:7px}
+.vcc-member-actions{display:grid;gap:5px;justify-items:end;min-width:0}
+.vcc-member-controls{display:flex;align-items:center;gap:4px}
+.vcc-member-controls select{max-width:83px;min-height:27px;padding:4px 5px;border:1px solid rgba(165,135,211,.22);border-radius:7px;background:#211a31;color:#e5d9f6;font-size:8px}
+.vcc-member-controls button,.vcc-player-search button,.vcc-player-result button{min-height:27px;padding:5px 8px;border:1px solid rgba(174,142,228,.28);border-radius:7px;background:rgba(123,88,182,.22);color:#e9dcff;font-size:7px;font-weight:900}
+.vcc-member-links{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.vcc-text-action{padding:2px 0;border:0;background:transparent;color:#c8b0ed;font-size:7px;font-weight:850}
+.vcc-text-action.is-danger,.is-danger{color:#e5a3b2!important}
+.vcc-player-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.vcc-player-search input,.vcc-directory-tools input{width:100%;min-width:0;min-height:37px;padding:9px 10px;border:1px solid rgba(164,137,207,.2);border-radius:9px;outline:none;background:rgba(8,7,17,.42);color:#f0e9fb;font-size:10px}
+.vcc-player-search input:focus,.vcc-directory-tools input:focus{border-color:rgba(187,153,244,.6)}
+.vcc-player-search button{min-height:37px;padding:8px 12px}
+.vcc-player-results{display:grid;gap:5px;margin-top:7px}
+.vcc-player-result{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid rgba(164,137,207,.13);border-radius:9px;background:rgba(8,7,17,.22)}
+.vcc-player-result>div{display:grid;gap:3px;min-width:0}
+.vcc-player-result strong{overflow:hidden;color:#eee8f8;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.vcc-player-result small{color:#9d94ad;font-size:7px}
+.vcc-player-result button{flex:none}
+.vcc-actions-panel{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.vcc-actions-panel>div{display:grid;gap:4px;min-width:0}
+.vcc-actions-panel strong{color:#e8e0f4;font-size:8px;letter-spacing:.07em}
+.vcc-actions-panel small{color:#9f96b1;font-size:8px;line-height:1.35}
+.vcc-primary,.vcc-secondary{min-height:37px;padding:9px 11px;border:1px solid rgba(184,151,238,.4);border-radius:9px;background:linear-gradient(130deg,#7955b2,#594080);color:#fff;font-size:8px;font-weight:950;letter-spacing:.045em}
+.vcc-secondary{background:rgba(123,88,182,.13);color:#d9c8f4}
+.vcc-actions-panel .vcc-secondary{flex:none}
+.vcc-create-panel form{display:grid;gap:9px}
+.vcc-create-panel label{display:grid;gap:5px;color:#c8bbdc;font-size:8px;font-weight:900;letter-spacing:.06em}
+.vcc-create-panel label span{color:#8f86a2;font-size:7px}
+.vcc-create-panel input,.vcc-create-panel textarea{width:100%;min-height:38px;padding:9px 10px;border:1px solid rgba(164,137,207,.2);border-radius:9px;background:rgba(8,7,17,.4);color:#f0e9fb;font:inherit;font-size:10px;letter-spacing:0}
+.vcc-create-panel textarea{resize:vertical;min-height:60px}
+.vcc-create-icon{display:grid;place-items:center;width:33px;height:33px;border:1px solid rgba(185,152,239,.25);border-radius:10px;background:rgba(131,94,193,.17);color:#d9c0ff}
+.vcc-form-note,.vcc-muted{margin:8px 0 0;color:#9f96b1;font-size:8px;line-height:1.45}
+.vcc-empty-card{text-align:center;padding:22px 14px}
+.vcc-empty-mark{display:grid;place-items:center;width:50px;height:50px;margin:0 auto 10px;border:1px solid rgba(185,152,239,.25);border-radius:15px;background:rgba(131,94,193,.16);color:#d9c0ff;font-size:27px}
+.vcc-empty-card h3{margin:0 0 6px;color:#eee8f8;font-size:12px;font-weight:950}
+.vcc-empty-card p{max-width:310px;margin:0 auto 12px;color:#a79db8;font-size:9px;line-height:1.5}
+.vcc-empty-card button{margin:3px}
+.vcc-directory-tools{display:flex;align-items:center;gap:8px}
+.vcc-directory-tools span{flex:none;color:#bda5e4;font-size:8px;font-weight:900}
+.vcc-directory-list{display:grid;gap:7px}
+.vcc-directory-card{padding:10px;border:1px solid rgba(157,129,205,.18);border-radius:12px;background:linear-gradient(145deg,rgba(43,35,65,.68),rgba(19,17,31,.8))}
+.vcc-directory-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.vcc-tag{padding:6px 7px;border:1px solid rgba(177,147,224,.22);border-radius:8px;background:rgba(120,86,177,.18);color:#d9c1ff;font-size:8px;font-weight:950}
+.vcc-directory-top>div{display:grid;gap:3px;min-width:0}
+.vcc-directory-top strong{overflow:hidden;color:#eee8f8;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.vcc-directory-top small{overflow:hidden;color:#9e95af;font-size:7px;text-overflow:ellipsis;white-space:nowrap}
+.vcc-directory-top>b{color:#c9b2ed;font-size:8px;white-space:nowrap}
+.vcc-directory-stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;color:#9d94ad;font-size:7px}
+.vcc-directory-action{display:flex;justify-content:flex-end;margin-top:8px}
+.vcc-directory-action button,.vcc-request button{min-height:29px;padding:6px 9px;border:1px solid rgba(174,142,228,.25);border-radius:8px;background:rgba(123,88,182,.17);color:#e7dafa;font-size:7px;font-weight:900}
+.vcc-directory-action .vcc-muted{margin:0}
+.vcc-pending{color:#d6b47c;font-size:7px;font-weight:900}
+.vcc-request{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid rgba(157,129,205,.12)}
+.vcc-request>div:first-child{display:grid;gap:3px;min-width:0}
+.vcc-request strong{overflow:hidden;color:#eee8f8;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.vcc-request small{color:#9e95af;font-size:7px}
+.vcc-request-actions{display:flex;gap:4px;flex:none}
+.vcc-request-actions button{padding:6px 7px}
+.vcc-notice{margin-top:8px;padding:9px 10px;border:1px solid rgba(116,194,153,.22);border-radius:9px;background:rgba(54,147,102,.1);color:#a5e0bd;font-size:8px;line-height:1.4}
+.vcc-notice.is-error{border-color:rgba(220,118,140,.25);background:rgba(140,45,66,.12);color:#f0b0bd}
+.vcc-loading{display:grid;justify-items:center;gap:9px;padding:28px 10px;color:#b9a5d9;font-size:8px;letter-spacing:.1em}
+.vcc-loading span{width:22px;height:22px;border:2px solid rgba(183,151,235,.2);border-top-color:#c4a5f1;border-radius:50%;animation:vcc-spin .8s linear infinite}
+@keyframes vcc-spin{to{transform:rotate(360deg)}}
+#vortex-clan-extras{display:grid;gap:8px;min-width:0}
+#vortex-clan-extras .vca-accordion{margin:0!important}
+@media(max-width:370px){
+ .vcc-clan-hero,.vcc-panel,.vcc-empty-card,.vcc-actions-panel{padding:10px}
+ .vcc-member{gap:6px;padding:7px}
+ .vcc-member-controls select{max-width:70px}
+ .vcc-member-controls button{padding:5px 6px}
+ .vcc-actions-panel{align-items:flex-start;flex-direction:column}
+ .vcc-actions-panel .vcc-secondary{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.vcc-loading span{animation:none}}
