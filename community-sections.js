@@ -6,6 +6,8 @@
     const more = document.getElementById("players-more-hub");
     const socialPage = document.getElementById("players-subpage");
     const placeholder = document.getElementById("players-placeholder");
+    const friendsBack = document.getElementById("players-back");
+    if (friendsBack) friendsBack.textContent = "← НАЗАД";
     if (!view || !hub || !more || !socialPage || !placeholder || hub.dataset.communityReady) return;
 
     const friendsCard = document.getElementById("players-friends-card");
