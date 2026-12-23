@@ -20,13 +20,15 @@ function liveStyle(){
  }
  #vortex-primary-nav .vn-item.vn-lobby{background:linear-gradient(135deg,${currentColor},${rgba(mix(rgb(currentColor),[22,17,35],.5),1)})!important}
  #vortex-primary-nav .vn-item .vn-icon,#vortex-more-sheet .vn-menu-item .vn-icon{color:${currentColor}!important}
- .profile .bar i,.bar i,.progress i,.competitive-progress i,.vortex-task-track i,.vortex-daily-task-track i{background:linear-gradient(90deg,${rgba(mix(rgb(currentColor),[38,28,58],.4),1)},${currentColor})!important}
- .elo-pill,.tag,.profile-active-title,.vortex-coins{border-color:${rgba(rgb(currentColor),.42)}!important;background:${rgba(rgb(currentColor),.12)}!important}
- .elo-gradient-text,.profile-rating-elo,#view-profile .profile-rating-elo{background-image:linear-gradient(100deg,#f1eff9,${currentColor} 65%,#fff)!important}
- button.primary,button.cta,.btn-primary,.primary-btn,button[class*="primary"],[role="button"].primary,.match-search-start,.match-accept-btn,.lobby-invite-send{
+ #view-profile .profile .bar i,.profile .bar i,.bar i,.progress i,.competitive-progress i,.vortex-task-track i,.vortex-daily-task-track i{background:linear-gradient(90deg,${rgba(mix(rgb(currentColor),[38,28,58],.4),1)},${currentColor})!important}
+ #view-profile .elo-pill,#view-profile .tag,.elo-pill,.tag,.profile-active-title,.vortex-coins{border-color:${rgba(rgb(currentColor),.42)}!important;background:${rgba(rgb(currentColor),.12)}!important}
+ #view-profile .elo-gradient-text,#view-profile .profile-rating-elo,.elo-gradient-text,.profile-rating-elo{background-image:linear-gradient(100deg,#f1eff9,${currentColor} 65%,#fff)!important}
+ #view-matches .match-search-start,#view-matches .match-accept-btn,#view-matches .match-mode-menu button.active,button.primary,button.cta,.btn-primary,.primary-btn,button[class*="primary"],[role="button"].primary,.match-search-start,.match-accept-btn,.lobby-invite-send{
    background:linear-gradient(135deg,${currentColor},${rgba(mix(rgb(currentColor),[19,14,30],.48),1)})!important;border-color:${rgba(rgb(currentColor),.65)}!important;color:#fff!important
  }
- .players-mode.active,#leaderboard-modes .players-mode.active{background:${rgba(rgb(currentColor),.2)}!important;border-color:${rgba(rgb(currentColor),.72)}!important;color:#fff!important}
+ #view-profile .stats .stat b,#view-profile .stats .stat svg,#view-profile .stat-winrate #winrate{color:${currentColor}!important}
+ #view-profile .stat-winrate #winrate{background:conic-gradient(${currentColor} calc(var(--win-rate,0)*1%),rgba(255,255,255,.12) 0)!important}
+ #view-profile .players-mode.active,#leaderboard-modes .players-mode.active{background:${rgba(rgb(currentColor),.2)}!important;border-color:${rgba(rgb(currentColor),.72)}!important;color:#fff!important}
  #leaderboard-list .rowcard.is-me{border-color:${rgba(rgb(currentColor),.75)}!important}
  .vortex-theme-panel{border-color:${rgba(rgb(currentColor),.42)}!important;background:linear-gradient(145deg,${rgba(rgb(currentColor),.13)},rgba(26,23,42,.82))!important}
  #vortex-theme-value{color:${currentColor}!important}
