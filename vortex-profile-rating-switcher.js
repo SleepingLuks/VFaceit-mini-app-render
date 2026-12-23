@@ -134,11 +134,17 @@
     ["melee2v2", "Резня 2×2"]
   ];
   function ensureRequiredModes(rows) {
-    const existing = new Set(rows.map(row => String(row.dataset.mode || "").toLowerCase()));
+    const allRows = rowsInList();
     requiredModes.forEach(([key, label]) => {
-      if (existing.has(key)) return;
+      const matches = allRows.filter(row => String(row.dataset.mode || "").toLowerCase() === key);
+      if (matches.some(row => row.dataset.vortexDefaultRating !== "1")) {
+        matches.filter(row => row.dataset.vortexDefaultRating === "1").forEach(row => row.remove());
+        return;
+      }
+      if (matches.length) return;
       const row = document.createElement("article");
       row.className = "profile-rating-row vortex-rating-default-row";
+      row.dataset.vortexDefaultRating = "1";
       row.dataset.mode = key;
       row.dataset.modeLabel = label;
       const heading = document.createElement("div");
@@ -169,7 +175,6 @@
       winring.append(rate);
       row.append(heading,elo,stats,winring);
       list.append(row);
-      existing.add(key);
     });
     return rowsInList();
   }
