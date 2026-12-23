@@ -31,7 +31,6 @@
     if (!elo || !stats) return;
 
     const heading = row.querySelector(".profile-rating-heading");
-    const winring = row.querySelector(".profile-mode-winring");
     const ring = document.createElement("div");
     ring.className = "ring vortex-rating-elo-ring";
     ring.style.setProperty("--rs", "68px");
@@ -71,13 +70,6 @@
     metricGrid.className = "vortex-rating-core-metrics";
     metricGrid.append(stats);
 
-    const winrate = document.createElement("div");
-    winrate.className = "vortex-rating-core-winrate";
-    const winrateValue = document.createElement("strong");
-    const winrateLabel = document.createElement("small");
-    winrateLabel.textContent = "WIN RATE";
-    winrate.append(winrateValue, winrateLabel);
-    metricGrid.append(winrate);
     data.append(metricGrid);
     layout.append(ringWrap, data);
     row.append(layout);
@@ -90,16 +82,6 @@
       const nextElo = eloValue(row);
       if (centerValue.textContent !== nextElo) centerValue.textContent = nextElo;
 
-      const rate = winring?.querySelector("strong")?.textContent.trim() || "—";
-      if (winrateValue.textContent !== rate) winrateValue.textContent = rate;
-
-      const numericRate = Number.parseFloat(rate.replace(",", "."));
-      if (Number.isFinite(numericRate)) {
-        const nextAngle = (180 + Math.max(0, Math.min(100, numericRate)) * 1.8) + "deg";
-        if (ring.style.getPropertyValue("--a") !== nextAngle) {
-          ring.style.setProperty("--a", nextAngle);
-        }
-      }
     };
     sync();
     new MutationObserver(sync).observe(row, {
@@ -168,12 +150,7 @@
         cell.append(number,caption);
         stats.append(cell);
       });
-      const winring = document.createElement("div");
-      winring.className = "profile-mode-winring";
-      const rate = document.createElement("strong");
-      rate.textContent = "0%";
-      winring.append(rate);
-      row.append(heading,elo,stats,winring);
+      row.append(heading,elo,stats);
       list.append(row);
     });
     return rowsInList();
