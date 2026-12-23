@@ -144,3 +144,64 @@ a{color:#c9a9ff}
     background:transparent!important;
   }
 }
+
+
+/* TRANSPARENT "ALL SECTIONS" SHEET — no card, backdrop, border or scrim tint. */
+#vortex-more-sheet{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+#vortex-more-sheet::before,#vortex-more-sheet::after{display:none!important;content:none!important}
+#vortex-more-sheet .vn-sheet-head,
+#vortex-more-sheet .vn-group,
+#vortex-more-sheet .vn-group-title,
+#vortex-more-sheet .vn-menu-item,
+#vortex-more-sheet .vn-close{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#vortex-more-sheet .vn-sheet-head,
+#vortex-more-sheet .vn-group-title,
+#vortex-more-sheet .vn-menu-item,
+#vortex-more-sheet .vn-menu-item .vn-icon{
+  color:#f0eafa!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.98),0 0 9px rgba(8,5,15,.92)!important;
+}
+#vortex-more-sheet .vn-menu-item .vn-icon{
+  color:#d2b8ff!important;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))!important;
+}
+#vortex-more-sheet .vn-menu-item:hover,
+#vortex-more-sheet .vn-menu-item:active,
+#vortex-more-sheet .vn-menu-item.vn-active{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  color:#e3d3ff!important;
+}
+#vortex-more-sheet .vn-close{
+  color:#f0eafa!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.98)!important;
+}
+#vortex-nav-scrim{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(max-width:760px){
+  #vortex-more-sheet{
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+  }
+}
