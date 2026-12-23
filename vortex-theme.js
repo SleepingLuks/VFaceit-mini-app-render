@@ -12,7 +12,19 @@ function liveStyle(){
  let style=document.getElementById("vortex-theme-live-style");
  if(!style){style=document.createElement("style");style.id="vortex-theme-live-style";document.head.appendChild(style);}
  style.textContent=`
- :root{--vortex-accent:${currentColor}!important;--vortex-accent-rgb:${rgb(currentColor).join(",")}!important;--vortex-accent-soft:${rgba(rgb(currentColor),.16)}!important;--vortex-accent-border:${rgba(rgb(currentColor),.44)}!important;--vortex-accent-glow:${rgba(rgb(currentColor),.24)}!important;--violet:${currentColor}!important;--lc:${currentColor}!important;--lcr:${rgb(currentColor).join(",")}!important}
+ :root{--vortex-accent:${currentColor}!important;--vortex-accent-rgb:${rgb(currentColor).join(",")}!important;--vortex-accent-soft:${rgba(rgb(currentColor),.16)}!important;--vortex-accent-border:${rgba(rgb(currentColor),.44)}!important;--vortex-accent-glow:${rgba(rgb(currentColor),.24)}!important;--violet:${currentColor}!important;--lc:${currentColor}!important;--lcr:${rgb(currentColor).join(",")}!important;--bg:${rgba(mix([16,13,25],rgb(currentColor),.10),1)}!important;--panel:${rgba(mix([27,22,43],rgb(currentColor),.13),.96)}!important;--line:${rgba(rgb(currentColor),.22)}!important}
+ html,body{background-color:${rgba(mix([16,13,25],rgb(currentColor),.10),1)}!important;color:#f1eff9!important}
+ body{background-image:radial-gradient(ellipse 88% 48% at 50% 0,${rgba(rgb(currentColor),.16)},transparent 70%),radial-gradient(ellipse 75% 48% at 50% 100%,${rgba(rgb(currentColor),.08)},transparent 72%)!important}
+ .card,.panel,.modal,.sheet,.clan-card,.match-card,.profile,.stat,.empty,.profile-quick-tile,.profile-ratings-list,.profile-rating-row,.vortex-rating-details,#leaderboard-controls,.community-detail-heading,.vortex-theme-panel,.language-card,.settings-card,.profile-about-card,.profile-elo-head,.vortex-competitive-panel,.clan-rating-panel,.match-acceptance-panel{border-color:${rgba(rgb(currentColor),.24)}!important;background-color:${rgba(mix([25,20,40],rgb(currentColor),.14),.94)}!important}
+ .profile{background:linear-gradient(120deg,${rgba(mix([39,31,59],rgb(currentColor),.17),.97)},${rgba(mix([23,19,36],rgb(currentColor),.13),.97)})!important}
+ .profile:before{background:linear-gradient(115deg,${rgba(mix([51,39,70],rgb(currentColor),.3),1)} 0,${rgba(mix([117,85,168],rgb(currentColor),.38),1)} 50%,${rgba(mix([51,39,70],rgb(currentColor),.3),1)} 100%)!important}
+ .vortex-rating-mode,.vortex-rating-details,.profile-rating-row,.players-mode,.community-section-card,.clan-card,.match-card{border-color:${rgba(rgb(currentColor),.25)}!important}
+ .vortex-rating-mode.is-active,.players-mode.active,#leaderboard-modes .players-mode.active{background:${rgba(rgb(currentColor),.22)}!important;border-color:${rgba(rgb(currentColor),.7)}!important}
+ .vortex-rating-details{background:linear-gradient(145deg,${rgba(mix([38,31,57],rgb(currentColor),.15),.94)},${rgba(mix([22,19,34],rgb(currentColor),.1),.98)})!important}
+ .community-section-card{background:linear-gradient(135deg,${rgba(mix([57,44,85],rgb(currentColor),.22),.78)},${rgba(mix([26,23,43],rgb(currentColor),.12),.9)})!important}
+ .vortex-rating-mode-icon,.community-section-icon,.profile-quick-tile,.profile-ratings-list{border-color:${rgba(rgb(currentColor),.25)}!important}
+ .vortex-rating-mode-icon,.community-section-icon{background:${rgba(rgb(currentColor),.14)}!important;color:${currentColor}!important}
+
  #vortex-primary-nav .vn-item.vn-lobby,#vortex-primary-nav .vn-item.vn-active:not(.vn-lobby),
  #vortex-more-sheet .vn-menu-item.vn-active,.players-mode.active,#leaderboard-modes .players-mode.active,
  .season-stat-tabs button.active,.vortex-theme-swatch.active,.vortex-theme-reset:active{
