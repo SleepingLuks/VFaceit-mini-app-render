@@ -26,7 +26,7 @@
     if (panel.dataset.vortexAdminCheck === "pending" || panel.dataset.vortexAdminCheck === "done") return true;
     panel.dataset.vortexAdminCheck = "pending";
 
-    const apiBase = String(window.FACEIT_API_BASE || "").replace(/\\/+$/, "");
+    const apiBase = String(window.FACEIT_API_BASE || "").replace(/\/+$/, "");
     if (!apiBase) {
       panel.dataset.vortexAdminCheck = "done";
       return true;
