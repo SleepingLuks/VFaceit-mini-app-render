@@ -42,7 +42,6 @@
  #view-profile .vortex-rating-core-layout{grid-template-columns:72px minmax(0,1fr);gap:8px}
  #view-profile .vortex-rating-core-ring-wrap{width:72px;min-width:72px;height:72px}#view-profile .vortex-rating-elo-ring{--rs:62px;width:62px!important;min-width:62px!important;max-width:62px!important;height:62px!important;min-height:62px!important;max-height:62px!important;flex-basis:62px}
  #view-profile .vortex-rating-core-metrics{gap:3px}
- #view-profile .vortex-rating-core-metrics .profile-rating-stat
- #view-profile .vortex-rating-core-metrics .profile-rating-stat b,#view-profile .vortex-rating-core-winrate strong{font-size:11px}
+ #view-profile .vortex-rating-core-metrics .profile-rating-stat b{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){#view-profile .vortex-rating-mode{transition:none}}
