@@ -49,3 +49,70 @@ body>nav:has(.navitem){display:none!important}
 
 /* Keep account actions anchored to the bottom of the desktop sidebar. */
 #vortex-primary-nav .vn-items{display:flex;flex-direction:column;flex:1}
+
+
+/* MOBILE NAVIGATION HOTFIX — override legacy global nav rules safely. */
+@media(max-width:760px){
+  html body>nav:has(.navitem){display:none!important;visibility:hidden!important;pointer-events:none!important}
+  body{padding-left:0!important;padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+  #vortex-primary-nav{
+    position:fixed!important;z-index:2147483000!important;
+    top:auto!important;right:0!important;bottom:0!important;left:0!important;
+    width:100%!important;height:calc(72px + env(safe-area-inset-bottom))!important;
+    min-height:72px!important;max-height:calc(72px + env(safe-area-inset-bottom))!important;
+    margin:0!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;display:block!important;overflow:visible!important;
+    border:0!important;border-top:1px solid rgba(255,255,255,.12)!important;
+    border-radius:0!important;background:rgba(17,16,25,.98)!important;
+    box-shadow:0 -10px 32px rgba(0,0,0,.32)!important;
+    backdrop-filter:blur(16px)!important
+  }
+  #vortex-primary-nav .vn-items{
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    grid-template-rows:1fr!important;grid-auto-flow:column!important;
+    align-items:stretch!important;justify-items:stretch!important;
+    width:100%!important;height:100%!important;min-height:0!important;
+    gap:4px!important;margin:0!important;padding:0!important
+  }
+  #vortex-primary-nav .vn-item{
+    display:flex!important;flex:initial!important;position:relative!important;
+    flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    height:100%!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:4px 1px!important;gap:3px!important;
+    border:1px solid transparent!important;border-radius:11px!important;
+    background:transparent!important;color:#b9b6c5!important;
+    font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;
+    overflow:hidden!important;box-sizing:border-box!important
+  }
+  #vortex-primary-nav .vn-item .vn-icon{
+    display:block!important;flex:none!important;width:auto!important;height:20px!important;
+    min-width:0!important;min-height:20px!important;margin:0!important;
+    font-size:19px!important;line-height:20px!important;text-align:center!important
+  }
+  #vortex-primary-nav .vn-item.vn-lobby{
+    background:linear-gradient(135deg,#ff7835,#e6531b)!important;color:#fff!important;
+    border-color:rgba(255,255,255,.08)!important;box-shadow:0 4px 16px rgba(255,100,35,.2)!important
+  }
+  #vortex-primary-nav .vn-item.vn-lobby .vn-icon{color:#fff!important}
+  #vortex-primary-nav .vn-item.vn-active:not(.vn-lobby){
+    background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.1)!important;color:#fff!important
+  }
+  #vortex-primary-nav .vn-profile{border:1px solid transparent!important;padding:4px 1px!important}
+  #vortex-primary-nav .vn-spacer,#vortex-primary-nav .vn-brand{display:none!important}
+  #vortex-primary-nav .vn-badge{position:absolute!important;top:2px!important;right:calc(50% - 22px)!important}
+  #vortex-more-sheet{
+    position:fixed!important;z-index:2147483002!important;
+    left:10px!important;right:10px!important;bottom:calc(80px + env(safe-area-inset-bottom))!important;
+    top:auto!important;width:auto!important;max-width:none!important;
+    max-height:min(70vh,560px)!important;overflow-y:auto!important;
+    box-sizing:border-box!important
+  }
+  #vortex-nav-scrim{position:fixed!important;z-index:2147483001!important;inset:0!important}
+  #vortex-nav-scrim[hidden],#vortex-more-sheet[hidden]{display:none!important}
+  main#wrap.wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:761px){
+  html body>nav:has(.navitem){display:none!important;visibility:hidden!important;pointer-events:none!important}
+  #vortex-primary-nav .vn-items{display:flex!important;flex-direction:column!important;flex:1 1 auto!important}
+}
