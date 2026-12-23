@@ -85,3 +85,62 @@ a{color:#c9a9ff}
 #view-profile .vortex-rating-mode.is-active{border-color:rgba(201,169,255,.78)!important;background:linear-gradient(145deg,rgba(92,66,137,.72),rgba(43,33,65,.96))!important}
 #view-profile .vortex-rating-elo-ring{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;max-width:68px!important;max-height:68px!important;aspect-ratio:1/1!important;flex:0 0 68px!important}
 @media(max-width:380px){#view-profile .vortex-rating-elo-ring{width:62px!important;height:62px!important;min-width:62px!important;min-height:62px!important;max-width:62px!important;max-height:62px!important;flex-basis:62px!important}}
+
+
+/* TRANSPARENT MOBILE BOTTOM NAV — page content remains visible underneath. */
+@media(max-width:760px){
+  html,body{padding-bottom:0!important}
+  body{background-color:#100d19!important}
+  #vortex-primary-nav{
+    background:transparent!important;
+    background-image:none!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    border:0!important;
+    border-top:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    filter:none!important;
+  }
+  #vortex-primary-nav::before,
+  #vortex-primary-nav::after{display:none!important;content:none!important}
+  #vortex-primary-nav .vn-items{background:transparent!important}
+  #vortex-primary-nav .vn-item,
+  #vortex-primary-nav .vn-item.vn-lobby,
+  #vortex-primary-nav .vn-item.vn-active,
+  #vortex-primary-nav .vn-item.vn-active:not(.vn-lobby),
+  #vortex-primary-nav .vn-profile,
+  #vortex-primary-nav .vn-more{
+    background:transparent!important;
+    background-image:none!important;
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  #vortex-primary-nav .vn-item .vn-icon{
+    color:#d7c5f5!important;
+    text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 8px rgba(8,5,15,.85)!important;
+    filter:drop-shadow(0 1px 3px rgba(0,0,0,.9))!important;
+  }
+  #vortex-primary-nav .vn-item,
+  #vortex-primary-nav .vn-item span:not(.vn-icon):not(.vn-badge){
+    color:#f0eafa!important;
+    text-shadow:0 1px 4px rgba(0,0,0,.98),0 0 8px rgba(8,5,15,.9)!important;
+  }
+  #vortex-primary-nav .vn-item.vn-active .vn-icon,
+  #vortex-primary-nav .vn-item.vn-active span:not(.vn-badge){
+    color:#d9c2ff!important;
+  }
+  #vortex-primary-nav .vn-badge{
+    text-shadow:none!important;
+    box-shadow:0 1px 4px rgba(0,0,0,.45)!important;
+  }
+  /* Keep scroll clearance on the content only, never on body or nav. */
+  body{padding-bottom:0!important}
+  main#wrap.wrap{
+    padding-bottom:calc(82px + env(safe-area-inset-bottom))!important;
+    background:transparent!important;
+  }
+}
