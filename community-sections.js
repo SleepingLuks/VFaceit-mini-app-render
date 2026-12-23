@@ -82,6 +82,7 @@
       more.hidden = true;
       socialPage.hidden = true;
       hub.hidden = false;
+      search.hidden = false;
       view.scrollTop = 0;
     }
     function showMoreScreen(screen) {
