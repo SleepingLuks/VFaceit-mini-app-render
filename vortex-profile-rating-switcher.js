@@ -127,8 +127,56 @@
       return rows.filter(row => !isRetiredMode(row));
     };
 
-    const render = () => {
-      const rows = rowsInList();
+    const requiredModes = [
+    ["1v1", "Компакт 1×1"],
+    ["4v4", "Бомба 4×4"],
+    ["5v5", "Бомба 5×5"],
+    ["melee2v2", "Резня 2×2"]
+  ];
+  function ensureRequiredModes(rows) {
+    const existing = new Set(rows.map(row => String(row.dataset.mode || "").toLowerCase()));
+    requiredModes.forEach(([key, label]) => {
+      if (existing.has(key)) return;
+      const row = document.createElement("article");
+      row.className = "profile-rating-row vortex-rating-default-row";
+      row.dataset.mode = key;
+      row.dataset.modeLabel = label;
+      const heading = document.createElement("div");
+      heading.className = "profile-rating-heading";
+      const name = document.createElement("strong");
+      name.className = "profile-rating-name";
+      name.textContent = label;
+      heading.append(name);
+      const elo = document.createElement("strong");
+      elo.className = "profile-rating-elo";
+      elo.textContent = "1 000 ELO";
+      const stats = document.createElement("div");
+      stats.className = "profile-rating-stats";
+      [["0","ПОБЕДЫ"],["0","ПОРАЖЕНИЯ"],["0","МАТЧИ"]].forEach(([value,label]) => {
+        const cell = document.createElement("div");
+        cell.className = "profile-rating-stat";
+        const number = document.createElement("b");
+        number.textContent = value;
+        const caption = document.createElement("small");
+        caption.textContent = label;
+        cell.append(number,caption);
+        stats.append(cell);
+      });
+      const winring = document.createElement("div");
+      winring.className = "profile-mode-winring";
+      const rate = document.createElement("strong");
+      rate.textContent = "0%";
+      winring.append(rate);
+      row.append(heading,elo,stats,winring);
+      list.append(row);
+      existing.add(key);
+    });
+    return rowsInList();
+  }
+
+  const render = () => {
+      let rows = rowsInList();
+      rows = ensureRequiredModes(rows);
       if (!rows.length) return;
       const currentShell = list.querySelector(":scope > .vortex-rating-switcher");
       if (currentShell && rows.every(row => currentShell.contains(row))) return;
