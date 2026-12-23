@@ -63,45 +63,37 @@
     button.setAttribute("data-nav-tip", "Battle Pass");
     button.title = "Battle Pass";
     button.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4M12 13v4m-4 3h8m-6-3h4l1 3H9l1-3Z"/></svg></i><span class="nav-label">Пасс</span>';
-    // Battle Pass belongs in the expandable menu, never before the player profile.
+    // Keep every tab as a direct nav child so the existing app tab handler keeps working.
     const profile = nav.querySelector('[data-tab="profile"]');
     const lobby = nav.querySelector('[data-tab="lobby"]');
-    const menu = document.createElement("div");
-    menu.id = "vortex-more-panel";
-    menu.className = "vortex-more-panel";
-    menu.hidden = true;
-    menu.setAttribute("aria-label", "Дополнительные разделы");
     const more = document.createElement("button");
     more.type = "button";
     more.id = "vortex-more-button";
     more.className = "vortex-more-toggle";
     more.setAttribute("aria-expanded", "false");
-    more.setAttribute("aria-controls", menu.id);
     more.innerHTML = '<span class="vortex-more-symbol" aria-hidden="true">+</span><span class="vortex-more-label">Ещё</span>';
-    const order = ["battlepass","rating","news","tournaments","shop","support","rules","settings"];
-    const buttons = new Map();
-    nav.querySelectorAll(":scope > .navitem").forEach(item => buttons.set(item.dataset.tab, item));
-    buttons.set("battlepass", button);
-    order.forEach(key => { const item = buttons.get(key); if (item) menu.appendChild(item); });
     if (profile) nav.insertBefore(profile, nav.firstChild);
-    if (lobby) nav.appendChild(lobby);
-    nav.appendChild(more);
-    nav.appendChild(menu);
+    if (lobby && lobby.nextSibling) nav.insertBefore(button, lobby.nextSibling);
+    else nav.appendChild(button);
+    if (button.nextSibling) nav.insertBefore(more, button.nextSibling);
+    else nav.appendChild(more);
     const closeMenu = () => {
-      menu.hidden = true;
+      nav.classList.remove("vortex-more-open");
       more.setAttribute("aria-expanded", "false");
       more.querySelector(".vortex-more-symbol").textContent = "+";
       more.querySelector(".vortex-more-label").textContent = "Ещё";
     };
     more.addEventListener("click", () => {
-      const opening = menu.hidden;
-      menu.hidden = !opening;
+      const opening = !nav.classList.contains("vortex-more-open");
+      nav.classList.toggle("vortex-more-open", opening);
       more.setAttribute("aria-expanded", String(opening));
       more.querySelector(".vortex-more-symbol").textContent = opening ? "−" : "+";
       more.querySelector(".vortex-more-label").textContent = opening ? "Скрыть" : "Ещё";
     });
-    menu.addEventListener("click", event => {
-      if (event.target.closest("[data-tab]")) closeMenu();
+    nav.querySelectorAll(':scope > .navitem[data-tab]').forEach(item => {
+      if (item !== profile && item !== lobby) {
+        item.addEventListener("click", closeMenu);
+      }
     });
     document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
     document.addEventListener("click", event => {
@@ -111,17 +103,17 @@
     style.textContent = `
       body>nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:58px!important;gap:7px!important;width:min(calc(100% - 24px),390px)!important;height:74px!important;min-height:74px!important;max-height:74px!important;padding:7px!important;overflow:visible!important;z-index:1000!important}
       body>nav:before{display:none!important}
-      body>nav>.navitem{display:flex!important;min-width:0!important;min-height:56px!important;height:56px!important;max-height:56px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:4px!important;border-radius:13px!important;font-size:10px!important}
+      body>nav>.navitem{display:none!important}
+      body>nav>[data-tab="profile"],body>nav>[data-tab="lobby"]{display:flex!important;min-width:0!important;min-height:56px!important;height:56px!important;max-height:56px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:4px!important;border-radius:13px!important}
       body>nav>.navitem .nav-label{display:block!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important}
-      #vortex-more-button,body>nav>#vortex-more-button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;min-width:0!important;height:56px!important;border:1px solid rgba(177,145,235,.18)!important;border-radius:13px!important;background:rgba(139,92,246,.12)!important;color:#e8ddff!important;font-family:inherit!important;font-size:10px!important;font-weight:800!important;cursor:pointer!important}
+      body>nav.vortex-more-open{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(2,56px)!important;height:auto!important;min-height:0!important;max-height:calc(74px + 130px)!important;overflow-y:auto!important}
+      body>nav.vortex-more-open>.navitem{display:flex!important;min-width:0!important;min-height:52px!important;height:52px!important;max-height:52px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:3px!important;border-radius:12px!important}
+      body>nav.vortex-more-open>.navitem .nav-label{display:block!important;font-size:9px!important;line-height:1.1!important;white-space:nowrap!important}
+      #vortex-more-button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;min-width:0!important;height:56px!important;border:1px solid rgba(177,145,235,.18)!important;border-radius:13px!important;background:rgba(139,92,246,.12)!important;color:#e8ddff!important;font-family:inherit!important;font-size:10px!important;font-weight:800!important;cursor:pointer!important}
       #vortex-more-button .vortex-more-symbol{font-size:25px!important;line-height:22px!important;font-weight:500!important}
       #vortex-more-button .vortex-more-label{font-size:9px!important}
-      #vortex-more-panel,body>nav>#vortex-more-panel{display:grid!important;position:fixed!important;left:50%!important;right:auto!important;bottom:calc(91px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:min(calc(100% - 24px),390px)!important;max-height:min(65dvh,480px)!important;overflow-y:auto!important;padding:11px!important;border:1px solid rgba(177,145,235,.28)!important;border-radius:18px!important;background:linear-gradient(145deg,rgba(34,29,50,.98),rgba(17,17,29,.99))!important;box-shadow:0 16px 42px rgba(0,0,0,.55)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;z-index:1100!important}
-      body>nav>#vortex-more-panel[hidden],#vortex-more-panel[hidden]{display:none!important}
-      #vortex-more-panel>.navitem{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;height:46px!important;min-height:46px!important;max-height:46px!important;padding:0 10px!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:11px!important;background:rgba(255,255,255,.04)!important;color:#e5def2!important;font-size:11px!important;font-weight:750!important}
-      #vortex-more-panel>.navitem i{display:grid!important;place-items:center!important;flex:0 0 21px!important;width:21px!important;height:21px!important;margin:0!important;font-size:18px!important}
-      #vortex-more-panel>.navitem .nav-label{display:block!important;font-size:11px!important;line-height:1.1!important;text-align:left!important}
-      #vortex-more-panel>.navitem.active{background:rgba(139,92,246,.2)!important;border-color:rgba(177,145,235,.38)!important;color:#fff!important}
+      body>nav.vortex-more-open>#vortex-more-button{grid-column:1/-1!important;height:38px!important;min-height:38px!important}
+      body>nav.vortex-more-open>#vortex-more-button .vortex-more-symbol{font-size:19px!important;line-height:17px!important}
       main#wrap.wrap{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
       #view-battlepass{padding-bottom:18px}
       .bp-shell{display:grid;gap:14px}
