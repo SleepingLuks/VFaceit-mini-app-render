@@ -96,3 +96,34 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.query
 $("search").onclick=search;$("apply-elo").onclick=applyElo;$("site-access-toggle").onclick=toggleSiteAccess;$("admin-add-button").onclick=addAdmin;$("admin-new-user-id").addEventListener("keydown",e=>{if(e.key==="Enter")addAdmin()});$("reload").onclick=()=>{loadOverview();loadAccess();loadMatches();loadReports();loadAudit();status.textContent="Данные обновлены"};$("query").addEventListener("keydown",e=>{if(e.key==="Enter")search()});boot();
 })();
 </script><script src="./battle-pass-admin.js?v=20261223-3"></script></body></html>
+<style id="vortex-global-animated-atmosphere">
+html{background:#100d19!important}
+body{isolation:isolate;background-color:#100d19!important}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body::before{
+  inset:-28%;opacity:.72;filter:blur(34px);
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(116,72,190,.34) 0,transparent 38%),
+    radial-gradient(ellipse at 82% 18%,rgba(65,91,166,.22) 0,transparent 36%),
+    radial-gradient(ellipse at 68% 82%,rgba(150,82,198,.22) 0,transparent 40%),
+    radial-gradient(ellipse at 22% 78%,rgba(62,54,126,.24) 0,transparent 36%);
+  transform:translate3d(0,0,0);animation:vortex-ambient-drift 30s ease-in-out infinite alternate;
+}
+body::after{
+  opacity:.22;
+  background:
+    radial-gradient(circle at 15% 22%,rgba(224,199,255,.2) 0 1px,transparent 2px),
+    radial-gradient(circle at 78% 34%,rgba(183,158,255,.17) 0 1px,transparent 2px),
+    radial-gradient(circle at 44% 76%,rgba(214,190,255,.16) 0 1px,transparent 2px),
+    linear-gradient(125deg,transparent 0 45%,rgba(151,119,222,.035) 50%,transparent 56%);
+  background-size:240px 240px,310px 310px,370px 370px,100% 100%;
+  animation:vortex-ambient-glimmer 22s ease-in-out infinite alternate;
+}
+@keyframes vortex-ambient-drift{
+  0%{transform:translate3d(-2.5%,-1.5%,0) scale(1)}
+  50%{transform:translate3d(2%,1.5%,0) scale(1.055)}
+  100%{transform:translate3d(-1%,2.5%,0) scale(1.025)}
+}
+@keyframes vortex-ambient-glimmer{0%{opacity:.12;background-position:0 0,0 0,0 0,0 0}100%{opacity:.28;background-position:28px -18px,-24px 20px,16px 26px,0 0}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important;transform:none!important}}
+</style>
