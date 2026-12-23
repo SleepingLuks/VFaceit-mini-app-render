@@ -173,7 +173,15 @@
 
     async function openView() {
       document.querySelectorAll(".view").forEach(node => { node.hidden = node !== view; });
-      nav.querySelectorAll(".navitem").forEach(node => node.classList.toggle("active", node === button));
+      nav.querySelectorAll(".navitem").forEach(node => node.classList.remove("active"));
+      const moreFab = document.getElementById("vortex-more-fab");
+      const morePanel = document.getElementById("vortex-more-panel");
+      if (moreFab) moreFab.classList.add("active");
+      if (morePanel) morePanel.hidden = true;
+      if (moreFab) {
+        moreFab.setAttribute("aria-expanded", "false");
+        moreFab.querySelector(".vortex-more-symbol").textContent = "+";
+      }
       await load();
     }
     document.addEventListener("click", event => {
