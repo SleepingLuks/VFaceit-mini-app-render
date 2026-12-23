@@ -48,7 +48,7 @@
     const frame = panel.querySelector("#vortex-admin-frame");
     if (frame) {
       frame.title = "Административные инструменты VORTEX";
-      frame.src = "./admin.html?embed=1&v=20261223-4";
+      frame.src = "./admin.html?embed=1&v=20261223-5";
       frame.style.setProperty("display", "block", "important");
       frame.style.setProperty("width", "100%", "important");
       frame.style.setProperty("height", "min(1900px, 84vh)", "important");
