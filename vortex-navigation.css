@@ -46,3 +46,6 @@ body>nav:has(.navitem){display:none!important}
  #vortex-nav-scrim[hidden]{display:none!important}
 }
 @media(min-width:761px){#vortex-nav-scrim{display:none!important}}
+
+/* Keep account actions anchored to the bottom of the desktop sidebar. */
+#vortex-primary-nav .vn-items{display:flex;flex-direction:column;flex:1}
