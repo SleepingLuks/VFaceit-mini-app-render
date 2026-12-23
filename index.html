@@ -428,3 +428,16 @@ html body>nav.vortex-more-open>#vortex-more-button{display:flex!important;grid-c
 html body>nav .nav-label{display:block!important;font-size:9px!important;line-height:1.1!important;white-space:nowrap!important}
 @media(min-width:601px){html body>nav{width:min(calc(100% - 32px),520px)!important}}
 </style>
+
+<style id="vortex-restore-all-navigation-buttons">
+nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(2,52px)!important;grid-auto-flow:row!important;align-items:stretch!important;gap:3px!important;width:calc(100% - 12px)!important;height:118px!important;min-height:118px!important;max-height:118px!important;padding:5px 6px!important;box-sizing:border-box!important;overflow:visible!important}
+nav .navitem,nav button.navitem{display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;width:100%!important;min-width:0!important;max-width:none!important;height:52px!important;min-height:52px!important;max-height:52px!important;margin:0!important;padding:2px 1px!important;box-sizing:border-box!important;font-size:clamp(7px,2.05vw,8px)!important;line-height:1.08!important;letter-spacing:-.02em!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important}
+nav .navitem i{display:grid!important;place-items:center!important;flex:0 0 21px!important;width:21px!important;min-width:21px!important;height:21px!important;min-height:21px!important;max-height:21px!important;margin:0 0 2px!important;padding:0!important;font-size:17px!important;line-height:1!important}
+nav .navitem i svg{display:block!important;width:20px!important;height:20px!important;max-width:20px!important;max-height:20px!important;flex:none!important}
+nav .navitem .nav-label{display:block!important;max-width:100%!important;font-size:inherit!important;line-height:1.08!important;letter-spacing:-.025em!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important}
+nav .navitem.active{color:#fff!important;background:rgba(139,92,246,.13)!important;border-radius:9px!important}
+main#wrap.wrap{padding-bottom:calc(158px + env(safe-area-inset-bottom))!important}
+#vortex-more-fab{bottom:calc(132px + env(safe-area-inset-bottom))!important}
+#vortex-more-panel{bottom:calc(178px + env(safe-area-inset-bottom))!important}
+@media(max-width:390px){nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(2,51px)!important;height:116px!important;min-height:116px!important;max-height:116px!important;gap:2px!important;padding:4px 5px!important}nav .navitem,nav button.navitem{height:51px!important;min-height:51px!important;max-height:51px!important;font-size:7px!important}nav .navitem i{flex-basis:20px!important;width:20px!important;height:20px!important;min-height:20px!important;max-height:20px!important}main#wrap.wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))!important}#vortex-more-fab{bottom:calc(130px + env(safe-area-inset-bottom))!important}#vortex-more-panel{bottom:calc(176px + env(safe-area-inset-bottom))!important}}
+</style>
