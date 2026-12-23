@@ -74,3 +74,14 @@ a{color:#c9a9ff}
 .match-acceptance-actions .match-decline-btn{background:rgba(100,34,52,.22)!important}
 #vortex-admin-center{--vx-accent:#a77be5}
 ::selection{background:rgba(167,123,229,.32);color:#fff}
+
+/* Late-load high-specificity violet overrides for legacy inline profile styles. */
+#view-profile .profile .bar i,.player-profile-window .profile .bar i{background:linear-gradient(90deg,#674795 0,#9a70d5 52%,#c9a9ff 100%)!important;box-shadow:0 0 9px rgba(167,123,229,.35)!important}
+#view-profile .stats .stat b,#view-profile #matches,#view-profile #wins,#view-profile #losses,
+#view-profile .stats .stat svg,#view-profile .stat-winrate #winrate{color:#c9a9ff!important}
+#view-profile .stat-winrate #winrate{background:conic-gradient(#a77be5 calc(var(--win-rate,0)*1%),rgba(167,123,229,.16) 0)!important}
+#view-profile .stats .stat{background:linear-gradient(145deg,rgba(43,34,65,.92),rgba(25,20,40,.96))!important;border-color:rgba(177,148,232,.2)!important}
+#view-profile .profile-ratings-title span{color:#bca5df!important}
+#view-profile .vortex-rating-mode.is-active{border-color:rgba(201,169,255,.78)!important;background:linear-gradient(145deg,rgba(92,66,137,.72),rgba(43,33,65,.96))!important}
+#view-profile .vortex-rating-elo-ring{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;max-width:68px!important;max-height:68px!important;aspect-ratio:1/1!important;flex:0 0 68px!important}
+@media(max-width:380px){#view-profile .vortex-rating-elo-ring{width:62px!important;height:62px!important;min-width:62px!important;min-height:62px!important;max-width:62px!important;max-height:62px!important;flex-basis:62px!important}}
