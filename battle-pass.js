@@ -115,6 +115,12 @@
       body>nav.vortex-more-open>#vortex-more-button{grid-column:1/-1!important;height:38px!important;min-height:38px!important}
       body>nav.vortex-more-open>#vortex-more-button .vortex-more-symbol{font-size:19px!important;line-height:17px!important}
       main#wrap.wrap{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+      /* Override the legacy end-of-page stylesheet that hides the menu toggle. */
+      html body>nav>.navitem{display:none!important}
+      html body>nav>[data-tab="profile"],html body>nav>[data-tab="lobby"]{display:flex!important}
+      html body>nav.vortex-more-open>.navitem{display:flex!important}
+      html body>nav>#vortex-more-button{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important}
+      html body>nav.vortex-more-open>#vortex-more-button{display:flex!important;grid-column:1/-1!important}
       #view-battlepass{padding-bottom:18px}
       .bp-shell{display:grid;gap:14px}
       .bp-hero{position:relative;overflow:hidden;padding:20px 17px;border:1px solid rgba(168,130,235,.34);border-radius:22px;background:radial-gradient(ellipse at 85% 0,rgba(143,92,215,.34),transparent 52%),linear-gradient(145deg,rgba(44,34,68,.97),rgba(21,19,34,.97));box-shadow:0 16px 42px rgba(0,0,0,.2)}
