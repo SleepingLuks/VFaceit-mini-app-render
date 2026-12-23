@@ -1,0 +1,36 @@
+/* VORTEX FACEIT graphite + orange global theme */
+:root{color-scheme:dark;--bg:#111315;--panel:rgba(27,30,33,.94);--line:rgba(255,255,255,.10);--muted:#92999f;--white:#f2f3f4;--violet:#ff6a24;--lc:#ff7a36;--lcr:255,106,36;--vx-glass:rgba(27,30,33,.88);--vx-glass-raised:rgba(36,39,42,.94);--vx-glass-deep:rgba(18,20,22,.96);--vx-stroke:rgba(255,255,255,.10);--vx-stroke-strong:rgba(255,106,36,.42);--vx-accent:#ff6a24;--vx-accent-light:#ff9a68;--vx-copy:#f2f3f4;--vx-copy-muted:#a3a8ad;--vortex-accent-rgb:255,106,36}
+html{background:#111315!important}
+body{background:radial-gradient(ellipse 88% 48% at 50% 0,rgba(255,106,36,.10),transparent 70%),radial-gradient(ellipse 75% 48% at 50% 100%,rgba(255,106,36,.045),transparent 72%),#111315!important;color:#f2f3f4!important}
+body::before{background:radial-gradient(ellipse 42% 38% at 16% 28%,rgba(255,106,36,.10),transparent 76%),radial-gradient(ellipse 38% 42% at 82% 22%,rgba(255,132,68,.055),transparent 74%),radial-gradient(ellipse 44% 40% at 72% 82%,rgba(255,106,36,.045),transparent 76%)!important;opacity:.7!important;filter:blur(44px)!important}
+body::after{opacity:.12!important}
+header{border-bottom-color:rgba(255,255,255,.10)!important}
+.mark svg{filter:drop-shadow(0 0 7px rgba(255,106,36,.38))!important}
+.brand-text b{color:#f0f1f2!important}.brand-text span{color:#ff7835!important}
+.tag,.eyebrow{color:#ff945f!important;border-color:rgba(255,106,36,.38)!important}
+.section-title h2{color:#e9eaec!important}
+.profile,.stat,.empty,.players-friends-preview,.card,.panel,.modal,.sheet,.clan-card,.match-card{border-color:rgba(255,255,255,.10)!important}
+.profile{background:linear-gradient(120deg,rgba(34,37,40,.96),rgba(23,26,28,.94))!important;box-shadow:0 0 28px rgba(0,0,0,.22)!important}
+.profile:before{background:linear-gradient(115deg,#34383b 0,#ff6a24 25%,#ff9a68 48%,#6d7479 72%,#34383b 100%)!important}
+.avatar{background:linear-gradient(145deg,#ff9a68,#a83e12)!important;box-shadow:0 0 0 3px rgba(255,106,36,.14),0 0 20px rgba(255,106,36,.22)!important}
+.tag,.elo-pill{background:rgba(255,106,36,.08)!important;border-color:rgba(255,106,36,.28)!important;color:#ffb18b!important}
+.elo-gradient-text,.profile-rating-elo{background-image:linear-gradient(100deg,#ffb18b,#ff6a24 65%,#ffe0ce)!important}
+.bar{border-color:rgba(255,106,36,.5)!important;box-shadow:0 0 12px rgba(255,106,36,.15),inset 0 0 8px rgba(0,0,0,.5)!important}
+.bar i{background:linear-gradient(90deg,#bd4515 0,#ff6a24 52%,#ffad7c 100%)!important;box-shadow:0 0 9px rgba(255,106,36,.5)!important}
+.stat b,.stat svg{color:#ff7a36!important;filter:drop-shadow(0 0 5px rgba(255,106,36,.2))!important}
+#view-profile .stat-winrate #winrate{background:conic-gradient(#ff6a24 calc(var(--win-rate,0)*1%),rgba(255,255,255,.12) 0)!important}
+#view-profile .profile-mode-winring{background:conic-gradient(#ff6a24 calc(var(--rate)*1%),rgba(255,255,255,.12) 0)!important}
+#view-profile .profile-rating-stat:first-child b{color:#65dda4!important}
+#view-profile .profile-rating-stat:nth-child(2) b{color:#ff788e!important}
+#view-profile .profile-rating-stat:nth-child(3) b{color:#e1e3e5!important}
+button.primary,button.cta,.btn-primary,.primary-btn,button[class*="primary"],[role="button"].primary{background:linear-gradient(135deg,#ff7835,#e6531b)!important;border-color:rgba(255,157,111,.34)!important;color:#fff!important}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px solid #ff8a4b!important;outline-offset:2px!important}
+a{color:#ff9865}
+.vortex-coins{border-color:rgba(255,106,36,.28)!important;background:rgba(255,106,36,.08)!important;color:#ffbd99!important}
+.vortex-coins>span{color:#ff8b4b!important}
+#vortex-primary-nav .vn-item.vn-lobby{background:linear-gradient(110deg,#ff7835,#df5018)!important}
+#vortex-primary-nav .vn-item.vn-active:not(.vn-lobby) .vn-icon,#vortex-primary-nav .vn-more .vn-icon,#vortex-more-sheet .vn-menu-item .vn-icon{color:#ff8748!important}
+#vortex-more-sheet{background:rgba(25,28,30,.985)!important;border-color:rgba(255,255,255,.12)!important}
+#vortex-more-sheet .vn-menu-item.vn-active{background:rgba(255,106,36,.13)!important}
+#vortex-admin-center{--vx-accent:#ff6a24}
+::selection{background:rgba(255,106,36,.32);color:#fff}
