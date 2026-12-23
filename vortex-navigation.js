@@ -18,10 +18,11 @@
  document.body.append(nav,scrim,sheet);
  const close=()=>{sheet.hidden=true;scrim.hidden=true;nav.querySelector("#vn-more-toggle").setAttribute("aria-expanded","false");};
  const open=()=>{sheet.hidden=false;scrim.hidden=false;nav.querySelector("#vn-more-toggle").setAttribute("aria-expanded","true");};
+ let previousRoute="lobby";
  const setActive=route=>{nav.querySelectorAll("[data-route]").forEach(b=>b.classList.toggle("vn-active",b.dataset.route===route));};
  const go=route=>{
   const cfg=routes[route];if(!cfg)return;
-  close();setActive(route);
+  close();if(route!=="friends" && route!=="clans" && route!=="clanmatches" && route!=="community")previousRoute=route;setActive(route);
   const target=cfg.button||findTab(cfg.tab);if(target)target.click();
   if(cfg.inner){window.setTimeout(()=>{const el=document.querySelector(cfg.inner);if(el)el.click();},180);}
   if(cfg.section){window.setTimeout(()=>window.VortexCommunityNavigation?.open(cfg.section),220);}
@@ -29,6 +30,7 @@
   if(cfg.scroll){window.setTimeout(()=>{const el=document.querySelector(cfg.scroll);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},420);}
   if(route==="friends"||route==="clans"||route==="clanmatches"||route==="community")setActive(route);
  };
+ document.addEventListener("click",e=>{const back=e.target.closest("#players-back");if(!back)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const cfg=routes[previousRoute]||routes.lobby;const target=findTab(cfg.tab);if(target)target.click();setActive(previousRoute);},{capture:true});
  nav.addEventListener("click",e=>{const b=e.target.closest("[data-route]");if(b)go(b.dataset.route);if(e.target.closest("#vn-more-toggle"))open();});
  sheet.addEventListener("click",e=>{if(e.target.closest(".vn-close"))close();const b=e.target.closest("[data-route]");if(b)go(b.dataset.route);});
  scrim.addEventListener("click",close);
