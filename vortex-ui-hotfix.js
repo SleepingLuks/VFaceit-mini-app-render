@@ -81,66 +81,25 @@
 
   function restoreSettingsNavigation() {
     const nav = document.querySelector('main#wrap')?.parentElement?.querySelector('nav') || document.querySelector('nav');
-    if (!nav || nav.dataset.vortexPremiumNav === '1') return;
-    const primary = ['profile', 'lobby', 'news', 'settings'];
-    const secondary = ['rating', 'shop', 'support', 'rules', 'tournaments'];
+    if (!nav) return;
+    const order = ['profile','lobby','rating','shop','support','rules','tournaments','news','settings'];
     const buttons = new Map(Array.from(nav.querySelectorAll(':scope > [data-tab]')).map(function (button) {
       return [button.dataset.tab, button];
     }));
-    if (!primary.every(function (key) { return buttons.has(key); }) ||
-        !secondary.every(function (key) { return buttons.has(key); }) || !buttons.has('settings')) return;
-
-    const panel = document.createElement('div');
-    panel.id = 'vortex-more-panel';
-    panel.hidden = true;
-    panel.setAttribute('aria-label', 'Дополнительные разделы');
-    const projectHeading = document.createElement('div');
-    projectHeading.textContent = 'ПРОЕКТ';
-    projectHeading.style.cssText = 'grid-column:1/-1;padding:9px 5px 0;color:#b99cf5;font-size:9px;font-weight:900;letter-spacing:.16em';
-    panel.appendChild(projectHeading);
-    secondary.forEach(function (key) { panel.appendChild(buttons.get(key)); });
-
-    const more = document.createElement('button');
-    more.type = 'button';
-    more.id = 'vortex-more-button';
-    more.className = 'navitem';
-    more.setAttribute('aria-expanded', 'false');
-    more.setAttribute('aria-controls', panel.id);
-    more.innerHTML = '<i aria-hidden="true">•••</i><span class="nav-label">Ещё</span>';
-    more.addEventListener('click', function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      const open = panel.hidden;
-      panel.hidden = !open;
-      more.setAttribute('aria-expanded', String(open));
-      more.classList.toggle('active', open || secondary.some(function (key) { return buttons.get(key).classList.contains('active'); }));
-    });
-    panel.addEventListener('click', function () {
-      panel.hidden = true;
-      more.setAttribute('aria-expanded', 'false');
-      more.classList.remove('active');
-    }, true);
-    function closeMoreMenu() {
-      panel.hidden = true;
-      more.setAttribute('aria-expanded', 'false');
-      more.classList.remove('active');
-    }
-    document.addEventListener('pointerdown', function (event) {
-      if (!panel.contains(event.target) && !more.contains(event.target)) closeMoreMenu();
-    }, true);
-    primary.forEach(function (key) { nav.appendChild(buttons.get(key)); });
-    nav.appendChild(more);
-    nav.appendChild(buttons.get('settings'));
-    nav.appendChild(panel);
+    if (!order.every(function (key) { return buttons.has(key); })) return;
+    // Move every real section back into the visible navigation grid.
+    order.forEach(function (key) { nav.appendChild(buttons.get(key)); });
+    const oldMore = nav.querySelector('#vortex-more-button, #vortex-more-panel');
+    if (oldMore) oldMore.remove();
     nav.dataset.vortexPremiumNav = '1';
-    nav.style.setProperty('grid-template-columns', 'repeat(5, minmax(0, 1fr))', 'important');
-    nav.style.setProperty('grid-template-rows', '54px', 'important');
-    nav.style.setProperty('height', '62px', 'important');
-    nav.style.setProperty('min-height', '62px', 'important');
-    nav.style.setProperty('max-height', '62px', 'important');
-    nav.style.setProperty('overflow', 'visible', 'important');
+    nav.style.setProperty('display','grid','important');
+    nav.style.setProperty('grid-template-columns','repeat(5,minmax(0,1fr))','important');
+    nav.style.setProperty('grid-template-rows','repeat(2,44px)','important');
+    nav.style.setProperty('height','100px','important');
+    nav.style.setProperty('min-height','100px','important');
+    nav.style.setProperty('max-height','100px','important');
+    nav.style.setProperty('overflow','visible','important');
   }
-
 
   document.addEventListener('click', function (event) {
     const ratingButton = event.target && event.target.closest
