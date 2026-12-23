@@ -34,15 +34,9 @@
     const hero = document.createElement("div");
     hero.className = "community-hero";
     hero.innerHTML = '<div class="eyebrow">VORTEX FACEIT · COMMUNITY</div><h2>СООБЩЕСТВО</h2><p>Выбери раздел, который тебе нужен</p>';
-    const cards = document.createElement("div");
-    cards.className = "community-section-grid";
-    cards.append(
-      makeCard("friends", "◎", "ДРУЗЬЯ", "Поиск игроков, друзья и заявки", "ОТКРЫТЬ РАЗДЕЛ"),
-      makeCard("clans", "⬡", "КЛАНЫ", "Состав, сообщества и рейтинг кланов", "ОТКРЫТЬ РАЗДЕЛ"),
-      makeCard("leaderboard", "♛", "ЛИДЕРБОРД", "Личные рейтинги по режимам", "ТОП ИГРОКОВ"),
-      makeCard("championship", "✦", "VORTEX CHAMPIONSHIP", "Чемпионы и архив сезонов", "ИТОГИ СЕЗОНА")
-    );
-    hub.append(hero, cards);
+    hub.append(hero);
+    // Player search is the actual Community landing content; friends and clans live in their dedicated navigation destinations.
+    hub.append(search);
 
     // Keep the existing social subpage and its API-backed actions; only rearrange its sections.
     const socialTitle = socialPage.querySelector("#players-page-title")?.closest(".section-title");
@@ -53,7 +47,6 @@
     const friendsFoot = friendsCard.querySelector(".players-preview-foot");
     if (friendsFoot) friendsFoot.textContent = "Быстрый список друзей · заявки и управление внутри раздела";
 
-    socialPage.insertBefore(search, placeholder);
     socialPage.insertBefore(clansCard, placeholder);
     if (clanRating) socialPage.insertBefore(clanRating, placeholder);
     const clansHeading = clansCard.querySelector(".players-preview-head strong");
@@ -70,7 +63,7 @@
       const back = document.createElement("button");
       back.type = "button";
       back.className = "manage-button secondary community-back";
-      back.textContent = "← СООБЩЕСТВО";
+      back.textContent = "← НАЗАД";
       back.addEventListener("click", showHub);
       const title = document.createElement("div");
       title.className = "community-detail-heading";
@@ -99,19 +92,7 @@
       championshipScreen.hidden = screen !== "championship";
       view.scrollTop = 0;
     }
-    hub.querySelectorAll("[data-community-open]").forEach(button => {
-      button.addEventListener("click", () => {
-        const key = button.dataset.communityOpen;
-        if (key === "friends") document.getElementById("players-friends-open")?.click();
-        else if (key === "clans") {
-          document.getElementById("players-clans-open")?.click();
-          // Clan rating is loaded by the existing competitive endpoint.
-          const activeMode = document.querySelector("#leaderboard-modes [data-mode].active");
-          if (clanRating?.hidden && activeMode) activeMode.click();
-        }
-        else showMoreScreen(key);
-      });
-    });
+    // Leaderboard and Championship are opened from the global More menu; their original data and controls remain intact.
 
     // The existing back action returns to the new four-section landing page.
     document.getElementById("players-back")?.addEventListener("click", () => {
@@ -148,6 +129,11 @@
       countObserver.observe(friendCount, { childList: true, characterData: true, subtree: true });
     }
     showHub();
+    window.VortexCommunityNavigation = {
+      home: showHub,
+      open: key => { if (key === "leaderboard" || key === "championship") showMoreScreen(key); },
+      back: showHub
+    };
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
