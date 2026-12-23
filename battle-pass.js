@@ -19,11 +19,39 @@
     if (!response.ok) throw new Error(data.detail || ("HTTP " + response.status));
     return data;
   };
+  function initializeExpandableNavigation(nav) {
+    if (!nav) return;
+    const more = nav.querySelector("#vortex-more-button");
+    if (!more || more.dataset.bound === "1") return;
+    more.dataset.bound = "1";
+    const profile = nav.querySelector('[data-tab="profile"]');
+    const lobby = nav.querySelector('[data-tab="lobby"]');
+    const closeMenu = () => {
+      nav.classList.remove("vortex-more-open");
+      more.setAttribute("aria-expanded", "false");
+      more.querySelector(".vortex-more-symbol").textContent = "+";
+      more.querySelector(".vortex-more-label").textContent = "Ещё";
+    };
+    more.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const opening = !nav.classList.contains("vortex-more-open");
+      nav.classList.toggle("vortex-more-open", opening);
+      more.setAttribute("aria-expanded", String(opening));
+      more.querySelector(".vortex-more-symbol").textContent = opening ? "−" : "+";
+      more.querySelector(".vortex-more-label").textContent = opening ? "Скрыть" : "Ещё";
+    });
+    nav.querySelectorAll(':scope > .navitem[data-tab]').forEach(item => {
+      if (item !== profile && item !== lobby) item.addEventListener("click", closeMenu);
+    });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
+    document.addEventListener("click", event => { if (!nav.contains(event.target)) closeMenu(); });
+  }
   function mount() {
     const main = document.querySelector("main#wrap") || document.querySelector("main");
     const nav = document.querySelector("body > nav");
     if (!main || !nav) return;
-    if (nav.dataset.vortexMoreReady === "1") return;
+    if (nav.dataset.vortexMoreReady === "1") { initializeExpandableNavigation(nav); return; }
     nav.dataset.vortexMoreReady = "1";
     let view = document.getElementById("view-battlepass");
     if (!view) {
@@ -68,42 +96,13 @@
     button.setAttribute("data-nav-tip", "Battle Pass");
     button.title = "Battle Pass";
     button.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4M12 13v4m-4 3h8m-6-3h4l1 3H9l1-3Z"/></svg></i><span class="nav-label">Пасс</span>';
-    // Keep every tab as a direct nav child so the existing app tab handler keeps working.
+    // Keep static navigation operational; Battle Pass is inserted between Lobby and More.
     const profile = nav.querySelector('[data-tab="profile"]');
     const lobby = nav.querySelector('[data-tab="lobby"]');
-    const more = document.createElement("button");
-    more.type = "button";
-    more.id = "vortex-more-button";
-    more.className = "vortex-more-toggle";
-    more.setAttribute("aria-expanded", "false");
-    more.innerHTML = '<span class="vortex-more-symbol" aria-hidden="true">+</span><span class="vortex-more-label">Ещё</span>';
-    if (profile) nav.insertBefore(profile, nav.firstChild);
-    if (lobby && lobby.nextSibling) nav.insertBefore(button, lobby.nextSibling);
-    else nav.appendChild(button);
-    if (button.nextSibling) nav.insertBefore(more, button.nextSibling);
-    else nav.appendChild(more);
-    const closeMenu = () => {
-      nav.classList.remove("vortex-more-open");
-      more.setAttribute("aria-expanded", "false");
-      more.querySelector(".vortex-more-symbol").textContent = "+";
-      more.querySelector(".vortex-more-label").textContent = "Ещё";
-    };
-    more.addEventListener("click", () => {
-      const opening = !nav.classList.contains("vortex-more-open");
-      nav.classList.toggle("vortex-more-open", opening);
-      more.setAttribute("aria-expanded", String(opening));
-      more.querySelector(".vortex-more-symbol").textContent = opening ? "−" : "+";
-      more.querySelector(".vortex-more-label").textContent = opening ? "Скрыть" : "Ещё";
-    });
-    nav.querySelectorAll(':scope > .navitem[data-tab]').forEach(item => {
-      if (item !== profile && item !== lobby) {
-        item.addEventListener("click", closeMenu);
-      }
-    });
-    document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
-    document.addEventListener("click", event => {
-      if (!nav.contains(event.target)) closeMenu();
-    });
+    if (lobby && button.parentNode !== nav) nav.insertBefore(button, lobby.nextSibling);
+    if (button.parentNode !== nav) nav.appendChild(button);
+    initializeExpandableNavigation(nav);
+
     const style = document.createElement("style");
     style.textContent = `
       /* Responsive expandable navigation; override the legacy unified bar. */
