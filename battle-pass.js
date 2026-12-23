@@ -22,12 +22,16 @@
   function mount() {
     const main = document.querySelector("main#wrap") || document.querySelector("main");
     const nav = document.querySelector("body > nav");
-    if (!main || !nav || document.getElementById("view-battlepass")) return;
-    const view = document.createElement("section");
-    view.id = "view-battlepass";
-    view.className = "view";
-    view.hidden = true;
-    view.innerHTML = `
+    if (!main || !nav) return;
+    if (nav.dataset.vortexMoreReady === "1") return;
+    nav.dataset.vortexMoreReady = "1";
+    let view = document.getElementById("view-battlepass");
+    if (!view) {
+      view = document.createElement("section");
+      view.id = "view-battlepass";
+      view.className = "view";
+      view.hidden = true;
+      view.innerHTML = `
       <div class="eyebrow">VORTEX SEASONAL REWARDS</div>
       <div class="bp-shell">
         <div class="bp-hero">
@@ -53,8 +57,9 @@
         <div class="bp-note">XP начисляется только после подтверждения результата матча. Повторное подтверждение не выдаёт XP второй раз. Награды — только косметика и VORTEX Coins, без влияния на ELO.</div>
         <div class="bp-status" id="bp-status" role="status"></div>
       </div>`;
-    const footer = main.querySelector(".api-note") || main.querySelector(".foot");
-    main.insertBefore(view, footer || null);
+      const footer = main.querySelector(".api-note") || main.querySelector(".foot");
+      main.insertBefore(view, footer || null);
+    }
     const button = document.createElement("button");
     button.type = "button";
     button.className = "navitem bp-navitem";
@@ -101,7 +106,8 @@
     });
     const style = document.createElement("style");
     style.textContent = `
-      body>nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:58px!important;gap:7px!important;width:min(calc(100% - 24px),390px)!important;height:74px!important;min-height:74px!important;max-height:74px!important;padding:7px!important;overflow:visible!important;z-index:1000!important}
+      /* Responsive expandable navigation; override the legacy unified bar. */
+      html body>nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:58px!important;gap:7px!important;width:min(calc(100% - 24px),390px)!important;height:74px!important;min-height:74px!important;max-height:74px!important;padding:7px!important;overflow:visible!important;z-index:1000!important}
       body>nav:before{display:none!important}
       body>nav>.navitem{display:none!important}
       body>nav>[data-tab="profile"],body>nav>[data-tab="lobby"]{display:flex!important;min-width:0!important;min-height:56px!important;height:56px!important;max-height:56px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:4px!important;border-radius:13px!important}
@@ -120,6 +126,11 @@
       html body>nav>[data-tab="profile"],html body>nav>[data-tab="lobby"]{display:flex!important}
       html body>nav.vortex-more-open>.navitem{display:flex!important}
       html body>nav>#vortex-more-button{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important}
+      html body>nav:not(.vortex-more-open)>.navitem[data-tab="profile"],html body>nav:not(.vortex-more-open)>.navitem[data-tab="lobby"]{display:flex!important}
+      html body>nav:not(.vortex-more-open)>.navitem:not([data-tab="profile"]):not([data-tab="lobby"]){display:none!important}
+      html body>nav:not(.vortex-more-open)>#vortex-more-button{grid-column:auto!important}
+      html body>nav.vortex-more-open>.navitem{display:flex!important}
+      html body>nav.vortex-more-open>#vortex-more-button{grid-column:1/-1!important}
       html body>nav.vortex-more-open>#vortex-more-button{display:flex!important;grid-column:1/-1!important}
       #view-battlepass{padding-bottom:18px}
       .bp-shell{display:grid;gap:14px}
@@ -166,6 +177,7 @@
       .bp-task-track i{display:block;height:100%;background:linear-gradient(90deg,#7048ae,#b58bf0)}
       .bp-task-foot{display:flex;justify-content:space-between;margin-top:6px;color:#9388a5;font-size:9px}
       .bp-leaderboard{display:grid;gap:7px}.bp-leader{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px 12px;border:1px solid #3b3150;border-radius:12px;background:rgba(31,27,43,.82)}.bp-leader-rank{font-size:12px;font-weight:1000;color:#c6a7f4}.bp-leader-name{min-width:0;font-size:11px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bp-leader-xp{font-size:10px;color:#b99af2;font-weight:900}
+      #vortex-more-button{min-width:0}
       .bp-note{padding:11px 12px;border-left:2px solid #8f69c8;background:#ffffff05;color:#968da5;font-size:10px;line-height:1.5}
       .bp-status{min-height:16px;color:#c9b1f1;font-size:11px}
       .bp-loading{padding:16px;color:#a69bb9;font-size:11px}
