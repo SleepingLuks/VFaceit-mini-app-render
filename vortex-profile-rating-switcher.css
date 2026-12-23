@@ -15,9 +15,9 @@
 #view-profile .vortex-rating-details>.profile-rating-row[hidden]{display:none!important}
 #view-profile .vortex-rating-details .profile-rating-main,#view-profile .vortex-rating-details .profile-rating-side{display:none!important}
 #view-profile .vortex-rating-details .profile-rating-elo.vortex-rating-source-elo{display:none!important}
-#view-profile .vortex-rating-core-layout{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:12px;min-width:0}
-#view-profile .vortex-rating-core-ring-wrap{display:grid;place-items:center;min-width:0}
-#view-profile .vortex-rating-elo-ring{--rs:68px;--rt:5px;position:relative;width:var(--rs);height:var(--rs);flex:none;filter:drop-shadow(0 0 8px rgba(151,103,220,.17))}
+#view-profile .vortex-rating-core-layout{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px;min-width:0}
+#view-profile .vortex-rating-core-ring-wrap{display:grid;place-items:center;width:76px;min-width:76px;height:76px;flex:none}
+#view-profile .vortex-rating-elo-ring{--rs:68px;--rt:5px;position:relative;display:block;box-sizing:border-box;width:68px!important;min-width:68px!important;max-width:68px!important;height:68px!important;min-height:68px!important;max-height:68px!important;aspect-ratio:1/1;flex:0 0 68px;align-self:center;justify-self:center;border-radius:50%;overflow:visible;filter:drop-shadow(0 0 8px rgba(151,103,220,.17))}
 #view-profile .vortex-rating-elo-ring .disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(167,126,231,.16),rgba(22,10,22,.92) 72%);box-shadow:0 0 17px rgba(167,126,231,.25),inset 0 0 12px rgba(167,126,231,.22)}
 #view-profile .vortex-rating-elo-ring .arc,#view-profile .vortex-rating-elo-ring .arcglow,#view-profile .vortex-rating-elo-ring .track{position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(circle closest-side,transparent calc(100% - var(--rt) - 1px),#000 calc(100% - var(--rt)),#000 calc(100% - 1px),transparent 100%);mask:radial-gradient(circle closest-side,transparent calc(100% - var(--rt) - 1px),#000 calc(100% - var(--rt)),#000 calc(100% - 1px),transparent 100%)}
 #view-profile .vortex-rating-elo-ring .track{background:rgba(167,126,231,.2)}
@@ -39,8 +39,8 @@
 #view-profile .vortex-rating-core-winrate strong{color:#c9a9ff}
 @media(max-width:380px){
  #view-profile .vortex-rating-details{padding:6px}
- #view-profile .vortex-rating-core-layout{grid-template-columns:66px minmax(0,1fr);gap:8px}
- #view-profile .vortex-rating-elo-ring{--rs:62px;width:62px;height:62px}
+ #view-profile .vortex-rating-core-layout{grid-template-columns:72px minmax(0,1fr);gap:8px}
+ #view-profile .vortex-rating-core-ring-wrap{width:72px;min-width:72px;height:72px}#view-profile .vortex-rating-elo-ring{--rs:62px;width:62px!important;min-width:62px!important;max-width:62px!important;height:62px!important;min-height:62px!important;max-height:62px!important;flex-basis:62px}
  #view-profile .vortex-rating-core-metrics{gap:3px}
  #view-profile .vortex-rating-core-metrics .profile-rating-stat,#view-profile .vortex-rating-core-winrate{min-height:36px;padding:4px 1px}
  #view-profile .vortex-rating-core-metrics .profile-rating-stat b,#view-profile .vortex-rating-core-winrate strong{font-size:11px}
