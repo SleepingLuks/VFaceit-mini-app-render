@@ -19,40 +19,46 @@
     if (!response.ok) throw new Error(data.detail || ("HTTP " + response.status));
     return data;
   };
-  function initializeExpandableNavigation(nav) {
-    if (!nav) return;
-    const more = nav.querySelector("#vortex-more-button");
-    if (!more || more.dataset.bound === "1") return;
-    more.dataset.bound = "1";
-    const profile = nav.querySelector('[data-tab="profile"]');
-    const lobby = nav.querySelector('[data-tab="lobby"]');
-    const closeMenu = () => {
-      nav.classList.remove("vortex-more-open");
-      more.setAttribute("aria-expanded", "false");
-      more.querySelector(".vortex-more-symbol").textContent = "+";
-      more.querySelector(".vortex-more-label").textContent = "Ещё";
+  function initializeExpandableNavigation(nav, passButton) {
+    if (!nav || document.getElementById("vortex-more-fab")) return;
+    const fab = document.createElement("button");
+    fab.type = "button";
+    fab.id = "vortex-more-fab";
+    fab.className = "vortex-more-fab";
+    fab.setAttribute("aria-expanded", "false");
+    fab.innerHTML = '<span class="vortex-more-symbol">+</span><span>Ещё</span>';
+    const panel = document.createElement("div");
+    panel.id = "vortex-more-panel";
+    panel.className = "vortex-more-panel";
+    panel.hidden = true;
+    panel.appendChild(passButton);
+    document.body.append(fab, panel);
+    const close = () => {
+      panel.hidden = true;
+      fab.setAttribute("aria-expanded", "false");
+      fab.querySelector(".vortex-more-symbol").textContent = "+";
+      fab.classList.remove("active");
     };
-    more.addEventListener("click", event => {
+    fab.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
-      const opening = !nav.classList.contains("vortex-more-open");
-      nav.classList.toggle("vortex-more-open", opening);
-      more.setAttribute("aria-expanded", String(opening));
-      more.querySelector(".vortex-more-symbol").textContent = opening ? "−" : "+";
-      more.querySelector(".vortex-more-label").textContent = opening ? "Скрыть" : "Ещё";
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      fab.setAttribute("aria-expanded", String(opening));
+      fab.querySelector(".vortex-more-symbol").textContent = opening ? "−" : "+";
+      fab.classList.toggle("active", opening);
     });
-    nav.querySelectorAll(':scope > .navitem[data-tab]').forEach(item => {
-      if (item !== profile && item !== lobby) item.addEventListener("click", closeMenu);
+    passButton.addEventListener("click", close);
+    document.addEventListener("click", event => {
+      if (!panel.contains(event.target) && !fab.contains(event.target)) close();
     });
-    document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
-    document.addEventListener("click", event => { if (!nav.contains(event.target)) closeMenu(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
   }
   function mount() {
     const main = document.querySelector("main#wrap") || document.querySelector("main");
     const nav = document.querySelector("body > nav");
     if (!main || !nav) return;
-    if (nav.dataset.vortexMoreReady === "1") { initializeExpandableNavigation(nav); return; }
-    nav.dataset.vortexMoreReady = "1";
+    if (document.getElementById("vortex-more-fab")) return;
     let view = document.getElementById("view-battlepass");
     if (!view) {
       view = document.createElement("section");
@@ -96,41 +102,22 @@
     button.setAttribute("data-nav-tip", "Battle Pass");
     button.title = "Battle Pass";
     button.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4M12 13v4m-4 3h8m-6-3h4l1 3H9l1-3Z"/></svg></i><span class="nav-label">Пасс</span>';
-    // Keep static navigation operational; Battle Pass is inserted between Lobby and More.
-    const profile = nav.querySelector('[data-tab="profile"]');
-    const lobby = nav.querySelector('[data-tab="lobby"]');
-    if (lobby && button.parentNode !== nav) nav.insertBefore(button, lobby.nextSibling);
-    if (button.parentNode !== nav) nav.appendChild(button);
-    initializeExpandableNavigation(nav);
+    button.className = "navitem bp-navitem";
+    button.dataset.tab = "battlepass";
+    button.setAttribute("aria-label", "Battle Pass");
+    button.title = "Battle Pass";
+    button.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4M12 13v4m-4 3h8m-6-3h4l1 3H9l1-3Z"/></svg></i><span class="nav-label">Пасс</span>';
+    initializeExpandableNavigation(nav, button);
 
     const style = document.createElement("style");
     style.textContent = `
-      /* Responsive expandable navigation; override the legacy unified bar. */
-      html body>nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:58px!important;gap:7px!important;width:min(calc(100% - 24px),390px)!important;height:74px!important;min-height:74px!important;max-height:74px!important;padding:7px!important;overflow:visible!important;z-index:1000!important}
-      body>nav:before{display:none!important}
-      body>nav>.navitem{display:none!important}
-      body>nav>[data-tab="profile"],body>nav>[data-tab="lobby"]{display:flex!important;min-width:0!important;min-height:56px!important;height:56px!important;max-height:56px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:4px!important;border-radius:13px!important}
-      body>nav>.navitem .nav-label{display:block!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important}
-      body>nav.vortex-more-open{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(2,56px)!important;height:auto!important;min-height:0!important;max-height:calc(74px + 130px)!important;overflow-y:auto!important}
-      body>nav.vortex-more-open>.navitem{display:flex!important;min-width:0!important;min-height:52px!important;height:52px!important;max-height:52px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:3px!important;border-radius:12px!important}
-      body>nav.vortex-more-open>.navitem .nav-label{display:block!important;font-size:9px!important;line-height:1.1!important;white-space:nowrap!important}
-      #vortex-more-button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;min-width:0!important;height:56px!important;border:1px solid rgba(177,145,235,.18)!important;border-radius:13px!important;background:rgba(139,92,246,.12)!important;color:#e8ddff!important;font-family:inherit!important;font-size:10px!important;font-weight:800!important;cursor:pointer!important}
-      #vortex-more-button .vortex-more-symbol{font-size:25px!important;line-height:22px!important;font-weight:500!important}
-      #vortex-more-button .vortex-more-label{font-size:9px!important}
-      body>nav.vortex-more-open>#vortex-more-button{grid-column:1/-1!important;height:38px!important;min-height:38px!important}
-      body>nav.vortex-more-open>#vortex-more-button .vortex-more-symbol{font-size:19px!important;line-height:17px!important}
-      main#wrap.wrap{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
-      /* Override the legacy end-of-page stylesheet that hides the menu toggle. */
-      html body>nav>.navitem{display:none!important}
-      html body>nav>[data-tab="profile"],html body>nav>[data-tab="lobby"]{display:flex!important}
-      html body>nav.vortex-more-open>.navitem{display:flex!important}
-      html body>nav>#vortex-more-button{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important}
-      html body>nav:not(.vortex-more-open)>.navitem[data-tab="profile"],html body>nav:not(.vortex-more-open)>.navitem[data-tab="lobby"]{display:flex!important}
-      html body>nav:not(.vortex-more-open)>.navitem:not([data-tab="profile"]):not([data-tab="lobby"]){display:none!important}
-      html body>nav:not(.vortex-more-open)>#vortex-more-button{grid-column:auto!important}
-      html body>nav.vortex-more-open>.navitem{display:flex!important}
-      html body>nav.vortex-more-open>#vortex-more-button{grid-column:1/-1!important}
-      html body>nav.vortex-more-open>#vortex-more-button{display:flex!important;grid-column:1/-1!important}
+      #vortex-more-fab{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1200;display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid rgba(177,145,235,.32);border-radius:12px;background:linear-gradient(145deg,rgba(43,34,65,.97),rgba(24,20,38,.97));color:#e8ddff;font:800 11px Inter,system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.32)}
+      #vortex-more-fab .vortex-more-symbol{font-size:19px;line-height:16px;font-weight:500}
+      #vortex-more-fab.active{border-color:rgba(190,160,255,.65);background:rgba(105,73,157,.96)}
+      #vortex-more-panel{position:fixed;right:12px;bottom:calc(122px + env(safe-area-inset-bottom));z-index:1201;min-width:148px;padding:7px;border:1px solid rgba(177,145,235,.28);border-radius:13px;background:rgba(22,19,34,.98);box-shadow:0 12px 34px rgba(0,0,0,.45)}
+      #vortex-more-panel[hidden]{display:none!important}
+      #vortex-more-panel .bp-navitem{display:flex;width:100%;min-height:44px;flex-direction:row;justify-content:flex-start;gap:9px;padding:8px 10px;border:0;border-radius:9px;background:rgba(139,92,246,.1);color:#eee5ff;text-align:left;font:800 11px Inter,system-ui,sans-serif}
+      #vortex-more-panel .bp-navitem i{display:grid;place-items:center;width:25px;height:25px}
       #view-battlepass{padding-bottom:18px}
       .bp-shell{display:grid;gap:14px}
       .bp-hero{position:relative;overflow:hidden;padding:20px 17px;border:1px solid rgba(168,130,235,.34);border-radius:22px;background:radial-gradient(ellipse at 85% 0,rgba(143,92,215,.34),transparent 52%),linear-gradient(145deg,rgba(44,34,68,.97),rgba(21,19,34,.97));box-shadow:0 16px 42px rgba(0,0,0,.2)}
