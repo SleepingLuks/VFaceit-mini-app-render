@@ -43,11 +43,16 @@
     const contacts = (clan.contacts || []).length
       ? clan.contacts.map(contactMarkup).join("")
       : '<div class="vcfd-no-contacts">Представители не указаны</div>';
+    const isFull = Number(clan.members || 0) >= Number(clan.max_members || 20);
     const challenge = isMine
       ? '<button class="vcfd-own" type="button" disabled>ВАШ КЛАН</button>'
-      : mine?.can_manage
-        ? '<button class="vcfd-challenge" type="button" data-challenge="' + clan.id + '">ВЫЗВАТЬ НА КВ</button>'
-        : '<span class="vcfd-need-clan">Для вызова нужен клан и права главы/офицера</span>';
+      : !mine
+        ? (isFull
+          ? '<span class="vcfd-need-clan">НЕТ МЕСТ</span>'
+          : '<button class="vcfd-challenge" type="button" data-join-clan="' + clan.id + '">ОТПРАВИТЬ ЗАЯВКУ</button>')
+        : mine?.can_manage
+          ? '<button class="vcfd-challenge" type="button" data-challenge="' + clan.id + '">ВЫЗВАТЬ НА КВ</button>'
+          : '<span class="vcfd-need-clan">Для вызова нужны права главы/офицера</span>';
     const winRate = clan.games ? Math.round(clan.wins * 100 / clan.games) : 0;
     return '<article class="vcfd-card">' +
       '<div class="vcfd-card-top"><div class="vcfd-clan-identity"><span class="vcfd-tag">' + esc(clan.tag) + '</span><div><h4>' + esc(clan.name) + '</h4><small>' + esc(clan.description || "Клан VORTEX") + '</small></div></div><span class="vcfd-record">' + winRate + '%<small>WINRATE</small></span></div>' +
@@ -77,6 +82,19 @@
     $("#vcfd-sort", panel)?.addEventListener("change", event => {
       currentSort = event.target.value;
       load();
+    });
+    panel.querySelectorAll("[data-join-clan]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const clanId = Number(button.dataset.joinClan);
+        button.disabled = true;
+        try {
+          await api("/api/v1/social/clans/" + clanId + "/join", {method:"POST"});
+          toast("Заявка отправлена главе клана.");
+          await load();
+          document.dispatchEvent(new CustomEvent("vortex:clan-join-request"));
+        } catch (error) { toast(error.message || "Не удалось отправить заявку."); }
+        finally { button.disabled = false; }
+      });
     });
     panel.querySelectorAll("[data-challenge]").forEach(button => {
       button.addEventListener("click", async () => {
@@ -158,8 +176,9 @@
       finally { clear.disabled = false; }
     });
     const sync = () => {
-      const title = (titleNode?.textContent || "").toLocaleUpperCase("ru");
-      const visible = (title.includes("КЛАН") || title.includes("CLAN")) && !page.hidden;
+      if (document.body.classList.contains("vcc-clan-active")) return;
+      const currentTitle = (titleNode?.textContent || "").toLocaleUpperCase("ru");
+      const visible = (currentTitle.includes("КЛАН") || currentTitle.includes("CLAN")) && !page.hidden;
       panel.hidden = !visible;
       if (visible) load();
     };
