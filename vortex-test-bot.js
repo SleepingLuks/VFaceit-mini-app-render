@@ -61,13 +61,27 @@
     selection = $(".vortex-mode-main", view);
     const search = $("#vmc-search-button", view);
     if (!selection || !search) return;
-    if (!$("#vortex-test-bot-launch", selection)) {
-      const launch = document.createElement("button");
-      launch.id = "vortex-test-bot-launch";
-      launch.type = "button";
-      launch.textContent = "ПРОВЕРИТЬ ПОИСК С БОТОМ";
-      launch.addEventListener("click", openSetup);
-      search.insertAdjacentElement("afterend", launch);
+    if (!$("#vortex-test-bot-toggle", selection)) {
+      const label = document.createElement("label");
+      label.id = "vortex-test-bot-toggle";
+      label.style.cssText = "display:flex;align-items:center;gap:9px;margin:8px 0 10px;padding:9px 11px;border:1px solid rgba(174,143,232,.22);border-radius:10px;background:rgba(119,82,174,.07);color:#c9b8e8;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.06em";
+      label.innerHTML = '<input type="checkbox" style="accent-color:#9870d6;width:16px;height:16px"> ТЕСТОВЫЕ БОТЫ <span style="margin-left:auto;color:#9586ae;font-size:9px;font-weight:600;letter-spacing:0">ИЗОЛИРОВАННЫЙ РЕЖИМ</span>';
+      selection.insertBefore(label, search);
+      label.querySelector("input").addEventListener("change", () => {
+        label.style.borderColor = label.querySelector("input").checked ? "rgba(174,143,232,.55)" : "rgba(174,143,232,.22)";
+      });
+    }
+    if (!search.dataset.vortexTestBotBound) {
+      search.dataset.vortexTestBotBound = "1";
+      search.addEventListener("click", event => {
+        const toggle = $("#vortex-test-bot-toggle input", selection);
+        if (!toggle?.checked) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const active = $(".vmc-mode-card.active", selection);
+        const mode = active?.dataset?.vortexMode || active?.dataset?.mode || "1v1";
+        startTest(mode);
+      }, true);
     }
     panel = $("#vortex-test-bot-panel", view);
     if (!panel) {
@@ -91,11 +105,7 @@
     timer = null;
   }
 
-  function openSetup() {
-    if (busy) return;
-    showPanel();
-    panel.innerHTML = '<div class="vxt-head"><div><small>VORTEX / TEST ENVIRONMENT</small><strong>ТЕСТ ВСЕХ РЕЖИМОВ</strong></div><span class="vxt-status">ИЗОЛИРОВАНО</span></div><p class="vxt-copy">Выбери формат. Боты автоматически подключатся, нажмут «Готов» и будут выполнять свои ходы в veto.</p><div class="vxt-actions"><select id="vxt-mode" class="vxt-action secondary"><option value="1v1">КОМПАКТ 1×1</option><option value="4v4">БОМБА 4×4</option><option value="5v5">БОМБА 5×5</option><option value="melee2v2">РЕЗНЯ 2×2</option></select><button class="vxt-action" data-vxt="create">СОЗДАТЬ ТЕСТ С БОТАМИ</button><button class="vxt-action secondary" data-vxt="back">НАЗАД К РЕЖИМАМ</button></div><div class="vxt-foot">Тестовые боты не являются аккаунтами игроков и не влияют на ELO, историю, Battle Pass или награды.</div>';
-  }
+  function openSetup() { return; }
 
   async function startTest(mode) {
     if (busy) return;
