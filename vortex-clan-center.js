@@ -252,6 +252,11 @@
     load();
   }
 
+  document.addEventListener("vortex:clan-prepare-challenge", () => {
+    tab = "wars";
+    render();
+  });
+
   function init() {
     page = $("#players-subpage");
     hub = $("#players-hub");
