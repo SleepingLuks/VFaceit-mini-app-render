@@ -165,6 +165,7 @@
       finally { button.disabled = false; }
     });
     const sync = () => {
+      if (document.body.classList.contains("vcc-clan-active")) return;
       const currentTitle = (titleNode?.textContent || "").toLocaleUpperCase("ru");
       const isClans = currentTitle.includes("КЛАН") || currentTitle.includes("CLAN");
       panel.hidden = !isClans;
