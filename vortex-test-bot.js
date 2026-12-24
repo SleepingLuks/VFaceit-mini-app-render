@@ -66,7 +66,8 @@
       label.id = "vortex-test-bot-toggle";
       label.style.cssText = "display:flex;align-items:center;gap:9px;margin:8px 0 10px;padding:9px 11px;border:1px solid rgba(174,143,232,.22);border-radius:10px;background:rgba(119,82,174,.07);color:#c9b8e8;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.06em";
       label.innerHTML = '<input type="checkbox" style="accent-color:#9870d6;width:16px;height:16px" ' + (window.vortexTestBotsEnabled ? 'checked' : '') + '> ТЕСТОВЫЕ БОТЫ <span style="margin-left:auto;color:#9586ae;font-size:9px;font-weight:600;letter-spacing:0">ИЗОЛИРОВАННЫЙ РЕЖИМ</span>';
-      selection.insertBefore(label, search);
+      if (search && search.parentNode === selection) selection.insertBefore(label, search);
+      else selection.appendChild(label);
       label.querySelector("input").addEventListener("change", () => {
         window.vortexTestBotsEnabled = label.querySelector("input").checked;
         label.style.borderColor = label.querySelector("input").checked ? "rgba(174,143,232,.55)" : "rgba(174,143,232,.22)";
