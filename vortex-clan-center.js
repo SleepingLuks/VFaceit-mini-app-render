@@ -111,19 +111,22 @@
     const mine = state.mine;
     const tabs = [
       ["mine","МОЙ КЛАН"],
-      ["directory","КАТАЛОГ"],
+      ["wars","КЛАНОВЫЕ МАТЧИ"],
+      ["opponents","НАЙТИ СОПЕРНИКА"],
+      ["rating","КЛАНОВЫЙ РЕЙТИНГ"],
       ["requests","ЗАЯВКИ"],
       ...(!mine ? [["create","СОЗДАТЬ"]] : [])
     ];
-    const body = tab === "directory" ? renderDirectory()
-      : tab === "requests" ? renderRequests()
+    const body = tab === "requests" ? renderRequests()
       : tab === "create" && !mine ? renderCreate()
+      : ["wars","opponents","rating"].includes(tab) ? ""
       : renderMine(mine);
     main.innerHTML =
       '<div class="vcc-head"><div><span class="vcc-kicker">VORTEX CLAN NETWORK</span><h2>КЛАНЫ</h2><p>Управляй составом, находи союзников и организуй КВ.</p></div><button type="button" class="vcc-refresh" data-action="refresh" aria-label="Обновить">↻</button></div>' +
       '<div class="vcc-tabs" role="tablist">' + tabs.map(t => '<button type="button" role="tab" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? "active" : "") + '" data-tab="' + t[0] + '">' + t[1] + (t[0] === "requests" ? ' <i>' + ((state.incoming || []).length + (state.join_requests || []).length + (state.my_join_requests || []).length) + '</i>' : "") + '</button>').join("") + '</div>' +
       '<div class="vcc-tab-content">' + body + '</div><div id="vcc-notice" class="vcc-notice" role="status" aria-live="polite" hidden></div>';
     if (extras && extras.children.length === 0) moveExtras();
+    syncExtraPanels();
   }
 
   function moveExtras() {
@@ -131,8 +134,27 @@
     ["vortex-clan-wars","vortex-clan-directory","clan-rating-panel"].forEach(id => {
       const panel = document.getElementById(id);
       if (!panel) return;
-      const wrapper = panel.closest(".vca-accordion") || panel;
-      if (wrapper.parentElement !== extras) extras.append(wrapper);
+      const wrapper = panel.closest(".vca-accordion");
+      // Remove the legacy accordion shell: its title duplicated the new unified clan tabs.
+      if (wrapper) {
+        extras.append(panel);
+        wrapper.remove();
+      } else if (panel.parentElement !== extras) {
+        extras.append(panel);
+      }
+    });
+  }
+
+  function syncExtraPanels() {
+    if (!extras) return;
+    const activePanel = ({
+      wars: "vortex-clan-wars",
+      opponents: "vortex-clan-directory",
+      rating: "clan-rating-panel"
+    })[tab] || "";
+    ["vortex-clan-wars","vortex-clan-directory","clan-rating-panel"].forEach(id => {
+      const panel = document.getElementById(id);
+      if (panel && panel.parentElement === extras) panel.hidden = id !== activePanel;
     });
   }
 
@@ -187,7 +209,7 @@
     } else if (action === "leave") {
       if (!window.confirm("Покинуть клан? Если ты глава, руководство перейдёт следующему участнику.")) return;
       await api("/api/v1/social/clans/leave", {method:"POST"});
-      tab = "directory";
+      tab = "opponents";
     } else if (action === "save-role") {
       const role = $('[data-role-select="' + id + '"]', root)?.value || "member";
       await api("/api/v1/social/clans/role", {method:"POST",body:JSON.stringify({target_user_id:id,role})});
