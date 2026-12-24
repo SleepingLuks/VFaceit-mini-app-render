@@ -136,3 +136,22 @@ body.vcc-clan-active #players-subpage > .section-title{display:none!important}
  .vcc-stats b{font-size:15px}
  .vcc-panel,.vcc-clan-hero,.vcc-empty-card{border-radius:13px}
 }
+
+
+/* Clan LFG board */
+.vcc-looking-form{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.vcc-looking-form input,.vcc-looking-form select,.vcc-looking-filter select{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid rgba(164,137,207,.22);border-radius:9px;background:#211b35;color:#f0e9fb;font-size:9px}
+.vcc-looking-form button{width:100%}
+.vcc-looking-filter{margin-bottom:8px}
+.vcc-looking-list{display:grid;gap:7px}
+.vcc-looking-card{padding:10px;border:1px solid rgba(157,129,205,.18);border-radius:12px;background:linear-gradient(145deg,rgba(43,35,65,.68),rgba(19,17,31,.8))}
+.vcc-looking-card-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.vcc-looking-card-top>div{display:grid;gap:3px;min-width:0}
+.vcc-looking-card-top strong{overflow:hidden;color:#eee8f8;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.vcc-looking-card-top small{overflow:hidden;color:#a49ab4;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.vcc-looking-card-top>b{color:#c9b2ed;font-size:8px}
+.vcc-looking-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;color:#a89db8;font-size:7px;font-weight:850}
+.vcc-looking-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+.vcc-looking-actions button{min-height:31px;padding:7px 9px;border:1px solid rgba(174,142,228,.28);border-radius:8px;background:rgba(123,88,182,.22);color:#e9dcff;font-size:7px;font-weight:900}
+.vcc-looking-contact{color:#d7c0fa;font-size:9px;font-weight:900;text-decoration:none}
+@media(max-width:370px){.vcc-looking-actions{align-items:stretch;flex-direction:column}.vcc-looking-actions button{text-align:center}}
