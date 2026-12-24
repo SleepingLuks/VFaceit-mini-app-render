@@ -187,6 +187,7 @@
     try {
       if (action === "create") {
         const mode = $("#vxt-mode", panel)?.value || "1v1";
+        busy = false;
         await startTest(mode);
         return;
       }
