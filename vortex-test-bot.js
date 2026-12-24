@@ -65,21 +65,23 @@
       const label = document.createElement("label");
       label.id = "vortex-test-bot-toggle";
       label.style.cssText = "display:flex;align-items:center;gap:9px;margin:8px 0 10px;padding:9px 11px;border:1px solid rgba(174,143,232,.22);border-radius:10px;background:rgba(119,82,174,.07);color:#c9b8e8;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.06em";
-      label.innerHTML = '<input type="checkbox" style="accent-color:#9870d6;width:16px;height:16px"> ТЕСТОВЫЕ БОТЫ <span style="margin-left:auto;color:#9586ae;font-size:9px;font-weight:600;letter-spacing:0">ИЗОЛИРОВАННЫЙ РЕЖИМ</span>';
+      label.innerHTML = '<input type="checkbox" style="accent-color:#9870d6;width:16px;height:16px" ' + (window.vortexTestBotsEnabled ? 'checked' : '') + '> ТЕСТОВЫЕ БОТЫ <span style="margin-left:auto;color:#9586ae;font-size:9px;font-weight:600;letter-spacing:0">ИЗОЛИРОВАННЫЙ РЕЖИМ</span>';
       selection.insertBefore(label, search);
       label.querySelector("input").addEventListener("change", () => {
+        window.vortexTestBotsEnabled = label.querySelector("input").checked;
         label.style.borderColor = label.querySelector("input").checked ? "rgba(174,143,232,.55)" : "rgba(174,143,232,.22)";
       });
     }
-    if (!search.dataset.vortexTestBotBound) {
-      search.dataset.vortexTestBotBound = "1";
-      search.addEventListener("click", event => {
+    if (!selection.dataset.vortexTestBotBound) {
+      selection.dataset.vortexTestBotBound = "1";
+      selection.addEventListener("click", event => {
+        if (!event.target.closest("#vmc-search-button")) return;
         const toggle = $("#vortex-test-bot-toggle input", selection);
-        if (!toggle?.checked) return;
+        if (!toggle?.checked && !window.vortexTestBotsEnabled) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         const active = $(".vmc-mode-card.active", selection);
-        const mode = active?.dataset?.vortexMode || active?.dataset?.mode || "1v1";
+        const mode = active?.dataset?.vortexMode || $("#vmc-search-button", selection)?.dataset?.mode || "1v1";
         startTest(mode);
       }, true);
     }
