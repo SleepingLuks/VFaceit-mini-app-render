@@ -44,6 +44,37 @@ function liveStyle(){
  #leaderboard-list .rowcard.is-me{border-color:${rgba(rgb(currentColor),.75)}!important}
  .vortex-theme-panel{border-color:${rgba(rgb(currentColor),.42)}!important;background:linear-gradient(145deg,${rgba(rgb(currentColor),.13)},rgba(26,23,42,.82))!important}
  #vortex-theme-value{color:${currentColor}!important}
+ /* Global theme contract: recolor every section, not only known legacy cards */
+ :root{
+ --accent:${currentColor}!important;--accent-color:${currentColor}!important;--primary:${currentColor}!important;--primary-color:${currentColor}!important;
+ --color-primary:${currentColor}!important;--brand:${currentColor}!important;--brand-color:${currentColor}!important;
+ --surface:${rgba(mix([25,20,40],rgb(currentColor),.14),.94)}!important;--surface-2:${rgba(mix([32,25,49],rgb(currentColor),.18),.96)}!important;
+ --border:${rgba(rgb(currentColor),.25)}!important;--focus:${currentColor}!important
+ }
+ /* Shared panels and section surfaces across every route */
+ body :is([class*="card"],[class*="panel"],[class*="tile"],[class*="widget"],[class*="section"],[class*="modal"],[class*="drawer"],[class*="popover"],[class*="dropdown"],[class*="sheet"],[class*="box"]):not([class*="icon"]):not([class*="avatar"]):not([class*="image"]):not([class*="thumb"]):not([class*="badge"]){
+   border-color:${rgba(rgb(currentColor),.22)}!important
+ }
+ body :is(.card,.panel,.modal,.sheet,.drawer,.popover,.dropdown,.settings-card,.community-section-card,.clan-card,.match-card,.tournament-card,.shop-card,.news-card,.support-card,.rule-card,.friend-card,.player-card,.leaderboard-card,[class*="surface"],[class*="container-card"]){
+   background-color:${rgba(mix([25,20,40],rgb(currentColor),.14),.94)}!important
+ }
+ body :is(button,.btn,[role="button"],input[type="submit"],a.button,.tab,.tab-button,[role="tab"]):not(.vortex-theme-swatch){
+   border-color:${rgba(rgb(currentColor),.28)}!important
+ }
+ body :is(button,.btn,[role="button"],.tab,.tab-button,[role="tab"]).active,
+ body :is(button,.btn,[role="button"],.tab,.tab-button,[role="tab"])[aria-selected="true"],
+ body :is(button,.btn,[role="button"],.tab,.tab-button,[role="tab"])[aria-pressed="true"],
+ body :is(.active,.selected,.is-active,.is-selected,[aria-current="page"]):not(nav):not(svg):not(path){
+   --item-accent:${currentColor};
+   border-color:${rgba(rgb(currentColor),.68)}!important;
+ }
+ body :is(.active,.selected,.is-active,.is-selected,[aria-current="page"]):is(button,a,[role="button"],[role="tab"],.tab,.navitem){
+   background-color:${rgba(rgb(currentColor),.20)}!important;color:#fff!important
+ }
+ body :is(.accent,.accent-text,.highlight,.highlight-text,.primary-text,.text-primary,.link-primary,.icon-primary){color:${currentColor}!important}
+ body :is(.progress,.progress-bar,.progress-fill,[class*="progress"]>i,[class*="progress"]>span,[class*="track"]>i,[class*="track"]>span){border-color:${rgba(rgb(currentColor),.34)}!important}
+ body :is(input,textarea,select):focus{border-color:${currentColor}!important;box-shadow:0 0 0 2px ${rgba(rgb(currentColor),.18)}!important}
+ body :is(hr, .divider, [class*="divider"]){border-color:${rgba(rgb(currentColor),.2)}!important}
  button:focus-visible,input:focus-visible,select:focus-visible{outline-color:${currentColor}!important}
  ::selection{background:${rgba(rgb(currentColor),.34)}!important}
  `;
