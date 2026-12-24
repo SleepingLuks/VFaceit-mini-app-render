@@ -56,7 +56,7 @@
   }
 
   function renderMine(mine) {
-    if (!mine) return '<section class="vcc-empty-card"><div class="vcc-empty-mark">⬡</div><h3>ТЫ ПОКА БЕЗ КЛАНА</h3><p>Создай свой клан или найди сообщество, к которому хочешь присоединиться.</p><button type="button" class="vcc-primary" data-tab="create">СОЗДАТЬ КЛАН</button><button type="button" class="vcc-secondary" data-tab="directory">НАЙТИ КЛАН</button></section>';
+    if (!mine) return '<section class="vcc-empty-card"><div class="vcc-empty-mark">⬡</div><h3>ТЫ ПОКА БЕЗ КЛАНА</h3><p>Создай свой клан или найди сообщество, к которому хочешь присоединиться.</p><button type="button" class="vcc-primary" data-tab="create">СОЗДАТЬ КЛАН</button><button type="button" class="vcc-secondary" data-tab="opponents">НАЙТИ КЛАН</button></section>';
     const members = (mine.members || []).map(m => memberCard(m, mine)).join("");
     const canInvite = mine.role === "leader" || mine.role === "officer";
     return '<section class="vcc-clan-hero"><div class="vcc-clan-hero-top"><div><span class="vcc-kicker">ТВОЁ СООБЩЕСТВО</span><h3>' + esc(mine.name) + '</h3><p>[' + esc(mine.tag) + '] · ' + esc(mine.description || "Клан VORTEX") + '</p></div><span class="vcc-clan-emblem">⬡</span></div><div class="vcc-stats"><div><b>' + Number(mine.wins || 0) + '</b><small>ПОБЕДЫ</small></div><div><b>' + Number(mine.losses || 0) + '</b><small>ПОРАЖЕНИЯ</small></div><div><b>' + Number(mine.games || 0) + '</b><small>МАТЧИ</small></div><div><b>' + (mine.members || []).length + '/' + Number(mine.max_members || 20) + '</b><small>СОСТАВ</small></div></div></section>' +
@@ -171,7 +171,7 @@
     if (main) main.innerHTML = '<div class="vcc-loading"><span></span><b>ЗАГРУЖАЕМ КЛАНОВЫЕ ДАННЫЕ</b></div>';
     try {
       state = await api("/api/v1/social/clans?q=" + encodeURIComponent(query));
-      if (state.mine && !["mine","directory","requests"].includes(tab)) tab = "mine";
+      if (state.mine && !["mine","wars","opponents","rating","requests"].includes(tab)) tab = "mine";
       render();
     } catch (error) {
       if (main) main.innerHTML = '<section class="vcc-empty-card"><h3>НЕ УДАЛОСЬ ЗАГРУЗИТЬ КЛАНЫ</h3><p>' + esc(error.message || "Проверь соединение и повтори попытку.") + '</p><button class="vcc-primary" type="button" data-action="refresh">ПОВТОРИТЬ</button></section>';
