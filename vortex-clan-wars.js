@@ -15,7 +15,7 @@
     declined: "ОТКЛОНЁН",
     cancelled: "ОТМЕНЁН"
   };
-  let panel, socialPage, titleNode, loading = false, lastLoad = 0, state = null;
+  let panel, socialPage, titleNode, loading = false, lastLoad = 0, state = null, pendingOpponentId = 0, pendingMode = "";
 
   function headers(json) {
     const result = {"X-Telegram-Init-Data": window.Telegram?.WebApp?.initData || ""};
@@ -98,6 +98,17 @@
       create +
       '<div class="vcw-history-head"><strong>ИСТОРИЯ И ВЫЗОВЫ</strong><button type="button" data-action="refresh">ОБНОВИТЬ</button></div>' +
       '<div class="vcw-match-list">' + matches + '</div>';
+    if (pendingOpponentId) {
+      const opponentSelect = $("#vcw-opponent", panel);
+      if (opponentSelect && Array.from(opponentSelect.options).some(option => Number(option.value) === pendingOpponentId)) {
+        opponentSelect.value = String(pendingOpponentId);
+        const modeSelect = $("#vcw-mode", panel);
+        if (modeSelect && pendingMode && Array.from(modeSelect.options).some(option => option.value === pendingMode)) modeSelect.value = pendingMode;
+        opponentSelect.scrollIntoView({behavior:"smooth",block:"center"});
+        opponentSelect.focus({preventScroll:true});
+        pendingOpponentId = 0; pendingMode = "";
+      }
+    }
   }
   async function load(force = false) {
     if (loading || !panel) return;
@@ -178,6 +189,11 @@
   }
   document.addEventListener("vortex:clan-panel-open", event => {
     if (event.detail?.id === "vortex-clan-wars") load(true);
+  });
+  document.addEventListener("vortex:clan-prepare-challenge", event => {
+    pendingOpponentId = Number(event.detail?.clanId || 0);
+    pendingMode = String(event.detail?.mode || "");
+    load(true);
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
   else init();
