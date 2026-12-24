@@ -66,7 +66,7 @@
       launch.id = "vortex-test-bot-launch";
       launch.type = "button";
       launch.textContent = "ПРОВЕРИТЬ ПОИСК С БОТОМ";
-      launch.addEventListener("click", startTest);
+      launch.addEventListener("click", openSetup);
       search.insertAdjacentElement("afterend", launch);
     }
     panel = $("#vortex-test-bot-panel", view);
@@ -88,17 +88,24 @@
     selection.hidden = true;
     panel.hidden = false;
     if (timer) clearInterval(timer);
-    timer = setInterval(poll, 1300);
+    timer = null;
   }
 
-  async function startTest() {
+  function openSetup() {
+    if (busy) return;
+    showPanel();
+    panel.innerHTML = '<div class="vxt-head"><div><small>VORTEX / TEST ENVIRONMENT</small><strong>ТЕСТ ВСЕХ РЕЖИМОВ</strong></div><span class="vxt-status">ИЗОЛИРОВАНО</span></div><p class="vxt-copy">Выбери формат. Боты автоматически подключатся, нажмут «Готов» и будут выполнять свои ходы в veto.</p><div class="vxt-actions"><select id="vxt-mode" class="vxt-action secondary"><option value="1v1">КОМПАКТ 1×1</option><option value="4v4">БОМБА 4×4</option><option value="5v5">БОМБА 5×5</option><option value="melee2v2">РЕЗНЯ 2×2</option></select><button class="vxt-action" data-vxt="create">СОЗДАТЬ ТЕСТ С БОТАМИ</button><button class="vxt-action secondary" data-vxt="back">НАЗАД К РЕЖИМАМ</button></div><div class="vxt-foot">Тестовые боты не являются аккаунтами игроков и не влияют на ELO, историю, Battle Pass или награды.</div>';
+  }
+
+  async function startTest(mode) {
     if (busy) return;
     busy = true;
     try {
       mount();
       showPanel();
-      panel.innerHTML = '<div class="vxt-head"><div><small>VORTEX / TEST ENVIRONMENT</small><strong>ЗАПУСК ТЕСТОВОГО МАТЧА</strong></div></div><p class="vxt-copy">Создаём изолированный матч. Бот подключится и подтвердит готовность автоматически.</p>';
-      await api("/api/v1/match-lobby/test", "POST", {});
+      panel.innerHTML = '<div class="vxt-head"><div><small>VORTEX / TEST ENVIRONMENT</small><strong>СОЗДАЁМ СОСТАВЫ</strong></div></div><p class="vxt-copy">Подключаем тестовых игроков и проверяем готовность.</p>';
+      await api("/api/v1/match-lobby/test", "POST", {mode: mode || "1v1"});
+      timer = setInterval(poll, 1300);
       await poll();
     } catch (error) {
       renderError(error.message || "Не удалось запустить тест.");
@@ -134,7 +141,7 @@
       CANCELLED:"Тест отменён.", TIMEOUT:"Время подтверждения истекло."
     };
     const players = (state.players || []).map(p =>
-      '<div class="vxt-player"><span class="vxt-avatar">'+(p.is_bot?"B":"V")+'</span><span><b>'+escapeHtml(p.nickname)+'</b><small>'+(p.is_bot?"ТЕСТОВЫЙ БОТ · НЕ ВЛИЯЕТ НА ELO":"ТВОЙ ТЕСТОВЫЙ ПРОФИЛЬ")+'</small></span><span class="vxt-ready">'+escapeHtml(p.status || (p.accepted?"Готов":"Ожидание"))+'</span></div>'
+      '<div class="vxt-player"><span class="vxt-avatar">'+(p.is_bot?"B":"V")+'</span><span><b>'+escapeHtml(p.nickname)+'</b><small>'+(p.is_bot?"БОТ · КОМАНДА "+escapeHtml(p.team)+" · TEST":"ТВОЙ ПРОФИЛЬ · КОМАНДА "+escapeHtml(p.team))+'</small></span><span class="vxt-ready">'+escapeHtml(p.status || (p.accepted?"Готов":"Ожидание"))+'</span></div>'
     ).join("");
     const actions = [];
     if (state.can_accept) actions.push('<button class="vxt-action" data-vxt="accept">ГОТОВ</button>');
@@ -156,7 +163,7 @@
       '<p class="vxt-copy">'+escapeHtml(descriptions[state.status] || "Тестовый сценарий.")+'</p>'+
       '<div class="vxt-roster">'+players+'</div>'+room+
       '<div class="vxt-actions">'+actions.join("")+'</div>'+
-      '<div class="vxt-foot">Изолированный тест: бот не входит в обычную очередь, историю матчей, отчёты, рейтинг и награды.</div>';
+      '<div class="vxt-foot">Только тестовая симуляция: боты не являются аккаунтами и не попадают в обычную очередь, историю, отчёты, ELO, Battle Pass или награды.</div>';
   }
 
   function escapeHtml(value) {
@@ -178,6 +185,11 @@
     busy = true;
     button.disabled = true;
     try {
+      if (action === "create") {
+        const mode = $("#vxt-mode", panel)?.value || "1v1";
+        await startTest(mode);
+        return;
+      }
       if (action === "accept") await api("/api/v1/match-lobby/accept", "POST", {});
       else if (action === "ban") await api("/api/v1/match-lobby/ban", "POST", {map_id:button.dataset.map});
       else if (action === "start") await api("/api/v1/match-lobby/start", "POST", {});
