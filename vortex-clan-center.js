@@ -7,7 +7,7 @@
   })[c]);
   const apiBase = () => String(window.FACEIT_API_BASE || "").replace(/\/+$/, "");
   let root, main, extras, page, hub, more, placeholder, title, state = null;
-  let tab = "mine", query = "", playerQuery = "", playerResults = [], busy = false, searchTimer = 0;
+  let tab = "mine", query = "", playerQuery = "", playerResults = [], busy = false, searchTimer = 0, lookingData = null, lookingMode = "";
 
   async function api(path, options = {}) {
     const base = apiBase();
@@ -94,6 +94,33 @@
       }).join("") + '</div>' : '<section class="vcc-empty-card"><h3>КЛАНЫ НЕ НАЙДЕНЫ</h3><p>Измени запрос или попробуй другой тег.</p></section>');
   }
 
+
+  function renderLooking() {
+    const data = lookingData || {mine:null,listings:[]};
+    const mine = data.mine;
+    const modeName = mode => ({"4v4":"БОМБА 4×4","5v5":"БОМБА 5×5","melee2v2":"РЕЗНЯ 2×2","1v1":"КОМПАКТ 1×1"}[mode] || mode);
+    const own = mine && mine.can_manage
+      ? '<section class="vcc-panel vcc-looking-own"><div class="vcc-panel-head"><div><h4>' + (mine.mode ? 'ТВОЙ КЛАН ИЩЕТ КВ' : 'ОПУБЛИКОВАТЬ КЛАН') + '</h4><small>' + (mine.mode ? 'Объявление видно другим кланам' : 'Появись в списке соперников') + '</small></div><span>' + (mine.mode ? 'АКТИВНО' : 'OFF') + '</span></div><div class="vcc-looking-form"><select id="vcc-looking-mode"><option value="4v4"' + (mine.mode === '4v4' ? ' selected' : '') + '>БОМБА 4×4</option><option value="5v5"' + (mine.mode === '5v5' ? ' selected' : '') + '>БОМБА 5×5</option><option value="melee2v2"' + (mine.mode === 'melee2v2' ? ' selected' : '') + '>РЕЗНЯ 2×2</option><option value="1v1"' + (mine.mode === '1v1' ? ' selected' : '') + '>КОМПАКТ 1×1</option></select><input id="vcc-looking-time" maxlength="80" placeholder="Когда удобно: сегодня после 19:00" value="' + esc(mine.availability || '') + '"><button type="button" class="vcc-primary" data-action="publish-looking">' + (mine.mode ? 'ОБНОВИТЬ ПОИСК' : 'ИСКАТЬ КВ') + '</button>' + (mine.mode ? '<button type="button" class="vcc-secondary" data-action="remove-looking">СНЯТЬ ОБЪЯВЛЕНИЕ</button>' : '') + '</div></section>'
+      : '<section class="vcc-panel"><div class="vcc-panel-head"><div><h4>ПОИСК КВ</h4><small>Для публикации нужны права главы или офицера.</small></div></div></section>';
+    const listings = (data.listings || []).filter(x => !mine || Number(x.clan_id) !== Number(mine.id));
+    const cards = listings.map(c => {
+      const handle = String(c.contact || '').replace(/^@+/, '');
+      const contact = /^[A-Za-z0-9_]{5,32}$/.test(handle) ? '<a class="vcc-looking-contact" href="https://t.me/' + encodeURIComponent(handle) + '" target="_blank" rel="noopener noreferrer">@' + esc(handle) + ' ↗</a>' : '<span class="vcc-muted">Контакт не указан</span>';
+      return '<article class="vcc-looking-card"><div class="vcc-looking-card-top"><span class="vcc-tag">[' + esc(c.tag) + ']</span><div><strong>' + esc(c.name) + '</strong><small>' + modeName(c.mode) + ' · ' + esc(c.availability || 'Время не указано') + '</small></div><b>' + Number(c.members) + '/' + Number(c.max_members) + '</b></div><div class="vcc-looking-stats"><span>' + Number(c.wins) + ' ПОБЕД</span><span>' + Number(c.losses) + ' ПОРАЖЕНИЙ</span><span>' + Number(c.games) + ' КВ</span></div><div class="vcc-looking-actions">' + contact + (mine && mine.can_manage ? '<button type="button" data-action="prepare-looking" data-id="' + Number(c.clan_id) + '" data-mode="' + esc(c.mode) + '">ПРЕДЛОЖИТЬ КВ</button>' : '') + '</div></article>';
+    }).join('');
+    return own + '<section class="vcc-panel"><div class="vcc-panel-head"><div><h4>КЛАНЫ В ПОИСКЕ</h4><small>Активные объявления</small></div><span>' + listings.length + '</span></div><div class="vcc-looking-filter"><select id="vcc-looking-filter"><option value="">ВСЕ РЕЖИМЫ</option><option value="4v4"' + (lookingMode === '4v4' ? ' selected' : '') + '>БОМБА 4×4</option><option value="5v5"' + (lookingMode === '5v5' ? ' selected' : '') + '>БОМБА 5×5</option><option value="melee2v2"' + (lookingMode === 'melee2v2' ? ' selected' : '') + '>РЕЗНЯ 2×2</option><option value="1v1"' + (lookingMode === '1v1' ? ' selected' : '') + '>КОМПАКТ 1×1</option></select></div>' + (cards ? '<div class="vcc-looking-list">' + cards + '</div>' : '<p class="vcc-muted">Пока никто не ищет КВ. Опубликуй первое объявление.</p>') + '</section>';
+  }
+
+  async function loadLooking() {
+    try {
+      const suffix = lookingMode ? '?mode=' + encodeURIComponent(lookingMode) : '';
+      lookingData = await api('/api/v1/clan-wars/looking' + suffix);
+    } catch (error) {
+      lookingData = {mine:null,listings:[],error:error.message || 'Не удалось загрузить поиск КВ.'};
+    }
+    if (tab === 'looking') render();
+  }
+
   function renderRequests() {
     const incoming = state?.incoming || [];
     const requests = state?.join_requests || [];
@@ -112,13 +139,15 @@
     const tabs = [
       ["mine","МОЙ КЛАН"],
       ["wars","КЛАНОВЫЕ МАТЧИ"],
-      ["opponents","НАЙТИ СОПЕРНИКА"],
+      ["looking","ПОИСК КВ"],
+      ["opponents","КЛАНЫ"],
       ["rating","КЛАНОВЫЙ РЕЙТИНГ"],
       ["requests","ЗАЯВКИ"],
       ...(!mine ? [["create","СОЗДАТЬ"]] : [])
     ];
     const body = tab === "requests" ? renderRequests()
       : tab === "create" && !mine ? renderCreate()
+      : tab === "looking" ? renderLooking()
       : ["wars","opponents","rating"].includes(tab) ? ""
       : renderMine(mine);
     main.innerHTML =
@@ -171,8 +200,9 @@
     if (main) main.innerHTML = '<div class="vcc-loading"><span></span><b>ЗАГРУЖАЕМ КЛАНОВЫЕ ДАННЫЕ</b></div>';
     try {
       state = await api("/api/v1/social/clans?q=" + encodeURIComponent(query));
-      if (state.mine && !["mine","wars","opponents","rating","requests"].includes(tab)) tab = "mine";
+      if (state.mine && !["mine","wars","looking","opponents","rating","requests"].includes(tab)) tab = "mine";
       render();
+      if (tab === "looking") loadLooking();
     } catch (error) {
       if (main) main.innerHTML = '<section class="vcc-empty-card"><h3>НЕ УДАЛОСЬ ЗАГРУЗИТЬ КЛАНЫ</h3><p>' + esc(error.message || "Проверь соединение и повтори попытку.") + '</p><button class="vcc-primary" type="button" data-action="refresh">ПОВТОРИТЬ</button></section>';
     } finally { busy = false; }
@@ -191,8 +221,22 @@
   }
 
   async function act(action, id, button) {
-    if (action === "refresh") return load();
+    if (action === "refresh") return tab === "looking" ? loadLooking() : load();
     if (action === "search-player") return searchPlayers();
+    if (action === "publish-looking") {
+      const mode = $("#vcc-looking-mode", root)?.value || "4v4";
+      const availability = String($("#vcc-looking-time", root)?.value || "").trim();
+      await api("/api/v1/clan-wars/looking", {method:"POST",body:JSON.stringify({mode,availability})});
+      await loadLooking(); notice("Клан опубликован в поиске КВ."); return;
+    }
+    if (action === "remove-looking") {
+      await api("/api/v1/clan-wars/looking", {method:"DELETE"});
+      await loadLooking(); notice("Объявление снято."); return;
+    }
+    if (action === "prepare-looking") {
+      document.dispatchEvent(new CustomEvent("vortex:clan-prepare-challenge", {detail:{clanId:id,mode:button?.dataset.mode || "4v4"}}));
+      tab = "wars"; render(); return;
+    }
     if (action === "join") {
       await api("/api/v1/social/clans/" + id + "/join", {method:"POST"});
       notice("Заявка отправлена главе клана.");
@@ -283,6 +327,7 @@
       if (tabButton && root?.contains(tabButton)) {
         tab = tabButton.dataset.tab;
         render();
+        if (tab === "looking") loadLooking();
         return;
       }
       const button = event.target.closest("[data-action]");
@@ -319,6 +364,12 @@
       if (event.target.id === "vcc-player-query") {
         playerQuery = event.target.value;
         playerResults = [];
+      }
+    });
+    placeholder.addEventListener("change", event => {
+      if (event.target.id === "vcc-looking-filter") {
+        lookingMode = event.target.value;
+        loadLooking();
       }
     });
     placeholder.addEventListener("keydown", event => {
