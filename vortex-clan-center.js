@@ -154,7 +154,14 @@
     })[tab] || "";
     ["vortex-clan-wars","vortex-clan-directory","clan-rating-panel"].forEach(id => {
       const panel = document.getElementById(id);
-      if (panel && panel.parentElement === extras) panel.hidden = id !== activePanel;
+      if (panel && panel.parentElement === extras) {
+        const shouldShow = id === activePanel;
+        const wasHidden = panel.hidden;
+        panel.hidden = !shouldShow;
+        if (shouldShow && wasHidden) {
+          panel.dispatchEvent(new CustomEvent("vortex:clan-panel-open", {bubbles:true, detail:{id}}));
+        }
+      }
     });
   }
 
