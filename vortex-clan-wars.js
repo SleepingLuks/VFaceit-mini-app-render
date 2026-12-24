@@ -87,7 +87,7 @@
       '<option value="' + clan.id + '">[' + esc(clan.tag) + '] ' + esc(clan.name) + ' · ' + clan.wins + 'W / ' + clan.losses + 'L</option>'
     ).join("");
     const create = mine.can_manage
-      ? '<div class="vcw-create"><label>КЛАН-СОПЕРНИК<select id="vcw-opponent"><option value="">ВЫБЕРИ КЛАН</option>' + options + '</select></label><label>РЕЖИМ<select id="vcw-mode"><option value="4v4">БОМБА 4×4</option><option value="5v5">БОМБА 5×5</option><option value="melee2v2">РЕЗНЯ 2×2</option><option value="1v1">КОМПАКТ 1×1</option></select></label><button type="button" data-action="create" ' + (options ? "" : "disabled") + '>СОЗДАТЬ МАТЧ VORTEX</button></div>'
+      ? '<div class="vcw-create"><div class="vcw-create-guide"><b>ПОСЛЕ ДОГОВОРЁННОСТИ</b><span>Выбери соперника и согласованный режим. VORTEX отправит официальный вызов главе или офицерам второго клана.</span></div><label>КЛАН-СОПЕРНИК<select id="vcw-opponent"><option value="">ВЫБЕРИ КЛАН</option>' + options + '</select></label><label>РЕЖИМ МАТЧА<select id="vcw-mode"><option value="4v4">БОМБА 4×4</option><option value="5v5">БОМБА 5×5</option><option value="melee2v2">РЕЗНЯ 2×2</option><option value="1v1">КОМПАКТ 1×1</option></select></label><button type="button" data-action="create" ' + (options ? "" : "disabled") + '>ОТПРАВИТЬ ОФИЦИАЛЬНЫЙ ВЫЗОВ</button></div>'
       : '<p class="vcw-note">Создавать вызовы и подтверждать результаты могут глава или офицер клана.</p>';
     const matches = (data.matches || []).length
       ? data.matches.map(match => renderMatch(match, mine)).join("")
