@@ -9,7 +9,7 @@ const MODES={
  "melee2v2":{title:"Резня",format:"2 × 2",kind:"БЛИЖНИЙ БОЙ",size:4,party:2}
 };
 const $=(s,r=document)=>r.querySelector(s);
-let host,selection,originalModes=[],selected="4v4",partyCreateMode="4v4",partyState=null,friends=[],busy=false,refreshPromise=null,toastTimer=null,testBotsEnabled=false,lobbyFilter="all";
+let host,selection,originalModes=[],selected="4v4",partyCreateMode="4v4",partyState=null,friends=[],busy=false,refreshPromise=null,toastTimer=null,testBotsEnabled=false,lobbyFilter="all",createDrawerOpen=false;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let diagCapture=false,diagLines=[];
 function diag(message,details={}){
@@ -63,7 +63,7 @@ function renderLobbyBrowser(openLobbies){
 }
 function renderLobbyCreateDrawer(){
  const modes=["4v4","5v5","melee2v2"];
- return '<div class="vlb-create-drawer" id="vortex-lobby-create-drawer" hidden><div class="vlb-drawer-title">НАСТРОЙКИ КОМНАТЫ</div><div class="vlb-drawer-modes">'+modes.map(mode=>{const m=MODES[mode];return '<button type="button" class="vlb-drawer-mode '+(partyCreateMode===mode?'selected':'')+'" data-party-mode="'+mode+'" aria-pressed="'+(partyCreateMode===mode)+'"><b>'+esc(m.title.toUpperCase())+'</b><small>'+esc(m.format)+'</small></button>';}).join("")+'</div><div class="vlb-drawer-settings"><label for="vortex-party-visibility">ДОСТУП</label><select id="vortex-party-visibility"><option value="public">Открытое — любой может войти</option><option value="invite">Только по приглашению</option></select><label class="vlb-drawer-bots"><input id="vortex-party-test-bots" type="checkbox" '+(testBotsEnabled?'checked':'')+'> ТЕСТОВЫЕ БОТЫ <small>TEST</small></label></div><button type="button" id="vortex-party-create-inline" class="vlb-drawer-submit">СОЗДАТЬ ЛОББИ →</button></div>';
+ return '<div class="vlb-create-drawer" id="vortex-lobby-create-drawer" '+(createDrawerOpen?'':'hidden')+'><div class="vlb-drawer-title">НАСТРОЙКИ КОМНАТЫ</div><div class="vlb-drawer-modes">'+modes.map(mode=>{const m=MODES[mode];return '<button type="button" class="vlb-drawer-mode '+(partyCreateMode===mode?'selected':'')+'" data-party-mode="'+mode+'" aria-pressed="'+(partyCreateMode===mode)+'"><b>'+esc(m.title.toUpperCase())+'</b><small>'+esc(m.format)+'</small></button>';}).join("")+'</div><div class="vlb-drawer-settings"><label for="vortex-party-visibility">ДОСТУП</label><select id="vortex-party-visibility"><option value="public">Открытое — любой может войти</option><option value="invite">Только по приглашению</option></select><label class="vlb-drawer-bots"><input id="vortex-party-test-bots" type="checkbox" '+(testBotsEnabled?'checked':'')+'> ТЕСТОВЫЕ БОТЫ <small>TEST</small></label></div><button type="button" id="vortex-party-create-inline" class="vlb-drawer-submit">СОЗДАТЬ ЛОББИ →</button></div>';
 }
 function mount(){
  if(!document.getElementById("vortex-test-bot-style")){
@@ -178,6 +178,7 @@ async function createParty(){
   await refresh(true);
   diag("STATE AFTER REFRESH",{hasParty:!!partyState?.party,partyId:partyState?.party?.id||null,mode:partyState?.party?.mode||null,members:partyState?.party?.members?.length||0});
   if(!partyState?.party)throw new Error("Сервер принял создание, но GET /party вернул party=null. Диагностика записана.");
+  createDrawerOpen=false;
   toast("Лобби создано.");
  }catch(e){diag("CREATE FAILED",{message:e.message,stack:e.stack});toast(e.message||"Не удалось создать лобби.");}
  finally{diagCapture=false;busy=false;const currentButton=$("#vortex-party-create-inline",host);if(currentButton){currentButton.disabled=false;currentButton.textContent="СОЗДАТЬ ЛОББИ";}}
@@ -190,7 +191,7 @@ async function leaveParty(){
 async function partyAction(event){
  const filter=event.target.closest("[data-lobby-filter]");if(filter){lobbyFilter=filter.dataset.lobbyFilter||"all";renderParty();return;}
  const refreshButton=event.target.closest("[data-lobby-refresh]");if(refreshButton){refreshButton.disabled=true;try{await refresh(true);toast("Список комнат обновлён.");}catch(_){}return;}
- const createLobby=event.target.closest("[data-lobby-create]");if(createLobby){const drawer=$("#vortex-lobby-create-drawer",panel);if(drawer){drawer.hidden=!drawer.hidden;if(!drawer.hidden)drawer.scrollIntoView({behavior:"smooth",block:"nearest"});}return;}
+ const createLobby=event.target.closest("[data-lobby-create]");if(createLobby){const drawer=$("#vortex-lobby-create-drawer",panel);if(drawer){createDrawerOpen=!createDrawerOpen;drawer.hidden=!createDrawerOpen;if(createDrawerOpen)drawer.scrollIntoView({behavior:"smooth",block:"nearest"});}return;}
  const searchJoin=event.target.closest("[data-search-join]");
  if(searchJoin){
   const mode=searchJoin.dataset.searchMode,chatRoomId=searchJoin.dataset.searchJoin,slot=Number(searchJoin.dataset.searchSlot||0);
