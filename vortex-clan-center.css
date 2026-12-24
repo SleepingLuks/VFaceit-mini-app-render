@@ -5,7 +5,7 @@ body.vcc-clan-active #players-clans-card,
 body.vcc-clan-active #vortex-community-search,
 body.vcc-clan-active #players-subpage > .eyebrow,
 body.vcc-clan-active #players-subpage > .section-title{display:none!important}
-#vortex-clan-center{display:grid;gap:11px;min-width:0;padding-bottom:10px}
+#vortex-clan-center{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;min-width:0;width:100%;max-width:100%;padding-bottom:10px}
 #vortex-clan-center *{box-sizing:border-box}
 .vcc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:3px 1px 2px}
 .vcc-head>div{min-width:0}
@@ -13,9 +13,9 @@ body.vcc-clan-active #players-subpage > .section-title{display:none!important}
 .vcc-head h2{margin:5px 0 4px;color:#f2edfb;font-size:22px;line-height:1.05;font-weight:950;letter-spacing:.035em}
 .vcc-head p{margin:0;color:#a79db8;font-size:10px;line-height:1.45}
 .vcc-refresh{flex:none;width:35px;height:35px;border:1px solid rgba(174,143,229,.25);border-radius:11px;background:rgba(115,84,165,.15);color:#d8c5f8;font-size:21px}
-.vcc-tabs{display:flex;align-items:stretch;gap:6px;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 2px 7px;border:1px solid rgba(157,129,205,.18);border-radius:12px;background:rgba(12,10,22,.36);scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.vcc-tabs{display:flex;flex-flow:row nowrap;align-items:stretch;justify-content:flex-start;gap:6px;min-width:0;width:100%;max-width:100%;overflow-x:scroll;overflow-y:hidden;padding:4px 2px 7px;border:1px solid rgba(157,129,205,.18);border-radius:12px;background:rgba(12,10,22,.36);scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;cursor:grab}
 .vcc-tabs::-webkit-scrollbar{display:none}
-.vcc-tabs button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:max-content;min-height:34px;padding:7px 12px;border:0;border-radius:8px;background:transparent;color:#9e95b2;font-size:8px;font-weight:900;letter-spacing:.035em;white-space:nowrap;scroll-snap-align:start;cursor:pointer}
+.vcc-tabs button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:max-content;min-height:34px;padding:7px 12px;border:0;border-radius:8px;background:transparent;color:#9e95b2;font-size:8px;font-weight:900;letter-spacing:.035em;white-space:nowrap;scroll-snap-align:start;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-x}
 .vcc-tabs button.active{flex:0 0 auto}
 .vcc-tabs button.active{background:linear-gradient(135deg,rgba(130,94,190,.42),rgba(82,60,126,.38));color:#f0e7ff;box-shadow:inset 0 0 0 1px rgba(181,150,237,.22)}
 .vcc-tabs i{display:inline-grid;place-items:center;min-width:15px;height:15px;margin-left:2px;padding:0 4px;border-radius:8px;background:rgba(202,175,255,.16);font-size:7px;font-style:normal}
@@ -107,7 +107,7 @@ body.vcc-clan-active #players-subpage > .section-title{display:none!important}
 @keyframes vcc-spin{to{transform:rotate(360deg)}}
 #vortex-clan-extras{display:grid;gap:8px;min-width:0}
 #vortex-clan-extras .vca-accordion{margin:0!important}
-@media(max-width:370px){
+@media(max-width:600px){\n #vortex-clan-center,.vcc-tab-content,#vortex-clan-extras{min-width:0;width:100%;max-width:100%}\n .vcc-tabs{padding-inline:6px;gap:5px}\n .vcc-tabs button{min-height:38px;padding:8px 11px;font-size:9px}\n}\n@media(max-width:370px){
  .vcc-clan-hero,.vcc-panel,.vcc-empty-card,.vcc-actions-panel{padding:10px}
  .vcc-member{gap:6px;padding:7px}
  .vcc-member-controls select{max-width:70px}
