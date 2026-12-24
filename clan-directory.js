@@ -34,7 +34,7 @@
     const raw = String(contact.telegram_handle || "").replace(/^@+/, "");
     const username = /^[A-Za-z0-9_]{5,32}$/.test(raw) ? raw : "";
     const link = username
-      ? '<a class="vcfd-contact-link" href="https://t.me/' + encodeURIComponent(username) + '" target="_blank" rel="noopener noreferrer">@' + esc(username) + '<span>НАПИСАТЬ</span></a>'
+      ? '<a class="vcfd-contact-link" href="https://t.me/' + encodeURIComponent(username) + '?text=' + encodeURIComponent('Здравствуйте! Я представитель клана VORTEX [' + (lastData?.mine?.tag || 'ВАШ ТЕГ') + ']. Хотим обсудить проведение кланового матча. Какой режим и время вам удобны?') + '" target="_blank" rel="noopener noreferrer">@' + esc(username) + '<span>НАПИСАТЬ В TELEGRAM ↗</span></a>'
       : '<span class="vcfd-no-contact">Telegram не указан</span>';
     return '<div class="vcfd-contact"><div class="vcfd-contact-person"><b>' + esc(contact.nickname) + '</b><small>' + role + '</small></div>' + link + '</div>';
   }
@@ -51,14 +51,14 @@
           ? '<span class="vcfd-need-clan">НЕТ МЕСТ</span>'
           : '<button class="vcfd-challenge" type="button" data-join-clan="' + clan.id + '">ОТПРАВИТЬ ЗАЯВКУ</button>')
         : mine?.can_manage
-          ? '<button class="vcfd-challenge" type="button" data-challenge="' + clan.id + '">ВЫЗВАТЬ НА КВ</button>'
+          ? '<button class="vcfd-challenge" type="button" data-prepare-challenge="' + clan.id + '">ПОДГОТОВИТЬ ВЫЗОВ</button>'
           : '<span class="vcfd-need-clan">Для вызова нужны права главы/офицера</span>';
     const winRate = clan.games ? Math.round(clan.wins * 100 / clan.games) : 0;
     return '<article class="vcfd-card">' +
       '<div class="vcfd-card-top"><div class="vcfd-clan-identity"><span class="vcfd-tag">' + esc(clan.tag) + '</span><div><h4>' + esc(clan.name) + '</h4><small>' + esc(clan.description || "Клан VORTEX") + '</small></div></div><span class="vcfd-record">' + winRate + '%<small>WINRATE</small></span></div>' +
       '<div class="vcfd-metrics"><span><b>' + clan.wins + '</b><small>ПОБЕДЫ</small></span><span><b>' + clan.losses + '</b><small>ПОРАЖЕНИЯ</small></span><span><b>' + clan.members + '/' + clan.max_members + '</b><small>СОСТАВ</small></span><span><b>' + clan.games + '</b><small>КВ МАТЧИ</small></span></div>' +
       '<div class="vcfd-contacts-head"><strong>КОНТАКТЫ КЛАНА</strong><small>ГЛАВА / ОФИЦЕРЫ</small></div><div class="vcfd-contacts">' + contacts + '</div>' +
-      '<div class="vcfd-card-actions">' + challenge + '</div></article>';
+      '<div class="vcfd-card-next"><b>КАК ПРОВЕСТИ КВ?</b><span>1. Напиши представителю · 2. Согласуй время · 3. Отправь официальный вызов в VORTEX.</span></div>' + '<div class="vcfd-card-actions">' + challenge + '</div></article>';
   }
   function render(data) {
     lastData = data;
@@ -71,7 +71,7 @@
       '<div class="vcfd-heading"><div><small>VORTEX CLAN NETWORK</small><h3>НАЙТИ СОПЕРНИКА</h3><p>Каталог кланов и прямые контакты представителей для КВ.</p></div><span class="vcfd-count">' + count + '<small>КЛАНОВ</small></span></div>' +
       contactSettings +
       '<div class="vcfd-tools"><label class="vcfd-search"><span>⌕</span><input id="vcfd-search" type="search" maxlength="32" placeholder="Название клана или тег" value="' + esc(currentQuery) + '"></label><select id="vcfd-sort" aria-label="Сортировка"><option value="matches"' + (currentSort==="matches"?" selected":"") + '>ПО МАТЧАМ</option><option value="wins"' + (currentSort==="wins"?" selected":"") + '>ПО ПОБЕДАМ</option><option value="members"' + (currentSort==="members"?" selected":"") + '>ПО СОСТАВУ</option></select><select id="vcfd-mode" aria-label="Режим кланового матча">' + modes.map(m => '<option value="' + m[0] + '">' + m[1] + '</option>').join("") + '</select></div>' +
-      '<div class="vcfd-subtitle"><strong>КЛАНЫ VORTEX</strong><span>СВЯЖИСЬ И ДОГОВОРИСЬ О МАТЧЕ</span></div>' +
+      '<div class="vcfd-flow"><span class="vcfd-flow-step"><i>1</i> НАПИШИ</span><span class="vcfd-flow-line"></span><span class="vcfd-flow-step"><i>2</i> ДОГОВОРИСЬ</span><span class="vcfd-flow-line"></span><span class="vcfd-flow-step"><i>3</i> ВЫЗОВ</span></div>' + '<div class="vcfd-subtitle"><strong>КЛАНЫ VORTEX</strong><span>ПРЕДСТАВИТЕЛИ И СТАТИСТИКА</span></div>' +
       (clans.length ? '<div class="vcfd-list">' + clans.map(c => clanCard(c,data.mine)).join("") + '</div>' : '<div class="vcfd-empty"><b>КЛАНЫ НЕ НАЙДЕНЫ</b><span>Попробуй изменить запрос или очистить поиск.</span></div>');
     const input = $("#vcfd-search", panel);
     input?.addEventListener("input", () => {
@@ -96,21 +96,12 @@
         finally { button.disabled = false; }
       });
     });
-    panel.querySelectorAll("[data-challenge]").forEach(button => {
-      button.addEventListener("click", async () => {
-        const clanId = Number(button.dataset.challenge);
+    panel.querySelectorAll("[data-prepare-challenge]").forEach(button => {
+      button.addEventListener("click", () => {
+        const clanId = Number(button.dataset.prepareChallenge);
         const mode = $("#vcfd-mode", panel)?.value || "4v4";
-        button.disabled = true;
-        try {
-          const result = await api("/api/v1/clan-wars", {
-            method:"POST",
-            body:JSON.stringify({opponent_clan_id:clanId,mode})
-          });
-          toast("Вызов отправлен · " + (result.match_code || "VX-CW"));
-          await load();
-          document.dispatchEvent(new CustomEvent("vortex:clan-war-created",{detail:result}));
-        } catch (error) { toast(error.message || "Не удалось отправить вызов."); }
-        finally { button.disabled = false; }
+        document.dispatchEvent(new CustomEvent("vortex:clan-prepare-challenge", {detail:{clanId,mode}}));
+        toast("Открываем подготовку вызова. Проверь соперника и условия перед отправкой.");
       });
     });
   }
