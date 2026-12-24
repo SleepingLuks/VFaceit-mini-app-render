@@ -176,6 +176,9 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden && !panel.hidden) load(true); });
     sync();
   }
+  document.addEventListener("vortex:clan-panel-open", event => {
+    if (event.detail?.id === "vortex-clan-wars") load(true);
+  });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
   else init();
 })();
