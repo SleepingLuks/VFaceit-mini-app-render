@@ -116,3 +116,23 @@ body.vcc-clan-active #players-subpage > .section-title{display:none!important}
  .vcc-actions-panel .vcc-secondary{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.vcc-loading span{animation:none}}
+
+/* Unified clan center — phone layout polish */
+#vortex-clan-center{width:100%;max-width:100%;grid-template-columns:minmax(0,1fr)}
+.vcc-head{align-items:center;padding:5px 2px}
+.vcc-head h2{font-size:23px;letter-spacing:.025em}
+.vcc-tabs{width:100%;max-width:100%;scroll-padding-inline:8px}
+.vcc-tab-content,#vortex-clan-extras{width:100%;max-width:100%;min-width:0}
+.vcc-clan-hero,.vcc-panel,.vcc-empty-card,.vcc-actions-panel{box-shadow:0 9px 24px rgba(0,0,0,.13)}
+.vcc-panel-head h4{font-size:10px}
+.vcc-primary,.vcc-secondary{min-height:40px}
+@media(max-width:420px){
+ #vortex-clan-center{gap:9px;padding-bottom:14px}
+ .vcc-head h2{font-size:21px}
+ .vcc-tabs{border-radius:11px;padding:5px 6px 7px}
+ .vcc-tabs button{min-height:40px;padding:9px 12px;font-size:8px}
+ .vcc-stats{gap:5px}
+ .vcc-stats>div{padding:8px 3px}
+ .vcc-stats b{font-size:15px}
+ .vcc-panel,.vcc-clan-hero,.vcc-empty-card{border-radius:13px}
+}
