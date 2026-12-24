@@ -56,6 +56,8 @@
   }
 
   function apply() {
+    // The unified Clan Center owns section navigation and panel placement.
+    if (document.body.classList.contains("vcc-clan-active")) return;
     const page = $("#players-subpage");
     const title = clean($("#players-page-title")?.textContent).toLocaleUpperCase("ru");
     const isClanPage = Boolean((title.includes("КЛАН") || title.includes("CLAN")) && page && !page.hidden);
