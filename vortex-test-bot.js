@@ -100,9 +100,11 @@
   }
 
   function showPanel() {
-    if (!panel || !selection) mount();
+    if (!panel) mount();
     if (!panel) return;
-    selection.hidden = true;
+    if (selection) selection.hidden = true;
+    const partyPanel = $("#vortex-party-panel", $("#view-lobby"));
+    if (partyPanel) partyPanel.hidden = true;
     panel.hidden = false;
     if (timer) clearInterval(timer);
     timer = null;
@@ -153,9 +155,17 @@
       IN_GAME:"Тестовый матч запущен. Можно проверить создание пароля комнаты.",
       CANCELLED:"Тест отменён.", TIMEOUT:"Время подтверждения истекло."
     };
-    const players = (state.players || []).map(p =>
-      '<div class="vxt-player"><span class="vxt-avatar">'+(p.is_bot?"B":"V")+'</span><span><b>'+escapeHtml(p.nickname)+'</b><small>'+(p.is_bot?"БОТ · КОМАНДА "+escapeHtml(p.team)+" · TEST":"ТВОЙ ПРОФИЛЬ · КОМАНДА "+escapeHtml(p.team))+'</small></span><span class="vxt-ready">'+escapeHtml(p.status || (p.accepted?"Готов":"Ожидание"))+'</span></div>'
-    ).join("");
+    const roster = state.players || [];
+    const teamMarkup = (team, label, subtitle, modifier) => {
+      const teamPlayers = roster.filter(p => {
+        const value = String(p.team || "").toUpperCase();
+        return team === "CT" ? value === "CT" || value === "A" : value === "T" || value === "B";
+      });
+      return '<section class="vxt-team '+modifier+'"><header class="vxt-team-head"><b>'+label+'</b><small>'+subtitle+'</small><span>'+teamPlayers.length+' / '+(state.config?.teamSize || teamPlayers.length)+'</span></header><div class="vxt-team-roster">'+teamPlayers.map(p =>
+        '<div class="vxt-player"><span class="vxt-avatar">'+(p.is_bot?"B":"V")+'</span><span class="vxt-player-copy"><b>'+escapeHtml(p.nickname)+'</b><small>'+(p.is_bot?"ТЕСТОВЫЙ ИГРОК":"ТВОЙ ПРОФИЛЬ")+'</small></span><span class="vxt-ready">'+escapeHtml(p.status || (p.accepted?"Готов":"Ожидание"))+'</span></div>'
+      ).join("")+'</div></section>';
+    };
+    const teams = '<div class="vxt-teams">'+teamMarkup("CT","КТ","КОНТРТЕРРОРИСТЫ","vxt-team-ct")+teamMarkup("T","Т","ТЕРРОРИСТЫ","vxt-team-t")+'</div>';
     const actions = [];
     if (state.can_accept) actions.push('<button class="vxt-action" data-vxt="accept">ГОТОВ</button>');
     if (state.status === "MAP_BAN" && state.can_ban) {
@@ -174,7 +184,7 @@
     panel.innerHTML =
       '<div class="vxt-head"><div><small>VORTEX / TEST ENVIRONMENT · '+escapeHtml(state.mode || "1v1")+'</small><strong>ТЕСТ С БОТОМ</strong></div><span class="vxt-status">'+escapeHtml(labels[state.status] || state.status)+'</span></div>'+
       '<p class="vxt-copy">'+escapeHtml(descriptions[state.status] || "Тестовый сценарий.")+'</p>'+
-      '<div class="vxt-roster">'+players+'</div>'+room+
+      teams+room+
       '<div class="vxt-actions">'+actions.join("")+'</div>'+
       '<div class="vxt-foot">Только тестовая симуляция: боты не являются аккаунтами и не попадают в обычную очередь, историю, отчёты, ELO, Battle Pass или награды.</div>';
   }
@@ -213,7 +223,9 @@
         if (timer) clearInterval(timer);
         timer = null;
         panel.hidden = true;
-        selection.hidden = false;
+        if (selection) selection.hidden = false;
+        const partyPanel = $("#vortex-party-panel", $("#view-lobby"));
+        if (partyPanel) partyPanel.hidden = false;
         roomValue = "";
       } else {
         await poll();
@@ -224,6 +236,7 @@
     } finally { busy = false; }
   }
 
+  window.vortexStartTestMatch = startTest;
   function boot() {
     mount();
     const view = $("#view-lobby");
