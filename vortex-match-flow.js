@@ -424,18 +424,18 @@ function renderMapVeto(state){
  if(state.status==="waiting"){
   setText(title,"СОСТАВЫ");setText(copy,"Ожидаем готовность команд.");setText(timer,"");maps.innerHTML="";return;
  }
- const finished=state.status==="finished";
- setText(title,finished?"КАРТА ВЫБРАНА":(state.is_my_turn?"ВАШ ХОД":(Number(state.current_team)===1?"ХОД КТ":"ХОД Т")));
- setText(copy,finished?("Выбрана карта: "+(state.selected_map||"—")):(state.is_my_turn?"Выбери карту для бана.":"Ожидаем выбор капитана."));
+ const finished=state.status==="finished",countdown=state.status==="countdown";
+ setText(title,countdown?"ОТСЧЁТ":(finished?"КАРТА ВЫБРАНА":(state.is_my_turn?"ВАШ ХОД":(Number(state.current_team)===1?"ХОД КТ":"ХОД Т"))));
+ setText(copy,countdown?"Состав собран. Бан карт начнётся через 10 секунд.":(finished?("Выбрана карта: "+(state.selected_map||"—")):(state.is_my_turn?"Выбери карту для бана.":"Ожидаем выбор капитана.")));
  setText(timer,finished?"ГОТОВО":(state.seconds_left==null?"—":String(state.seconds_left)+" с"));
  maps.innerHTML=(state.maps||[]).map((item,index)=>{
   const banned=Boolean(item.banned),selected=finished&&String(item.name)===String(state.selected_map),pending=Number(item.index)===Number(pendingBanIndex);
   const team=Number(item.banned_by_team)===1?"КТ":"Т";
-  const disabled=finished||!state.is_my_turn||banned||mapVetoActionBusy;
+  const disabled=countdown||finished||!state.is_my_turn||banned||mapVetoActionBusy;
   const cls=["vl-veto-map","vl-veto-map-photo","map-shot-"+(Number(item.index)%8),banned?"is-banned":"",selected?"is-selected":"",pending?"is-pending":"",(!disabled&&!banned)?"is-selectable":""].filter(Boolean).join(" ");
-  const label=pending?"БАН…":(banned?"ЗАБАНЕНА":(selected?"ВЫБРАНА":"ВЫБРАТЬ"));
-  const foot=banned?("ЗАБАНИЛА · "+team):(selected?"ФИНАЛЬНАЯ КАРТА":("КАРТА "+String(Number(item.index)+1).padStart(2,"0")));
-  return '<button type="button" class="'+cls+'" data-veto-map-index="'+Number(item.index)+'" aria-label="'+esc(item.name)+(banned?", забанена командой "+team:", карта для бана")+'" style="background-image:url(\'./assets/maps/map-'+String(Number(item.index)+1).padStart(2,"0")+'.webp\')" '+(disabled?"disabled":"")+'><span class="vl-veto-photo-shade"></span><span class="vl-veto-map-top"><small>VORTEX MAP / '+String(Number(item.index)+1).padStart(2,"0")+'</small><b>'+esc(item.name)+'</b></span><span class="vl-veto-map-status">'+label+'</span><span class="vl-veto-map-bottom">'+foot+'</span></button>';
+  const label=pending?"БАН…":(banned?"ЗАБАНЕНА":(selected?"ВЫБРАНА":(countdown?"СКОРО":"ВЫБРАТЬ")));
+  const foot=banned?("ЗАБАНИЛА · "+team):(selected?"ФИНАЛЬНАЯ КАРТА":(countdown?"ОЖИДАЕМ НАЧАЛА":"КАРТА "+String(Number(item.index)+1).padStart(2,"0")));
+  return '<button type="button" class="'+cls+'" data-veto-map-index="'+Number(item.index)+'" aria-label="'+esc(item.name)+(banned?", забанена командой "+team:", карта для бана")+'"'+(disabled?"disabled":"")+'><span class="vl-veto-photo-shade"></span><span class="vl-veto-map-top"><small>VORTEX MAP / '+String(Number(item.index)+1).padStart(2,"0")+'</small><b>'+esc(item.name)+'</b></span><span class="vl-veto-map-status">'+label+'</span><span class="vl-veto-map-bottom">'+foot+'</span></button>';
  }).join("");
 }
 async function refreshMapVetoStatus(matchId,force=false){
