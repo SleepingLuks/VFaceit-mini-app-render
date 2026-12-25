@@ -94,6 +94,19 @@ function liveStyle(){
  .vortex-party-empty-icon{background:${rgba(rgb(currentColor),.15)}!important}.vortex-party-search-btn{background:${currentColor}!important;color:#fff!important}
  body :is(input,textarea,select,.vc-input):focus{border-color:${currentColor}!important;box-shadow:0 0 0 2px ${rgba(rgb(currentColor),.15)}!important}
  body :is(hr,.divider,[class*="divider"]){border-color:${rgba(rgb(currentColor),.24)}!important}
+
+ /* Lobby browser module ships its own legacy gold CSS; bind every part to the active theme. */
+ #vortex-party-panel .vlb-kicker,#vortex-party-panel .vlb-seats i.on,#vortex-party-panel .vlb-index,#vortex-party-panel .vlb-tag{color:${currentColor}!important}
+ #vortex-party-panel .vlb-seats i.on{background:${currentColor}!important;box-shadow:0 0 7px ${rgba(rgb(currentColor),.42)}!important}
+ #vortex-party-panel .vlb-join,#vortex-party-panel .vlb-drawer-submit{border-color:${rgba(rgb(currentColor),.65)}!important;background:linear-gradient(135deg,${currentColor},${rgba(mix(rgb(currentColor),[19,14,30],.48),1)})!important;color:#fff!important}
+ #vortex-party-panel .vortex-lobby-browser{border-color:${rgba(rgb(currentColor),.30)}!important;background:linear-gradient(155deg,${rgba(mix([31,28,52],rgb(currentColor),.18),.98)},${rgba(mix([22,19,35],rgb(currentColor),.10),.99)})!important}
+ #vortex-party-panel .vlb-room{border-color:${rgba(rgb(currentColor),.22)}!important;background:linear-gradient(110deg,${rgba(mix([35,31,49],rgb(currentColor),.15),1)},${rgba(mix([23,21,35],rgb(currentColor),.08),1)})!important}
+ #vortex-party-panel .vlb-room:after{background:${currentColor}!important}
+ #vortex-party-panel .vlb-index{border-color:${rgba(rgb(currentColor),.34)}!important;background:${rgba(rgb(currentColor),.12)}!important}
+ #vortex-party-panel .vlb-tag{background:${rgba(rgb(currentColor),.14)}!important}
+ #vortex-party-panel .vlb-empty{border-color:${rgba(rgb(currentColor),.24)}!important;background:${rgba(rgb(currentColor),.035)}!important}
+ #vortex-party-panel .vlb-create{border-color:${rgba(rgb(currentColor),.38)}!important;background:linear-gradient(100deg,${rgba(rgb(currentColor),.15)},${rgba(rgb(currentColor),.055)})!important}
+ #vortex-party-panel .vlb-create>i,#vortex-party-panel .vlb-create .vlb-plus{color:${currentColor}!important}
  body [style*="#C9A34F"],body [style*="#c9a34f"],body [style*="201, 163, 79"],body [style*="201,163,79"]{border-color:${rgba(rgb(currentColor),.52)}!important;color:${currentColor}!important}
  button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline-color:${currentColor}!important}
 ::selection{background:${rgba(rgb(currentColor),.34)}!important}
