@@ -32,8 +32,19 @@
     .vxt-action{width:100%;min-height:42px;padding:10px;border:1px solid rgba(176,143,235,.3);border-radius:10px;background:linear-gradient(110deg,#7751b4,#65459b);color:white;font:900 10px Inter,system-ui,sans-serif;letter-spacing:.08em}
     .vxt-action.secondary{background:rgba(255,255,255,.045);color:#d7c9ed}
     .vxt-action:disabled{opacity:.48}
-    .vxt-maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-    .vxt-map{min-height:40px;border:1px solid rgba(177,145,235,.25);border-radius:9px;background:rgba(132,96,190,.12);color:#e5d8fa;font-size:10px;font-weight:850}
+    .vxt-maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .vxt-map-card{position:relative;isolation:isolate;overflow:hidden;display:flex;min-width:0;min-height:112px;align-items:flex-end;padding:9px;border:1px solid rgba(177,145,235,.28);border-radius:11px;background-color:#30263f;background-image:url('./assets/maps/veto-atlas.webp');background-repeat:no-repeat;background-size:400% 200%;color:#fff;text-align:left;box-shadow:0 7px 18px rgba(0,0,0,.2)}
+    .vxt-map-card:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,8,20,.12),rgba(10,8,20,.78))}
+    .vxt-map-card b{font-size:11px;font-weight:950;text-shadow:0 2px 8px #000}
+    .vxt-map-card small{position:absolute;top:7px;left:8px;color:#eee2ff;font-size:7px;font-weight:900;letter-spacing:.12em;text-shadow:0 2px 6px #000}
+    .vxt-map-card em{position:absolute;top:50%;left:6px;right:6px;transform:translateY(-50%);padding:7px 3px;background:rgba(67,18,44,.72);border-block:1px solid rgba(255,190,215,.4);color:#ffe1eb;font-size:12px;font-style:normal;font-weight:1000;letter-spacing:.1em;text-align:center}
+    .vxt-map-card.is-banned{filter:saturate(.62) brightness(.72);border-color:rgba(245,105,145,.68)}
+    .vxt-map-card:disabled{opacity:1}
+    .vxt-map-card:not(.is-banned):not(:disabled){border-color:rgba(196,165,255,.72);box-shadow:0 0 0 1px rgba(174,135,244,.18),0 7px 18px rgba(0,0,0,.2)}
+    .vxt-map-shot-0{background-position:0 0}.vxt-map-shot-1{background-position:33.333% 0}.vxt-map-shot-2{background-position:66.666% 0}.vxt-map-shot-3{background-position:100% 0}
+    .vxt-map-shot-4{background-position:0 100%}.vxt-map-shot-5{background-position:33.333% 100%}.vxt-map-shot-6{background-position:66.666% 100%}.vxt-map-shot-7{background-position:100% 100%}
+    .vxt-phase-clock{display:flex;align-items:center;justify-content:center;min-height:54px;margin:12px 0;padding:9px;border:1px solid rgba(177,145,235,.24);border-radius:12px;background:linear-gradient(135deg,rgba(111,76,167,.2),rgba(24,20,39,.85));color:#f2eaff;font:950 28px ui-monospace,monospace;letter-spacing:.04em}
+    .vxt-map-history{margin:9px 0;color:#b8a9cf;font-size:9px;line-height:1.6}
     .vxt-room{display:flex;gap:8px;margin-top:10px}
     .vxt-room input{min-width:0;flex:1;padding:10px;border:1px solid rgba(177,145,235,.28);border-radius:9px;background:rgba(0,0,0,.2);color:#fff;font-size:14px}
     .vxt-error{margin-top:10px;color:#ff9fa8;font-size:10px}
@@ -160,14 +171,15 @@
     }
     const labels = {
       SEARCHING:"ПОИСК", MATCH_FOUND:"МАТЧ НАЙДЕН", WAITING_PLAYERS:"ПОДТВЕРЖДЕНИЕ",
-      MAP_BAN:"ВЫБОР КАРТЫ", MAP_DECIDED:"КАРТА ВЫБРАНА", IN_GAME:"МАТЧ ИДЁТ",
+      COUNTDOWN:"ОТСЧЁТ", MAP_BAN:"БАН КАРТ", MAP_DECIDED:"КАРТА ВЫБРАНА", IN_GAME:"МАТЧ ИДЁТ",
       CANCELLED:"ОТМЕНЁН", TIMEOUT:"ВРЕМЯ ИСТЕКЛО"
     };
     const descriptions = {
       SEARCHING:"Сервер ищет тестового соперника.",
       MATCH_FOUND:"Соперник найден. Подготавливаем подтверждение.",
       WAITING_PLAYERS:"Нажми «ГОТОВ». VX BOT подтвердит участие автоматически примерно через 3 секунды.",
-      MAP_BAN:"Капитаны по очереди исключают карты. Бот выполнит свой ход автоматически.",
+      COUNTDOWN:"Состав собран. Через 10 секунд начнётся бан карт.",
+      MAP_BAN:"Капитаны по очереди исключают карты. Забаненные карты остаются на экране у всех игроков.",
       MAP_DECIDED:"Карта определена. Можно запустить тестовую игру.",
       IN_GAME:"Тестовый матч запущен. Можно проверить создание пароля комнаты.",
       CANCELLED:"Тест отменён.", TIMEOUT:"Время подтверждения истекло."
@@ -185,9 +197,21 @@
     const teams = '<div class="vxt-teams">'+teamMarkup("CT","КТ","КОНТРТЕРРОРИСТЫ","vxt-team-ct")+teamMarkup("T","Т","ТЕРРОРИСТЫ","vxt-team-t")+'</div>';
     const actions = [];
     if (state.can_accept) actions.push('<button class="vxt-action" data-vxt="accept">ГОТОВ</button>');
-    if (state.status === "MAP_BAN" && state.can_ban) {
-      const remaining = (state.maps || []).filter(m => !(state.banned_maps || []).includes(m));
-      actions.push('<div class="vxt-kicker">ВЫБЕРИ КАРТУ ДЛЯ ИСКЛЮЧЕНИЯ</div><div class="vxt-maps">'+remaining.map(m=>'<button class="vxt-map" data-vxt="ban" data-map="'+escapeHtml(m)+'">'+escapeHtml(m)+'</button>').join("")+'</div>');
+    const phaseClock = ["COUNTDOWN","MAP_BAN"].includes(state.status)
+      ? '<div class="vxt-phase-clock">'+Math.max(0,Number(state.seconds_left)||0)+' СЕК</div>' : "";
+    if (state.status === "MAP_BAN") {
+      const banned = state.banned_maps || [];
+      const history = state.ban_history || [];
+      const cards = (state.maps || []).map((m,index) => {
+        const isBanned = banned.includes(m);
+        const record = history.find(x => x.map_id === m);
+        const team = record?.team === "CT" ? "КТ" : record?.team === "T" ? "Т" : "";
+        const canChoose = Boolean(state.can_ban) && !isBanned;
+        const pos = ["0 0","33.333% 0","66.666% 0","100% 0","0 100%","33.333% 100%","66.666% 100%","100% 100%"][index % 8];
+        return '<button type="button" class="vxt-map-card vxt-map-shot-'+(index%8)+(isBanned?' is-banned':'')+'" '+(canChoose?'data-vxt="ban" data-map="'+escapeHtml(m)+'"':'disabled')+' style="background-position:'+pos+'"><small>VORTEX MAP / '+String(index+1).padStart(2,"0")+'</small><b>'+escapeHtml(m)+'</b>'+(isBanned?'<em>ЗАБАНЕНА'+(team?' · '+team:'')+'</em>':'')+'</button>';
+      }).join("");
+      actions.push('<div class="vxt-kicker">КАРТЫ МАТЧА · ЗАБАНЕННЫЕ ОСТАЮТСЯ В СПИСКЕ</div><div class="vxt-maps">'+cards+'</div>');
+      if(history.length) actions.push('<div class="vxt-map-history">'+history.map((x,i)=>(i+1)+'. '+escapeHtml(x.map_id)+' · '+escapeHtml(x.team==="CT"?"КТ":x.team==="T"?"Т":"АВТОБАН")).join(" / ")+'</div>');
     }
     if (state.status === "MAP_DECIDED") actions.push('<button class="vxt-action" data-vxt="start">ЗАПУСТИТЬ ТЕСТОВУЮ ИГРУ</button>');
     let room = "";
@@ -201,7 +225,7 @@
     panel.innerHTML =
       '<div class="vxt-head"><div><small>VORTEX / TEST ENVIRONMENT · '+escapeHtml(state.mode || "1v1")+'</small><strong>ТЕСТ С БОТОМ</strong></div><span class="vxt-status">'+escapeHtml(labels[state.status] || state.status)+'</span></div>'+
       '<p class="vxt-copy">'+escapeHtml(descriptions[state.status] || "Тестовый сценарий.")+'</p>'+
-      teams+room+
+      teams+phaseClock+room+
       '<div class="vxt-actions">'+actions.join("")+'</div>'+
       '<div class="vxt-foot">Только тестовая симуляция: боты не являются аккаунтами и не попадают в обычную очередь, историю, отчёты, ELO, Battle Pass или награды.</div>';
   }
