@@ -114,18 +114,18 @@ function renderLobbyBrowser(openLobbies){
   const filled=Array.from({length:Math.min(max,10)},(_,n)=>'<i class="'+(n<members?'on':'')+'"></i>').join("");
   const queue=item.kind==="search",owner=esc(item.leader_name||"Игрок VORTEX");
   const join=queue?'<button class="vlb-join" type="button" data-search-join="'+esc(item.chat_room_id)+'" data-search-mode="'+esc(item.mode)+'" data-search-slot="'+Number(item.lobby_slot||0)+'">ВОЙТИ ↗</button>':'<button class="vlb-join" type="button" data-party-join="'+Number(item.party_id)+'" '+(full?'disabled':'')+'>'+(full?'ЗАПОЛНЕНО':'ВОЙТИ ↗')+'</button>';
-  return '<article class="vlb-room"><div class="vlb-index">'+String(i+1).padStart(2,"0")+'</div><div class="vlb-info"><div class="vlb-name">'+esc((MODES[item.mode]?.title||"РЕЖИМ")+" "+(MODES[item.mode]?.format||"")).toUpperCase()+' <span class="vlb-tag">'+(queue?'QUEUE':'PUBLIC')+'</span></div><div class="vlb-owner">СОЗДАТЕЛЬ / '+owner+'</div><div class="vlb-meta"><span class="vlb-seats">'+filled+'</span><span>'+(full?'НЕТ МЕСТ':(max-members)+' СВОБОДНО')+'</span></div></div><div class="vlb-right"><div class="vlb-count">'+members+'<small>/'+max+'</small></div>'+join+'</div></article>';
+  return '<article class="vlb-room"><div class="vlb-info"><div class="vlb-name">'+esc((MODES[item.mode]?.title||"РЕЖИМ")+" "+(MODES[item.mode]?.format||"")).toUpperCase()+' <span class="vlb-tag">'+(queue?'QUEUE':'PUBLIC')+'</span></div><div class="vlb-owner">СОЗДАТЕЛЬ / '+owner+'</div><div class="vlb-meta"><span class="vlb-seats">'+filled+'</span><span>'+(full?'НЕТ МЕСТ':(max-members)+' СВОБОДНО')+'</span></div></div><div class="vlb-right"><div class="vlb-count">'+members+'<small>/'+max+'</small></div>'+join+'</div></article>';
  }).join("");
- return '<section class="vortex-lobby-browser"><div class="vlb-toolbar"><div class="vlb-filters">'+filters.map(([key,label])=>'<button type="button" class="vlb-filter '+(lobbyFilter===key?'active':'')+'" data-lobby-filter="'+key+'" aria-pressed="'+(lobbyFilter===key)+'">'+label+'</button>').join("")+'</div><button type="button" class="vlb-refresh" data-lobby-refresh aria-label="Обновить список">↻</button></div><div class="vlb-list">'+(cards||'<div class="vlb-empty">В этом фильтре пока нет открытых комнат.<br>Обнови список или создай собственную.</div>')+'</div><button type="button" class="vlb-create" data-lobby-create><span><b>ОТКРЫТЬ СВОЮ КОМНАТУ</b><small>Настрой режим, доступ и пригласи игроков</small></span><strong>＋</strong></button><div style="margin-top:9px;color:#777086;font-size:8px;letter-spacing:.08em">КОМНАТ В СПИСКЕ: '+all.length+' · ОБНОВЛЕНИЕ АВТОМАТИЧЕСКОЕ</div></section>';
+ return '<section class="vortex-lobby-browser"><div class="vlb-toolbar"><div class="vlb-filters">'+filters.map(([key,label])=>'<button type="button" class="vlb-filter '+(lobbyFilter===key?'active':'')+'" data-lobby-filter="'+key+'" aria-pressed="'+(lobbyFilter===key)+'">'+label+'</button>').join("")+'</div></div><div class="vlb-list">'+(cards||'<div class="vlb-empty">В этом фильтре пока нет открытых комнат.<br>Обнови список или создай собственную.</div>')+'</div><button type="button" class="vlb-create" data-lobby-create><span><b>ОТКРЫТЬ СВОЮ КОМНАТУ</b><small>Настрой режим, доступ и пригласи игроков</small></span><strong>＋</strong></button><div style="margin-top:9px;color:#777086;font-size:8px;letter-spacing:.08em">КОМНАТ В СПИСКЕ: '+all.length+' · ОБНОВЛЕНИЕ АВТОМАТИЧЕСКОЕ</div></section>';
 }
 function renderLobbyCreateDrawer(){
  const modes=["4v4","5v5","melee2v2"];
  const descriptions={"4v4":"8 ИГРОКОВ · ТАКТИКА","5v5":"10 ИГРОКОВ · ТАКТИКА","melee2v2":"4 ИГРОКА · БЛИЖНИЙ БОЙ"};
  const icons={"4v4":"✦","5v5":"⬡","melee2v2":"⚔"};
  return '<div class="vlb-create-drawer" id="vortex-lobby-create-drawer" '+(createDrawerOpen?'':'hidden')+'>'+
- '<div class="vlb-create-heading"><div><span class="vlb-step">ШАГ 01 / НАСТРОЙКА</span><div class="vlb-drawer-title">СОЗДАТЬ ЛОББИ</div><small>Выбери формат и настрой доступ к комнате</small></div><span class="vlb-heading-mark">V.</span></div>'+
- '<div class="vlb-section-label"><span>01</span> ВЫБЕРИ РЕЖИМ</div><div class="vlb-drawer-modes">'+modes.map(mode=>{const m=MODES[mode];return '<button type="button" class="vlb-drawer-mode '+(partyCreateMode===mode?'selected':'')+'" data-party-mode="'+mode+'" aria-pressed="'+(partyCreateMode===mode)+'"><span class="vlb-mode-icon">'+icons[mode]+'</span><span class="vlb-mode-copy"><b>'+esc(m.title.toUpperCase())+' '+esc(m.format)+'</b><small>'+descriptions[mode]+'</small></span><i class="vlb-mode-check">'+(partyCreateMode===mode?'✓':'＋')+'</i></button>';}).join("")+'</div>'+
- '<div class="vlb-section-label"><span>02</span> ДОСТУП И УЧАСТНИКИ</div><div class="vlb-drawer-settings"><label for="vortex-party-visibility">ТИП КОМНАТЫ</label><select id="vortex-party-visibility"><option value="public">Открытая · любой может войти</option><option value="invite">Приватная · только по приглашению</option></select>'+
+ '<div class="vlb-create-heading"><div><div class="vlb-drawer-title">СОЗДАТЬ ЛОББИ</div><small>Выбери формат и настрой доступ к комнате</small></div></div>'+
+ '<div class="vlb-section-label">ВЫБЕРИ РЕЖИМ</div><div class="vlb-drawer-modes">'+modes.map(mode=>{const m=MODES[mode];return '<button type="button" class="vlb-drawer-mode '+(partyCreateMode===mode?'selected':'')+'" data-party-mode="'+mode+'" aria-pressed="'+(partyCreateMode===mode)+'"><span class="vlb-mode-icon">'+icons[mode]+'</span><span class="vlb-mode-copy"><b>'+esc(m.title.toUpperCase())+' '+esc(m.format)+'</b><small>'+descriptions[mode]+'</small></span><i class="vlb-mode-check">'+(partyCreateMode===mode?'✓':'＋')+'</i></button>';}).join("")+'</div>'+
+ '<div class="vlb-section-label">ДОСТУП И УЧАСТНИКИ</div><div class="vlb-drawer-settings"><label for="vortex-party-visibility">ТИП КОМНАТЫ</label><select id="vortex-party-visibility"><option value="public">Открытая · любой может войти</option><option value="invite">Приватная · только по приглашению</option></select>'+
  '<label class="vlb-drawer-bots"><span class="vlb-bot-icon">⌘</span><span class="vlb-bot-copy"><b>ТЕСТОВЫЕ БОТЫ</b><small>Заполнить свободные места для проверки функций</small></span><input id="vortex-party-test-bots" type="checkbox" '+(testBotsEnabled?'checked':'')+'><span class="vlb-toggle"></span></label></div>'+
  '<button type="button" id="vortex-party-create-inline" class="vlb-drawer-submit"><span>СОЗДАТЬ КОМНАТУ</span><b>↗</b></button></div>';
 }
@@ -163,7 +163,6 @@ function render(){
  let toastNode=$("#vortex-lobby-toast",host);
  if(!toastNode){toastNode=document.createElement("div");toastNode.id="vortex-lobby-toast";toastNode.className="vortex-mode-toast";toastNode.setAttribute("role","status");toastNode.setAttribute("aria-live","polite");host.appendChild(toastNode);}
  panel.addEventListener("click",partyAction);
- panel.addEventListener("change",event=>{if(event.target?.id==="vortex-party-test-bots"){testBotsEnabled=Boolean(event.target.checked);window.vortexTestBotsEnabled=testBotsEnabled;renderParty();}});
  selection.addEventListener("click",event=>{
   const card=event.target.closest("[data-vortex-mode]");if(card)selected=card.dataset.vortexMode;
   const active=selection.querySelector(".vmc-mode-card.active");if(active)selected=active.dataset.vortexMode;
@@ -215,13 +214,10 @@ function renderParty(){
  const isLeader=Boolean(party.members?.some(m=>m.leader&&Number(m.user_id)===Number(party.leader_id)));
  const cap=Number(party.max_size)||5;
  const members=Array.isArray(party.members)?party.members:[];
- // Test-only lobby fillers are displayed only when explicitly enabled.
- const botNames=["VX BOT 01","VX BOT 02","VX BOT 03","VX BOT 04","VX BOT 05"];
  const renderMembers=members.slice();
- if(testBotsEnabled){for(let i=0;i<Math.max(0,cap-renderMembers.length);i++)renderMembers.push({user_id:"bot-"+i,nickname:botNames[i%botNames.length],elo:1000,leader:false,is_bot:true});}
  panel.innerHTML='<div class="vortex-party-head"><div><small>МОЁ ЛОББИ</small><b>ЛОББИ #'+String(party.id).padStart(4,"0")+'</b><em>'+esc(modeLabel(party.mode))+' · '+members.length+'/'+cap+'</em></div><span class="vortex-party-live"><i></i> ОЖИДАНИЕ</span></div>'+
  '<div class="vortex-party-slots">'+Array.from({length:cap},(_,i)=>{const m=renderMembers[i];return m?'<div class="vortex-party-member '+(m.is_bot?'vortex-party-test-bot':'')+'"><span class="vortex-party-avatar">'+esc((m.nickname||"V").trim().slice(0,1).toUpperCase())+'</span><span><b>'+esc(m.nickname)+'</b><small>'+Number(m.elo||0)+' ELO'+(m.leader?' · ЛИДЕР':m.is_bot?' · BOT':'')+'</small></span><i>'+ (m.leader?"★":m.is_bot?"BOT":"•") +'</i></div>':'<div class="vortex-party-slot"><span>＋</span><small>СВОБОДНЫЙ СЛОТ</small></div>';}).join("")+'</div>'+
- '<div class="vortex-party-controls">'+(isLeader?'<label style="display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:1px solid rgba(174,143,232,.22);border-radius:9px;color:#c9b8e8;font-size:10px;font-weight:800"><input id="vortex-party-test-bots" type="checkbox" style="accent-color:#9870d6" '+(testBotsEnabled?'checked':'')+'> ТЕСТОВЫЕ БОТЫ · TEST</label><button type="button" class="vortex-party-invite-btn" id="vortex-party-invite-open">＋ ПРИГЛАСИТЬ ДРУЗЕЙ</button>':'<div class="vortex-party-wait">ОЖИДАНИЕ ЛИДЕРА</div>')+'<button type="button" class="vortex-party-leave" id="vortex-party-leave">ПОКИНУТЬ</button></div>'+
+ '<div class="vortex-party-controls">'+(isLeader?'<button type="button" class="vortex-party-invite-btn" id="vortex-party-invite-open">＋ ПРИГЛАСИТЬ ДРУЗЕЙ</button>':'<div class="vortex-party-wait">ОЖИДАНИЕ ЛИДЕРА</div>')+'<button type="button" class="vortex-party-leave" id="vortex-party-leave">ПОКИНУТЬ</button></div>'+
  (outgoing.length?'<div class="vortex-party-outgoing">ОТПРАВЛЕНЫ ПРИГЛАШЕНИЯ: '+outgoing.map(x=>esc(x.nickname)).join(" · ")+'</div>':'')+
  (incoming.length?'<div class="vortex-party-invites"><b>ВХОДЯЩИЕ ПРИГЛАШЕНИЯ</b>'+incoming.map(i=>'<div class="vortex-party-invite"><span><strong>'+esc(i.nickname)+'</strong><small>'+esc(i.mode_name||"Лобби")+'</small></span><button type="button" data-party-accept="'+Number(i.id)+'">ПРИНЯТЬ</button></div>').join("")+'</div>':'')+
  '<div class="vortex-party-invite-picker" id="vortex-party-invite-picker" hidden><div class="vortex-party-picker-head"><b>ДРУЗЬЯ</b><button type="button" id="vortex-party-invite-close">×</button></div><div class="vortex-party-friend-list">'+(friends.length?friends.map(f=>'<div class="vortex-party-friend"><span><b>'+esc(f.nickname)+'</b><small>'+Number(f.elo||0)+' ELO · '+(f.online?"В СЕТИ":"НЕ В СЕТИ")+'</small></span><button type="button" data-party-invite="'+Number(f.user_id)+'" '+(members.some(m=>Number(m.user_id)===Number(f.user_id))?"disabled":"")+'>ПРИГЛАСИТЬ</button></div>').join(""):'<small>Добавь друзей в разделе «Сообщество».</small>')+'</div></div>';
@@ -234,6 +230,12 @@ async function createParty(){
  busy=true;if(button){button.disabled=true;button.textContent="СОЗДАЁМ…";}
  try{
   if(partyState?.party){toast("Ты уже состоишь в лобби.");return;}
+  if(testBotsEnabled){
+   if(typeof window.vortexStartTestMatch!=="function")throw new Error("Тестовый модуль ещё загружается. Обнови страницу.");
+   createDrawerOpen=false;
+   await window.vortexStartTestMatch(mode);
+   return;
+  }
   const visibility=$("#vortex-party-visibility",host)?.value||"public";
   const created=await api("/api/v1/social/party",{method:"POST",body:JSON.stringify({max_size:meta.party,visibility})});
   diag("PARTY CREATED RESPONSE",{ok:created.ok,id:created.id,max_size:meta.party,mode});
@@ -254,7 +256,6 @@ async function leaveParty(){
 }
 async function partyAction(event){
  const filter=event.target.closest("[data-lobby-filter]");if(filter){lobbyFilter=filter.dataset.lobbyFilter||"all";renderParty();return;}
- const refreshButton=event.target.closest("[data-lobby-refresh]");if(refreshButton){refreshButton.disabled=true;try{await refresh(true);toast("Список комнат обновлён.");}catch(_){}return;}
  const createLobby=event.target.closest("[data-lobby-create]");if(createLobby){const panelRoot=$("#vortex-party-panel",host);const drawer=$("#vortex-lobby-create-drawer",panelRoot);if(drawer){createDrawerOpen=!createDrawerOpen;drawer.hidden=!createDrawerOpen;if(createDrawerOpen)drawer.scrollIntoView({behavior:"smooth",block:"nearest"});}return;}
  const searchJoin=event.target.closest("[data-search-join]");
  if(searchJoin){
