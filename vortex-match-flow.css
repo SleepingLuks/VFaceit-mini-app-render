@@ -627,7 +627,7 @@
 
 
 /* VORTEX VETO — full-resolution individual map images */
-#view-lobby .vl-veto-map-photo{background-image:none;background-repeat:no-repeat;background-position:center!important;background-size:cover!important}
+#view-lobby .vl-veto-map-photo{background-repeat:no-repeat;background-size:400% 200%}
 #view-lobby .vl-veto-map-photo.is-banned{filter:saturate(.78) brightness(.72)}
 #view-lobby .vl-veto-map-photo.is-banned .vl-veto-photo-shade{background:linear-gradient(135deg,rgba(103,35,83,.48),rgba(65,21,43,.42)),linear-gradient(180deg,rgba(8,6,16,.30),rgba(20,8,22,.72))}
 #view-lobby .vl-veto-map-photo.is-banned .vl-veto-map-status{opacity:1;padding:8px 4px;border-top:1px solid rgba(255,205,224,.38);border-bottom:1px solid rgba(255,205,224,.38);background:rgba(65,18,43,.54);color:#ffe1eb;letter-spacing:.12em}
