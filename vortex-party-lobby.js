@@ -163,6 +163,7 @@ function render(){
  let toastNode=$("#vortex-lobby-toast",host);
  if(!toastNode){toastNode=document.createElement("div");toastNode.id="vortex-lobby-toast";toastNode.className="vortex-mode-toast";toastNode.setAttribute("role","status");toastNode.setAttribute("aria-live","polite");host.appendChild(toastNode);}
  panel.addEventListener("click",partyAction);
+ panel.addEventListener("change",event=>{if(event.target?.id==="vortex-party-test-bots"){testBotsEnabled=Boolean(event.target.checked);window.vortexTestBotsEnabled=testBotsEnabled;}});
  selection.addEventListener("click",event=>{
   const card=event.target.closest("[data-vortex-mode]");if(card)selected=card.dataset.vortexMode;
   const active=selection.querySelector(".vmc-mode-card.active");if(active)selected=active.dataset.vortexMode;
