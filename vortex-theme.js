@@ -76,14 +76,34 @@ function liveStyle(){
  body :is(input,textarea,select):focus{border-color:${currentColor}!important;box-shadow:0 0 0 2px ${rgba(rgb(currentColor),.18)}!important}
  body :is(hr, .divider, [class*="divider"]){border-color:${rgba(rgb(currentColor),.2)}!important}
  button:focus-visible,input:focus-visible,select:focus-visible{outline-color:${currentColor}!important}
- ::selection{background:${rgba(rgb(currentColor),.34)}!important}
+ 
+ /* VORTEX GLOBAL COLOR CONTRACT — all feature modules read the same live tokens. */
+ :root{--vx-accent:${currentColor}!important;--vx-accent-light:${"#"+mix(rgb(currentColor),[255,255,255],.34).map(v=>v.toString(16).padStart(2,"0")).join("")}!important;--vx-stroke:${rgba(rgb(currentColor),.24)}!important;--vx-stroke-strong:${rgba(rgb(currentColor),.52)}!important;--vx-glass:${rgba(mix([31,28,52],rgb(currentColor),.13),.90)}!important;--vx-glass-raised:${rgba(mix([39,34,64],rgb(currentColor),.16),.94)}!important;--vx-glass-deep:${rgba(mix([21,19,38],rgb(currentColor),.08),.96)}!important;--vn-orange:${currentColor}!important;--vn-line:${rgba(rgb(currentColor),.24)}!important}
+ body:before{background:radial-gradient(ellipse at 16% 28%,${rgba(rgb(currentColor),.15)},transparent 76%),radial-gradient(ellipse at 82% 22%,${rgba(rgb(currentColor),.15)},transparent 74%),radial-gradient(ellipse at 72% 82%,${rgba(rgb(currentColor),.15)},transparent 76%)!important}
+ body :is(.card,.panel,.modal,.sheet,.drawer,.popover,.dropdown,.settings-card,.community-section-card,.clan-card,.match-card,.tournament-card,.shop-card,.news-card,.support-card,.rule-card,.friend-card,.player-card,.leaderboard-card,.manage-card,.vortex-store-panel,.vortex-party-panel,.vortex-hub-hero,[class*="surface"]){border-color:${rgba(rgb(currentColor),.24)}!important;background-color:${rgba(mix([31,28,52],rgb(currentColor),.13),.90)}!important}
+ body :is(.eyebrow,.tag,.section-title span,.section-title h2,.vortex-hub-overline,.vortex-hub-brand>span,.vortex-party-member>i,.vortex-theme-head strong,.vortex-theme-custom b,.vortex-coins>span,.brand-text span,.vn-icon,.vn-brand span,.community-section-icon,.vortex-rating-mode-icon,.profile-rating-elo,.elo-gradient-text,.stat b,.stat svg,.lvl){color:${currentColor}!important}
+ body :is(.vortex-hub-overline,.vortex-party-head small,.vortex-party-member>i,.vortex-theme-value,.vn-icon,.vn-brand span){text-shadow:0 0 12px ${rgba(rgb(currentColor),.15)}!important}
+ body :is(button,.btn,[role="button"],a.button,.tab,.tab-button,[role="tab"],.vn-item,.vn-menu-item).active,body :is(button,.btn,[role="button"],a.button,.tab,.tab-button,[role="tab"],.vn-item,.vn-menu-item)[aria-selected="true"],body :is(button,.btn,[role="button"],a.button,.tab,.tab-button,[role="tab"],.vn-item,.vn-menu-item)[aria-pressed="true"],body :is(.selected,.is-active,.is-selected,[aria-current="page"]):is(button,a,[role="button"],[role="tab"],.tab,.navitem,.vn-item){border-color:${rgba(rgb(currentColor),.52)}!important;background-color:${rgba(rgb(currentColor),.20)}!important;color:#fff!important}
+ body :is(button.primary,button.cta,.btn-primary,.primary-btn,button[class*="primary"],[role="button"].primary,.match-search-start,.match-accept-btn,.lobby-invite-send,.vortex-hub-primary,.vortex-party-search-btn,.vortex-create-lobby,.vortex-lobby-create,.vc-modal-submit){background:linear-gradient(135deg,${currentColor},${rgba(mix(rgb(currentColor),[19,14,30],.48),1)})!important;border-color:${rgba(rgb(currentColor),.52)}!important;color:#fff!important;box-shadow:0 7px 20px ${rgba(rgb(currentColor),.15)},inset 0 1px rgba(255,255,255,.09)!important}
+ #vortex-primary-nav,#vortex-more-sheet{border-color:${rgba(rgb(currentColor),.24)}!important}
+ #vortex-primary-nav .vn-item.vn-lobby{background:linear-gradient(135deg,${currentColor},${rgba(mix(rgb(currentColor),[22,17,35],.5),1)})!important;border-color:${rgba(rgb(currentColor),.52)}!important}
+ #vortex-primary-nav .vn-item.vn-active:not(.vn-lobby),#vortex-more-sheet .vn-menu-item.vn-active{background:${rgba(rgb(currentColor),.15)}!important;border-color:${rgba(rgb(currentColor),.24)}!important}
+ #vortex-primary-nav .vn-item .vn-icon,#vortex-more-sheet .vn-menu-item .vn-icon{color:${currentColor}!important}
+ .vortex-hub-mode.selected,.vortex-rating-mode.is-active,.players-mode.active,#leaderboard-modes .players-mode.active,.season-stat-tabs button.active,.vortex-theme-swatch.active{border-color:${rgba(rgb(currentColor),.52)}!important;background:linear-gradient(145deg,${rgba(rgb(currentColor),.20)},${rgba(mix([31,28,52],rgb(currentColor),.13),.90)})!important}
+ .vortex-hub-mode>span,.vortex-party-empty-icon,.vortex-party-member>i{color:${currentColor}!important}
+ .vortex-party-empty-icon{background:${rgba(rgb(currentColor),.15)}!important}.vortex-party-search-btn{background:${currentColor}!important;color:#fff!important}
+ body :is(input,textarea,select,.vc-input):focus{border-color:${currentColor}!important;box-shadow:0 0 0 2px ${rgba(rgb(currentColor),.15)}!important}
+ body :is(hr,.divider,[class*="divider"]){border-color:${rgba(rgb(currentColor),.24)}!important}
+ body [style*="#C9A34F"],body [style*="#c9a34f"],body [style*="201, 163, 79"],body [style*="201,163,79"]{border-color:${rgba(rgb(currentColor),.52)}!important;color:${currentColor}!important}
+ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline-color:${currentColor}!important}
+::selection{background:${rgba(rgb(currentColor),.34)}!important}
  `;
 }
 function apply(color,save){
  if(!valid(color))color=DEFAULT;
  currentColor=color.toUpperCase();
  const a=rgb(currentColor),dark=mix([18,16,31],a,.10),panel=mix([30,27,48],a,.10),line=mix([125,105,195],a,.34),root=document.documentElement;
- root.style.setProperty("--vortex-accent",currentColor);root.style.setProperty("--vortex-accent-rgb",a.join(","));
+ root.style.setProperty("--vortex-accent",currentColor);root.style.setProperty("--vortex-accent-rgb",a.join(","));root.style.setProperty("--vx-accent",currentColor);root.style.setProperty("--vx-accent-light","#"+mix(a,[255,255,255],.34).map(v=>v.toString(16).padStart(2,"0")).join(""));root.style.setProperty("--vx-stroke",rgba(a,.24));root.style.setProperty("--vx-stroke-strong",rgba(a,.52));root.style.setProperty("--vn-orange",currentColor);root.style.setProperty("--vn-line",rgba(a,.22));root.style.setProperty("--vx-glass",rgba(mix([31,28,52],a,.13),.90));root.style.setProperty("--vx-glass-raised",rgba(mix([39,34,64],a,.16),.94));root.style.setProperty("--vx-glass-deep",rgba(mix([21,19,38],a,.08),.96));
  root.style.setProperty("--violet",currentColor);root.style.setProperty("--lc",currentColor);root.style.setProperty("--lcr",a.join(","));
  root.style.setProperty("--bg","rgb("+dark.join(",")+")");root.style.setProperty("--panel",rgba(panel,.78));root.style.setProperty("--line",rgba(line,.34));
  root.style.setProperty("--vortex-accent-soft",rgba(a,.16));root.style.setProperty("--vortex-accent-border",rgba(a,.42));root.style.setProperty("--vortex-accent-glow",rgba(a,.24));
