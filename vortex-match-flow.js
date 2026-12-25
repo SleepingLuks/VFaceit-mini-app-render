@@ -417,6 +417,7 @@ async function refreshReportStatus(matchId,force=false){
  }catch(e){setText(title,"ОТЧЁТ МАТЧА");setText(copy,"Статус отчёта пока недоступен. Повтори проверку позже.");button.disabled=true;}
  finally{reportStatusBusy=false;}
 }
+const MAP_IMAGE_BY_NAME={"Mirage":8,"Train":5,"Inferno":3,"Skyline":1,"Dust 2":2,"Nauts":6,"Tecaza":7,"Dust":4};
 function renderMapVeto(state){
  const card=$("#vl-veto-card",root),title=$("#vl-veto-status",root),copy=$("#vl-veto-copy",root),timer=$("#vl-veto-timer",root),maps=$("#vl-veto-maps",root),history=$("#vl-veto-history",root);
  if(!card||!state||!isBombMode()||state.status==="cancelled"){if(card)card.hidden=true;return;}
@@ -437,7 +438,8 @@ function renderMapVeto(state){
   const cls=["vl-veto-map","vl-veto-map-photo","map-shot-"+(Number(item.index)%8),banned?"is-banned":"",selected?"is-selected":"",pending?"is-pending":"",(!disabled&&!banned)?"is-selectable":""].filter(Boolean).join(" ");
   const label=pending?"БАН…":(banned?"ЗАБАНЕНА":(selected?"ВЫБРАНА":(countdown?"СКОРО":"ВЫБРАТЬ")));
   const foot=banned?("ЗАБАНИЛА · "+team):(selected?"ФИНАЛЬНАЯ КАРТА":(countdown?"ОЖИДАЕМ НАЧАЛА":"КАРТА "+String(Number(item.index)+1).padStart(2,"0")));
-  return '<button type="button" class="'+cls+'" data-veto-map-index="'+Number(item.index)+'" aria-label="'+esc(item.name)+(banned?", забанена командой "+team:", карта для бана")+'"'+(disabled?"disabled":"")+'><span class="vl-veto-photo-shade"></span><span class="vl-veto-map-top"><small>VORTEX MAP / '+String(Number(item.index)+1).padStart(2,"0")+'</small><b>'+esc(item.name)+'</b></span><span class="vl-veto-map-status">'+label+'</span><span class="vl-veto-map-bottom">'+foot+'</span></button>';
+  const asset=MAP_IMAGE_BY_NAME[item.name]||4;
+  return '<button type="button" class="'+cls+'" data-veto-map-index="'+Number(item.index)+'" aria-label="'+esc(item.name)+(banned?", забанена командой "+team:", карта для бана")+'"'+(disabled?"disabled":"")+'><img class="vl-veto-map-image" src="./assets/maps/veto-'+asset+'.jpg" alt="" loading="lazy" decoding="async"><span class="vl-veto-photo-shade"></span><span class="vl-veto-map-top"><small>VORTEX MAP / '+String(Number(item.index)+1).padStart(2,"0")+'</small><b>'+esc(item.name)+'</b></span><span class="vl-veto-map-status">'+label+'</span><span class="vl-veto-map-bottom">'+foot+'</span></button>';
  }).join("");
 }
 async function refreshMapVetoStatus(matchId,force=false){
