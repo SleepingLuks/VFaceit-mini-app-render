@@ -7,7 +7,7 @@ const MODES={
  "melee2v2":{title:"2 × 2",name:"MELEE",total:4,team:2,slot:0}
 };
 const $=(s,r=document)=>r.querySelector(s);
-let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false,pollBusy=false,mapVetoMatchId=null,mapVetoLastAt=0,mapVetoBusy=false,mapVetoActionBusy=false,mapVetoState=null,pendingBanIndex=null,roomSyncAt=0,roomSyncBusy=false,reportSubmittedMatchId=null;
+let root,selection,pickerScreen,toast,currentMode=null,pollTimer=null,queueCountTimer=null,busy=false,queueJoined=false,attemptSent=false,currentOffer=null,reportStatusMatchId=null,reportStatusLastAt=0,reportStatusBusy=false,pollBusy=false,mapVetoMatchId=null,mapVetoLastAt=0,mapVetoBusy=false,mapVetoActionBusy=false,mapVetoState=null,pendingBanIndex=null,roomSyncAt=0,roomSyncBusy=false,reportSubmittedMatchId=null,roomSyncPending=false;
 function isBombMode(){return currentMode==="4v4"||currentMode==="5v5";}
 function base(){return String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");}
 function headers(json){const h={"X-Telegram-Init-Data":window.Telegram?.WebApp?.initData||""};if(json)h["Content-Type"]="application/json";return h;}
@@ -202,7 +202,8 @@ function card(p,status,cls){
  const canOpen=Number.isSafeInteger(playerId)&&playerId>0;
  const tag=canOpen?"button":"div";
  const attrs=canOpen?' type="button" data-vortex-player-id="'+playerId+'" aria-haspopup="dialog" aria-label="Открыть профиль '+esc(name)+'"':"";
- return '<'+tag+' class="vl-player'+(canOpen?' vl-player-button':'')+'"'+attrs+'><span class="vl-avatar">'+esc(name.trim().slice(0,1).toUpperCase()||"V")+'</span><span class="vl-player-name">'+esc(name)+(self?'<small>ВЫ</small>':"")+'</span><span class="vl-player-status '+(cls||"")+'">'+esc(status)+'</span></'+tag+'>';
+ const captain=p.captain?'<small class="vl-captain-badge">КАПИТАН</small>':"";
+ return '<'+tag+' class="vl-player'+(canOpen?' vl-player-button':'')+'"'+attrs+'><span class="vl-avatar">'+esc(name.trim().slice(0,1).toUpperCase()||"V")+'</span><span class="vl-player-name">'+esc(name)+(self?'<small>ВЫ</small>':"")+captain+'</span><span class="vl-player-status '+(cls||"")+'">'+esc(status)+'</span></'+tag+'>';
 }
 function profileNode(tag,className,text){
  const node=document.createElement(tag);
@@ -315,7 +316,8 @@ function renderQueue(q){
  $("#vl-ready-button",root).disabled=true;setText($("#vl-ready-button",root),"ГОТОВ");
 }
 async function refreshBlockStrikeRoom(matchId,force=false){
- if(!matchId||roomSyncBusy||!root||root.hidden)return;
+ if(!matchId||!root||root.hidden)return;
+ if(roomSyncBusy){if(force)roomSyncPending=true;return;}
  if(!force&&Date.now()-roomSyncAt<2500)return;
  roomSyncBusy=true;roomSyncAt=Date.now();
  try{
@@ -327,14 +329,14 @@ async function refreshBlockStrikeRoom(matchId,force=false){
   setText($("#vl-room-name",root),room.room_name||"ОЖИДАЕМ НАЗВАНИЕ");
   setText($("#vl-room-code",root),room.room_code||"— — — — —");
   setText($("#vl-room-password",root),room.password||"----");
-  setText($("#vl-room-note",root),room.map?("Карта: "+room.map+" · Данные синхронизированы для всех игроков."):"Данные комнаты синхронизированы для всех игроков.");
+  setText($("#vl-room-note",root),room.room_code?(room.map?("Карта: "+room.map+" · Номер комнаты опубликован для всех игроков."):"Номер комнаты опубликован для всех игроков."):(room.map?("Карта выбрана: "+room.map+". Создай комнату в Block Strike и введи её номер ниже."):"Комната подготовлена. Создай её в Block Strike и введи номер ниже."));
   const tools=$("#vl-room-creator-tools",root);if(tools)tools.hidden=!room.can_set_room_code;
   const openButton=$("#vl-open-blockstrike",root);if(openButton)openButton.hidden=!room.is_creator;
   const codeInput=$("#vl-room-code-input",root),nameInput=$("#vl-room-name-input",root);
   if(codeInput&&room.room_code&&codeInput!==document.activeElement)codeInput.value=room.room_code;
   if(nameInput&&room.room_name&&nameInput!==document.activeElement)nameInput.value=room.room_name;
  }catch(_){/* Room data is retried on the next lobby poll. */}
- finally{roomSyncBusy=false;}
+ finally{roomSyncBusy=false;if(roomSyncPending){roomSyncPending=false;refreshBlockStrikeRoom(matchId,true).catch(()=>{});}}
 }
 async function saveBlockStrikeRoomCode(){
  const input=$("#vl-room-code-input",root),value=String(input?.value||"").trim();
@@ -426,7 +428,7 @@ function renderMapVeto(state){
  }
  const finished=state.status==="finished",countdown=state.status==="countdown";
  setText(title,countdown?"ОТСЧЁТ":(finished?"КАРТА ВЫБРАНА":(state.is_my_turn?"ВАШ ХОД":(Number(state.current_team)===1?"ХОД КТ":"ХОД Т"))));
- setText(copy,countdown?"Состав собран. Бан карт начнётся через 10 секунд.":(finished?("Выбрана карта: "+(state.selected_map||"—")):(state.is_my_turn?"Выбери карту для бана.":"Ожидаем выбор капитана.")));
+ setText(copy,countdown?"Состав собран. Бан карт начнётся через 10 секунд.":(finished?("Бан завершён. Карта матча: "+(state.selected_map||"—")+". Ниже появятся пароль и инструкции для создания комнаты."):(state.is_my_turn?"Выбери карту для бана.":"Ожидаем выбора капитана.")));
  setText(timer,finished?"ГОТОВО":(state.seconds_left==null?"—":String(state.seconds_left)+" с"));
  maps.innerHTML=(state.maps||[]).map((item,index)=>{
   const banned=Boolean(item.banned),selected=finished&&String(item.name)===String(state.selected_map),pending=Number(item.index)===Number(pendingBanIndex);
@@ -447,9 +449,10 @@ async function refreshMapVetoStatus(matchId,force=false){
  try{
   const state=await api("/api/v1/matches/"+encodeURIComponent(matchId)+"/veto");
   mapVetoState=state;renderMapVeto(state);
-  if(state.status==="finished"&&!currentOffer?.room?.password){
-   const latest=await api("/api/v1/competitive/matches/offer");
-   if(latest?.offer){currentOffer=latest.offer;const room=$("#vl-room-card",root);if(room){room.hidden=!Boolean(latest.offer.room?.password);setText($("#vl-room-password",root),String(latest.offer.room?.password||""));setText($("#vl-room-note",root),latest.offer.room?.map?("Карта: "+latest.offer.room.map):"Пароль комнаты создан сервером VORTEX.");}}
+  if(state.status==="finished"){
+   try{const latest=await api("/api/v1/competitive/matches/offer");if(latest?.offer)currentOffer=latest.offer;}catch(_){}
+   await refreshBlockStrikeRoom(matchId,true);
+   const room=$("#vl-room-card",root);if(room&&!room.hidden){room.scrollIntoView({behavior:"smooth",block:"nearest"});}
   }
  }catch(_){
   const card=$("#vl-veto-card",root);if(card){card.hidden=false;setText($("#vl-veto-status",root),"НЕТ СВЯЗИ");setText($("#vl-veto-copy",root),"Не удалось загрузить выбор карты.");}
