@@ -651,3 +651,13 @@
 #view-lobby .vl-ct .vl-avatar{background:rgba(67,132,209,.2);color:#b7d8ff}
 #view-lobby .vl-t .vl-avatar{background:rgba(192,70,88,.2);color:#ffc0c6}
 @media(max-width:390px){#view-lobby .vl-teams{gap:7px}#view-lobby .vl-team{padding:9px}#view-lobby .vl-team header b{font-size:12px}#view-lobby .vl-player{gap:5px;padding:6px}#view-lobby .vl-player-name{font-size:8px}#view-lobby .vl-player-status{font-size:6px}}
+
+/* VORTEX MAP VETO — crisp original map renders and clear captain markers */
+#view-lobby .vl-veto-map-photo{background-image:none!important;background-color:#171421!important;}
+#view-lobby .vl-veto-map-image{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;image-rendering:auto;}
+#view-lobby .vl-veto-photo-shade{z-index:1!important;background:linear-gradient(180deg,rgba(8,7,16,.28),rgba(10,8,18,.02) 38%,rgba(8,6,16,.78))!important;}
+#view-lobby .vl-veto-map-top,#view-lobby .vl-veto-map-status,#view-lobby .vl-veto-map-bottom{z-index:2;}
+#view-lobby .vl-veto-map-photo.is-banned .vl-veto-map-image{filter:saturate(.62) brightness(.68);}
+#view-lobby .vl-captain-badge{display:inline-flex!important;align-items:center;width:max-content;margin:3px 0 0;padding:3px 6px;border:1px solid rgba(190,155,255,.38);border-radius:5px;background:rgba(117,78,179,.2);color:#d8c2ff!important;font-size:7px!important;font-weight:950;letter-spacing:.12em;line-height:1.2;}
+#view-lobby .vl-room-card{scroll-margin:18px;}
+#view-lobby .vl-room-card #vl-room-note{line-height:1.55;}
