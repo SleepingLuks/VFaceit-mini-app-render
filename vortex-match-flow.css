@@ -632,3 +632,22 @@
 #view-lobby .vl-veto-map-photo.is-banned .vl-veto-photo-shade{background:linear-gradient(135deg,rgba(103,35,83,.48),rgba(65,21,43,.42)),linear-gradient(180deg,rgba(8,6,16,.30),rgba(20,8,22,.72))}
 #view-lobby .vl-veto-map-photo.is-banned .vl-veto-map-status{opacity:1;padding:8px 4px;border-top:1px solid rgba(255,205,224,.38);border-bottom:1px solid rgba(255,205,224,.38);background:rgba(65,18,43,.54);color:#ffe1eb;letter-spacing:.12em}
 #view-lobby .vl-veto-map-photo.is-selectable{border-color:rgba(207,178,255,.95);box-shadow:0 0 0 1px rgba(196,165,255,.32),0 0 24px rgba(153,105,226,.34)}
+
+/* Premium two-side match lobby: CT and T stay visually distinct. */
+#view-lobby .vl-teams{gap:10px;align-items:stretch}
+#view-lobby .vl-team{position:relative;overflow:hidden;min-width:0;padding:12px;border-radius:16px;background:linear-gradient(155deg,#211d30,#171421 78%);box-shadow:0 10px 24px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035)}
+#view-lobby .vl-team:before{content:"";position:absolute;top:0;left:12px;right:12px;height:2px;border-radius:0 0 4px 4px;opacity:.9}
+#view-lobby .vl-ct{border-color:rgba(92,160,244,.34);background:radial-gradient(ellipse at 0 0,rgba(62,133,218,.14),transparent 58%),linear-gradient(155deg,#1c2434,#171421 78%)}
+#view-lobby .vl-ct:before{background:linear-gradient(90deg,#69aaff,rgba(105,170,255,0))}
+#view-lobby .vl-t{border-color:rgba(238,100,116,.34);background:radial-gradient(ellipse at 100% 0,rgba(205,73,91,.14),transparent 58%),linear-gradient(155deg,#302027,#171421 78%)}
+#view-lobby .vl-t:before{background:linear-gradient(90deg,rgba(255,128,139,0),#ff7e8c)}
+#view-lobby .vl-ct header b{color:#9bcaff}
+#view-lobby .vl-t header b{color:#ff9ba5}
+#view-lobby .vl-team header{padding-bottom:9px;border-bottom:1px solid rgba(255,255,255,.07)}
+#view-lobby .vl-team header span{padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.045);font:900 9px ui-monospace,monospace}
+#view-lobby .vl-ct header span{color:#a8d0ff}
+#view-lobby .vl-t header span{color:#ffb2ba}
+#view-lobby .vl-player{border-color:rgba(255,255,255,.065);background:rgba(255,255,255,.035)}
+#view-lobby .vl-ct .vl-avatar{background:rgba(67,132,209,.2);color:#b7d8ff}
+#view-lobby .vl-t .vl-avatar{background:rgba(192,70,88,.2);color:#ffc0c6}
+@media(max-width:390px){#view-lobby .vl-teams{gap:7px}#view-lobby .vl-team{padding:9px}#view-lobby .vl-team header b{font-size:12px}#view-lobby .vl-player{gap:5px;padding:6px}#view-lobby .vl-player-name{font-size:8px}#view-lobby .vl-player-status{font-size:6px}}
