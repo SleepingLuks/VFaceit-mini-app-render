@@ -77,6 +77,15 @@ function liveStyle(){
  body :is(hr, .divider, [class*="divider"]){border-color:${rgba(rgb(currentColor),.2)}!important}
  button:focus-visible,input:focus-visible,select:focus-visible{outline-color:${currentColor}!important}
  
+
+ /* Full-surface theme pass: tint page shells and feature surfaces, not just text/borders. */
+ html,body{background-color:${rgba(mix([13,11,21],rgb(currentColor),.24),1)}!important}
+ body{background-image:radial-gradient(ellipse 105% 58% at 50% 0,${rgba(rgb(currentColor),.24)},transparent 72%),radial-gradient(ellipse 95% 60% at 50% 100%,${rgba(rgb(currentColor),.16)},transparent 76%)!important}
+ body :is(main,section,article,[id^="view-"],.view,.page,.page-content,.app-content,.content-wrap,.main-content,.screen-content){border-color:${rgba(rgb(currentColor),.26)}!important}
+ body :is(.card,.panel,.modal,.sheet,.drawer,.popover,.dropdown,.settings-card,.community-section-card,.clan-card,.match-card,.tournament-card,.shop-card,.news-card,.support-card,.rule-card,.friend-card,.player-card,.leaderboard-card,[class*="card"],[class*="panel"],[class*="surface"],[class*="tile"],[class*="widget"],[class*="container"]):not([class*="icon"]):not([class*="avatar"]):not([class*="image"]):not([class*="thumb"]):not([class*="badge"]){background-color:${rgba(mix([22,18,34],rgb(currentColor),.23),.97)}!important;border-color:${rgba(rgb(currentColor),.34)}!important}
+ body :is(.hero,.header-card,.section-header,.page-header,[class*="hero"],[class*="header-card"]){background-image:linear-gradient(125deg,${rgba(rgb(currentColor),.22)},${rgba(mix([23,19,36],rgb(currentColor),.18),.96)})!important}
+ body :is(input,textarea,select){background-color:${rgba(mix([18,15,27],rgb(currentColor),.12),1)}!important;border-color:${rgba(rgb(currentColor),.30)}!important}
+ body :is(.tab,.tab-button,[role="tab"],.nav-item,.vn-item){background-color:${rgba(mix([25,21,39],rgb(currentColor),.18),.94)}!important}
  /* VORTEX GLOBAL COLOR CONTRACT — all feature modules read the same live tokens. */
  :root{--vx-accent:${currentColor}!important;--vx-accent-light:${"#"+mix(rgb(currentColor),[255,255,255],.34).map(v=>v.toString(16).padStart(2,"0")).join("")}!important;--vx-stroke:${rgba(rgb(currentColor),.24)}!important;--vx-stroke-strong:${rgba(rgb(currentColor),.52)}!important;--vx-glass:${rgba(mix([31,28,52],rgb(currentColor),.13),.90)}!important;--vx-glass-raised:${rgba(mix([39,34,64],rgb(currentColor),.16),.94)}!important;--vx-glass-deep:${rgba(mix([21,19,38],rgb(currentColor),.08),.96)}!important;--vn-orange:${currentColor}!important;--vn-line:${rgba(rgb(currentColor),.24)}!important}
  body:before{background:radial-gradient(ellipse at 16% 28%,${rgba(rgb(currentColor),.15)},transparent 76%),radial-gradient(ellipse at 82% 22%,${rgba(rgb(currentColor),.15)},transparent 74%),radial-gradient(ellipse at 72% 82%,${rgba(rgb(currentColor),.15)},transparent 76%)!important}
