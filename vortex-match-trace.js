@@ -67,8 +67,12 @@
     [["РЕЖИМ",modes[m.mode]||m.mode],["КАРТА",m.map||"—"],["ВРЕМЯ",fmtDate(m.played_at||m.date)],["ДЛИТЕЛЬНОСТЬ",m.duration||"—"],["УБИЙСТВА",m.kills??"—"],["СМЕРТИ",m.deaths??"—"],["K/D",Number(m.kd??(m.deaths?m.kills/m.deaths:0)).toFixed(2)],["СОПЕРНИКИ",m.opponents||"Состав доступен в полном протоколе матча"]].forEach(([k,v])=>{const cell=el("div","vmt-detail-cell");cell.append(el("small","",k),el("strong","",esc(v)));grid.append(cell);});
     detail.append(top,score,grid);
     if(m.test)detail.append(el("p","vmt-demo-note","BOT TEST — демонстрационная запись для проверки интерфейса. Она не изменяет серверный ELO, сезонные награды или официальную историю матчей."));
-    else if(m.match_id)detail.append(el("button","vmt-open-real","ОТКРЫТЬ ПОЛНЫЙ ПРОТОКОЛ ↗"));
-    const btn=$(".vmt-open-real",detail);if(btn)btn.addEventListener("click",()=>{const base=String(window.FACEIT_API_BASE||"").replace(/\/+$/,"");fetch(base+"/api/v1/history/matches/"+encodeURIComponent(m.match_id),{credentials:"include",headers:{"X-Telegram-Init-Data":initData()}}).then(r=>r.json()).then(data=>{const players=data.players||[];const lines=players.map(p=>p.nickname+" · "+p.kills+"K/"+p.deaths+"D").join(" | ");detail.append(el("p","vmt-roster",lines||"Нет данных состава"));}).catch(()=>detail.append(el("p","vmt-roster","Не удалось загрузить состав.")));});
+    else if(m.match_id){
+      const roster=el("p","vmt-roster","Загружаем состав и соперников…");detail.append(roster);
+      fetch(api+"/api/v1/history/matches/"+encodeURIComponent(m.match_id),{credentials:"include",headers:{"X-Telegram-Init-Data":initData()}})
+        .then(r=>r.json()).then(data=>{const players=data.players||[];const teams=new Map();players.forEach(p=>{const key=String(p.team??"?");if(!teams.has(key))teams.set(key,[]);teams.get(key).push(p);});const lines=[...teams.entries()].map(([team,ps])=>"КОМАНДА "+team+": "+ps.map(p=>p.nickname+" ("+(p.kills??"—")+"K/"+(p.deaths??"—")+"D)").join(", ")).join("  /  ");roster.textContent=lines||"Состав для этого матча пока не сохранён.";})
+        .catch(()=>{roster.textContent="Не удалось загрузить состав матча.";});
+    }
   }
   async function start(){
     mount();
@@ -77,5 +81,7 @@
     catch(_){renderChart([]);}
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)start();});
+  window.setInterval(()=>{if(!document.hidden)start();},30000);
   const observer=new MutationObserver(()=>{if(!$("#vortex-match-trace",root))start();});observer.observe(root,{childList:true,subtree:true});
 })();
