@@ -57,7 +57,7 @@ function render(){
  const node=(tag,attrs)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n;};
  for(let i=0;i<=4;i++){const val=min+range*i/4,yy=y(val);svg.append(node("line",{x1:L,y1:yy,x2:W-R,y2:yy,class:"vex-grid"}));const t=node("text",{x:4,y:yy+4,class:"vex-axis"});t.textContent=Math.round(val);svg.append(t);}
  const realPoints=points.map((p,i)=>({p,i})).filter(x=>!x.p.test);
- if(realPoints.length>1){const line=node("polyline",{points:realPoints.map(x=>x.i+","+y(x.p.new_elo)).join(" "),class:"vex-line"});svg.append(line);}
+ if(realPoints.length>1){const line=node("polyline",{points:realPoints.map(pt=>x(pt.i)+","+y(pt.p.new_elo)).join(" "),class:"vex-line"});svg.append(line);}
  points.forEach((p,i)=>{
   const g=node("g",{class:"vex-point"+(p.test?" is-test":Number(p.delta)>=0?" is-up":" is-down"),tabindex:"0",role:"button","aria-label":(p.test?"Тестовый матч ":"Матч ")+p.match_id+", "+signed(p.delta)+" ELO"});
   g.append(node("circle",{cx:x(i),cy:y(p.new_elo),r:9,class:"vex-hit"}),node("circle",{cx:x(i),cy:y(p.new_elo),r:5,class:"vex-dot"}));
