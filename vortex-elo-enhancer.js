@@ -16,7 +16,7 @@ const testMatches=[
  {match_id:"TEST-04",mode:"4v4",map:"Nauts",date:"2026-12-23T16:20:00Z",result:"win",score:"13:8",old_elo:1000,new_elo:1016,delta:16,kills:19,deaths:12,kd:1.58,duration:"22:10",team_sides:{"1":"Т","2":"КТ"},players:[{nickname:"BOT: VEX",team:1,kills:15,deaths:16,kd:.94},{nickname:"BOT: K1RO",team:1,kills:12,deaths:17,kd:.71},{nickname:"Oversized",team:2,kills:19,deaths:12,kd:1.58,is_me:true},{nickname:"BOT: ACE",team:2,kills:17,deaths:14,kd:1.21},{nickname:"BOT: M4X",team:2,kills:14,deaths:13,kd:1.08},{nickname:"BOT: N0VA",team:1,kills:11,deaths:16,kd:.69},{nickname:"BOT: GHOST",team:1,kills:10,deaths:18,kd:.56},{nickname:"BOT: RAVEN",team:2,kills:16,deaths:12,kd:1.33}]},
  {match_id:"TEST-05",mode:"5v5",map:"Train",date:"2026-12-24T20:05:00Z",result:"loss",score:"11:13",old_elo:1000,new_elo:988,delta:-12,kills:16,deaths:19,kd:.84,duration:"25:02",team_sides:{"1":"КТ","2":"Т"},players:[{nickname:"Oversized",team:1,kills:16,deaths:19,kd:.84,is_me:true},{nickname:"BOT: RAVEN",team:1,kills:13,deaths:17,kd:.76},{nickname:"BOT: ZERO",team:1,kills:11,deaths:18,kd:.61},{nickname:"BOT: VEX",team:1,kills:14,deaths:16,kd:.88},{nickname:"BOT: ACE",team:1,kills:12,deaths:19,kd:.63},{nickname:"BOT: NEX",team:2,kills:21,deaths:13,kd:1.62},{nickname:"BOT: M4X",team:2,kills:18,deaths:14,kd:1.29},{nickname:"BOT: K1RO",team:2,kills:17,deaths:15,kd:1.13},{nickname:"BOT: N0VA",team:2,kills:14,deaths:14,kd:1},{nickname:"BOT: GHOST",team:2,kills:13,deaths:10,kd:1.3}]}
 ];
-let selected="1v1",real=[],mounted=false;
+let selected="1v1",real=[],ratings=[],mounted=false;
 function getFixtures(mode){return testMatches.filter(m=>m.mode===mode).map(m=>({...m,test:true}));}
 function mount(){
  const card=$("#profile-elo-trend");if(!card||card.dataset.vortexEloEnhanced==="1")return;
@@ -43,8 +43,8 @@ function render(){
  const card=$("#profile-elo-trend"),svg=$("#profile-elo-chart");if(!card||!svg)return;
  const points=allPoints();
  const current=$(".vex-current",card);
- const latest=points.length?points[points.length-1].new_elo:null;
- if(current)current.textContent=(latest??1000)+" ELO";
+ const rating=ratings.find(x=>x.mode===selected);
+ if(current)current.textContent=(rating?.elo??(points.length?points.filter(p=>!p.test).slice(-1)[0]?.new_elo:1000)??1000)+" ELO";
  const label=$(".profile-elo-head span",card);if(label)label.textContent="ПО МАТЧАМ · "+(modes[selected]||selected).toUpperCase();
  const W=640,H=210,L=48,R=18,T=20,B=30;
  svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.replaceChildren();
@@ -56,7 +56,8 @@ function render(){
  const ns="http://www.w3.org/2000/svg";
  const node=(tag,attrs)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n;};
  for(let i=0;i<=4;i++){const val=min+range*i/4,yy=y(val);svg.append(node("line",{x1:L,y1:yy,x2:W-R,y2:yy,class:"vex-grid"}));const t=node("text",{x:4,y:yy+4,class:"vex-axis"});t.textContent=Math.round(val);svg.append(t);}
- if(points.length>1){const line=node("polyline",{points:points.map((p,i)=>x(i)+","+y(p.new_elo)).join(" "),class:"vex-line"});svg.append(line);}
+ const realPoints=points.map((p,i)=>({p,i})).filter(x=>!x.p.test);
+ if(realPoints.length>1){const line=node("polyline",{points:realPoints.map(x=>x.i+","+y(x.p.new_elo)).join(" "),class:"vex-line"});svg.append(line);}
  points.forEach((p,i)=>{
   const g=node("g",{class:"vex-point"+(p.test?" is-test":Number(p.delta)>=0?" is-up":" is-down"),tabindex:"0",role:"button","aria-label":(p.test?"Тестовый матч ":"Матч ")+p.match_id+", "+signed(p.delta)+" ELO"});
   g.append(node("circle",{cx:x(i),cy:y(p.new_elo),r:9,class:"vex-hit"}),node("circle",{cx:x(i),cy:y(p.new_elo),r:5,class:"vex-dot"}));
@@ -114,7 +115,7 @@ async function load(){
   if(!API)return;
   const r=await fetch(API+"/api/v1/history/me",{credentials:"include",cache:"no-store",headers:{"X-Telegram-Init-Data":init(),"Accept":"application/json"}});
   if(!r.ok)throw new Error("history");
-  const data=await r.json();real=Array.isArray(data.elo_history)?data.elo_history:[];
+  const data=await r.json();real=Array.isArray(data.elo_history)?data.elo_history:[];ratings=Array.isArray(data.modes)?data.modes:[];
  }catch(_){real=[];}
  render();
 }
