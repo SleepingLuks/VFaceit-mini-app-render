@@ -194,13 +194,31 @@
   }
 
   function installButton() {
-    if (document.getElementById("vortex-durak-launch")) return;
-    var button = el("button", "vortex-durak-launch", "♠ ДУРАК");
-    button.id = "vortex-durak-launch";
+    var nav = document.querySelector("body > nav");
+    var panel = nav && nav.querySelector("#vortex-more-panel");
+    if (!panel) return false;
+    if (document.getElementById("vortex-durak-navitem")) return true;
+    var button = el("button", "navitem", "");
+    button.id = "vortex-durak-navitem";
     button.type = "button";
+    button.setAttribute("aria-label", "ДУРАК — CLUB");
+    button.title = "ДУРАК — CLUB";
+    button.appendChild(el("i", "", "♠"));
+    button.appendChild(el("span", "nav-label", "Дурак Club"));
     button.addEventListener("click", open);
-    document.body.appendChild(button);
+    panel.appendChild(button);
+    var floating = document.getElementById("vortex-durak-launch");
+    if (floating) floating.remove();
+    return true;
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installButton);
-  else installButton();
+  function mountNavigation() {
+    if (installButton()) return;
+    var observer = new MutationObserver(function () {
+      if (installButton()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(function () { observer.disconnect(); }, 15000);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountNavigation);
+  else mountNavigation();
 })();
