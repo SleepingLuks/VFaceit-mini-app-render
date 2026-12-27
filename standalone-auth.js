@@ -217,6 +217,14 @@
       var result = await response.json();
       localStorage.setItem(storageKey, JSON.stringify(result.user));
       installTelegramCompatibility(result.user);
+      var durakCss = document.createElement("link");
+      durakCss.rel = "stylesheet";
+      durakCss.href = "./durak-vortex.css?v=1";
+      document.head.appendChild(durakCss);
+      var durakScript = document.createElement("script");
+      durakScript.src = "./durak-vortex.js?v=1";
+      durakScript.defer = true;
+      document.head.appendChild(durakScript);
       releaseRequests();
     } catch (_) {
       localStorage.removeItem(storageKey);
